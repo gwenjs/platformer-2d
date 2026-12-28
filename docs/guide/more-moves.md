@@ -51,6 +51,7 @@ With `useWallSlide(movement)`, a hero that the player pushes against a wall fall
 - The hero knows a wall one step after it pushes against it.
 - The jump still works for the `coyoteTime` of the movement after the hero leaves the wall: a player who turns away and then jumps gets it. Each contact with a wall gives one jump.
 - A jump from a wall is a full one: a release of the button does not cut it.
+- For the slide, a new `x` from `launch` is a hit: it lets go of the wall. To shape the run, an easing or a limit, write `x` of the intent or `settings.run`.
 
 ## Who goes first
 

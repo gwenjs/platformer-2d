@@ -51,6 +51,7 @@ Avec `useWallSlide(movement)`, un héros que le joueur pousse contre un mur tomb
 - Le héros connaît un mur un pas après avoir poussé contre lui.
 - Le saut marche encore pendant le `coyoteTime` du mouvement après que le héros a quitté le mur : un joueur qui se tourne puis saute l'obtient. Chaque contact avec un mur donne un saut.
 - Un saut depuis un mur est complet : relâcher le bouton ne le coupe pas.
+- Pour la glissade, un nouvel `x` donné par `launch` est un coup : elle lâche le mur. Pour modeler la course, une accélération ou une limite, écrivez le `x` de l'intention ou `settings.run`.
 
 ## Qui passe d'abord
 
