@@ -37,7 +37,7 @@ Read it in an `onEnter` written after the call: `onEnter(() => camera.follow(her
 
 `defineWorld` got a world with a mistake. TypeScript shows most of them as you type: this error is for a world that comes from a JSON file. Dev only: a shipped game does not read its world again.
 
-The error gives the first ten mistakes, each with its path and its fix.
+The error gives the first ten mistakes, each with its path and its fix. The page of the game shows them too, until your next good save or a click.
 
 ```txt
 [defineWorld()] The world cannot start:

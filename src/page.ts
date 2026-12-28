@@ -1,6 +1,8 @@
-// Says a mistake of a level on the page of the game. Dev only: a shipped game has none of it.
+// Says a mistake of a level, or of a world, on the page of the game. Dev only: a shipped game has none of it.
 import { tryUseEngine } from "@gwenjs/kit";
 
+/** `defineWorld` runs when its file is read: there is no game yet. */
+const NO_GAME = {};
 /** The message of each game. */
 const shown = /* @__PURE__ */ new WeakMap<object, Element>();
 
@@ -10,9 +12,10 @@ const shown = /* @__PURE__ */ new WeakMap<object, Element>();
  * It goes away when GWEN shows the errors of a scene on the page: gwen#2095.
  */
 export function sayOnPage(message?: string): void {
+  if (typeof document === "undefined") return;
   const engine = tryUseEngine();
-  if (engine === undefined || typeof document === "undefined") return;
-  shown.get(engine)?.remove();
+  const game = engine ?? NO_GAME;
+  shown.get(game)?.remove();
   if (message === undefined) return;
   const box = document.createElement("pre");
   box.setAttribute("role", "alert");
@@ -23,6 +26,6 @@ export function sayOnPage(message?: string): void {
   // The game may go on in a scene that has no level.
   box.addEventListener("click", () => box.remove());
   document.body.append(box);
-  if (!shown.has(engine)) engine.hooks.hook("engine:stop", () => shown.get(engine)?.remove());
-  shown.set(engine, box);
+  if (!shown.has(game)) engine?.hooks.hook("engine:stop", () => shown.get(game)?.remove());
+  shown.set(game, box);
 }

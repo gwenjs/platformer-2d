@@ -15,6 +15,7 @@ import {
   text,
 } from "../level-checks.js";
 import type { Rule, Rules } from "../level-checks.js";
+import { sayOnPage } from "../page.js";
 import type { World, WorldDoor } from "./data.js";
 
 const isObject = (value: unknown): value is object =>
@@ -94,14 +95,13 @@ function* unknown({ start, levels, doors, scenes = {} }: World): Generator<strin
   }
 }
 
-/** Throws one error with the mistakes of a world, each with its path and its fix. */
+/** Throws one error with the mistakes of a world, each with its path and its fix. The page shows it. */
 export function checkWorld(world: unknown): void {
+  sayOnPage();
   const mistakes: string[] = [];
   if (isWorld(world, (mistake) => mistakes.push(mistake))) mistakes.push(...unknown(world));
   if (mistakes.length === 0) return;
-  throw new PlatformerError(
-    "PLATFORMER:WORLD_INVALID",
-    `The world cannot start:\n${linesOf(mistakes)}`,
-    { composable: "defineWorld" },
-  );
+  const message = `The world cannot start:\n${linesOf(mistakes)}`;
+  sayOnPage(message);
+  throw new PlatformerError("PLATFORMER:WORLD_INVALID", message, { composable: "defineWorld" });
 }
