@@ -137,6 +137,20 @@ describe("the bundle of a game", () => {
       ["platformer:platform"],
       [...READY, "@gwenjs/core/system"],
     ],
+    [
+      "Enemy",
+      "/actors",
+      ["actors/enemy.js", "groups.js", "patrol.js", "stomp.js"],
+      ["platformer:enemy", "platformer:stomp"],
+      [...CORE, "@gwenjs/physics2d"],
+    ],
+    [
+      "Coin",
+      "/actors",
+      ["actors/coin.js", "coin.js", "groups.js"],
+      ["platformer:coin"],
+      [...CORE, "@gwenjs/physics2d"],
+    ],
     // A game with enemies and no hero of the kit, then the other way round.
     ["useStompable", "", ["stomp.js"], ["platformer:stomp"], CORE],
     ["useCoin", "", ["coin.js", "groups.js"], ["platformer:coin"], [...CORE, "@gwenjs/physics2d"]],

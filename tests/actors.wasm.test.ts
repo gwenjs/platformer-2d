@@ -173,6 +173,13 @@ it("they play a level as they are: a hero runs through it", async () => {
   } satisfies PlatformerLevel;
   const actors = { hero: Runner, block: Block, platform: Platform, enemy: Enemy, coin: Coin };
   await enterLevel(world, level, actors);
-  await world.advance(90);
+  const physics = world.engine.inject("physics2d");
+  // Under the left end of the platform at the start, then under its right end only.
+  const platform = () =>
+    [205, 305].map((x) => physics.pointQuery(x, 200, { groups: Groups.ground }).length);
+  await world.advance(1);
+  expect(platform()).toEqual([1, 0]);
+  await world.advance(89);
+  expect(platform()).toEqual([0, 1]);
   expect(heard).toEqual(["platformer:coin", "platformer:coin", "platformer:hurt"]);
 });
