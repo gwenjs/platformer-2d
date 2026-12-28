@@ -4,7 +4,7 @@ import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const root = path.resolve(import.meta.dirname, "../..");
-// Each `<game>.pw.ts` plays the game of the same name in fixtures/: a new file runs with no line here.
+// Each `<game>.pw.ts` directly in this folder plays the game of the same name in fixtures/.
 const GAMES = readdirSync(import.meta.dirname)
   .filter((file) => file.endsWith(".pw.ts"))
   .sort()
