@@ -43,6 +43,7 @@ The rules draw nothing, read no key and play no sound: you choose the packages t
 | `ground` | The floor, a wall, a platform | `hero`, `enemy`, `prop` |
 | `pickup` | A coin, a key | `hero` |
 | `prop` | An ordinary object of your game | `hero`, `enemy`, `ground`, `prop` |
+| `ladder` | A ladder: a place, not an obstacle | Nothing |
 
 A crate rests on the floor, and the hero stands on it:
 
@@ -94,7 +95,7 @@ The entry `@gwenjs/platformer-2d/player` holds the keys of the hero. It is the o
 pnpm add @gwenjs/input
 ```
 
-`createPlatformerContext` makes the input context `platformer:controls`. `PlatformerControls` is its option: the keys `left`, `right` and `jump`. With no option, they are the left and right arrows, and the space bar or the up arrow.
+`createPlatformerContext` makes the input context `platformer:controls`. `PlatformerControls` is its option: the keys `left`, `right`, `up`, `down` and `jump`. With no option, the arrows run and climb, and the space bar or the up arrow jumps.
 
 ```ts
 // gwen.config.ts
@@ -112,6 +113,8 @@ export default defineConfig({
         "platformer:controls": createPlatformerContext({
           left: Keys.A,
           right: Keys.D,
+          up: Keys.W,
+          down: Keys.S,
           jump: [Keys.Space, Keys.W],
         }),
       },
@@ -120,7 +123,7 @@ export default defineConfig({
 });
 ```
 
-Two actions come out of it: `Move`, from -1 (left) to 1 (right), and `Jump`.
+Three actions come out of it: `Move`, from -1 (left) to 1 (right), `Climb`, from -1 (up) to 1 (down), and `Jump`. `Climb` does nothing yet: it is for a ladder.
 
 ```ts
 import { defineSystem, onUpdate } from "@gwenjs/core/system";
@@ -138,4 +141,4 @@ export const ShowKeys = defineSystem("show-keys", () => {
 
 Call `useAction` inside `onUpdate`: it reads the current frame, and what you keep never changes.
 
-An action is known by its name: `defineAction("platformer:move", { type: "axis1d" })` in your game is the same action as `Move`. The same goes for `"platformer:jump"`.
+An action is known by its name: `defineAction("platformer:move", { type: "axis1d" })` in your game is the same action as `Move`. The same goes for `"platformer:jump"` and `"platformer:climb"`.

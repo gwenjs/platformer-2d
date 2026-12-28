@@ -43,6 +43,7 @@ Les règles ne dessinent rien, ne lisent aucune touche et ne jouent aucun son : 
 | `ground` | Le sol, un mur, une plateforme | `hero`, `enemy`, `prop` |
 | `pickup` | Une pièce, une clé | `hero` |
 | `prop` | Un objet ordinaire de votre jeu | `hero`, `enemy`, `ground`, `prop` |
+| `ladder` | Une échelle : un endroit, pas un obstacle | Rien |
 
 Une caisse repose sur le sol, et le héros tient debout dessus :
 
@@ -94,7 +95,7 @@ L'entrée `@gwenjs/platformer-2d/player` contient les touches du héros. C'est l
 pnpm add @gwenjs/input
 ```
 
-`createPlatformerContext` crée le contexte d'entrée `platformer:controls`. `PlatformerControls` est son option : les touches `left`, `right` et `jump`. Sans option, ce sont les flèches gauche et droite, et la barre d'espace ou la flèche du haut.
+`createPlatformerContext` crée le contexte d'entrée `platformer:controls`. `PlatformerControls` est son option : les touches `left`, `right`, `up`, `down` et `jump`. Sans option, les flèches font courir et grimper, et la barre d'espace ou la flèche du haut fait sauter.
 
 ```ts
 // gwen.config.ts
@@ -112,6 +113,8 @@ export default defineConfig({
         "platformer:controls": createPlatformerContext({
           left: Keys.A,
           right: Keys.D,
+          up: Keys.W,
+          down: Keys.S,
           jump: [Keys.Space, Keys.W],
         }),
       },
@@ -120,7 +123,7 @@ export default defineConfig({
 });
 ```
 
-Deux actions en sortent : `Move`, de -1 (gauche) à 1 (droite), et `Jump`.
+Trois actions en sortent : `Move`, de -1 (gauche) à 1 (droite), `Climb`, de -1 (haut) à 1 (bas), et `Jump`. `Climb` ne fait rien encore : elle est pour une échelle.
 
 ```ts
 import { defineSystem, onUpdate } from "@gwenjs/core/system";
@@ -138,4 +141,4 @@ export const ShowKeys = defineSystem("show-keys", () => {
 
 Appelez `useAction` dans `onUpdate` : elle lit l'image en cours, et ce que vous gardez ne change jamais.
 
-Une action est connue par son nom : `defineAction("platformer:move", { type: "axis1d" })` dans votre jeu est la même action que `Move`. C'est pareil pour `"platformer:jump"`.
+Une action est connue par son nom : `defineAction("platformer:move", { type: "axis1d" })` dans votre jeu est la même action que `Move`. C'est pareil pour `"platformer:jump"` et `"platformer:climb"`.

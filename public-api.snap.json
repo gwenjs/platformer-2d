@@ -41,6 +41,7 @@
   },
   "./player": {
     "values": [
+      "Climb",
       "Jump",
       "Move",
       "createPlatformerContext",

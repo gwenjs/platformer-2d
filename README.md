@@ -6,7 +6,7 @@ The main entry holds rules only: no renderer, no input and no sound.
 
 ## Groups
 
-`Groups` says what touches what. Give a collider one of its groups: `hero`, `enemy`, `ground`, `pickup` or `prop`. Use `prop` for the ordinary objects of your game, such as a crate.
+`Groups` says what touches what. Give a collider one of its groups: `hero`, `enemy`, `ground`, `pickup`, `prop` or `ladder`. Use `prop` for the ordinary objects of your game, such as a crate.
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
@@ -26,6 +26,7 @@ export const Crate = defineActor("crate", () => {
 | `ground` | `hero`, `enemy`, `prop` |
 | `pickup` | `hero` |
 | `prop` | `hero`, `enemy`, `ground`, `prop` |
+| `ladder` | Nothing |
 
 ## Events
 
@@ -54,7 +55,7 @@ export const CoinCounter = defineSystem("coin-counter", () => {
 
 ## Controls
 
-`@gwenjs/platformer-2d/player` holds the keys of the hero, and needs `@gwenjs/input`. `createPlatformerContext` makes the input context `platformer:controls` from `PlatformerControls`: the keys `left`, `right` and `jump`. It feeds two actions, `Move` and `Jump`.
+`@gwenjs/platformer-2d/player` holds the keys of the hero, and needs `@gwenjs/input`. `createPlatformerContext` makes the input context `platformer:controls` from `PlatformerControls`: the keys `left`, `right`, `up`, `down` and `jump`. It feeds three actions: `Move`, `Jump`, and `Climb` for a ladder.
 
 ```ts
 // gwen.config.ts
@@ -72,6 +73,8 @@ export default defineConfig({
         "platformer:controls": createPlatformerContext({
           left: Keys.A,
           right: Keys.D,
+          up: Keys.W,
+          down: Keys.S,
           jump: [Keys.Space, Keys.W],
         }),
       },

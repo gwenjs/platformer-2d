@@ -8,6 +8,8 @@ export interface PlatformerIntent {
   /** `true` at the step of the press only. */
   jumpPressed: boolean;
   jumpHeld: boolean;
+  /** From -1, up, to 1, down: the sign of the world. Default 0. Only a ladder reads it. */
+  y?: number;
 }
 
 /** Speeds in world units per second, times in seconds. Write to one: the next step reads it. */
