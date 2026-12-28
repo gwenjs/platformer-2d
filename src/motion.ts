@@ -58,13 +58,16 @@ export interface PlatformerMotion {
   /**
    * Asked when a jump is wanted with no ground, and again at each step as long as `jumpBuffer` keeps
    * the press. `true` jumps at `settings.jump`, or at the speed that the rule gave to `launch`.
+   * @param priority - The highest is asked first, whatever the order of the calls. Default 0. At
+   * the same one, the first added is asked first.
    */
-  airJump(rule: PlatformerRule): void;
+  airJump(rule: PlatformerRule, priority?: number): void;
   /**
    * Asked at each step, before the run and the gravity. After `true`, they do not run, and a launch
    * made before this rule does not hold the hero. Write both `x` and `y`: the other keeps its speed.
+   * @param priority - As for `airJump`.
    */
-  takeOver(rule: PlatformerRule): void;
+  takeOver(rule: PlatformerRule, priority?: number): void;
   onJump(fn: (kind: "ground" | "air") => void): void;
   /** The hero touches the ground, the first time too. */
   onLand(fn: () => void): void;
@@ -76,6 +79,16 @@ const ROUNDING = 1e-6;
 const SPENT = -1;
 
 const IDLE: Readonly<PlatformerIntent> = { x: 0, jumpPressed: false, jumpHeld: false };
+
+interface Ranked {
+  readonly rule: PlatformerRule;
+  readonly priority: number;
+}
+
+/** A new list, in the order of the questions: a rule may add one while a list is read. */
+const ranked = (rules: readonly Ranked[], rule: PlatformerRule, priority?: number) =>
+  // Not a number is 0: it would break the order of all the others.
+  [...rules, { rule, priority: priority || 0 }].sort((a, b) => b.priority - a.priority);
 
 /** The motion of a hero, with no physics: you say if it is on the ground, it says how fast it goes. */
 export function createPlatformerMotion(
@@ -93,8 +106,8 @@ export function createPlatformerMotion(
   const velocity = { x: 0, y: 0 };
   const jumpListeners: ((kind: "ground" | "air") => void)[] = [];
   const landListeners: (() => void)[] = [];
-  const airJumps: PlatformerRule[] = [];
-  const takeOvers: PlatformerRule[] = [];
+  let airJumps: readonly Ranked[] = [];
+  let takeOvers: readonly Ranked[] = [];
   let facing: -1 | 1 = 1;
   /** Time left to jump with no ground, then time left for the last press. */
   let coyote = SPENT;
@@ -108,9 +121,9 @@ export function createPlatformerMotion(
   let carried = false;
   /** The one object that all rules get, at each step. */
   const now = { dt: 0, intent: IDLE, velocity, grounded: false };
-  const ask = (rule: PlatformerRule): boolean => rule(now);
+  const ask = ({ rule }: Ranked): boolean => rule(now);
   /** The rule that takes the step swallows the launches before it: only its own is left. */
-  const askTakeOver = (rule: PlatformerRule): boolean => {
+  const askTakeOver = ({ rule }: Ranked): boolean => {
     const beforeX = launchedX;
     const beforeY = launchedY;
     launchedX = launchedY = false;
@@ -195,8 +208,8 @@ export function createPlatformerMotion(
       // On the ground, x alone is for one step: the hero may be past a ledge at the next one.
       if (launchedX) carried = !wasGrounded || velocity.y < 0;
     },
-    airJump: (rule) => void airJumps.push(rule),
-    takeOver: (rule) => void takeOvers.push(rule),
+    airJump: (rule, priority) => void (airJumps = ranked(airJumps, rule, priority)),
+    takeOver: (rule, priority) => void (takeOvers = ranked(takeOvers, rule, priority)),
     onJump: (fn) => void jumpListeners.push(fn),
     onLand: (fn) => void landListeners.push(fn),
   };

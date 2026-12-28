@@ -183,6 +183,80 @@ describe("airJump", () => {
   });
 });
 
+describe("priority", () => {
+  /** The rules that a step asks: each one says `false`, in the order in which it is asked. */
+  const asked = (seam: "airJump" | "takeOver", added: [string, number?][]): string[] => {
+    const { motion, step } = stage(-500);
+    const names: string[] = [];
+    for (const [name, priority] of added) motion[seam](() => names.push(name) < 0, priority);
+    step(PRESS);
+    return names;
+  };
+
+  it.each(["airJump", "takeOver"] as const)(
+    "%s asks the highest first, whatever the order of the calls",
+    (seam) => {
+      const rules: [string, number][] = [
+        ["low", -10],
+        ["high", 5],
+        ["middle", 1],
+      ];
+      expect(asked(seam, rules)).toEqual(["high", "middle", "low"]);
+      expect(asked(seam, [...rules].reverse())).toEqual(["high", "middle", "low"]);
+    },
+  );
+
+  it.each(["airJump", "takeOver"] as const)(
+    "%s: with none it is 0, and at the same one the first added is asked first",
+    (seam) => {
+      const rules: [string, number?][] = [["under", -1], ["first"], ["second", 0], ["over", 1]];
+      expect(asked(seam, rules)).toEqual(["over", "first", "second", "under"]);
+    },
+  );
+
+  it("not a number is 0: the others keep their order", () => {
+    const rules: [string, number][] = [
+      ["low", 1],
+      ["broken", Number.NaN],
+      ["high", 5],
+    ];
+    expect(asked("takeOver", rules)).toEqual(["high", "low", "broken"]);
+  });
+
+  it("a rule added by a rule is asked from the next step, and nobody is asked twice", () => {
+    const { motion, step } = stage(-500);
+    const names: string[] = [];
+    motion.takeOver(() => {
+      if (names.push("first") === 1) motion.takeOver(() => names.push("new") < 0, 1);
+      return false;
+    });
+    motion.takeOver(() => names.push("last") < 0);
+    step();
+    step();
+    expect(names).toEqual(["first", "last", "new", "first", "last"]);
+  });
+
+  it("a dash added after a slide still hears its press", () => {
+    const { motion, step } = stage(-500);
+    let dash = 0;
+    motion.takeOver(({ velocity }) => {
+      Object.assign(velocity, { x: 0, y: 80 });
+      return true;
+    }, -30);
+    motion.takeOver(({ intent, velocity }) => {
+      if (intent.jumpPressed) dash = 2;
+      if (dash === 0) return false;
+      dash -= 1;
+      Object.assign(velocity, { x: 900, y: 0 });
+      return true;
+    }, -10);
+    expect(step()).toEqual({ x: 0, y: 80 });
+    expect(step(PRESS)).toEqual({ x: 900, y: 0 });
+    expect(step()).toEqual({ x: 900, y: 0 });
+    expect(step()).toEqual({ x: 0, y: 80 });
+  });
+});
+
 describe("takeOver", () => {
   it("owns the step: no run, no gravity, no jump", () => {
     const { motion, step, jumps } = stage(-500);

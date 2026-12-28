@@ -106,6 +106,22 @@ it("takeOver: a dash goes straight, and the first rule that answers true wins", 
   expect(world.at(hero.id).y - to.y).toBeCloseTo(60, 0);
 });
 
+it("priority: the highest is asked first, whatever the order of the calls", async () => {
+  const { world, hero } = await stage(200);
+  const asked: string[] = [];
+  const ask = (name: string) => () => asked.push(name) > 0;
+  const { airJump, takeOver } = hero.movement;
+  airJump(ask("low jump"), -30);
+  airJump(ask("high jump"), -10);
+  hero.hold.jump = true;
+  await world.advance(1);
+  expect(asked).toEqual(["high jump"]);
+  takeOver(ask("slide"), -30);
+  takeOver(ask("dash"), -10);
+  await world.advance(1);
+  expect(asked).toEqual(["high jump", "dash"]);
+});
+
 it("teleport in onLand: no jump is left in the air where the hero comes back", async () => {
   const { world, hero } = await stage(50);
   hero.movement.onLand(() => hero.movement.teleport(0, 0));

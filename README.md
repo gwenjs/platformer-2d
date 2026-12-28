@@ -110,6 +110,10 @@ export const Slime = defineActor("slime", () => {
 });
 ```
 
+## A level
+
+`PlatformerLevel` is the type of a level: plain data, a JSON file too. An actor of a level gets props: `HeroProps`, `BlockProps`, `PlatformProps` or `EnemyProps`. The call that puts a level in a scene comes next.
+
 ## The motion alone
 
 `createPlatformerMotion` is the feel of a platformer hero: run, late jump (`coyoteTime`), early jump (`jumpBuffer`) and short jump (`shortJump`). It takes a `PlatformerIntent` at each step and gives a `PlatformerMotion`, whose `velocity` moves the hero. `PlatformerMotionSettings` are its settings. It imports nothing: a game with its own collisions uses it with no physics.
