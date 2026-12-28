@@ -40,7 +40,7 @@ export const world = defineWorld({
 
 One scene, `"Level"`, is for all the levels. `scene: "Play"` gives another name. `scenes: { cave: "Boss" }` gives a level its own scene.
 
-A wrong name is a type error, when TypeScript knows the names. It does not know them in a JSON file, nor in a level written `const forest: WorldLevel`: write `satisfies`, as above.
+A wrong name is a type error, when TypeScript knows the names. It does not know them in a JSON file: take `start` from the file too, or TypeScript refuses the doors of the file. Nor does it know them in a level written `const forest: WorldLevel`: write `satisfies`, as above.
 
 The kit does not play a world yet: `usePlatformerLevel` refuses a level with `places`.
 

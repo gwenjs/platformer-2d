@@ -40,7 +40,7 @@ export const world = defineWorld({
 
 Une seule scène, `"Level"`, est pour tous les niveaux. `scene: "Play"` donne un autre nom. `scenes: { cave: "Boss" }` donne à un niveau sa propre scène.
 
-Un nom faux est une erreur de type, quand TypeScript connaît les noms. Il ne les connaît pas dans un fichier JSON, ni dans un niveau écrit `const forest: WorldLevel` : écrivez `satisfies`, comme plus haut.
+Un nom faux est une erreur de type, quand TypeScript connaît les noms. Il ne les connaît pas dans un fichier JSON : prenez aussi `start` dans ce fichier, sinon TypeScript refuse les portes du fichier. Il ne les connaît pas non plus dans un niveau écrit `const forest: WorldLevel` : écrivez `satisfies`, comme plus haut.
 
 Le kit ne joue pas encore un monde : `usePlatformerLevel` refuse un niveau avec des `places`.
 
