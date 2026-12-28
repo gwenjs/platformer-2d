@@ -131,7 +131,7 @@ export const Slime = defineActor("slime", () => {
 
 ## A level
 
-`PlatformerLevel` is the type of a level: plain data, a JSON file too. `usePlatformerLevel` puts it in your scene, with the actors that you give it (`PlatformerActors`). They get props: `HeroProps`, `BlockProps`, `PlatformProps` or `EnemyProps`.
+`PlatformerLevel` is the type of a level: plain data, a JSON file too. `usePlatformerLevel` puts it in your scene, with the actors that you give it (`PlatformerActors`). They get props: `HeroProps`, `BlockProps`, `PlatformProps` or `EnemyProps`. It returns the hero and the bounds of the level, for a camera (`PlacedLevel`).
 
 ```ts
 import { defineScene } from "@gwenjs/core/scene";

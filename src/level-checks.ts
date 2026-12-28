@@ -1,12 +1,9 @@
 // What is wrong in a level, said to the author of the game. Dev only: a shipped game has none of it.
-import { GwenError } from "@gwenjs/schema";
+import { useLogger } from "@gwenjs/kit";
+import { PlatformerError } from "./errors.js";
 import type { EnemyProps, PlatformerLevel } from "./level-data.js";
 import type { PlatformerActors } from "./level.js";
 import type { PlatformerMotionSettings } from "./motion.js";
-
-class PlatformerError extends GwenError {
-  static readonly docsBase = "https://gwenjs.github.io/platformer-2d";
-}
 
 /** Reads one value, and says each mistake with its path. A JSON file is not typed: it reads all. */
 type Rule = (value: unknown, path: string, say: (mistake: string) => void) => void;
@@ -148,5 +145,17 @@ export function checkLevel(level: PlatformerLevel, actors: PlatformerActors): vo
     "PLATFORMER:LEVEL_INVALID",
     `The level cannot start:\n${lines.map((line) => `- ${line}`).join("\n")}`,
     { composable: "usePlatformerLevel" },
+  );
+}
+
+/** The levels whose gravity was said: a scene that comes back does not say it again. */
+const said = new WeakSet<PlatformerLevel>();
+
+/** Until physics2d changes its gravity while the game runs: gwenjs/gwen#2057. */
+export function sayGravity(level: PlatformerLevel): void {
+  if (level.gravity === undefined || said.has(level)) return;
+  said.add(level);
+  useLogger().warn(
+    "The gravity of a level is for its hero only. A crate, and any other dynamic body, keeps the one of physics2d: give the body a `gravityScale` to change it.",
   );
 }

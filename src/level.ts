@@ -1,10 +1,11 @@
 import type { ActorDefinition } from "#gwen/actor";
 import { useActor } from "#gwen/actor";
-import { createEntityId } from "#gwen/core";
 import { onEnter } from "#gwen/scene";
 import { GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
 import type { EntityId, SpawnPlace } from "@gwenjs/schema";
-import { checkLevel } from "./level-checks.js";
+import { PlatformerError } from "./errors.js";
+import { levelBounds } from "./level-bounds.js";
+import { checkLevel, sayGravity } from "./level-checks.js";
 import type {
   BlockProps,
   EnemyProps,
@@ -115,7 +116,9 @@ function whenEntered(enter: () => void): void {
  *
  * @example
  * ```ts
- * usePlatformerLevel(cave, { hero: Hero, block: Block, enemy: Slime });
+ * const { hero, bounds } = usePlatformerLevel(cave, { hero: Hero, block: Block, enemy: Slime });
+ * const camera = use2DCamera({ bounds });
+ * onEnter(() => camera.follow(hero.entityId));
  * ```
  */
 export function usePlatformerLevel<Level extends PlatformerLevel>(
@@ -123,13 +126,14 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
   actors: PlatformerActors & Needed<Level>,
 ): PlacedLevel {
   if (__GWEN_DEV__) checkLevel(level, actors);
+  let entityId: EntityId | undefined;
   whenEntered(() => {
     // What is made last is drawn in front: the hero is in front of its level.
     spawnBlocks(level.blocks, block.spawn);
     for (const { at, ...props } of level.platforms ?? []) platform?.spawn(props, place(at));
     for (const at of level.coins ?? []) coin?.spawn(place(at));
     for (const { at, ...props } of level.enemies ?? []) enemy?.spawn(props, place(at));
-    hero.spawn(heroProps(level), place(level.hero.at));
+    entityId = hero.spawn(heroProps(level), place(level.hero.at));
     score?.spawn();
   });
   const hero = useActor(actors.hero);
@@ -138,5 +142,21 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
   const enemy = actors.enemy && useActor(actors.enemy);
   const coin = actors.coin && useActor(actors.coin);
   const score = actors.score && useActor(actors.score);
-  return { hero: { entityId: createEntityId(0, 0) }, bounds: { x: 0, y: 0, width: 0, height: 0 } };
+  if (__GWEN_DEV__) sayGravity(level);
+  return {
+    hero: {
+      get entityId() {
+        if (entityId !== undefined) return entityId;
+        throw new PlatformerError(
+          "PLATFORMER:HERO_NOT_READY",
+          "The hero is not in the scene yet.",
+          {
+            composable: "usePlatformerLevel",
+            hint: "Read `hero.entityId` in an `onEnter`, after the call.",
+          },
+        );
+      },
+    },
+    bounds: levelBounds(level),
+  };
 }

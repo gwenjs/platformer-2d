@@ -26,3 +26,9 @@ L'erreur donne les dix premières fautes. Chaque ligne a le chemin de la valeur,
 | Une liste sans acteur pour la jouer | Donnez l'acteur dans le second argument de `usePlatformerLevel` |
 
 Les trois dernières sont lues quand toutes les valeurs sont justes.
+
+### PLATFORMER:HERO_NOT_READY {#platformer-hero-not-ready}
+
+Le jeu a lu `hero.entityId`, dans ce que renvoie `usePlatformerLevel`, avant la création du héros. Le héros est créé quand la scène commence, pas dans la factory de la scène.
+
+Lisez-le dans un `onEnter` écrit après l'appel : `onEnter(() => camera.follow(hero.entityId))`.
