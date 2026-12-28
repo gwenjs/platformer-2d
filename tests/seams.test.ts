@@ -72,6 +72,16 @@ describe("launch", () => {
     expect(step()).toEqual({ x: 0, y: 0 });
   });
 
+  it.each([0, 1])("with x alone on the ground, does not hold the hero past a ledge", (late) => {
+    const { motion, at, step } = stage();
+    motion.launch({ x: 90 });
+    if (late === 0) step();
+    at.y = -100;
+    // `late`: the ground ended between the launch and its step.
+    if (late === 1) expect(step({ x: -1 }).x).toBe(90);
+    expect(step({ x: -1 }).x).toBe(-240);
+  });
+
   it("with y alone, leaves the run to the player", () => {
     const { motion, step } = stage();
     motion.launch({ y: -600 });
@@ -203,6 +213,21 @@ describe("takeOver", () => {
     step({ jumpHeld: true });
     take = false;
     expect(step().y).toBeCloseTo(-600 + PULL);
+  });
+
+  it.each([1, 2, 3])("swallows a launch from outside at step %i of a dash", (hit) => {
+    const { motion, step } = stage(-500);
+    let dash = 0;
+    motion.takeOver(({ velocity }) => {
+      dash += 1;
+      if (dash < 4) Object.assign(velocity, { x: 900, y: 0 });
+      return dash < 4;
+    });
+    for (let i = 1; i < 4; i += 1) {
+      if (i === hit) motion.launch({ x: -300, y: -300 });
+      expect(step()).toEqual({ x: 900, y: 0 });
+    }
+    expect(step({ x: 1 })).toEqual({ x: 240, y: PULL });
   });
 
   it("may launch the hero and leave the step: a spring", () => {

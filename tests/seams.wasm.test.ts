@@ -105,3 +105,23 @@ it("takeOver: a dash goes straight, and the first rule that answers true wins", 
   expect(world.at(hero.id).x).toBeCloseTo(to.x, 0);
   expect(world.at(hero.id).y - to.y).toBeCloseTo(60, 0);
 });
+
+it("teleport in onLand: no jump is left in the air where the hero comes back", async () => {
+  const { world, hero } = await stage(50);
+  hero.movement.onLand(() => hero.movement.teleport(0, 0));
+  for (let i = 0; i < 60 && world.at(hero.id).y > 1; i += 1) await world.advance(1);
+  hero.hold.jump = true;
+  await world.advance(2);
+  expect(hero.movement.velocity.y).toBeGreaterThan(0);
+});
+
+it("teleport in an airJump rule: the hero still jumps", async () => {
+  const { world, hero } = await stage(200);
+  hero.movement.airJump(() => {
+    hero.movement.teleport(0, STANDING - 100);
+    return true;
+  });
+  hero.hold.jump = true;
+  await world.advance(2);
+  expect(hero.movement.velocity.y).toBe(-575);
+});
