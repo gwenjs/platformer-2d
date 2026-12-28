@@ -92,6 +92,8 @@ export const Hero = defineActor("hero", () => {
 });
 ```
 
+A game adds its own moves with `launch`, `airJump` and `takeOver`: a spring, a double jump, a dash. A `PlatformerRule` gets the `PlatformerStep` and answers `true` when it takes it. The docs have the three.
+
 ## The motion alone
 
 `createPlatformerMotion` is the feel of a platformer hero: run, late jump (`coyoteTime`), early jump (`jumpBuffer`) and short jump (`shortJump`). It takes a `PlatformerIntent` at each step and gives a `PlatformerMotion`, whose `velocity` moves the hero. `PlatformerMotionSettings` are its settings. It imports nothing: a game with its own collisions uses it with no physics.

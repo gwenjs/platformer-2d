@@ -60,6 +60,7 @@ export function myKeys(): PlatformerIntent {
 | `settings` | Les [réglages](#les-reglages). Écrivez dans l'un d'eux : le pas suivant le lit |
 | `velocity`, `facing`, `grounded` | La vitesse, le dernier côté (-1 ou 1), et s'il est debout sur le sol |
 | `teleport(x, y)` | Met le héros à un endroit, sans vitesse |
+| `launch`, `airJump`, `takeOver`, `onLand` | [Vos propres mouvements](#vos-propres-mouvements) |
 | `body` | Le personnage de `@gwenjs/physics2d` : `body.groundEntity`, `body.onMeet`. Pour le déplacer, prenez le `teleport` ci-dessus |
 
 Il envoie les [événements](./getting-started.md#evenements) `platformer:jump` et `platformer:land`.
@@ -95,6 +96,57 @@ usePlatformerMovement({ intent, gravity, jump: Math.sqrt(2 * gravity * h) });
 ```
 
 Le héros monte un peu plus haut, d'un demi-pas de la première vitesse : 125 unités ici, à 60 pas par seconde.
+
+## Vos propres mouvements
+
+Un deuxième `onUpdate` qui écrit la vitesse se bat avec le premier. Donnez votre mouvement au kit : il le joue au bon moment du pas.
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useBoxCollider } from "@gwenjs/physics2d";
+import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { dashPressed } from "../keys";
+
+export const Hero = defineActor("hero", () => {
+  const movement = usePlatformerMovement({ intent: usePlayerIntent() });
+  useBoxCollider({ w: 20, h: 40, group: Groups.hero });
+
+  // Un double saut.
+  let jumps = 1;
+  movement.onLand(() => {
+    jumps = 1;
+  });
+  movement.airJump(() => jumps-- > 0);
+
+  // Une ruée de 0,15 s, tout droit.
+  let dash = 0;
+  movement.takeOver(({ dt, velocity }) => {
+    if (dashPressed()) dash = 0.15;
+    dash -= dt;
+    if (dash <= 0) return false;
+    velocity.x = movement.facing * 900;
+    velocity.y = 0;
+    return true;
+  });
+
+  return {
+    // Un coup renvoie le héros. Un ressort est `launch({ y: -900 })`.
+    hit: (side: -1 | 1) => movement.launch({ x: side * 300, y: -300 }),
+  };
+});
+```
+
+| Membre | Ce qu'il fait |
+|---|---|
+| `launch({ x, y })` | Donne une vitesse, depuis partout : entre deux pas, dans `onLand` ou dans une règle. Avec `y: -600`, le héros monte aussi haut qu'avec un saut de 600, et relâcher le bouton ne la coupe pas. Avec `x`, le joueur ne dirige plus avant que le héros touche le sol ou saute. Au sol, `x` seul dure un pas : un tapis roulant l'appelle à chaque pas. Un appui en l'air après lui est un saut en l'air, à la vitesse d'un saut |
+| `airJump(rule)` | Demande à `rule` quand le joueur veut sauter sans sol. `true` saute, à `settings.jump`, ou à la vitesse que la règle a donnée à `launch` : un saut mural. Après un `false`, il redemande tant que `jumpBuffer` garde l'appui |
+| `takeOver(rule)` | Demande à `rule` à chaque pas, avant la course et la gravité. Après `true`, la vitesse est celle que la règle a écrite, et un `launch` venu d'ailleurs à ce pas est perdu : une ruée avale un coup |
+| `onLand(fn)` | Appelle `fn` chaque fois que le héros touche le sol |
+
+Une règle est un `PlatformerRule`. Elle reçoit un `PlatformerStep` : `dt`, `intent`, `velocity`, `grounded`. C'est le même objet à chaque pas : copiez-le pour le garder. **La première règle qui répond `true` gagne**, dans l'ordre où vous les ajoutez, et les suivantes ne sont pas interrogées.
+
+Un pas se fait dans cet ordre : intention, saut en retard et saut en avance, `takeOver`, course et gravité, saut depuis le sol, `airJump`, coupe du saut court, déplacement.
 
 ## Le mouvement seul
 
@@ -135,4 +187,5 @@ export const Runner = defineActor("runner", () => {
 | `velocity`, `facing` | La vitesse, et le dernier côté : -1 ou 1 |
 | `bump()` | Le héros touche un plafond : la montée s'arrête |
 | `stop()` | Le héros est ailleurs : pas de vitesse, pas de saut en cours |
+| `launch`, `airJump`, `takeOver` | [Vos propres mouvements](#vos-propres-mouvements), comme ci-dessus |
 | `onJump(fn)`, `onLand(fn)` | Appelées à un saut, et chaque fois que le héros touche le sol, la première fois aussi |
