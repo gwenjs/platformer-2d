@@ -175,7 +175,7 @@ useHook("platformer:door", () => void scenes.replace("Forest")); // from "@gwenj
 
 ## Levels drawn in LDtk
 
-`ldtk`, of `@gwenjs/platformer-2d/ldtk`, goes in the `modules` of `gwen.config.ts`. A project of the editor LDtk is then a file that the game imports, and each `LdtkLevel` in it is typed. `LdtkOptions` says what each `LdtkEntity` of the project is.
+`ldtk`, of `@gwenjs/platformer-2d/ldtk`, goes in the `modules` of `gwen.config.ts`. A project of the editor LDtk is then a file that the game imports, and each `LdtkLevel` in it is typed. `LdtkOptions` says what each `LdtkEntity` of the project is, and TypeScript knows the `LdtkNames` of the project there. Save in LDtk, and the running game changes.
 
 ```ts
 import { Cave } from "./levels/world.ldtk";

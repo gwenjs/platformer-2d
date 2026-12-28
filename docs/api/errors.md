@@ -65,7 +65,7 @@ A scene that calls `useWorldLevel` cannot play what it was asked for. When the g
 
 ### PLATFORMER:LDTK_INVALID {#platformer-ldtk-invalid}
 
-A project of the editor LDtk cannot be made into levels. The error comes when the game is built: a shipped game never reads the project.
+A project of the editor LDtk cannot be made into levels. The error comes when the game is built, or on the page when you save in LDtk: a shipped game never reads the project.
 
 The error gives the first ten mistakes, each with its fix, and its level, entity and field when there is one. The two numbers are the place that LDtk shows, in pixels.
 
@@ -76,6 +76,7 @@ The error gives the first ten mistakes, each with its fix, and its level, entity
 
 | Mistake | Fix |
 |---|---|
+| A name of the config that no project has | Take one that the error gives |
 | An entity that the config does not say | Say what it is, or give `false` to leave it out |
 | A field that is not there, is empty, or has another type | Change it in LDtk, or name another field in the config |
 | A path that goes nowhere, or turns | Draw its points in the row or in the column of the entity, in another cell |

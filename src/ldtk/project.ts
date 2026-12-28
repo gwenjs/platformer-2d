@@ -38,8 +38,8 @@ export interface Cells {
   readonly columns: number;
   /** The value of each cell, row by row. 0 is empty. */
   readonly values: readonly number[];
-  /** The name of each value that has one. */
-  readonly names: ReadonlyMap<number, string>;
+  /** The name of each value, or its number when it has none. */
+  readonly names: ReadonlyMap<number, string | number>;
 }
 
 export interface Drawn {
@@ -52,6 +52,8 @@ export interface Project {
   readonly levels: readonly Drawn[];
   /** The name of each entity that the author defined, placed or not. */
   readonly entities: readonly string[];
+  /** The values of its `IntGrid` layers: each number, and its name if it has one. */
+  readonly values: readonly (string | number)[];
 }
 
 /** Why a file is not a project that can be read. */
@@ -170,9 +172,9 @@ export function readProject(file: string, text: string, open: (path: string) => 
       .list()
       .map((layer) => {
         const values = layer.get("intGridValues").list();
-        const named = values.flatMap((one): [number, string][] => {
-          const name = one.get("identifier").value;
-          return typeof name === "string" ? [[one.get("value").number(), name]] : [];
+        const named = values.map((one): [number, string | number] => {
+          const [number, name] = [one.get("value").number(), one.get("identifier").value];
+          return [number, typeof name === "string" ? name : number];
         });
         return [layer.get("uid").number(), new Map(named)];
       }),
@@ -211,5 +213,6 @@ export function readProject(file: string, text: string, open: (path: string) => 
       .get("entities")
       .list()
       .map((entity) => entity.get("identifier").text()),
+    values: [...names.values()].flatMap((named) => [...named].flat()),
   };
 }

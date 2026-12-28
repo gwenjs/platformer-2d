@@ -65,7 +65,7 @@ Une scène qui appelle `useWorldLevel` ne peut pas jouer ce qui lui est demandé
 
 ### PLATFORMER:LDTK_INVALID {#platformer-ldtk-invalid}
 
-Un projet de l'éditeur LDtk ne peut pas devenir des niveaux. L'erreur arrive quand le jeu est construit : un jeu livré ne lit jamais le projet.
+Un projet de l'éditeur LDtk ne peut pas devenir des niveaux. L'erreur arrive quand le jeu est construit, ou sur la page quand vous enregistrez dans LDtk : un jeu livré ne lit jamais le projet.
 
 L'erreur donne les dix premières fautes, chacune avec sa correction, et son niveau, son entité et son champ quand il y en a. Les deux nombres sont la position que LDtk affiche, en pixels.
 
@@ -76,6 +76,7 @@ L'erreur donne les dix premières fautes, chacune avec sa correction, et son niv
 
 | Faute | Correction |
 |---|---|
+| Un nom de la configuration qu'aucun projet n'a | Prenez-en un que l'erreur donne |
 | Une entité dont la configuration ne parle pas | Dites ce qu'elle est, ou donnez `false` pour la laisser de côté |
 | Un champ absent, vide, ou d'un autre type | Changez-le dans LDtk, ou nommez un autre champ dans la configuration |
 | Un chemin qui ne va nulle part, ou qui tourne | Dessinez ses points sur la ligne ou sur la colonne de l'entité, dans une autre case |

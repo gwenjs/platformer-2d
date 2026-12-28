@@ -90,6 +90,7 @@
     "types": [
       "LdtkEntity",
       "LdtkLevel",
+      "LdtkNames",
       "LdtkOptions"
     ]
   },
