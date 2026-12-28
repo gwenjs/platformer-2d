@@ -8,7 +8,7 @@ import type {
   PlatformerLevel,
   PlatformProps,
 } from "@gwenjs/platformer-2d";
-import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
+import { Groups, usePlatformerLevel, usePlatformerMovement } from "@gwenjs/platformer-2d";
 import { describe, expectTypeOf, it } from "vitest";
 import cave from "../fixtures/cave.json";
 
@@ -75,5 +75,57 @@ describe("what a level gives to an actor", () => {
     expectTypeOf({ ...line, vertical: true }).toExtend<EnemyProps>();
     type Path = "from" | "to" | "speed";
     expectTypeOf<Pick<EnemyProps, Path>>().toEqualTypeOf<Readonly<Record<Path, number>>>();
+  });
+});
+
+describe("usePlatformerLevel", () => {
+  const Hero = defineActor("hero", (_props: HeroProps) => ({}));
+  const Block = defineActor("block", (_props: BlockProps) => ({}));
+  const Platform = defineActor("platform", (_props: PlatformProps) => ({}));
+  const Enemy = defineActor("enemy", (_props: EnemyProps) => ({}));
+  const Coin = defineActor("coin", () => ({}));
+  const hero = { at: [0, 0] };
+  const all = { hero: Hero, block: Block, platform: Platform, enemy: Enemy, coin: Coin };
+
+  it("takes a level and the actors that play it, whatever they return", () => {
+    usePlatformerLevel(cave, all);
+    usePlatformerLevel({ hero, blocks: [] }, { hero: Hero, block: Block });
+    usePlatformerLevel({ hero, blocks: [], coins: [] }, { hero: Hero, block: Block });
+    usePlatformerLevel({ hero, blocks: [] }, { ...all, score: Coin });
+  });
+
+  it("names the actor that a list needs", () => {
+    type Refused<Level extends PlatformerLevel> = Parameters<typeof usePlatformerLevel<Level>>[1];
+    type Missing<Level extends PlatformerLevel> = {
+      [Part in keyof Refused<Level>]-?: undefined extends Refused<Level>[Part] ? never : Part;
+    }[keyof Refused<Level>];
+    expectTypeOf<Missing<typeof cave>>().toEqualTypeOf<
+      "hero" | "block" | "platform" | "enemy" | "coin"
+    >();
+    // @ts-expect-error `enemy` is missing
+    usePlatformerLevel(cave, { hero: Hero, block: Block, platform: Platform, coin: Coin });
+    const annotated: PlatformerLevel = cave;
+    // @ts-expect-error the type `PlatformerLevel` does not say which lists it has: all are needed
+    usePlatformerLevel(annotated, { hero: Hero, block: Block });
+    usePlatformerLevel(annotated, all);
+    const byName = { full: cave, bare: { hero, blocks: [] } };
+    const pick = (name: keyof typeof byName) => {
+      usePlatformerLevel(byName[name], all);
+      // @ts-expect-error one of the two levels has enemies
+      usePlatformerLevel(byName[name], { hero: Hero, block: Block });
+    };
+    expectTypeOf(pick).returns.toBeVoid();
+    // @ts-expect-error `coin` is missing
+    usePlatformerLevel({ hero, blocks: [], coins: [[1, 2]] }, { hero: Hero, block: Block });
+  });
+
+  it("refuses a hero with no props, and an actor that wants more than the level gives", () => {
+    // @ts-expect-error a hero with no props does not get the settings of the level
+    usePlatformerLevel({ hero, blocks: [] }, { hero: Coin, block: Block });
+    // @ts-expect-error an enemy has no size
+    usePlatformerLevel(cave, { ...all, enemy: Platform });
+    const Boss = defineActor("boss", (_props: EnemyProps & { hp: number }) => ({}));
+    // @ts-expect-error a level gives no `hp`
+    usePlatformerLevel(cave, { ...all, enemy: Boss });
   });
 });
