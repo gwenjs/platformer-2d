@@ -39,12 +39,18 @@ interface Players {
   readonly enemies: "enemy";
   readonly coins: "coin";
 }
+/** What a list holds, in each level that `Level` may be: `keyof` alone keeps the common ones. */
+type ListOf<Level, List> = Level extends unknown
+  ? List extends keyof Level
+    ? NonNullable<Level[List]>
+    : never
+  : never;
 /**
  * The actors that the lists of a level need. An empty list needs none, and a list that may be there
  * needs its actor: the ones of a level typed `PlatformerLevel` are all needed.
  */
 type Needed<Level> = {
-  readonly [List in keyof Players & keyof Level as NonNullable<Level[List]> extends readonly never[]
+  readonly [List in keyof Players as ListOf<Level, List> extends readonly never[]
     ? never
     : Players[List]]: Required<PlatformerActors>[Players[List]];
 };

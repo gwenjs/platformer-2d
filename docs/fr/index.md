@@ -4,6 +4,7 @@ Kit de jeu de plateforme 2D pour GWEN : les règles du genre, sur `@gwenjs/physi
 
 - [Démarrage](./guide/getting-started.md)
 - [Déplacer un héros](./guide/move-a-hero.md)
+- [Plus de mouvements](./guide/more-moves.md) : double saut
 - [Ennemis et pièces](./guide/enemies-and-coins.md)
 - [Faire un niveau](./guide/make-a-level.md)
 - [Erreurs](./api/errors.md)
