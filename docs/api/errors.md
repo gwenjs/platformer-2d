@@ -22,7 +22,7 @@ The error gives the first ten mistakes. Each line has the path of the value, the
 | A place, a speed or a setting that is not a finite number | Give a number. `at` and each coin are `[x, y]` |
 | A width or a height that is 0 or less | Give a finite number above 0 |
 | `from` that is not less than `to` | Swap them. To start the other way, give a `speed` below 0 |
-| The hero inside a block | Move `hero.at`, or the place that the error names, out of the block: +y is down. The kit reads the centre of the hero, because its size is the one of your actor |
+| The hero or a respawn point inside a block | Move `hero.at`, or the place that the error names, out of the block: +y is down. The kit reads the centre of the hero, because its size is the one of your actor |
 | A hero, or a list, with no actor to play it | Give the actor in the second argument of `usePlatformerLevel` |
 
 The last three are read once every value is right.

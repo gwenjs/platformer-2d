@@ -9,6 +9,9 @@ export interface Respawn {
 }
 const heroes = /* @__PURE__ */ new WeakMap<object, Map<EntityId, Respawn>>();
 
+/** Dev only: a save of the file of a hero takes it down, then makes it again with the same id. */
+const saved = /* @__PURE__ */ new WeakMap<object, Map<EntityId, Respawn["at"]>>();
+
 /** The heroes of the game that is running, each with the place where it comes back. */
 export function useRespawns(): Map<EntityId, Respawn> {
   const engine = useEngine();
@@ -20,13 +23,19 @@ export function useRespawns(): Map<EntityId, Respawn> {
 /** The place where this hero comes back. Call it in the factory of the hero. */
 export function useRespawn(id: EntityId): Respawn {
   const known = useRespawns();
-  const respawn: Respawn = {};
+  const respawn: Respawn = { at: __GWEN_DEV__ ? saved.get(known)?.get(id) : undefined };
   known.set(id, respawn);
   onDisable(() => {
     respawn.at = undefined;
   });
   onDestroy(() => {
-    if (known.get(id) === respawn) known.delete(id);
+    known.delete(id);
+    if (__GWEN_DEV__) {
+      const places = saved.get(known) ?? new Map<EntityId, Respawn["at"]>();
+      saved.set(known, places.set(id, respawn.at));
+    }
+    // The game may still ask, from a timer: there is no more hero to put back.
+    respawn.at = undefined;
   });
   return respawn;
 }

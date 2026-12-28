@@ -121,14 +121,14 @@ function* between(
 ): Generator<string> {
   const { blocks, platforms = [], enemies = [], coins = [], respawns = [] } = level;
   const starts = [
-    [start, level.hero.at],
-    ...respawns.map((point, i) => [`level.respawns.${i}.at`, point.at] as const),
+    [start, level.hero.at, "hero"],
+    ...respawns.map((point, i) => [`level.respawns.${i}.at`, point.at, "point"] as const),
   ] as const;
-  for (const [path, [x = 0, y = 0]] of starts)
+  for (const [path, [x = 0, y = 0], who] of starts)
     for (const [i, { at: centre, w, h }] of blocks.entries()) {
       const [blockX = 0, blockY = 0] = centre;
       if (Math.abs(x - blockX) < w / 2 && Math.abs(y - blockY) < h / 2)
-        yield `${path} is inside level.blocks.${i}. Move the hero out of it: +y is down.`;
+        yield `${path} is inside level.blocks.${i}. Move the ${who} out of it: +y is down.`;
     }
   for (const [name, things] of Object.entries({ platforms, enemies }))
     for (const [i, { from, to }] of things.entries())
