@@ -356,6 +356,7 @@ describe("useWallSlide", () => {
   it.each([
     [0.1, 6, ["air"]],
     [0.1, 7, []],
+    [0.6, 36, ["air"]],
     [0, 1, []],
   ])(
     "with a `coyoteTime` of %f, a jump %i steps after the player leaves the wall: %j",
@@ -369,7 +370,7 @@ describe("useWallSlide", () => {
       await world.advance(1);
       expect(jumps).toEqual(heard);
       expect(hero.movement.velocity.x).toBe(heard.length === 0 ? -240 : -300);
-      // One wall gives one jump.
+      // One contact gives one jump.
       hero.hold.jump = false;
       await world.advance(1);
       hero.hold.jump = true;
@@ -377,6 +378,108 @@ describe("useWallSlide", () => {
       expect(jumps).toEqual(heard);
     },
   );
+
+  it.each([300, 0])("with a `push` of %i, one contact gives one jump", async (push) => {
+    const { hero, world, jumps } = await sliding({ push });
+    // The player lets go: the hero falls beside the wall, and a jump still leaves it.
+    hero.hold.x = 0;
+    await world.advance(2);
+    for (const _press of [1, 2]) {
+      hero.hold.jump = true;
+      await world.advance(1);
+      hero.hold.jump = false;
+      await world.advance(1);
+    }
+    expect(jumps).toEqual(["air"]);
+  });
+
+  /** A hero with the slide, and a game that acts on it at one place of the step. */
+  const meddled = async (where: string) => {
+    let act = (_movement: PlatformerMovement): void => undefined;
+    const game = await stage(
+      (movement) => {
+        const meddle = (): void => act(movement);
+        if (where === "between the two calls") onUpdate(meddle);
+        if (where === "in a rule") movement.takeOver(() => (meddle(), false));
+        const slide = useWallSlide(movement);
+        if (where === "after the slide") onUpdate(meddle);
+        return slide;
+      },
+      { x: AT_WALL - 5 },
+    );
+    await wall(game);
+    return { ...game, meddle: (next: typeof act) => void (act = next) };
+  };
+  const PLACES = ["between the two calls", "after the slide", "in a rule"];
+
+  it.each(PLACES)("slides in a game that limits the fall, %s", async (where) => {
+    const { hero, move, world, meddle } = await meddled(where);
+    meddle(({ velocity, launch }) => velocity.y > 400 && launch({ y: 400 }));
+    await world.advance(30);
+    hero.hold.x = 1;
+    await world.advance(5);
+    expect([move.active, hero.movement.velocity.y]).toEqual([true, 80]);
+  });
+
+  it.each(
+    PLACES.flatMap((where) => [
+      ["a hit", where, 1, { x: -500, y: -275 }] as const,
+      ["a teleport", where, 0, { x: 0, y: 25 }] as const,
+    ]),
+  )("%s %s leaves the jump of the wall there", async (what, where, x, velocity) => {
+    const { hero, world, jumps, meddle } = await meddled(where);
+    hero.hold.x = 1;
+    await world.advance(20);
+    hero.hold.x = x;
+    await world.advance(1);
+    let done = false;
+    meddle((movement) => {
+      if (!done && what === "a hit") movement.launch({ x: -500, y: -300 });
+      if (!done && what === "a teleport") movement.teleport(-500, 0);
+      done = true;
+    });
+    await world.advance(1);
+    hero.hold.jump = true;
+    await world.advance(1);
+    expect([jumps, hero.movement.velocity.x]).toEqual([[], velocity.x]);
+  });
+
+  it("a landing leaves the jump of the wall behind", async () => {
+    const game = await slider({ speed: 600 });
+    const { hero, world, jumps } = game;
+    await wall(game);
+    hero.movement.teleport(AT_WALL - 5, FLOOR - 80);
+    hero.hold.x = 1;
+    await untilGrounded(game);
+    hero.hold.x = -1;
+    hero.hold.jump = true;
+    await world.advance(1);
+    hero.hold.jump = false;
+    await world.advance(1);
+    hero.hold.jump = true;
+    await world.advance(1);
+    expect(jumps).toEqual(["ground"]);
+  });
+
+  it("a launch that throws the hero at a wall ends on it, and the player steers", async () => {
+    const game = await slider();
+    await wall(game);
+    game.hero.movement.launch({ x: 700, y: 0 });
+    game.hero.hold.x = 1;
+    await game.world.advance(5);
+    expect([game.move.active, game.hero.movement.velocity.x]).toEqual([true, 240]);
+  });
+
+  it("a stick that never rests still holds the hero on the wall", async () => {
+    const { hero, move, world } = await sliding();
+    const seen: boolean[] = [];
+    for (const x of [0.8, 0.9, 0.7, 0.95]) {
+      hero.hold.x = x;
+      await world.advance(1);
+      seen.push(move.active);
+    }
+    expect(seen).toEqual([true, true, true, true]);
+  });
 
   it("a launch just after the step of the movement is not a wall", async () => {
     let wind = 0;
