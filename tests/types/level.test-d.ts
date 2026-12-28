@@ -17,15 +17,28 @@ describe("a level", () => {
     expectTypeOf(cave).toExtend<PlatformerLevel>();
     const level: PlatformerLevel = cave;
     expectTypeOf(level.blocks[0]).not.toBeAny();
+    // The import of a file hides a key that the level does not know.
+    type Line<List> = NonNullable<List> extends readonly (infer Item)[] ? Item : never;
+    type Level = PlatformerLevel;
+    expectTypeOf<keyof typeof cave>().toExtend<keyof Level>();
+    expectTypeOf<keyof typeof cave.hero>().toExtend<keyof Level["hero"]>();
+    expectTypeOf<keyof (typeof cave.blocks)[0]>().toExtend<keyof Line<Level["blocks"]>>();
+    expectTypeOf<keyof (typeof cave.platforms)[0]>().toExtend<keyof Line<Level["platforms"]>>();
+    expectTypeOf<keyof (typeof cave.enemies)[0]>().toExtend<keyof Line<Level["enemies"]>>();
   });
 
-  it("refuses a key that does not exist", () => {
+  it("in TypeScript, refuses a key that does not exist, and a value of another type", () => {
     const hero = { at: [0, 0] };
+    const coins: PlatformerLevel = { hero, blocks: [], coins: [[1, 2]] };
     // @ts-expect-error `enemies`
     const typo: PlatformerLevel = { hero, blocks: [], enemis: [] };
     // @ts-expect-error a coin is a place
     const coin: PlatformerLevel = { hero, blocks: [], coins: [{ x: 1, y: 2 }] };
-    expectTypeOf([typo, coin]).toExtend<PlatformerLevel[]>();
+    // @ts-expect-error a setting is a number
+    const text: PlatformerLevel = { hero, blocks: [], gravity: "400" };
+    // @ts-expect-error a setting of the hero too
+    const heroText: PlatformerLevel = { hero: { at: [0, 0], jump: "400" }, blocks: [] };
+    expectTypeOf([coins, typo, coin, text, heroText]).toExtend<PlatformerLevel[]>();
   });
 });
 
@@ -60,5 +73,7 @@ describe("what a level gives to an actor", () => {
     const line = { from: 0, to: 100, speed: 60 };
     expectTypeOf(line).toExtend<EnemyProps>();
     expectTypeOf({ ...line, vertical: true }).toExtend<EnemyProps>();
+    type Path = "from" | "to" | "speed";
+    expectTypeOf<Pick<EnemyProps, Path>>().toEqualTypeOf<Readonly<Record<Path, number>>>();
   });
 });
