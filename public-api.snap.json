@@ -11,7 +11,9 @@
       "PlatformerMotion",
       "PlatformerMotionSettings",
       "PlatformerMovement",
-      "PlatformerMovementOptions"
+      "PlatformerMovementOptions",
+      "PlatformerRule",
+      "PlatformerStep"
     ]
   },
   "./player": {

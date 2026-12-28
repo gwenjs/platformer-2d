@@ -58,6 +58,7 @@ export function myKeys(): PlatformerIntent {
 | `settings` | The [settings](#the-settings). Write to one: the next step reads it |
 | `velocity`, `facing`, `grounded` | The speed, the last side (-1 or 1), and if it stands on the ground |
 | `teleport(x, y)` | Puts the hero at a place, with no speed |
+| `launch`, `airJump`, `takeOver`, `onLand` | [Your own moves](#your-own-moves) |
 | `body` | The character of `@gwenjs/physics2d`: `body.groundEntity`, `body.onMeet`. To move it, use the `teleport` above |
 
 It sends the [events](./getting-started.md#events) `platformer:jump` and `platformer:land`.
@@ -93,6 +94,57 @@ usePlatformerMovement({ intent, gravity, jump: Math.sqrt(2 * gravity * h) });
 ```
 
 The hero goes a little higher, by half a step of the first speed: 125 units here, at 60 steps per second.
+
+## Your own moves
+
+A second `onUpdate` that writes the speed fights with the first one. Give your move to the movement: it runs at the right moment of the step.
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useBoxCollider } from "@gwenjs/physics2d";
+import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { dashPressed } from "../keys";
+
+export const Hero = defineActor("hero", () => {
+  const movement = usePlatformerMovement({ intent: usePlayerIntent() });
+  useBoxCollider({ w: 20, h: 40, group: Groups.hero });
+
+  // A double jump.
+  let jumps = 1;
+  movement.onLand(() => {
+    jumps = 1;
+  });
+  movement.airJump(() => jumps-- > 0);
+
+  // A dash of 0.15 s, straight.
+  let dash = 0;
+  movement.takeOver(({ dt, velocity }) => {
+    if (dashPressed()) dash = 0.15;
+    dash -= dt;
+    if (dash <= 0) return false;
+    velocity.x = movement.facing * 900;
+    velocity.y = 0;
+    return true;
+  });
+
+  return {
+    // A hit throws the hero back. A spring is `launch({ y: -900 })`.
+    hit: (side: -1 | 1) => movement.launch({ x: side * 300, y: -300 }),
+  };
+});
+```
+
+| Member | What it does |
+|---|---|
+| `launch({ x, y })` | Gives a speed. A release of the button does not cut it. With `x`, the player does not steer before the hero lands or jumps. On the ground, `x` alone lasts one step: a conveyor calls it at each step |
+| `airJump(rule)` | Asks `rule` when the player wants a jump with no ground. `true` jumps, at `settings.jump`, or at the speed that the rule gave to `launch`: a wall jump. After a `false`, it asks again as long as `jumpBuffer` keeps the press |
+| `takeOver(rule)` | Asks `rule` at each step, before the run and the gravity. After `true`, the speed is the one that the rule wrote |
+| `onLand(fn)` | Calls `fn` each time the hero touches the ground |
+
+A rule is a `PlatformerRule`. It gets a `PlatformerStep`: `dt`, `intent`, `velocity`, `grounded`. **The first rule that answers `true` wins**, in the order you added them, and the next ones are not asked.
+
+A step runs in this order: intent, late and early jump, `takeOver`, run and gravity, jump from the ground, `airJump`, cut of a short jump, move.
 
 ## The motion alone
 
@@ -133,4 +185,5 @@ export const Runner = defineActor("runner", () => {
 | `velocity`, `facing` | The speed, and the last side: -1 or 1 |
 | `bump()` | The hero hit a ceiling: the rise stops |
 | `stop()` | The hero is somewhere else: no speed, no jump under way |
+| `launch`, `airJump`, `takeOver` | [Your own moves](#your-own-moves), the same as above |
 | `onJump(fn)`, `onLand(fn)` | Called at a jump, and each time the hero touches the ground, the first time too |

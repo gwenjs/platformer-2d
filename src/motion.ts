@@ -71,6 +71,8 @@ const ROUNDING = 1e-6;
 /** A timer with no time left, whatever the step. */
 const SPENT = -1;
 
+const IDLE: Readonly<PlatformerIntent> = { x: 0, jumpPressed: false, jumpHeld: false };
+
 /** The motion of a hero, with no physics: you say if it is on the ground, it says how fast it goes. */
 export function createPlatformerMotion(
   given: Partial<PlatformerMotionSettings> = {},
@@ -87,6 +89,8 @@ export function createPlatformerMotion(
   const velocity = { x: 0, y: 0 };
   const jumpListeners: ((kind: "ground" | "air") => void)[] = [];
   const landListeners: (() => void)[] = [];
+  const airJumps: PlatformerRule[] = [];
+  const takeOvers: PlatformerRule[] = [];
   let facing: -1 | 1 = 1;
   /** Time left to jump with no ground, then time left for the last press. */
   let coyote = SPENT;
@@ -94,6 +98,20 @@ export function createPlatformerMotion(
   /** It goes up by its own jump, not released yet. */
   let cuttable = false;
   let wasGrounded = false;
+  /** What `launch` gave for this step, then the x that it gave until the landing. */
+  let launchedX = false;
+  let launchedY = false;
+  let carried = false;
+  /** The one object that all rules get, at each step. */
+  const now = { dt: 0, intent: IDLE, velocity, grounded: false };
+
+  const jumpNow = (kind: "ground" | "air"): void => {
+    if (!launchedY) velocity.y = -settings.jump;
+    coyote = buffer = SPENT;
+    cuttable = !launchedY;
+    carried = launchedX;
+    for (const fn of jumpListeners) fn(kind);
+  };
 
   return {
     settings,
@@ -108,36 +126,59 @@ export function createPlatformerMotion(
       const grounded = onGround && velocity.y >= 0;
       if (grounded && !wasGrounded) for (const fn of landListeners) fn();
       wasGrounded = grounded;
-      coyote = grounded ? settings.coyoteTime : coyote - dt;
+      coyote = grounded && !launchedY ? settings.coyoteTime : coyote - dt;
       buffer = intent.jumpPressed ? settings.jumpBuffer : buffer - dt;
       if (intent.x !== 0) facing = intent.x < 0 ? -1 : 1;
 
-      velocity.x = intent.x * settings.run;
-      velocity.y = grounded ? 0 : velocity.y + settings.gravity * dt;
-      const jumps = buffer >= -ROUNDING && (grounded || coyote >= -ROUNDING);
-      if (jumps) {
-        velocity.y = -settings.jump;
-        coyote = buffer = SPENT;
-        cuttable = true;
-        for (const fn of jumpListeners) fn("ground");
+      now.dt = dt;
+      now.intent = intent;
+      now.grounded = grounded && !launchedY;
+      const taken = takeOvers.some((rule) => rule(now));
+      // A rule may launch the hero and leave the step to the others.
+      const standing = (now.grounded = grounded && !launchedY);
+      if (taken || standing) carried = launchedX;
+      if (taken) cuttable = false;
+      else {
+        if (!carried) velocity.x = intent.x * settings.run;
+        if (standing) velocity.y = 0;
+        else if (!launchedY) velocity.y += settings.gravity * dt;
+
+        const wanted = buffer >= -ROUNDING;
+        // From here, a launch is the one of a rule.
+        launchedX = launchedY = false;
+        if (wanted && (standing || coyote >= -ROUNDING)) jumpNow("ground");
+        else if (wanted && airJumps.some((rule) => rule(now))) jumpNow("air");
+        // From the step after the jump: the shortest tap gives the same height everywhere.
+        else if (cuttable && !intent.jumpHeld) {
+          if (velocity.y < 0) velocity.y *= settings.shortJump;
+          cuttable = false;
+        }
       }
-      // From the step after the jump: the shortest tap gives the same height everywhere.
-      else if (cuttable && !intent.jumpHeld) {
-        if (velocity.y < 0) velocity.y *= settings.shortJump;
-        cuttable = false;
-      }
+      launchedX = launchedY = false;
     },
     bump() {
-      if (velocity.y < 0) velocity.y = 0;
+      // The ceiling was met before the launch.
+      if (velocity.y < 0 && !launchedY) velocity.y = 0;
     },
     stop() {
       velocity.x = velocity.y = 0;
       coyote = buffer = SPENT;
-      cuttable = wasGrounded = false;
+      cuttable = wasGrounded = launchedX = launchedY = carried = false;
     },
-    launch: () => {},
-    airJump: () => {},
-    takeOver: () => {},
+    launch({ x, y }) {
+      if (x !== undefined) {
+        velocity.x = x;
+        launchedX = carried = true;
+      }
+      if (y !== undefined) {
+        velocity.y = y;
+        launchedY = true;
+        coyote = buffer = SPENT;
+        cuttable = false;
+      }
+    },
+    airJump: (rule) => void airJumps.push(rule),
+    takeOver: (rule) => void takeOvers.push(rule),
     onJump: (fn) => void jumpListeners.push(fn),
     onLand: (fn) => void landListeners.push(fn),
   };
