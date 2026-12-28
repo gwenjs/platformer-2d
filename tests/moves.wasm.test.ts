@@ -1,6 +1,5 @@
 // The ready moves of the kit, each one alone on a hero, on the real WASM of physics2d.
 import { defineActor, defineActorPool, useActorPool } from "#gwen/actor";
-import { useHook } from "#gwen/core";
 import { onUpdate } from "#gwen/system";
 import { buildTilemapPhysicsChunks, useBoxCollider, useDynamicBody } from "@gwenjs/physics2d";
 import { afterEach, describe, expect, it } from "vitest";
@@ -12,54 +11,11 @@ import {
   useWallSlide,
 } from "../src/index.js";
 import type { PlatformerMove, PlatformerMovement, WallSlideSettings } from "../src/index.js";
-import { HERO, spawnHero } from "./support/hero.js";
-import type { TestHero } from "./support/hero.js";
+import { HERO } from "./support/hero.js";
+import { AT_WALL, FLOOR, press, stage, untilGrounded, WALL } from "./support/stage.js";
 import { closeWorlds, openWorld } from "./support/world.js";
-import type { World } from "./support/world.js";
 
 afterEach(closeWorlds);
-
-/** The top of the floor, and the left side of the wall. */
-const FLOOR = 1000;
-const WALL = 100;
-const AT_WALL = WALL - HERO.w / 2;
-
-interface Stage<Move> {
-  readonly world: World;
-  readonly hero: TestHero;
-  readonly move: Move;
-  /** The kinds of the jumps so far. */
-  readonly jumps: string[];
-}
-
-/** A hero that falls from y = 0, far above a floor. */
-async function stage<Move>(
-  moves: (movement: PlatformerMovement) => Move,
-  { x = 0, y = 0, ...settings } = {},
-): Promise<Stage<Move>> {
-  const world = await openWorld();
-  await world.block({ x: 0, y: FLOOR + 20, w: 4000, h: 40, group: Groups.ground });
-  const jumps: string[] = [];
-  await world.spawn(2000, 0, () => {
-    useHook("platformer:jump", (_hero, kind) => void jumps.push(kind));
-  });
-  const made: Move[] = [];
-  const hero = await spawnHero(world, x, y, settings, (movement) => made.push(moves(movement)));
-  const [move] = made;
-  if (move === undefined) throw new Error("the hero has no move");
-  return { world, hero, move, jumps };
-}
-/** Presses the jump, holds it for some steps, and lets it go for one. */
-async function press({ world, hero }: Stage<unknown>, steps = 5): Promise<void> {
-  hero.hold.jump = true;
-  await world.advance(steps);
-  hero.hold.jump = false;
-  await world.advance(1);
-}
-const untilGrounded = async ({ world, hero }: Stage<unknown>): Promise<void> => {
-  for (let i = 0; i < 300 && !hero.movement.grounded; i += 1) await world.advance(1);
-  expect(hero.movement.grounded).toBe(true);
-};
 
 describe("useDoubleJump", () => {
   it("jump is pressed twice in the air: it jumps once more, and not twice", async () => {

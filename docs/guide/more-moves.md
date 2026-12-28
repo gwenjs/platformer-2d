@@ -53,13 +53,60 @@ With `useWallSlide(movement)`, a hero that the player pushes against a wall fall
 - A jump from a wall is a full one: a release of the button does not cut it.
 - For the slide, a new `x` from `launch` is a hit: it lets go of the wall. To shape the run, an easing or a limit, write `x` of the intent or `settings.run`.
 
+## Dash
+
+With `useDash(movement, { pressed })`, the hero goes fast and straight to the side it faces. `pressed` is the one option you must give: it says `true` at the step of the press only. The kit has no key for it. With `@gwenjs/input`, it is an action of your game:
+
+```ts
+// src/controls.ts
+import { bind, defineAction, defineInputContext, Keys } from "@gwenjs/input";
+
+export const Dash = defineAction("dash", { type: "button" });
+export const myControls = defineInputContext("my-controls", {
+  priority: 0,
+  bindings: [bind(Dash, Keys.X)],
+});
+```
+
+Give `myControls` to `input({ contexts })`, beside `createPlatformerContext()`. Then, in the hero:
+
+```ts
+const input = usePlayer(); // from "@gwenjs/input"
+useDash(movement, { pressed: () => input.action(Dash).isJustTriggered });
+```
+
+With a wall slide, the dash can leave the wall. In a slide, the speed of the hero points to the wall, even when the player turns away at the press, unless a hit comes at the same step:
+
+```ts
+const slide = useWallSlide(movement);
+useDash(movement, {
+  pressed: () => input.action(Dash).isJustTriggered,
+  side: () => (slide.active ? -movement.velocity.x : movement.facing),
+});
+```
+
+| Setting | By default | What it does |
+|---|---|---|
+| `speed` | 720 | Speed of the dash |
+| `time` | 0.15 | How long it lasts. The hero goes `speed * time` far, 108 units here, at each frame rate |
+| `cooldown` | 0.4 | Time from the start of a dash to the next one |
+
+`DashOptions` is the type of the options, `DashSettings` the one of the settings.
+
+- **It passes no wall**, thin or not, at 30 steps per second too.
+- In the air it goes once, and again after a landing.
+- It goes where the hero faces. In a slide, that is into the wall. Give `side` to leave it: under 0 is left, over 0 is right.
+- What gives the hero another speed ends it: a hit, a spring, a `teleport`.
+- A jump pressed in the dash starts at its end, if `jumpBuffer` still keeps it.
+
 ## Who goes first
 
 **The order of your calls changes nothing.** Each move has its own [priority](./move-a-hero.md#your-own-moves):
 
 | Move | Priority | Why there |
 |---|---|---|
+| `useDash` | -10 | The slide takes each step: a dash that waits for it does not start |
 | `useWallSlide` | -30 | The slide takes each step: what the player asks for goes before it |
 | `useDoubleJump` | -40 | Last: a jump from a wall does not spend it |
 
-A rule of your game has the priority 0, so it goes before all of them: a hero that is stunned does not slide. Give it another number to put it between two moves, -35 for example.
+A rule of your game has the priority 0, so it goes before all of them: a hero that is stunned does not dash. Give it another number to put it between two moves, -35 for example.

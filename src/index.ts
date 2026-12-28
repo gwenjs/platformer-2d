@@ -1,6 +1,8 @@
 // The rules of the genre. No renderer, no input and no sound: a game brings its own.
 export { Groups } from "./groups.js";
 export { PlatformerHooks } from "./events.js";
+export { useDash } from "./dash.js";
+export type { DashOptions, DashSettings } from "./dash.js";
 export { useDoubleJump } from "./double-jump.js";
 export type { DoubleJumpSettings } from "./double-jump.js";
 export type { PlatformerMove } from "./moves.js";
@@ -18,6 +20,8 @@ export { usePlatformerMovement } from "./movement.js";
 export type { PlatformerMovement, PlatformerMovementOptions } from "./movement.js";
 export { useCoin } from "./coin.js";
 export type { CoinOptions } from "./coin.js";
+export { Score, useScore } from "./score.js";
+export type { ScoreOptions } from "./score.js";
 export { useStompable, useStomper } from "./stomp.js";
 export type { StomperOptions } from "./stomp.js";
 export type {

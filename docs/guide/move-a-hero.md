@@ -16,7 +16,7 @@ export const Hero = defineActor("hero", () => {
 
 `intent` says what moves the hero. It is the only option you must give: without it, TypeScript stops you. `usePlayerIntent` reads the [controls](./getting-started.md#controls) of the kit, for the first player or for the one whose number you give.
 
-For several players, set `players` in `input()`. They all start with the same keys: `activateContext` and `deactivateContext` of a player in `@gwenjs/input` give it its own. That second set is a `defineInputContext` with a name of your game, bound to `Move` and `Jump`, and added to `contexts` under that name. A second `createPlatformerContext` does not work: it has the same name.
+For several players, set `players` in `input()`. They all start with the same keys: `activateContext` and `deactivateContext` of a player in `@gwenjs/input` give it its own. That second set is a `defineInputContext` with a name of your game, bound to `Move`, `Jump` and `Climb`, and added to `contexts` under that name. A second `createPlatformerContext` does not work: it has the same name.
 
 ## Your own keys, or no player at all
 
@@ -43,6 +43,7 @@ export function myKeys(): PlatformerIntent {
 | `x` | From -1, left, to 1, right |
 | `jumpPressed` | `true` at the step of the press only |
 | `jumpHeld` | `true` as long as the button is down |
+| `y` | From -1, up, to 1, down, as in the world. You can leave it out: only a ladder reads it |
 
 ## In the world
 

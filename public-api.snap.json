@@ -3,12 +3,15 @@
     "values": [
       "Groups",
       "PlatformerHooks",
+      "Score",
       "createPlatformerMotion",
       "useCoin",
+      "useDash",
       "useDoubleJump",
       "usePatrol",
       "usePlatformerLevel",
       "usePlatformerMovement",
+      "useScore",
       "useStompable",
       "useStomper",
       "useWallSlide"
@@ -16,6 +19,8 @@
     "types": [
       "BlockProps",
       "CoinOptions",
+      "DashOptions",
+      "DashSettings",
       "DoubleJumpSettings",
       "EnemyProps",
       "HeroProps",
@@ -32,12 +37,14 @@
       "PlatformerMovementOptions",
       "PlatformerRule",
       "PlatformerStep",
+      "ScoreOptions",
       "StomperOptions",
       "WallSlideSettings"
     ]
   },
   "./player": {
     "values": [
+      "Climb",
       "Jump",
       "Move",
       "createPlatformerContext",

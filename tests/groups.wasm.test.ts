@@ -8,13 +8,14 @@ import { closeWorlds } from "./support/world.js";
 afterEach(closeWorlds);
 
 describe("Groups", () => {
-  it("are hero, enemy, ground, pickup and prop, and each pair touches or not", async () => {
+  it("are hero, enemy, ground, pickup, prop and ladder, and each pair touches or not", async () => {
     expect(await touching()).toEqual({
       hero: ["enemy", "ground", "pickup", "prop"],
       enemy: ["hero", "ground", "prop"],
       ground: ["hero", "enemy", "prop"],
       pickup: ["hero"],
       prop: ["hero", "enemy", "ground", "prop"],
+      ladder: [],
     });
   });
 

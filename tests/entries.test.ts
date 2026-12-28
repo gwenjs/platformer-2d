@@ -133,6 +133,14 @@ describe("the bundle of a game", () => {
       ["@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit", "@gwenjs/schema"],
     ],
     ["Move", "/player", ["controls.js"], ["platformer:move"], ["@gwenjs/input"]],
+    // A game with no physics: the score does not ask for it.
+    [
+      "useScore",
+      "",
+      ["score.js"],
+      ["platformer:coin", "platformer:score", "platformer:stomp"],
+      ["@gwenjs/core/store", "@gwenjs/kit"],
+    ],
     ["Block", "/actors", ["actors/block.js", "groups.js"], ["platformer:block"], READY],
     [
       "Platform",
@@ -178,6 +186,7 @@ describe("the bundle of a game", () => {
   });
 
   it.each([
+    ["useDash", "dash.js"],
     ["useDoubleJump", "double-jump.js"],
     ["useWallSlide", "wall-slide.js"],
   ])("that uses %s holds this move, and no other one", async (name, file) => {

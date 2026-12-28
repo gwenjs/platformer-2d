@@ -6,7 +6,7 @@ The main entry holds rules only: no renderer, no input and no sound.
 
 ## Groups
 
-`Groups` says what touches what. Give a collider one of its groups: `hero`, `enemy`, `ground`, `pickup` or `prop`. Use `prop` for the ordinary objects of your game, such as a crate.
+`Groups` says what touches what. Give a collider one of its groups: `hero`, `enemy`, `ground`, `pickup`, `prop` or `ladder`. Use `prop` for the ordinary objects of your game, such as a crate.
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
@@ -26,6 +26,7 @@ export const Crate = defineActor("crate", () => {
 | `ground` | `hero`, `enemy`, `prop` |
 | `pickup` | `hero` |
 | `prop` | `hero`, `enemy`, `ground`, `prop` |
+| `ladder` | Nothing |
 
 ## Events
 
@@ -54,7 +55,7 @@ export const CoinCounter = defineSystem("coin-counter", () => {
 
 ## Controls
 
-`@gwenjs/platformer-2d/player` holds the keys of the hero, and needs `@gwenjs/input`. `createPlatformerContext` makes the input context `platformer:controls` from `PlatformerControls`: the keys `left`, `right` and `jump`. It feeds two actions, `Move` and `Jump`.
+`@gwenjs/platformer-2d/player` holds the keys of the hero, and needs `@gwenjs/input`. `createPlatformerContext` makes the input context `platformer:controls` from `PlatformerControls`: the keys `left`, `right`, `up`, `down` and `jump`. It feeds three actions: `Move`, `Jump`, and `Climb` for a ladder.
 
 ```ts
 // gwen.config.ts
@@ -72,6 +73,8 @@ export default defineConfig({
         "platformer:controls": createPlatformerContext({
           left: Keys.A,
           right: Keys.D,
+          up: Keys.W,
+          down: Keys.S,
           jump: [Keys.Space, Keys.W],
         }),
       },
@@ -102,12 +105,14 @@ A game adds its own moves with `launch`, `airJump` and `takeOver`: a spring, a d
 
 ## Ready moves
 
-`useDoubleJump` and `useWallSlide` are one line each, after `usePlatformerMovement`. The order of the calls changes nothing, and a move that is not imported adds nothing to the game. Each one gives its settings, `DoubleJumpSettings` and `WallSlideSettings`, to change while the game runs. `useWallSlide` gives a `PlatformerMove`: it says when it is `active` too.
+`useDoubleJump`, `useWallSlide` and `useDash` are one line each, after `usePlatformerMovement`. The order of the calls changes nothing, and a move that is not imported adds nothing to the game. Each one gives its settings, `DoubleJumpSettings`, `WallSlideSettings` or `DashSettings`, to change while the game runs. The last two give a `PlatformerMove`: it says when it is `active` too. A dash wants its button: `pressed`, in `DashOptions`. Here `Dash` is an action of your game: see "Dash" in `docs/guide/more-moves.md`.
 
 ```ts
 const movement = usePlatformerMovement({ intent: usePlayerIntent() });
+const input = usePlayer(); // from "@gwenjs/input"
 useDoubleJump(movement);
 useWallSlide(movement, { speed: 60 });
+useDash(movement, { pressed: () => input.action(Dash).isJustTriggered });
 ```
 
 ## Enemies and coins
@@ -129,6 +134,8 @@ export const Slime = defineActor("slime", () => {
 `usePatrol` goes back and forth between two places, for an enemy or for a platform that carries the hero. `PatrolOptions` are its options.
 
 `useCoin({ w: 30, h: 30 })` makes a coin of an actor: a hero takes it once, and nothing else does. `CoinOptions` has `onTake`, for a key or a heart.
+
+`useScore()` counts the points of a scene from the events, with no physics. `ScoreOptions` says what a coin and an enemy are worth, and the store `Score` holds the points.
 
 ## A level
 

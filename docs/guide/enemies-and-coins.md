@@ -146,6 +146,33 @@ export const Heart = defineActor("heart", (props: { heal: (hero: EntityId) => vo
 
 It still sends `platformer:coin`, so a counter of coins counts it.
 
+## Score
+
+```ts
+import { defineSystem, onUpdate } from "@gwenjs/core/system";
+import { useScore } from "@gwenjs/platformer-2d";
+
+export const ShowScore = defineSystem("show-score", () => {
+  const score = useScore({ coin: 10, stomp: 100 });
+  onUpdate(() => {
+    document.title = `Score ${score.points}`;
+  });
+});
+```
+
+`useScore` counts the points of the scene, and gives them. `ScoreOptions` says what each thing is worth:
+
+| Option | Default | Points for |
+|---|---|---|
+| `coin` | 1 | `platformer:coin` |
+| `stomp` | 0 | `platformer:stomp` |
+
+- It listens to the events, so it needs no physics: a coin of your own that sends `platformer:coin` counts too.
+- `Score` is the store that holds the points. `useStore(Score)`, from `@gwenjs/core/store`, reads and writes them anywhere in the scene, without counting.
+- Each scene starts at 0. For a score of the whole game, listen to the events in a store of your own.
+- Called twice in a scene, it counts once: the options of the first call are the ones that count. It counts until the scene ends, even when a caller is paused or ends.
+- A replay that runs a step again can send its events again: the points of that step then count twice.
+
 ## Events
 
 | Event | Arguments | When |
