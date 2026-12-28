@@ -56,4 +56,4 @@ jobs:
           node "$GITHUB_WORKSPACE/.gwen-stack/scripts/stack/registry.mjs" run \
             --out "$RUNNER_TEMP/stack" --satellite "$GITHUB_WORKSPACE" \
             --cmd "pnpm format:check" --cmd "pnpm lint" --cmd "pnpm build" --cmd "pnpm typecheck" \
-            --cmd "pnpm test" --cmd "pnpm test:wasm"
+            --cmd "pnpm test" --cmd "pnpm test:wasm" --cmd "pnpm docs:build"
