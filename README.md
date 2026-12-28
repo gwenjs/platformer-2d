@@ -115,15 +115,17 @@ useDoubleJump(movement);
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
-import { useBoxCollider, useKinematicBody } from "@gwenjs/physics2d";
-import { Groups, useStompable } from "@gwenjs/platformer-2d";
+import { useBoxCollider } from "@gwenjs/physics2d";
+import { Groups, usePatrol, useStompable } from "@gwenjs/platformer-2d";
 
 export const Slime = defineActor("slime", () => {
-  useKinematicBody();
+  usePatrol({ from: 100, to: 400, speed: 80 });
   useBoxCollider({ w: 40, h: 40, group: Groups.enemy });
   useStompable();
 });
 ```
+
+`usePatrol` goes back and forth between two places, for an enemy or for a platform that carries the hero. `PatrolOptions` are its options.
 
 ## A level
 

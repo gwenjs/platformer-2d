@@ -121,6 +121,13 @@ describe("the bundle of a game", () => {
     // A game with enemies and no hero of the kit, then the other way round.
     ["useStompable", "", ["stomp.js"], ["platformer:stomp"], CORE],
     [
+      "usePatrol",
+      "",
+      ["patrol.js"],
+      [],
+      ["@gwenjs/core/actor", "@gwenjs/core/system", "@gwenjs/physics2d"],
+    ],
+    [
       "useStomper",
       "",
       ["groups.js", "stomp.js"],

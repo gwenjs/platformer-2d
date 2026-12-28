@@ -5,6 +5,7 @@
       "PlatformerHooks",
       "createPlatformerMotion",
       "useDoubleJump",
+      "usePatrol",
       "usePlatformerMovement",
       "useStompable",
       "useStomper"
@@ -14,6 +15,7 @@
       "DoubleJumpSettings",
       "EnemyProps",
       "HeroProps",
+      "PatrolOptions",
       "PlatformProps",
       "PlatformerIntent",
       "PlatformerLevel",
