@@ -51,18 +51,18 @@ const SPENT = -1;
 export function createPlatformerMotion(
   given: Partial<PlatformerMotionSettings> = {},
 ): PlatformerMotion {
-  const settings: PlatformerMotionSettings = {
-    run: 240,
-    jump: 600,
-    gravity: 1500,
-    coyoteTime: 0.1,
-    jumpBuffer: 0.1,
-    shortJump: 0.5,
-    ...given,
-  };
+  const {
+    run = 240,
+    jump = 600,
+    gravity = 1500,
+    coyoteTime = 0.1,
+    jumpBuffer = 0.1,
+    shortJump = 0.5,
+  } = given;
+  const settings = { run, jump, gravity, coyoteTime, jumpBuffer, shortJump };
   const velocity = { x: 0, y: 0 };
-  const jumps: ((kind: "ground" | "air") => void)[] = [];
-  const landings: (() => void)[] = [];
+  const jumpListeners: ((kind: "ground" | "air") => void)[] = [];
+  const landListeners: (() => void)[] = [];
   let facing: -1 | 1 = 1;
   /** Time left to jump with no ground, then time left for the last press. */
   let coyote = SPENT;
@@ -80,21 +80,25 @@ export function createPlatformerMotion(
     step(dt, intent, onGround) {
       // A pause: a jump decided now would be lost, the hero does not move.
       if (dt === 0) return;
-      if (onGround && !wasGrounded) for (const fn of landings) fn();
-      wasGrounded = onGround;
-      coyote = onGround ? settings.coyoteTime : coyote - dt;
+      // A hero that goes up has left the ground, even if the game still sees it there.
+      const grounded = onGround && velocity.y >= 0;
+      if (grounded && !wasGrounded) for (const fn of landListeners) fn();
+      wasGrounded = grounded;
+      coyote = grounded ? settings.coyoteTime : coyote - dt;
       buffer = intent.jumpPressed ? settings.jumpBuffer : buffer - dt;
       if (intent.x !== 0) facing = intent.x < 0 ? -1 : 1;
 
       velocity.x = intent.x * settings.run;
-      velocity.y = onGround ? 0 : velocity.y + settings.gravity * dt;
-      if (buffer >= -ROUNDING && (onGround || coyote >= -ROUNDING)) {
+      velocity.y = grounded ? 0 : velocity.y + settings.gravity * dt;
+      const jumps = buffer >= -ROUNDING && (grounded || coyote >= -ROUNDING);
+      if (jumps) {
         velocity.y = -settings.jump;
         coyote = buffer = SPENT;
         cuttable = true;
-        for (const fn of jumps) fn("ground");
+        for (const fn of jumpListeners) fn("ground");
       }
-      if (cuttable && !intent.jumpHeld && !intent.jumpPressed) {
+      // From the step after the jump: the shortest tap gives the same height everywhere.
+      else if (cuttable && !intent.jumpHeld) {
         if (velocity.y < 0) velocity.y *= settings.shortJump;
         cuttable = false;
       }
@@ -107,7 +111,7 @@ export function createPlatformerMotion(
       coyote = buffer = SPENT;
       cuttable = wasGrounded = false;
     },
-    onJump: (fn) => void jumps.push(fn),
-    onLand: (fn) => void landings.push(fn),
+    onJump: (fn) => void jumpListeners.push(fn),
+    onLand: (fn) => void landListeners.push(fn),
   };
 }

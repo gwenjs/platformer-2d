@@ -36,7 +36,7 @@ Le héros monte un peu plus haut, d'un demi-pas de la première vitesse : 125 un
 
 ## Le mouvement seul
 
-Utilisez-le quand votre jeu a ses propres collisions : une grille de tuiles, par exemple. La physique n'est alors pas dans votre jeu.
+Utilisez-le quand votre jeu a ses propres collisions : une grille de tuiles, par exemple. `@gwenjs/physics2d` reste installé, car le kit le demande, mais le jeu que vous construisez ne le contient pas.
 
 ```ts
 import { defineActor, useTransform } from "@gwenjs/core/actor";
@@ -69,7 +69,7 @@ export const Runner = defineActor("runner", () => {
 
 | Membre | Ce qu'il fait |
 |---|---|
-| `step(dt, intent, onGround)` | Fait un pas. Déplacez ensuite le héros de `velocity * dt` |
+| `step(dt, intent, onGround)` | Fait un pas. Déplacez ensuite le héros de `velocity * dt`. Avec un `dt` de 0, comme dans une pause, il ne fait rien, et un appui à ce moment est perdu |
 | `velocity`, `facing` | La vitesse, et le dernier côté : -1 ou 1 |
 | `bump()` | Le héros touche un plafond : la montée s'arrête |
 | `stop()` | Le héros est ailleurs : pas de vitesse, pas de saut en cours |

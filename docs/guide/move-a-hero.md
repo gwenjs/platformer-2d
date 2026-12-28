@@ -36,7 +36,7 @@ The hero goes a little higher, by half a step of the first speed: 125 units here
 
 ## The motion alone
 
-Use it when your game has its own collisions: a grid of tiles, for example. The physics is then not in your game.
+Use it when your game has its own collisions: a grid of tiles, for example. `@gwenjs/physics2d` stays installed, as the kit needs it, but the game you build does not hold it.
 
 ```ts
 import { defineActor, useTransform } from "@gwenjs/core/actor";
@@ -69,7 +69,7 @@ export const Runner = defineActor("runner", () => {
 
 | Member | What it does |
 |---|---|
-| `step(dt, intent, onGround)` | Runs one step. Then move the hero by `velocity * dt` |
+| `step(dt, intent, onGround)` | Runs one step. Then move the hero by `velocity * dt`. With a `dt` of 0, as in a pause, it does nothing, and a press there is lost |
 | `velocity`, `facing` | The speed, and the last side: -1 or 1 |
 | `bump()` | The hero hit a ceiling: the rise stops |
 | `stop()` | The hero is somewhere else: no speed, no jump under way |
