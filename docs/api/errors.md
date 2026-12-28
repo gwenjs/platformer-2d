@@ -67,7 +67,7 @@ A scene that calls `useWorldLevel` cannot play what it was asked for. When the g
 
 A project of the editor LDtk cannot be made into levels. The error comes when the game is built: a shipped game never reads the project.
 
-The error gives the first ten mistakes, each with its fix, its level, and its entity and field when there is one. The two numbers are the place that LDtk shows, in pixels.
+The error gives the first ten mistakes, each with its fix, and its level, entity and field when there is one. The two numbers are the place that LDtk shows, in pixels.
 
 ```txt
 [ldtk()] world.ldtk cannot be read:

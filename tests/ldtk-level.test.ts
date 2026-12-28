@@ -235,6 +235,17 @@ describe("a mistake of an LDtk project", () => {
     expect(() => first({ Mob: "enemies" }, withFields("Mob", ...fields))).toThrow(message);
   });
 
+  it("says the fields that the config names for a path and its speed", () => {
+    const text = withFields(
+      "Mob",
+      field("patrol", "Point", { cx: 30, cy: 16 }),
+      field("pace", "Float", "fast"),
+    );
+    const Mob = { as: "enemies", path: "patrol", speed: "pace" } as const;
+    expect(() => first({ Mob }, text)).toThrow(`${MOB}, field "patrol": it turns.`);
+    expect(() => first({ Mob }, text)).toThrow(`${MOB}, field "pace": its value is not a number.`);
+  });
+
   it("says the field that the config names, also for a value that can be left out", () => {
     expect(() => first({ Player: { as: "hero", run: "pace" } })).toThrow(
       `${LEVEL}, Player at [184, 208], field "pace": it is not there. Add it in LDtk, of type Int or Float, or name another one: run: "…".`,
