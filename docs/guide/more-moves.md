@@ -99,13 +99,42 @@ useDash(movement, {
 - What gives the hero another speed ends it: a hit, a spring, a `teleport`.
 - A jump pressed in the dash starts at its end, if `jumpBuffer` still keeps it.
 
+## Ladder
+
+With `useLadder(movement)`, a hero climbs what is in `Groups.ladder`. A ladder is a place, not an obstacle:
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useBoxCollider, useStaticBody } from "@gwenjs/physics2d";
+import { Groups } from "@gwenjs/platformer-2d";
+
+export const Ladder = defineActor("ladder", () => {
+  useStaticBody();
+  useBoxCollider({ w: 40, h: 300, group: Groups.ladder });
+});
+```
+
+| Setting | By default | What it does |
+|---|---|---|
+| `speed` | 120 | Speed of the climb, and to the side on the ladder |
+
+`LadderSettings` is their type. The way comes from `y` of the intent, which `usePlayerIntent` reads from `Climb`: the up and down arrows.
+
+- The hero is on the ladder when its **centre** is. A tilemap in `Groups.ladder` is a ladder too.
+- Up or down takes it, from the ground or in a fall, not in a rise. On a ladder, the up arrow climbs and does not jump.
+- With no key, the hero hangs there: the gravity stops.
+- **To leave it**: a jump, or left and right. The space bar jumps, even with the up arrow down. After a jump or a hit, which is any `launch`, the hero takes the ladder again at a new press.
+- At the top, the hero stops. To let it walk onto a platform, make the ladder one hero higher than the platform.
+- A ladder does not give back the double jump nor the dash: a landing does.
+
 ## Who goes first
 
 **The order of your calls changes nothing.** Each move has its own [priority](./move-a-hero.md#your-own-moves):
 
 | Move | Priority | Why there |
 |---|---|---|
-| `useDash` | -10 | The slide takes each step: a dash that waits for it does not start |
+| `useDash` | -10 | The ladder and the slide take each step: a dash that waits for them does not start |
+| `useLadder` | -20 | The player asks for it with a key. A jump from it does not spend the double jump |
 | `useWallSlide` | -30 | The slide takes each step: what the player asks for goes before it |
 | `useDoubleJump` | -40 | Last: a jump from a wall does not spend it |
 

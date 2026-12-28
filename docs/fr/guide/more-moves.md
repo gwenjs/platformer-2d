@@ -99,13 +99,42 @@ useDash(movement, {
 - Ce qui donne une autre vitesse au héros l'arrête : un coup, un ressort, un `teleport`.
 - Un saut demandé pendant la ruée part à sa fin, si `jumpBuffer` le garde encore.
 
+## Échelle
+
+Avec `useLadder(movement)`, un héros grimpe à ce qui est dans `Groups.ladder`. Une échelle est un endroit, pas un obstacle :
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useBoxCollider, useStaticBody } from "@gwenjs/physics2d";
+import { Groups } from "@gwenjs/platformer-2d";
+
+export const Ladder = defineActor("ladder", () => {
+  useStaticBody();
+  useBoxCollider({ w: 40, h: 300, group: Groups.ladder });
+});
+```
+
+| Réglage | Par défaut | Ce qu'il fait |
+|---|---|---|
+| `speed` | 120 | Vitesse de la montée, et sur le côté sur l'échelle |
+
+`LadderSettings` est leur type. Le sens vient du `y` de l'intention, que `usePlayerIntent` lit dans `Climb` : les flèches du haut et du bas.
+
+- Le héros est sur l'échelle quand son **centre** y est. Une grille de tuiles dans `Groups.ladder` est une échelle aussi.
+- Haut ou bas la prend, depuis le sol ou dans une chute, pas dans une montée. Sur une échelle, la flèche du haut grimpe et ne saute pas.
+- Sans touche, le héros y reste suspendu : la gravité s'arrête.
+- **Pour la quitter** : un saut, ou gauche et droite. La barre d'espace saute, même avec la flèche du haut enfoncée. Après un saut ou un coup, c'est-à-dire tout `launch`, le héros reprend l'échelle à un nouvel appui.
+- En haut, le héros s'arrête. Pour qu'il marche sur une plateforme, faites l'échelle plus haute qu'elle d'un héros.
+- Une échelle ne rend ni le double saut ni la ruée : un contact avec le sol le fait.
+
 ## Qui passe d'abord
 
 **L'ordre de vos appels ne change rien.** Chaque mouvement a sa propre [priorité](./move-a-hero.md#vos-propres-mouvements) :
 
 | Mouvement | Priorité | Pourquoi là |
 |---|---|---|
-| `useDash` | -10 | La glissade prend chaque pas : une ruée qui l'attend ne part pas |
+| `useDash` | -10 | L'échelle et la glissade prennent chaque pas : une ruée qui les attend ne part pas |
+| `useLadder` | -20 | Le joueur la demande avec une touche. Un saut depuis elle ne dépense pas le double saut |
 | `useWallSlide` | -30 | La glissade prend chaque pas : ce que le joueur demande passe avant elle |
 | `useDoubleJump` | -40 | Dernier : un saut depuis un mur ne le dépense pas |
 
