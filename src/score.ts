@@ -1,6 +1,6 @@
-import { onCleanup, useEngine } from "#gwen/core";
 import { defineStore, useStore } from "#gwen/store";
 import type { StoreDefinition } from "#gwen/store";
+import { getCurrentScope } from "@gwenjs/kit";
 
 /** Options of {@link useScore}: what each thing is worth. */
 export interface ScoreOptions {
@@ -17,8 +17,8 @@ export const Score: StoreDefinition<{ points: number }> = /* @__PURE__ */ define
   { scope: "scene" },
 );
 
-/** One counter for each score, whatever the number of callers. */
-const counters = /* @__PURE__ */ new WeakMap<object, { callers: number; stop: () => void }>();
+/** The scenes that count. */
+const counting = /* @__PURE__ */ new WeakSet<object>();
 
 /**
  * Counts the points of the scene, from `platformer:coin` and `platformer:stomp`. It needs no physics:
@@ -33,25 +33,14 @@ const counters = /* @__PURE__ */ new WeakMap<object, { callers: number; stop: ()
 export function useScore(options: ScoreOptions = {}): { points: number } {
   const { coin = 1, stomp = 0 } = options;
   const score = useStore(Score);
-  let counter = counters.get(score);
-  if (counter === undefined) {
-    // On the engine and not `useHook`: that one is silent while its caller sleeps in a pool or is
-    // paused, and the other callers would lose the points.
-    const { hooks } = useEngine();
-    const stops = [
-      hooks.hook("platformer:coin", () => void (score.points += coin)),
-      hooks.hook("platformer:stomp", () => void (score.points += stomp)),
-    ];
-    counter = { callers: 0, stop: () => stops.forEach((stop) => stop()) };
-    counters.set(score, counter);
+  // The scene listens, and not the caller: a caller that is paused, or asleep in a pool, hears
+  // nothing, and the other callers would lose the points. A scene that sleeps does not count.
+  const scope = getCurrentScope();
+  const scene = scope?.meta.type === "scene" ? scope : scope?.owner;
+  if (scene && !counting.has(scene)) {
+    counting.add(scene);
+    scene.hook("platformer:coin", () => void (score.points += coin));
+    scene.hook("platformer:stomp", () => void (score.points += stomp));
   }
-  const mine = counter;
-  mine.callers += 1;
-  onCleanup(() => {
-    mine.callers -= 1;
-    if (mine.callers > 0) return;
-    mine.stop();
-    counters.delete(score);
-  });
   return score;
 }

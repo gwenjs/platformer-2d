@@ -124,7 +124,7 @@ describe("the bundle of a game", () => {
       "",
       ["score.js"],
       ["platformer:coin", "platformer:score", "platformer:stomp"],
-      ["@gwenjs/core", "@gwenjs/core/store"],
+      ["@gwenjs/core/store", "@gwenjs/kit"],
     ],
     // A game with enemies and no hero of the kit, then the other way round.
     ["useStompable", "", ["stomp.js"], ["platformer:stomp"], CORE],

@@ -19,8 +19,6 @@ const REFUSED_FOR_A_KIT = [
   'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/input" is another plugin package',
   'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/input/augment" is another plugin package',
   'CONFORMANCE:MANIFEST gwen.type must be "plugin"',
-  // `./module` of #10 is what needs the kit package. #1 wants the peer from the start.
-  'CONFORMANCE:PEER_UNUSED peer "@gwenjs/kit" is declared but src never uses it',
 ];
 
 const run = async (profile: "package" | "plugin") => {
