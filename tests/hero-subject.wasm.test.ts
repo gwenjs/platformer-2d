@@ -349,6 +349,8 @@ describe("a hero of a pool", () => {
   it("falls from its first step in the air, after a life on the ground", async () => {
     const life = await pooled();
     await life([2000, STAND], 10);
+    // One step: its fall has just begun.
+    expect(await life([0, 0], 1)).toEqual(["fall"]);
     expect(new Set(await life([0, 0], 10))).toEqual(new Set(["fall"]));
   });
 });
