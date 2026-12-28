@@ -29,6 +29,7 @@ Take the parts you want. A part you do not import is not in your game.
 | `@gwenjs/platformer-2d` | The rules: [groups](#groups), [events](#events), the [movement of a hero](./move-a-hero.md) and a [level](./make-a-level.md) made from data | `@gwenjs/physics2d` |
 | `@gwenjs/platformer-2d/controls` | The [controls](#controls) of the hero, and `usePlayerIntent` to [move it](./move-a-hero.md) with them | `@gwenjs/input` |
 | `@gwenjs/platformer-2d/actors` | Four [ready actors](./ready-actors.md): a block, a platform, an enemy and a coin | `@gwenjs/physics2d` and a renderer |
+| `@gwenjs/platformer-2d/hud` | The [score on the screen](./enemies-and-coins.md#on-the-screen) | A renderer |
 | `@gwenjs/platformer-2d/player` | The [ready hero](./ready-actors.md) | `@gwenjs/physics2d`, `@gwenjs/input` and a renderer |
 
 The rules draw nothing, read no key and play no sound: you choose the packages that do. To see a level at once, start with the [ready actors](./ready-actors.md): they are drawn as boxes.

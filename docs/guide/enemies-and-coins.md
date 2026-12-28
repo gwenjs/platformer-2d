@@ -173,6 +173,50 @@ export const ShowScore = defineSystem("show-score", () => {
 - Called twice in a scene, it counts once: the options of the first call are the ones that count. It counts until the scene ends, even when a caller is paused or ends.
 - A replay that runs a step again can send its events again: the points of that step then count twice.
 
+### On the screen
+
+`ScoreText` shows the points at the top left of the screen: `SCORE 0`. Give it to your level:
+
+```ts
+import { defineScene } from "@gwenjs/core/scene";
+import { usePlatformerLevel, useScore } from "@gwenjs/platformer-2d";
+import { ScoreText } from "@gwenjs/platformer-2d/hud";
+import { Block } from "../actors/Block";
+import { Hero } from "../actors/Hero";
+import { cave } from "../levels/cave";
+
+export const Level = defineScene("Level", () => {
+  useScore({ coin: 10, stomp: 100 });
+  usePlatformerLevel(cave, { hero: Hero, block: Block, score: ScoreText });
+});
+```
+
+- It counts by itself: without the line `useScore`, a coin is worth 1 and an enemy 0.
+- It needs no physics and no level: `useActor(ScoreText).spawn()` works in any scene.
+- It writes with `#gwen/hud`, an entry that a renderer such as `@gwenjs/renderer-html` gives. With no renderer in `modules`, the build stops at this name. A game that does not import `@gwenjs/platformer-2d/hud` never asks for it.
+- For another colour or another font, write CSS. With `@gwenjs/renderer-html`, the text has the attribute `data-gwen-hud`:
+
+```css
+[data-gwen-hud="score"] {
+  color: gold;
+}
+```
+
+- For other words or another corner, write your own actor:
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { onRender } from "@gwenjs/core/system";
+import { useScore } from "@gwenjs/platformer-2d";
+import { useHudText } from "@gwenjs/renderer-html/hud";
+
+export const Coins = defineActor("coins", () => {
+  const score = useScore();
+  const text = useHudText("coins", "top-right");
+  onRender(() => text.set(`${score.points} coins`));
+});
+```
+
 ## Events
 
 | Event | Arguments | When |
