@@ -254,16 +254,18 @@ describe("the world around the hero", () => {
     return record(world, hero, 180);
   };
 
-  it("walks up a slope of 30 degrees and down again, always on the ground", async () => {
-    const path = await climb(30);
-    expect(STANDING - highest(path)).toBeGreaterThan(105);
+  it.each([
+    [30, 105],
+    [45, 189],
+  ])("walks up a slope of %i degrees and down again, always on the ground", async (degrees, up) => {
+    const path = await climb(degrees);
+    expect(STANDING - highest(path)).toBeGreaterThan(up);
     expect(path.at(-1)?.x).toBeGreaterThan(620);
     expect(path.at(-1)?.y).toBeCloseTo(STANDING, 0);
     expect(path.filter(({ grounded }) => !grounded)).toEqual([]);
   });
 
-  it("walks up a slope of 44 degrees, and not one of 46", async () => {
-    expect(STANDING - highest(await climb(44))).toBeGreaterThan(150);
+  it("does not walk up a slope of 46 degrees", async () => {
     expect(STANDING - highest(await climb(46))).toBeLessThan(20);
   });
 
