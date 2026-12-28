@@ -118,9 +118,17 @@ async function shipped(code: string): Promise<Shipped> {
 
 const CORE = ["@gwenjs/core", "@gwenjs/core/actor", "@gwenjs/core/system"];
 const READY = ["#gwen/visual", "@gwenjs/core/actor", "@gwenjs/kit", "@gwenjs/physics2d"];
-const EVENTS = ["coin", "hurt", "jump", "land", "reload", "respawn", "respawn-point", "stomp"].map(
-  (name) => `platformer:${name}`,
-);
+const EVENTS = [
+  "coin",
+  "fall",
+  "hurt",
+  "jump",
+  "land",
+  "reload",
+  "respawn",
+  "respawn-point",
+  "stomp",
+].map((name) => `platformer:${name}`);
 
 describe("the bundle of a game", () => {
   it.each([
@@ -248,6 +256,13 @@ describe("the bundle of a game", () => {
       [...CORE, "#gwen/visual", "@gwenjs/kit", "@gwenjs/physics2d"],
     ],
     [
+      "useFallLimit",
+      "",
+      ["fall.js", "respawn.js"],
+      ["platformer:fall"],
+      [...CORE, "@gwenjs/physics2d"],
+    ],
+    [
       "useRespawnPoint",
       "",
       ["groups.js", "hero-zone.js", "respawn-point.js", "respawn.js"],
@@ -274,6 +289,7 @@ describe("the bundle of a game", () => {
       "/world",
       [
         "errors.js",
+        "fall.js",
         "level-bounds.js",
         "level.js",
         "respawn.js",
@@ -282,10 +298,10 @@ describe("the bundle of a game", () => {
         "world/progress.js",
         "world/route.js",
       ],
-      ["platformer:coin", "platformer:door", "platformer:progress", "platformer:score"],
-      ["", "/actor", "/scene", "/store"]
+      ["coin", "door", "fall", "progress", "score"].map((name) => `platformer:${name}`),
+      ["", "/actor", "/scene", "/store", "/system"]
         .map((part) => `@gwenjs/core${part}`)
-        .concat("@gwenjs/kit", "@gwenjs/schema"),
+        .concat("@gwenjs/kit", "@gwenjs/physics2d", "@gwenjs/schema"),
     ],
     [
       "usePatrol",

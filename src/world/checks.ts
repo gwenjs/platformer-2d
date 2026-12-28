@@ -2,6 +2,7 @@
 import { PlatformerError } from "../errors.js";
 import {
   at,
+  finite,
   flag,
   keys,
   linesOf,
@@ -27,11 +28,18 @@ const named =
     for (const [name, item] of Object.entries(value))
       if (item !== undefined) rule(item, `${path}.${name}`, say);
   };
+const fall = optional(
+  must(
+    (value) => typeof value === "boolean" || (finite(value) && value >= 0),
+    "Give 0 or more world units, or false.",
+  ),
+);
 /** `usePlatformerLevel` reads the rest of a level, when it is played. */
 const level: Rule = (value, path, say) => {
   object(value, path, say);
-  if (isObject(value) && "places" in value)
-    optional(named(at))(value.places, `${path}.places`, say);
+  if (!isObject(value)) return;
+  if ("places" in value) optional(named(at))(value.places, `${path}.places`, say);
+  if ("fall" in value) fall(value.fall, `${path}.fall`, say);
 };
 const door: Rules<WorldDoor> = {
   from: text,
@@ -49,6 +57,7 @@ const rules: Rules<World> = {
   scene: optional(text),
   scenes: optional(named(text)),
   keep: optional(keys(keep)),
+  fall,
 };
 const readWorld = keys(rules);
 function isWorld(value: unknown, say: (mistake: string) => void): value is World {

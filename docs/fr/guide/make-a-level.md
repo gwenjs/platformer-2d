@@ -83,7 +83,15 @@ export const Level = defineScene("Level", () => {
 - Votre propre point est un acteur qui appelle `useRespawnPoint`, avec `{ w: 40, h: 60 }` par exemple. Il crée la zone : n'ajoutez pas de collider. Il marche aussi sans niveau : le départ est alors la première place du héros.
 - Le centre du héros va au centre du point. Laissez-lui de la place au-dessus du sol.
 
-Chaque retour envoie `platformer:respawn`. Pour enlever une vie, écoutez-le :
+Un héros qui tombe hors de son niveau tombe sans fin. Avec `useFallLimit`, il revient aussi, dès qu'il est à 200 unités sous les `bounds` du niveau. Le kit ne voit pas un sol que votre jeu ajoute lui-même, comme une tilemap : s'il y en a un sous le niveau, donnez une distance plus grande. C'est le second argument :
+
+```ts
+import { useFallLimit } from "@gwenjs/platformer-2d";
+
+useFallLimit(usePlatformerLevel(cave, { hero: Hero, block: Block, respawn: RespawnPoint }), 400);
+```
+
+Chaque retour envoie `platformer:respawn`, après `platformer:hurt` ou `platformer:fall`. Pour enlever une vie, écoutez-le :
 
 ```ts
 import { useHook } from "@gwenjs/core";

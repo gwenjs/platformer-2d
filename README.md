@@ -40,6 +40,7 @@ The parts of the kit speak through events. `PlatformerHooks` declares them, and 
 | `platformer:hurt` | `hero`, `enemy` | An enemy hurts the hero |
 | `platformer:coin` | `coin`, `hero` | The hero takes a coin |
 | `platformer:respawn-point` | `point`, `hero` | The hero touches a respawn point |
+| `platformer:fall` | `hero` | The hero fell out of its level |
 | `platformer:respawn` | `hero` | The hero is back there, or at its start |
 | `platformer:reload` | `hero` | In dev only: you [saved the level](docs/guide/make-a-level.md#save-while-the-game-runs), and it is made again |
 
@@ -157,7 +158,7 @@ export const Level = defineScene("Level", () => {
 });
 ```
 
-After a hurt, `movement.respawn()` puts the hero back at the last of the `respawns` of the level that it touched, or at its start. `useRespawnPoint` makes such a point of your own actor.
+After a hurt, `movement.respawn()` puts the hero back at the last of the `respawns` of the level that it touched, or at its start. `useRespawnPoint` makes such a point of your own actor. `useFallLimit` brings back a hero that falls out of its level: a world has it from the start.
 
 ## Many levels
 
