@@ -82,7 +82,8 @@ export function checkOptions(options: Partial<LdtkOptions>): GwenConfigIssue[] {
     say("solid", "a list of names or numbers", solid);
   if (!(Array.isArray(levels) && levels.every((one) => typeof one === "string")))
     say("levels", "a list of names", levels);
-  if (!entities) say("entities", "what each entity of LDtk is", entities);
+  if (!entities || typeof entities !== "object")
+    say("entities", "what each entity of LDtk is", entities);
   for (const [name, given] of Object.entries(entities ?? {})) {
     if (given === false) continue;
     const { as, ...from } = given && typeof given === "object" ? given : { as: given };
