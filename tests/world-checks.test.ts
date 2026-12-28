@@ -1,13 +1,13 @@
 // What dev says of a world that a JSON file got wrong.
 import { describe, expect, it } from "vitest";
 import { defineWorld } from "../src/world.js";
+import type { WorldLevel } from "../src/world.js";
 import json from "./fixtures/world.json";
 
 type Json = typeof json;
 /** The lines of the error, for the world of the file with some keys changed. */
 function mistakes(change: Partial<Record<keyof Json | "scene" | "scenes" | "door", unknown>>) {
-  // As a file whose text nobody typed.
-  const world: Json = JSON.parse(JSON.stringify({ ...json, ...change }));
+  const world: Json = Object.assign({}, json, change);
   try {
     defineWorld(world);
   } catch (error) {
@@ -28,6 +28,7 @@ describe("a world in JSON", () => {
   it("that is right starts, with no door too", () => {
     expect(mistakes({})).toEqual([]);
     expect(mistakes({ doors: [] })).toEqual([]);
+    expect(mistakes({ levels: { cave: { ...cave, places: undefined }, forest } })).toEqual([]);
     expect(mistakes(doors({ place: undefined, w: 0.5, h: 1 }))).toEqual([]);
     expect(mistakes({ scene: "Play", scenes: { forest: "Boss" } })).toEqual([]);
   });
@@ -51,6 +52,12 @@ describe("a world in JSON", () => {
       doors({ from: "cav" }),
       'world.doors.0.from is "cav". Did you mean cave?',
     ],
+    [
+      "no level of a door",
+      doors({ from: undefined }),
+      "world.doors.0.from is undefined. Give a text.",
+    ],
+    ["no way out", doors({ to: undefined }), "world.doors.0.to is undefined. Give a text."],
     ["where it leads", doors({ to: "forst" }), 'world.doors.0.to is "forst". Did you mean forest?'],
     ["its place", doors({ place: "gat" }), 'world.doors.0.place is "gat". Did you mean gate?'],
     [
@@ -88,8 +95,13 @@ describe("a world in JSON", () => {
   });
 });
 
-it("a level that is not in this build is not one of the names", () => {
-  const levels = { cave, ...(json.doors.length > 9 ? { forest } : { forest: undefined }) };
-  const world = { start: "cave", levels, doors: [{ from: "cave", at: [0, 0], to: "forest" }] };
-  expect(() => defineWorld(world)).toThrow('world.doors.0.to is "forest". The levels are: cave.');
+it("a level that is `undefined` is not in this build: its name is refused", () => {
+  const more: { attic?: WorldLevel | undefined } = { attic: undefined };
+  const levels = { cave, ...more };
+  const world = { start: "cave", levels, doors: [] };
+  expect(defineWorld(world)).toBe(world);
+  const doors = [{ from: "cave", at: [0, 0], to: "attic" }];
+  expect(() => defineWorld({ ...world, doors })).toThrow(
+    'world.doors.0.to is "attic". The levels are: cave.',
+  );
 });
