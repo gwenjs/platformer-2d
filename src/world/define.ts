@@ -14,7 +14,7 @@ import type { Levels, World, WorldOf } from "./data.js";
  * ```
  */
 export function defineWorld<const All extends Levels, const Start extends string>(
-  world: { readonly start: Start } & WorldOf<All, Start>,
+  world: WorldOf<All, Start>,
 ): World<All>;
 export function defineWorld(world: World): World {
   return world;

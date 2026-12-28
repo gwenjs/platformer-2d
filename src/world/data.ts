@@ -50,8 +50,8 @@ export interface World<All extends Levels = Levels> {
  * What `defineWorld` takes: a world whose names are the ones of its levels. In a JSON file, a name is
  * any text for TypeScript: `Start` is then `string`, and any name is taken.
  */
-export interface WorldOf<All extends Levels, Start> extends World<All> {
-  readonly start: string extends Start ? string : Name<All>;
+export interface WorldOf<All extends Levels, Start extends string> extends World<All> {
+  readonly start: string extends Start ? Start : Name<All>;
   readonly doors: readonly (string extends Start ? WorldDoor : DoorOf<All>)[];
   readonly scenes?: { readonly [Level in Name<All>]?: GwenSceneName };
 }
