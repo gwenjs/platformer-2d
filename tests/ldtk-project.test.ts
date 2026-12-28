@@ -53,6 +53,16 @@ describe("a project of LDtk", () => {
     expect(walls).toEqual([18, 20, 13]);
   });
 
+  it("says its values by number, and by name when they have one", () => {
+    const { values } = read(
+      changed(FILE, ({ defs }) => {
+        const layer = defs.layers.find((one: any) => one.intGridValues.length > 0);
+        layer.intGridValues[1].identifier = null;
+      }),
+    );
+    expect(new Set(values)).toEqual(new Set([1, "dirt", 2, "ladder", 3]));
+  });
+
   it("with a layer that is moved moves what is in it", () => {
     const { levels } = read(
       changed(FILE, ({ levels: [level] }) => {
