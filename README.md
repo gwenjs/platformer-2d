@@ -51,3 +51,27 @@ export const CoinCounter = defineSystem("coin-counter", () => {
   });
 });
 ```
+
+## Controls
+
+`@gwenjs/platformer-2d/player` holds the keys of the hero, and needs `@gwenjs/input`. `createPlatformerContext` makes the input context `platformer:controls` from `PlatformerControls`: the keys `left`, `right` and `jump`. It feeds two actions, `Move` and `Jump`.
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import { Keys } from "@gwenjs/input";
+import input from "@gwenjs/input/module";
+import physics2d from "@gwenjs/physics2d/module";
+import { createPlatformerContext } from "@gwenjs/platformer-2d/player";
+
+export default defineConfig({
+  modules: [
+    physics2d(),
+    input({
+      contexts: [createPlatformerContext({ left: Keys.A, right: Keys.D, jump: [Keys.Space, Keys.W] })],
+    }),
+  ],
+});
+```
+
+A game that reads its own keys does not import this entry, and does not install `@gwenjs/input`.

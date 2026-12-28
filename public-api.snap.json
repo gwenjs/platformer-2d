@@ -5,5 +5,15 @@
       "PlatformerHooks"
     ],
     "types": []
+  },
+  "./player": {
+    "values": [
+      "Jump",
+      "Move",
+      "createPlatformerContext"
+    ],
+    "types": [
+      "PlatformerControls"
+    ]
   }
 }

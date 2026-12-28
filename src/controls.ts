@@ -1,0 +1,35 @@
+import { bind, Composite, defineAction, defineInputContext, Keys } from "@gwenjs/input";
+import type { KeyCode } from "@gwenjs/input";
+
+/** Left and right, from -1 to 1. A game that defines `platformer:move` has the same action. */
+export const Move = /* @__PURE__ */ defineAction("platformer:move", { type: "axis1d" });
+/** The jump. A game that defines `platformer:jump` has the same action. */
+export const Jump = /* @__PURE__ */ defineAction("platformer:jump", { type: "button" });
+
+/** The keys of the hero. */
+export interface PlatformerControls {
+  /** Default: the left arrow. */
+  readonly left?: KeyCode;
+  /** Default: the right arrow. */
+  readonly right?: KeyCode;
+  /** Default: the space bar and the up arrow. */
+  readonly jump?: readonly KeyCode[];
+}
+
+/** The input context `platformer:controls`: the keys of `Move` and `Jump`. Give it to `input({ contexts })`. */
+export function createPlatformerContext(
+  controls: PlatformerControls = {},
+): ReturnType<typeof defineInputContext<"platformer:controls">> {
+  const {
+    left = Keys.ArrowLeft,
+    right = Keys.ArrowRight,
+    jump = [Keys.Space, Keys.ArrowUp],
+  } = controls;
+  return defineInputContext("platformer:controls", {
+    priority: 0,
+    bindings: [
+      bind(Move, Composite({ negative: left, positive: right })),
+      ...jump.map((key) => bind(Jump, key)),
+    ],
+  });
+}

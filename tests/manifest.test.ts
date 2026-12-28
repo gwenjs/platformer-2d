@@ -25,6 +25,13 @@ describe("package.json", () => {
     expect(manifest.dependencies).toBeUndefined();
   });
 
+  it("@gwenjs/input is the one optional peer", () => {
+    const optional = Object.entries(manifest.peerDependenciesMeta ?? {});
+    expect(optional).toEqual([["@gwenjs/input", { optional: true }]]);
+    // Up to 0.1.2, two `defineAction` of one name are two actions: the keys of a game move nothing.
+    expect(manifest.peerDependencies["@gwenjs/input"]).toBe("^0.2.0");
+  });
+
   it("names no sound and no camera", () => {
     expect(text).not.toMatch(/audio|howler|camera/i);
   });

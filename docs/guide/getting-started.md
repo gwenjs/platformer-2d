@@ -27,6 +27,7 @@ Take the parts you want. A part you do not import is not in your game.
 | Import | What it holds | Needs |
 |---|---|---|
 | `@gwenjs/platformer-2d` | The rules: [groups](#groups) and [events](#events) | `@gwenjs/physics2d` |
+| `@gwenjs/platformer-2d/player` | The [controls](#controls) of the hero | `@gwenjs/input` |
 
 The rules draw nothing, read no key and play no sound: you choose the packages that do.
 
@@ -83,3 +84,51 @@ export const CoinCounter = defineSystem("coin-counter", () => {
 ```
 
 An object of your own game sends the same events with `emit`: a coin that you wrote calls `emit("platformer:coin", coin, hero)`, and the counter above counts it.
+
+## Controls
+
+The entry `@gwenjs/platformer-2d/player` holds the keys of the hero. It is the only entry that needs `@gwenjs/input`: a game that reads its own keys does not install it.
+
+```sh
+pnpm add @gwenjs/input
+```
+
+`createPlatformerContext` makes the input context `platformer:controls`. `PlatformerControls` is its option: the keys `left`, `right` and `jump`. With no option, they are the left and right arrows, and the space bar or the up arrow.
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import { Keys } from "@gwenjs/input";
+import input from "@gwenjs/input/module";
+import physics2d from "@gwenjs/physics2d/module";
+import { createPlatformerContext } from "@gwenjs/platformer-2d/player";
+
+export default defineConfig({
+  modules: [
+    physics2d(),
+    input({
+      contexts: [createPlatformerContext({ left: Keys.A, right: Keys.D, jump: [Keys.Space, Keys.W] })],
+    }),
+  ],
+});
+```
+
+Two actions come out of it: `Move`, from -1 (left) to 1 (right), and `Jump`.
+
+```ts
+import { defineSystem, onUpdate } from "@gwenjs/core/system";
+import { useAction } from "@gwenjs/input";
+import { Jump, Move } from "@gwenjs/platformer-2d/player";
+
+export const ShowKeys = defineSystem("show-keys", () => {
+  onUpdate(() => {
+    const move = useAction(Move);
+    const jump = useAction(Jump);
+    console.log(move.value, jump.isPressed);
+  });
+});
+```
+
+Call `useAction` inside `onUpdate`: it reads the current frame, and what you keep never changes.
+
+An action is known by its name: `defineAction("platformer:move", { type: "axis1d" })` in your game is the same action as `Move`. The same goes for `"platformer:jump"`.
