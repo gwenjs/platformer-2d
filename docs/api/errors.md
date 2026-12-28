@@ -22,7 +22,7 @@ The error gives the first ten mistakes. Each line has the path of the value, the
 | A place, a speed or a setting that is not a finite number | Give a number. `at` and each coin are `[x, y]` |
 | A width or a height that is 0 or less | Give a finite number above 0 |
 | `from` that is not less than `to` | Swap them. To start the other way, give a `speed` below 0 |
-| The hero inside a block | Move `hero.at` out of the block: +y is down. The kit reads the centre of the hero, because its size is the one of your actor |
+| The hero inside a block | Move `hero.at`, or the place that the error names, out of the block: +y is down. The kit reads the centre of the hero, because its size is the one of your actor |
 | A hero, or a list, with no actor to play it | Give the actor in the second argument of `usePlatformerLevel` |
 
 The last three are read once every value is right.
@@ -32,6 +32,26 @@ The last three are read once every value is right.
 The game read `hero.entityId`, of what `usePlatformerLevel` returns, before the hero was made. The hero is made when the scene starts, not in the factory of the scene.
 
 Read it in an `onEnter` written after the call: `onEnter(() => camera.follow(hero.entityId))`.
+
+### PLATFORMER:WORLD_INVALID {#platformer-world-invalid}
+
+`defineWorld` got a world with a mistake. TypeScript shows most of them as you type: this error is for a world that comes from a JSON file. Dev only: a shipped game does not read its world again.
+
+The error gives the first ten mistakes, each with its path and its fix.
+
+```txt
+[defineWorld()] The world cannot start:
+- world.doors.0.to is "forst". Did you mean forest?
+- world.doors.1.place is "gate". The places of cave are: none.
+```
+
+| Mistake | Fix |
+|---|---|
+| A key that is not known, or a value of another type | Take what the error gives |
+| A `start`, a `from`, a `to` or a key of `scenes` that is not a level | Take a name of `levels`. A `start` or a `to` cannot be a level that is `undefined` in this build |
+| A `place` that the level of `to` does not have | Take a name of its `places`, or leave `place` out: the hero arrives at its start |
+
+The names are read once every value is right. The rest of a level is read when it is played: see [`PLATFORMER:LEVEL_INVALID`](#platformer-level-invalid).
 
 ### PLATFORMER:WORLD_MOVE {#platformer-world-move}
 

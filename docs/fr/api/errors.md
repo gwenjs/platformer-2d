@@ -22,7 +22,7 @@ L'erreur donne les dix premières fautes. Chaque ligne a le chemin de la valeur,
 | Une place, une vitesse ou un réglage qui n'est pas un nombre fini | Donnez un nombre. `at` et chaque pièce sont `[x, y]` |
 | Une largeur ou une hauteur de 0 ou moins | Donnez un nombre fini au-dessus de 0 |
 | `from` qui n'est pas plus petit que `to` | Échangez-les. Pour partir dans l'autre sens, donnez une `speed` sous 0 |
-| Le héros dans un bloc | Sortez `hero.at` du bloc : +y est vers le bas. Le kit lit le centre du héros, car sa taille est celle de votre acteur |
+| Le héros dans un bloc | Sortez `hero.at`, ou la place que l'erreur nomme, du bloc : +y est vers le bas. Le kit lit le centre du héros, car sa taille est celle de votre acteur |
 | Un héros, ou une liste, sans acteur pour le jouer | Donnez l'acteur dans le second argument de `usePlatformerLevel` |
 
 Les trois dernières sont lues quand toutes les valeurs sont justes.
@@ -32,6 +32,26 @@ Les trois dernières sont lues quand toutes les valeurs sont justes.
 Le jeu a lu `hero.entityId`, dans ce que renvoie `usePlatformerLevel`, avant la création du héros. Le héros est créé quand la scène commence, pas dans la factory de la scène.
 
 Lisez-le dans un `onEnter` écrit après l'appel : `onEnter(() => camera.follow(hero.entityId))`.
+
+### PLATFORMER:WORLD_INVALID {#platformer-world-invalid}
+
+`defineWorld` a reçu un monde avec une erreur. TypeScript en montre la plupart pendant la frappe : cette erreur est là pour un monde qui vient d'un fichier JSON. En dev seulement : un jeu livré ne relit pas son monde.
+
+L'erreur donne les dix premières fautes, chacune avec son chemin et sa correction.
+
+```txt
+[defineWorld()] The world cannot start:
+- world.doors.0.to is "forst". Did you mean forest?
+- world.doors.1.place is "gate". The places of cave are: none.
+```
+
+| Faute | Correction |
+|---|---|
+| Une clé inconnue, ou une valeur d'un autre type | Prenez ce que l'erreur donne |
+| Un `start`, un `from`, un `to` ou une clé de `scenes` qui n'est pas un niveau | Prenez un nom de `levels`. Un `start` ou un `to` ne peut pas être un niveau qui vaut `undefined` dans ce build |
+| Une `place` que le niveau de `to` n'a pas | Prenez un nom de ses `places`, ou retirez `place` : le héros arrive à son départ |
+
+Les noms sont lus quand toutes les valeurs sont justes. Le reste d'un niveau est lu quand il est joué : voir [`PLATFORMER:LEVEL_INVALID`](#platformer-level-invalid).
 
 ### PLATFORMER:WORLD_MOVE {#platformer-world-move}
 

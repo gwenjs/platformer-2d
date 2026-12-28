@@ -269,6 +269,61 @@ describe("a move that the world does not know", () => {
   });
 });
 
+describe("a level of a JSON file with a mistake in its hero", () => {
+  /** As a file that nobody typed. */
+  const wrong = (hero: unknown): Record<string, WorldLevel> => {
+    const { forest } = levels;
+    return { cave: levels.cave, forest: Object.assign({ ...forest }, { hero }) };
+  };
+
+  it.each([
+    ["no hero", undefined, "level.hero is undefined. Give an object."],
+    ["a list", [0, 280], "level.hero is [0, 280]. Give an object."],
+  ])("%s: the start says its path and its fix", async (_what, hero, line) => {
+    const world = defineWorld({ start: String("forest"), levels: wrong(hero), doors: [] });
+    await expect(play(world)).rejects.toMatchObject({
+      code: "PLATFORMER:LEVEL_INVALID",
+      message: expect.stringContaining(line),
+    });
+  });
+
+  it.each([
+    ["no hero", undefined, "level.hero is undefined. Give an object."],
+    ["a wrong start", { at: "x" }, 'level.hero.at is "x". Give [x, y]: two finite numbers.'],
+  ])("%s behind a door with a place: the hero stays, and it is said", async (_what, hero, line) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const game = await play({
+      start: "cave",
+      levels: wrong(hero),
+      doors: [{ from: "cave", at, to: "forest", place: "gate" }],
+    });
+    await game.walk();
+    expect(game.now()[0]).toBe("cave");
+    const message = expect.stringContaining(line);
+    expect(error.mock.calls.flat()).toContainEqual(
+      expect.objectContaining({ error: expect.objectContaining({ message }) }),
+    );
+  });
+});
+
+it.each(["gate", ""])(
+  "a door that leads into a block: the error names its place, %o",
+  async (place) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const forest = { ...levels.forest, places: { ...levels.forest.places, [place]: [400, 510] } };
+    const doors = [{ from: "cave", at, to: "forest", place }];
+    const game = await play({ start: "cave", levels: { ...levels, forest }, doors });
+    await game.walk();
+    expect(game.now()[0]).toBe("cave");
+    const message = expect.stringContaining(
+      `- level.places.${place} is inside level.blocks.0. Move the hero out of it: +y is down.`,
+    );
+    expect(error.mock.calls.flat()).toContainEqual(
+      expect.objectContaining({ error: expect.objectContaining({ message }) }),
+    );
+  },
+);
+
 describe("two moves at once", () => {
   const first = { from: "cave", at: [80, 270], w: 20, to: "castle", place: "tower" } as const;
   const second = { from: "cave", at: [160, 270], w: 20, to: "forest", place: "gate" } as const;
@@ -421,13 +476,11 @@ describe("two moves at once", () => {
   });
 });
 
+// In dev, `defineWorld` says it first. Here it did not read the world, as in a shipped game.
 describe("a level that is not in this build", () => {
-  const more: { attic?: WorldLevel } = {};
-  const all = { ...levels, ...more };
-
   it("as the start: the error names it", async () => {
-    const world = defineWorld({ start: "attic", levels: all, doors: [] });
-    await expect(play(world)).rejects.toMatchObject({
+    const game = play({ start: "attic", levels, doors: [] });
+    await expect(game).rejects.toMatchObject({
       code: "PLATFORMER:WORLD_MOVE",
       message: expect.stringContaining('The world has no level "attic".'),
     });
@@ -435,8 +488,11 @@ describe("a level that is not in this build", () => {
 
   it("behind a door: the error names it, and the hero stays in its level", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const doors = [{ from: "cave", at, to: "attic" }] as const;
-    const game = await play(defineWorld({ start: "cave", levels: all, doors }));
+    const game = await play({
+      start: "cave",
+      levels,
+      doors: [{ from: "cave", at, to: "attic" }],
+    });
     await game.walk();
     expect(game.now()[0]).toBe("cave");
     const said = expect.stringContaining('The world has no level "attic".');
