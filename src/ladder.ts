@@ -57,8 +57,9 @@ export function useLadder(
     // The key for up is one for the jump too: the step where it goes down is not a jump here.
     const jump = intent.jumpPressed && !(y < 0 && held >= 0);
     held = y;
-    // A ceiling stops the climb: that is not a hit.
-    const hit = velocity.x !== wrote.x || (velocity.y !== wrote.y && velocity.y !== 0);
+    // A speed of 0 is a stop, by a ceiling for example: that is not a hit.
+    const { x: vx, y: vy } = velocity;
+    const hit = (vx !== wrote.x && vx !== 0) || (vy !== wrote.y && vy !== 0);
     jumps = climbing && jump && !hit;
     if (climbing && (jump || hit)) {
       climbing = false;
