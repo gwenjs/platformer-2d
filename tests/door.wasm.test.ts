@@ -30,7 +30,7 @@ async function stage() {
   return { world, heard };
 }
 
-it("tells each visit of the hero once", async () => {
+it("tells each visit of a hero once", async () => {
   const { world, heard } = await stage();
   const door = await world.spawn(200, 270, () => useDoor(size));
   const hero = await spawnHero(world, 0, STANDING);
@@ -49,16 +49,16 @@ it("tells each visit of the hero once", async () => {
   ]);
 });
 
-it("`when` is asked while the hero is there: the door opens later", async () => {
+it("`when` is asked at each step while the hero is there: the door opens each time it turns true", async () => {
   const { world, heard } = await stage();
   const asked: EntityId[] = [];
-  let key = false;
+  let button = false;
   await world.spawn(200, 270, () =>
     useDoor({
       ...size,
       when: (hero) => {
         asked.push(hero);
-        return key;
+        return button;
       },
     }),
   );
@@ -69,13 +69,47 @@ it("`when` is asked while the hero is there: the door opens later", async () => 
   await world.advance(10);
   expect(new Set(asked)).toEqual(new Set([hero.id]));
   expect(heard).toEqual([]);
-  key = true;
-  await world.advance(1);
-  expect(heard).toHaveLength(1);
-  // It is through: nothing more is asked.
-  const before = asked.length;
+  const seen: number[] = [];
+  for (const down of [true, true, false, true]) {
+    button = down;
+    await world.advance(1);
+    seen.push(heard.length);
+  }
+  expect(seen).toEqual([1, 1, 1, 2]);
+});
+
+it("two heroes: the door asks for each one, and opens to each one", async () => {
+  const { world, heard } = await stage();
+  const keys = new Set<EntityId>();
+  const door = await world.spawn(200, 270, () => {
+    useDoor({ ...size, when: (hero) => keys.has(hero) });
+  });
+  const [one, two] = [await spawnHero(world, 0, STANDING), await spawnHero(world, 60, STANDING)];
   await world.advance(5);
-  expect([heard.length, asked.length]).toEqual([1, before]);
+  keys.add(two.id);
+  one.movement.teleport(195, STANDING);
+  two.movement.teleport(205, STANDING);
+  await world.advance(5);
+  expect(heard).toEqual([[door, two.id]]);
+  keys.add(one.id);
+  await world.advance(5);
+  expect(heard).toEqual([
+    [door, two.id],
+    [door, one.id],
+  ]);
+});
+
+it("a hero that arrives in a door is not sent back: it leaves the door first", async () => {
+  const { world, heard } = await stage();
+  await world.spawn(0, 270, () => useDoor(size));
+  const hero = await spawnHero(world, 0, STANDING);
+  await world.advance(30);
+  expect(heard).toEqual([]);
+  hero.movement.teleport(100, STANDING);
+  await world.advance(5);
+  hero.movement.teleport(0, STANDING);
+  await world.advance(5);
+  expect(heard).toHaveLength(1);
 });
 
 it("a crate goes through no door", async () => {
@@ -116,13 +150,23 @@ it("a door of a pool opens in each of its lives", async () => {
   const Doors = defineActorPool(Door, { size: 1 });
   await world.engine.use(Doors.plugin);
   const pool = world.engine.run(() => useActorPool(Doors));
-  await spawnHero(world, 0, STANDING);
+  const hero = await spawnHero(world, 0, STANDING);
   for (const life of [1, 2]) {
+    // The hero is there in each life: it has just arrived.
     const door = pool.acquire({ at: [0, 270] });
     if (door === null) throw new Error("the pool is empty");
     await world.advance(5);
+    expect(heard).toHaveLength(life - 1);
+    hero.movement.teleport(100, STANDING);
+    await world.advance(5);
+    hero.movement.teleport(0, STANDING);
+    await world.advance(5);
     expect(heard).toHaveLength(life);
+    // The door ends with nobody in it: its next life begins with nothing of this one.
+    hero.movement.teleport(100, STANDING);
+    await world.advance(5);
     pool.release(door);
+    hero.movement.teleport(0, STANDING);
     await world.advance(1);
   }
 });
