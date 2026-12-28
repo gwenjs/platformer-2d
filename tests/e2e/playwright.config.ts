@@ -1,10 +1,14 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const GAMES = { "own-keys": 4195, cave: 4196 };
+// Each `<game>.pw.ts` plays the game of the same name in fixtures/: a new file runs with no line here.
+const GAMES = readdirSync(import.meta.dirname)
+  .filter((file) => file.endsWith(".pw.ts"))
+  .sort()
+  .map((file, i) => ({ name: file.slice(0, -".pw.ts".length), port: 4195 + i }));
 // Outside the repository: there, a missing package is really missing. The workers read the variable.
 // 90 MB a game with its packages: the process that made them removes them, even when one does not build.
 const inWorker = process.env["TEST_WORKER_INDEX"] !== undefined;
@@ -22,12 +26,12 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
     trace: "retain-on-failure",
   },
-  projects: Object.entries(GAMES).map(([name, port]) => ({
+  projects: GAMES.map(({ name, port }) => ({
     name,
     testMatch: `${name}.pw.ts`,
     use: { baseURL: `http://127.0.0.1:${port}` },
   })),
-  webServer: Object.entries(GAMES).map(([name, port]) => ({
+  webServer: GAMES.map(({ name, port }) => ({
     command: `node scripts/e2e-game.mjs ${name} ${path.join(games, name)} ${port}`,
     cwd: root,
     url: `http://127.0.0.1:${port}/`,
