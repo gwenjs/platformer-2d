@@ -45,5 +45,14 @@
     "types": [
       "PlatformerControls"
     ]
+  },
+  "./actors": {
+    "values": [
+      "Block",
+      "Coin",
+      "Enemy",
+      "Platform"
+    ],
+    "types": []
   }
 }

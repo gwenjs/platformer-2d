@@ -1,6 +1,6 @@
 # Faire un niveau
 
-Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. `PlatformerLevel` est son type. Avec `satisfies PlatformerLevel`, comme ci-dessous, TypeScript vous arrête sur une clé fausse. Il n'en voit pas dans un fichier JSON.
+Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. `PlatformerLevel` est son type. Avec `satisfies PlatformerLevel`, comme ci-dessous, TypeScript vous arrête sur une clé fausse. Il n'en voit pas dans un fichier JSON : le [contrôle en dev](#quand-un-niveau-est-faux) les voit.
 
 ```ts
 import type { PlatformerLevel } from "@gwenjs/platformer-2d";
@@ -57,6 +57,10 @@ export const Level = defineScene("Level", () => {
 
 Le niveau est créé quand la scène commence, et il part avec elle. Un `onEnter` écrit après l'appel le trouve prêt.
 
+## Quand un niveau est faux
+
+En dev, une faute dans le niveau arrête la scène, dans un fichier JSON aussi. L'erreur donne le chemin de chaque faute et sa correction : `level.blocks.2.h is 0. Give a finite number above 0.` Elle trouve une taille de 0, un nombre qui n'est pas fini, un `from` qui n'est pas plus petit que son `to`, un héros dans un bloc, une clé inconnue et une liste sans acteur. Les [erreurs](../api/errors.md#platformer-level-invalid) en disent plus. Un jeu livré ne contient pas ces contrôles.
+
 ## Ce que reçoivent vos acteurs
 
 Un acteur d'un niveau reçoit des props. Écrivez leur type, et votre acteur va dans le niveau.
@@ -86,4 +90,4 @@ export const Block = defineActor("block", ({ boxes }: BlockProps) => {
 });
 ```
 
-Un seul acteur tient tous les blocs sans nom : il se crée plus vite qu'un acteur par bloc. Un bloc avec un `name` est un acteur à lui seul, avec une seule boîte : il peut avoir son propre aspect, ou se casser, sans les autres. Ne nommez que les blocs qui en ont besoin : chaque nom coûte un acteur.
+Un seul acteur tient tous les blocs sans nom : 1 000 blocs se font bien plus vite que 1 000 acteurs. Un bloc avec un `name` est un acteur à lui seul, avec une seule boîte : il peut avoir son propre aspect, ou se casser, sans les autres. Ne nommez que les blocs qui en ont besoin : chaque nom coûte un acteur.

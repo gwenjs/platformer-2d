@@ -20,6 +20,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./actors": {
+      "types": "./dist/actors.d.ts",
+      "import": "./dist/actors.js"
+    },
     "./player": {
       "types": "./dist/player.d.ts",
       "import": "./dist/player.js"
@@ -31,6 +35,7 @@
     "build": "vite build",
     "test": "vitest run",
     "test:wasm": "vitest run --config vitest.wasm.config.ts",
+    "test:bench": "vitest run --config vitest.bench.config.ts",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "lint": "oxlint --config oxlint.json src tests fixtures scripts",
@@ -75,6 +80,7 @@
   },
   "gwen": {
     "type": "kit",
-    "hookNamespace": "platformer"
+    "hookNamespace": "platformer",
+    "errorPrefix": "PLATFORMER"
   }
 }
