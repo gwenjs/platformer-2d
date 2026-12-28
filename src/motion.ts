@@ -105,6 +105,16 @@ export function createPlatformerMotion(
   /** The one object that all rules get, at each step. */
   const now = { dt: 0, intent: IDLE, velocity, grounded: false };
   const ask = (rule: PlatformerRule): boolean => rule(now);
+  /** The rule that takes the step swallows the launches before it: only its own is left. */
+  const askTakeOver = (rule: PlatformerRule): boolean => {
+    const beforeX = launchedX;
+    const beforeY = launchedY;
+    launchedX = launchedY = false;
+    if (rule(now)) return true;
+    launchedX ||= beforeX;
+    launchedY ||= beforeY;
+    return false;
+  };
 
   const jumpNow = (kind: "ground" | "air"): void => {
     if (!launchedY) velocity.y = -settings.jump;
@@ -135,16 +145,10 @@ export function createPlatformerMotion(
 
       now.dt = dt;
       now.intent = intent;
-      const outsideX = launchedX;
-      const outsideY = launchedY;
-      launchedX = launchedY = false;
-      if (takeOvers.some(ask)) {
-        // It swallows a launch from outside: only its own keeps the hero from the player.
+      if (takeOvers.some(askTakeOver)) {
         carried &&= launchedX;
         cuttable = false;
       } else {
-        launchedX ||= outsideX;
-        launchedY ||= outsideY;
         const standing = wasGrounded && !launchedY;
         if (standing) carried = false;
         if (!carried && !launchedX) velocity.x = intent.x * settings.run;
@@ -185,7 +189,7 @@ export function createPlatformerMotion(
         cuttable = false;
       }
       // On the ground, x alone is for one step: the hero may be past a ledge at the next one.
-      if (launchedX) carried = launchedY || !wasGrounded;
+      if (launchedX) carried = !wasGrounded || velocity.y < 0;
     },
     airJump: (rule) => void airJumps.push(rule),
     takeOver: (rule) => void takeOvers.push(rule),

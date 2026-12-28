@@ -68,6 +68,7 @@ describe("launch", () => {
 
   it("with x alone on the ground, lasts one step, as for a conveyor", () => {
     const { motion, step } = stage();
+    motion.takeOver(() => false);
     motion.launch({ x: 90 });
     expect(step()).toEqual({ x: 90, y: 0 });
     expect(step()).toEqual({ x: 0, y: 0 });
@@ -118,7 +119,6 @@ describe("launch", () => {
     while (at.y < 0) step();
     expect(step().y).toBe(-400);
     expect(grounded.at(-1)).toBe(false);
-    // No late jump after it.
     expect(step(PRESS).y).toBeCloseTo(-400 + PULL);
     expect(jumps).toEqual([]);
   });
