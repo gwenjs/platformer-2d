@@ -20,6 +20,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./actors": {
+      "types": "./dist/actors.d.ts",
+      "import": "./dist/actors.js"
+    },
     "./player": {
       "types": "./dist/player.d.ts",
       "import": "./dist/player.js"

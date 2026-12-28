@@ -33,6 +33,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: resolve(import.meta.dirname, "src/index.ts"),
+        actors: resolve(import.meta.dirname, "src/actors.ts"),
         player: resolve(import.meta.dirname, "src/player.ts"),
       },
       formats: ["es"],
