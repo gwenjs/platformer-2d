@@ -14,17 +14,13 @@ export interface PlatformerLooks {
   readonly coin?: Look<"idle">;
 }
 
-const known = /* @__PURE__ */ new WeakMap<IGwenScope, PlatformerLooks>();
-
-/** Adds looks to a scene, over the ones that it has. */
-export function addLooks(scene: IGwenScope, looks: PlatformerLooks): void {
-  known.set(scene, { ...known.get(scene), ...looks });
-}
+/** The looks of each scene that has some, by its scope. */
+export const LOOKS = /* @__PURE__ */ new WeakMap<IGwenScope, PlatformerLooks>();
 
 /** The looks of the scene of this actor. */
 export function sceneLooks(): PlatformerLooks {
   const scene = getCurrentScope()?.owner;
-  return (scene && known.get(scene)) ?? {};
+  return (scene && LOOKS.get(scene)) ?? {};
 }
 
 /** Draws a ready actor: with its look, or else as a box of its size. */

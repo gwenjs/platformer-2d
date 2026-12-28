@@ -57,7 +57,7 @@ export const Level = defineScene("Level", () => {
 - **Un niveau commence quand ses images sont là**, et celles des autres niveaux ne sont pas chargées. Une image qui ne se charge pas arrête le niveau, avec l'erreur `CORE:SCENE_PRELOAD_FAILED`.
 - Avec `repeat`, une brique a la même taille dans un mur de n'importe quelle taille.
 - Un second appel ajoute ses looks au premier : un appel pour ce que vos niveaux partagent, un pour ce niveau.
-- Il faut un renderer qui dessine des images. Un jeu qui n'importe pas `@gwenjs/platformer-2d/looks` n'en charge aucune.
+- Il faut un renderer qui dessine des images. `@gwenjs/renderer-html` ne le fait pas encore : un jeu avec ces looks ne se construit pas avec lui aujourd'hui. Un jeu qui n'importe pas `@gwenjs/platformer-2d/looks` n'en charge aucune.
 
 Un look peut être une fonction à vous : voir [Un look](#un-look).
 

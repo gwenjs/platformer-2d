@@ -57,7 +57,7 @@ export const Level = defineScene("Level", () => {
 - **A level starts when its pictures are there**, and the ones of other levels are not loaded. A picture that does not load stops the level, with the error `CORE:SCENE_PRELOAD_FAILED`.
 - With `repeat`, a brick has the same size in a wall of any size.
 - A second call adds its looks to the first one: one call for what your levels share, one for this level.
-- It needs a renderer that draws pictures. A game that does not import `@gwenjs/platformer-2d/looks` loads none.
+- It needs a renderer that draws pictures. `@gwenjs/renderer-html` does not draw them yet: a game with these looks does not build on it today. A game that does not import `@gwenjs/platformer-2d/looks` loads none.
 
 A look can be a function of yours: see [A look](#a-look).
 
