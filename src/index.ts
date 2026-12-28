@@ -20,3 +20,5 @@ export type {
   PlatformerLevel,
   PlatformProps,
 } from "./level-data.js";
+export { usePlatformerLevel } from "./level.js";
+export type { PlatformerActors } from "./level.js";

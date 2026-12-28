@@ -101,6 +101,14 @@ describe("the bundle of a game", () => {
     ["PlatformerHooks", "", ["events.js"], EVENTS, ["@gwenjs/core"]],
     // The motion alone: a game with its own collisions ships no physics.
     ["createPlatformerMotion", "", ["motion.js"], [], []],
+    // The actors are values that the game gives: one that it does not give is not here.
+    [
+      "usePlatformerLevel",
+      "",
+      ["level.js"],
+      [],
+      ["@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit"],
+    ],
     ["Move", "/player", ["controls.js"], ["platformer:move"], ["@gwenjs/input"]],
     // A game with enemies and no hero of the kit, then the other way round.
     ["useStompable", "", ["stomp.js"], ["platformer:stomp"], CORE],
