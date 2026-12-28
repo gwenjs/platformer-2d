@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import ts from "typescript";
 import { expect, it } from "vitest";
 import { root } from "./support/repo.js";
 
@@ -61,6 +62,52 @@ it.each([
 ])("a mistake in %s: the error gives the right name", (_what, wrong, right) => {
   const said = compile(`${LEVELS}defineWorld({ levels: { cave, forest }, ${wrong} });`);
   expect(said).toContain(`Did you mean '"${right}"'?`);
+});
+
+it("a wrong level and its place: one error, the one of the level", () => {
+  const said = compile(`${LEVELS}defineWorld({ start: "cave", levels: { cave, forest },
+  doors: [{ from: "cave", at, to: "forst", place: "gate" }] });`);
+  expect(said.match(/error/g)).toHaveLength(1);
+});
+
+/** The names that an editor offers at the first empty text of this file. */
+function offered(code: string): string[] {
+  const file = path.join(root, "tests/offered.ts");
+  const service = ts.createLanguageService({
+    getCompilationSettings: () => ({
+      strict: true,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+    }),
+    getScriptFileNames: () => [file],
+    getScriptVersion: () => "0",
+    getScriptSnapshot(name) {
+      const text = name === file ? code : ts.sys.readFile(name);
+      return text === undefined ? undefined : ts.ScriptSnapshot.fromString(text);
+    },
+    getCurrentDirectory: () => root,
+    getDefaultLibFileName: ts.getDefaultLibFilePath,
+    fileExists: (name) => name === file || ts.sys.fileExists(name),
+    readFile: ts.sys.readFile,
+  });
+  try {
+    const offers = service.getCompletionsAtPosition(file, code.indexOf('""') + 1, {});
+    return (offers?.entries ?? []).map(({ name }) => name).sort();
+  } finally {
+    service.dispose();
+  }
+}
+it.each([
+  ["the start", 'start: ""', ["cave", "forest"]],
+  ["the level of a door", 'start: "cave", doors: [{ from: "" }]', ["cave", "forest"]],
+  ["where it leads", 'start: "cave", doors: [{ from: "cave", to: "" }]', ["cave", "forest"]],
+  [
+    "its place",
+    'start: "cave", doors: [{ from: "cave", to: "forest", place: "" }]',
+    ["gate", "well"],
+  ],
+])("while the author writes %s, the editor offers the names", (_what, written, names) => {
+  expect(offered(`${LEVELS}defineWorld({ levels: { cave, forest }, ${written} });`)).toEqual(names);
 });
 
 it("a place in a level that has none: the error does not offer it", () => {

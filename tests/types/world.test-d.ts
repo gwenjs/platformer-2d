@@ -76,6 +76,21 @@ describe("defineWorld", () => {
     });
   });
 
+  it("reads a list of doors written apart", () => {
+    const doors = [{ from: "cave", at, to: "forest" }];
+    // @ts-expect-error TypeScript forgot its names
+    defineWorld({ start: "cave", levels, doors });
+    const kept = [{ from: "cave", at, to: "forest" }] as const;
+    defineWorld({ start: "cave", levels, doors: kept });
+  });
+
+  it("takes a place of a level that is there sometimes, or that TypeScript knows nothing of", () => {
+    const more = Math.random() > 0.5 ? { forest } : {};
+    const doors = [{ from: "cave", at, to: "forest", place: "gate" }] as const;
+    defineWorld({ start: "cave", levels: { cave, ...more }, doors });
+    defineWorld({ start: "cave", levels: { cave, forest: JSON.parse("{}") }, doors });
+  });
+
   it("takes a number for the name of a level", () => {
     const doors = [{ from: "1", at, to: "2", place: "gate" }] as const;
     defineWorld({ start: "1", levels: { 1: cave, 2: forest }, doors });
