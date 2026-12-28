@@ -34,9 +34,8 @@ async function until(page: Page, there: (state: Cave) => boolean): Promise<Cave[
 }
 const standing = ({ hero }: Cave) => Math.abs(hero.y - 280) < 1;
 
-test("a level of 20 lines plays, and a camera follows its hero", async ({ page }) => {
-  const file = path.join(import.meta.dirname, "../../fixtures/cave/src/levels/cave.ts");
-  expect(readFileSync(file, "utf8").trimEnd().split("\n").length).toBeLessThanOrEqual(20);
+/** Opens the game with its clock stopped, once the level is there. The errors of the page. */
+async function open(page: Page): Promise<string[]> {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   await page.clock.install({ time: 0 });
@@ -48,6 +47,64 @@ test("a level of 20 lines plays, and a camera follows its hero", async ({ page }
       return page.evaluate(() => window.cave !== undefined);
     })
     .toBe(true);
+  return problems;
+}
+
+/** The colour of the screen at some places of the world, as `#rrggbb`. */
+async function colors(page: Page, places: readonly (readonly [x: number, y: number])[]) {
+  const { camera } = await now(page);
+  const picture = (await page.screenshot()).toString("base64");
+  return page.evaluate(
+    async ({ picture, places, camera }) => {
+      const blob = await (await fetch(`data:image/png;base64,${picture}`)).blob();
+      const bitmap = await createImageBitmap(blob);
+      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d");
+      if (context === null) throw new Error("no 2d context");
+      context.drawImage(bitmap, 0, 0);
+      return places.map(([x, y]) => {
+        const left = Math.round(x - camera.x + bitmap.width / 2);
+        const top = Math.round(y - camera.y + bitmap.height / 2);
+        const [red = 0, green = 0, blue = 0] = context.getImageData(left, top, 1, 1).data;
+        return `#${[red, green, blue].map((part) => part.toString(16).padStart(2, "0")).join("")}`;
+      });
+    },
+    { picture, places, camera },
+  );
+}
+
+test("with no picture, each ready actor is a box of its size", async ({ page }) => {
+  await page.setViewportSize({ width: 1900, height: 600 });
+  const problems = await open(page);
+  const { hero } = await now(page);
+  const boxes = {
+    hero: [hero.x, hero.y, 20, 40, "#2a9d8f"],
+    coin: [70, 270, 30, 30, "#ffd166"],
+    block: [250, 320, 700, 40, "#5c4033"],
+    enemy: [320, 280, 40, 40, "#c1121f"],
+    platform: [750, 310, 300, 20, "#e76f51"],
+  } as const;
+  for (const [name, [x, y, w, h, color]] of Object.entries(boxes)) {
+    // The middle, then 3 units inside and outside of its left side and of its top.
+    const seen = await colors(page, [
+      [x, y],
+      [x - w / 2 + 3, y],
+      [x, y - h / 2 + 3],
+      [x - w / 2 - 3, y],
+      [x, y - h / 2 - 3],
+    ]);
+    const inside = seen.slice(0, 3);
+    expect([name, ...inside]).toEqual([name, color, color, color]);
+    expect([name, ...seen.slice(3).filter((other) => other === color)]).toEqual([name]);
+  }
+  // A coin is round: its corner is not drawn.
+  expect(await colors(page, [[70 - 13, 270 - 13]])).toEqual(["#ffffff"]);
+  expect(problems).toEqual([]);
+});
+
+test("a level of 20 lines plays, and a camera follows its hero", async ({ page }) => {
+  const file = path.join(import.meta.dirname, "../../fixtures/cave/src/levels/cave.ts");
+  expect(readFileSync(file, "utf8").trimEnd().split("\n").length).toBeLessThanOrEqual(20);
+  const problems = await open(page);
 
   // The coins, then a jump on the enemy, 220 units farther.
   await page.keyboard.down("ArrowRight");

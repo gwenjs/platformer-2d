@@ -52,12 +52,14 @@ export default defineConfig({
         index: resolve(import.meta.dirname, "src/index.ts"),
         actors: resolve(import.meta.dirname, "src/actors.ts"),
         controls: resolve(import.meta.dirname, "src/controls.ts"),
+        player: resolve(import.meta.dirname, "src/player.ts"),
       },
       formats: ["es"],
       fileName: (_format, entryName) => `${entryName}.js`,
     },
     rollupOptions: {
-      external: [/^@gwenjs\//],
+      // The entries of a renderer: the build of the game links them. The alias above gives the ones of core.
+      external: [/^@gwenjs\//, /^#gwen\/(visual|hud)$/],
       // One file for each source: what the build of a game writes after an actor keeps its file only.
       output: { preserveModules: true, preserveModulesRoot: "src" },
     },

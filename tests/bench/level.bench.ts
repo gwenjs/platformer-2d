@@ -1,8 +1,10 @@
 // How long a scene takes to enter, with 1,000 blocks: one actor for all of them, or one for each.
 import { onEnter } from "#gwen/scene";
 import { afterEach, expect, it } from "vitest";
+import { Block } from "../../src/actors.js";
 import type { PlatformerLevel } from "../../src/index.js";
 import { enterLevel, levelActors } from "../support/level.js";
+import { drawn } from "../support/renderer.js";
 import { closeWorlds, openWorld } from "../support/world.js";
 
 afterEach(closeWorlds);
@@ -21,7 +23,8 @@ const blocks = (named: boolean): PlatformerLevel["blocks"] =>
 /** The time of the `onEnter` of the level, in milliseconds. */
 async function enter(
   level: Pick<PlatformerLevel, "hero" | "blocks">,
-): Promise<{ time: number; actors: number }> {
+  ready?: typeof Block,
+): Promise<{ time: number; actors: number; boxes: number }> {
   const world = await openWorld(60, COUNT + 24);
   const { hero, block } = levelActors();
   let from = 0;
@@ -29,14 +32,15 @@ async function enter(
   await enterLevel(
     world,
     level,
-    { hero: hero.actor, block: block.actor },
+    { hero: hero.actor, block: ready ?? block.actor },
     {
       before: () => onEnter(() => void (from = performance.now())),
       after: () => onEnter(() => void (time = performance.now() - from)),
     },
   );
+  const boxes = drawn().length;
   await closeWorlds();
-  return { time, actors: block.made.length };
+  return { time, actors: block.made.length, boxes };
 }
 const median = (times: readonly number[]): number =>
   [...times].sort((a, b) => a - b)[times.length >> 1] ?? Number.NaN;
@@ -61,4 +65,21 @@ it("1,000 blocks with no name are entered in less than half the time of 1,000 ac
   );
   expect(made).toEqual([1, COUNT]);
   expect(result.merged).toBeLessThan(result.apart / 2);
+});
+
+it("the ready Block draws 1,000 blocks: what an actor for each look adds to the enter", async () => {
+  const level = { hero: { at: [0, 0] }, blocks: blocks(false) };
+  const times: { plain: number[]; drawn: number[] } = { plain: [], drawn: [] };
+  let boxes = 0;
+  for (let round = 0; round <= ROUNDS; round += 1) {
+    const now = { plain: await enter(level), drawn: await enter(level, Block) };
+    if (round === 0) continue;
+    times.plain.push(now.plain.time);
+    times.drawn.push(now.drawn.time);
+    boxes = now.drawn.boxes;
+  }
+  process.stdout.write(
+    `enter, median of ${ROUNDS}: ${median(times.plain).toFixed(2)} ms with no look, ${median(times.drawn).toFixed(2)} ms with ${boxes} boxes\n`,
+  );
+  expect(boxes).toBe(COUNT);
 });

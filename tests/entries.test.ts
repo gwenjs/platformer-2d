@@ -82,7 +82,10 @@ async function bundle(code: string): Promise<Bundle> {
     define: { __GWEN_DEV__: "false" },
     build: {
       write: false,
-      rollupOptions: { input: path.join(game, "game.js"), external: /^@gwenjs\/(?!platformer-2d)/ },
+      rollupOptions: {
+        input: path.join(game, "game.js"),
+        external: /^(@gwenjs\/(?!platformer-2d)|#gwen\/)/,
+      },
     },
     plugins: [
       {
@@ -114,7 +117,7 @@ async function shipped(code: string): Promise<Shipped> {
 }
 
 const CORE = ["@gwenjs/core", "@gwenjs/core/actor", "@gwenjs/core/system"];
-const READY = ["@gwenjs/core/actor", "@gwenjs/physics2d"];
+const READY = ["#gwen/visual", "@gwenjs/core/actor", "@gwenjs/physics2d"];
 const EVENTS = ["coin", "hurt", "jump", "land", "stomp"].map((name) => `platformer:${name}`);
 
 describe("the bundle of a game", () => {
@@ -143,6 +146,23 @@ describe("the bundle of a game", () => {
     ],
     ["Block", "/actors", ["actors/block.js", "groups.js"], ["platformer:block"], READY],
     [
+      "Hero",
+      "/player",
+      [
+        "groups.js",
+        "keys.js",
+        "motion.js",
+        "movement.js",
+        "player-intent.js",
+        "player/hero.js",
+        "stomp.js",
+      ],
+      ["climb", "hero", "hurt", "jump", "land", "move", "stomp"].map(
+        (name) => `platformer:${name}`,
+      ),
+      [...CORE, "#gwen/visual", "@gwenjs/input", "@gwenjs/physics2d"],
+    ],
+    [
       "Platform",
       "/actors",
       ["actors/platform.js", "groups.js", "patrol.js"],
@@ -154,14 +174,14 @@ describe("the bundle of a game", () => {
       "/actors",
       ["actors/enemy.js", "groups.js", "patrol.js", "stomp.js"],
       ["platformer:enemy", "platformer:stomp"],
-      [...CORE, "@gwenjs/physics2d"],
+      [...CORE, "#gwen/visual", "@gwenjs/physics2d"],
     ],
     [
       "Coin",
       "/actors",
       ["actors/coin.js", "coin.js", "groups.js"],
       ["platformer:coin"],
-      [...CORE, "@gwenjs/physics2d"],
+      [...CORE, "#gwen/visual", "@gwenjs/physics2d"],
     ],
     // A game with enemies and no hero of the kit, then the other way round.
     ["useStompable", "", ["stomp.js"], ["platformer:stomp"], CORE],
@@ -224,7 +244,7 @@ describe("the bundle of a game", () => {
   });
 
   it("that uses nothing of the kit holds nothing of the kit", async () => {
-    const code = ["", "/actors", "/controls"].map(
+    const code = ["", "/actors", "/controls", "/player"].map(
       (entry) => `import "@gwenjs/platformer-2d${entry}";\n`,
     );
     expect(await shipped(`${code.join("")}console.log(1);\n`)).toEqual({
