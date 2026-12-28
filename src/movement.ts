@@ -79,6 +79,8 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
     teleport(x, y) {
       body.teleport(x, y);
       motion.stop();
+      // In a rule, the rest of the step starts from here.
+      place.y = y;
     },
   };
 }

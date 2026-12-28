@@ -104,6 +104,7 @@ export function createPlatformerMotion(
   let carried = false;
   /** The one object that all rules get, at each step. */
   const now = { dt: 0, intent: IDLE, velocity, grounded: false };
+  const ask = (rule: PlatformerRule): boolean => rule(now);
 
   const jumpNow = (kind: "ground" | "air"): void => {
     if (!launchedY) velocity.y = -settings.jump;
@@ -123,23 +124,30 @@ export function createPlatformerMotion(
       // A pause: a jump decided now would be lost, the hero does not move.
       if (dt === 0) return;
       // A hero that goes up has left the ground, even if the game still sees it there.
-      const grounded = onGround && velocity.y >= 0;
-      if (grounded && !wasGrounded) for (const fn of landListeners) fn();
-      wasGrounded = grounded;
-      coyote = grounded && !launchedY ? settings.coyoteTime : coyote - dt;
+      const landed = !wasGrounded;
+      wasGrounded = onGround && velocity.y >= 0;
+      if (wasGrounded && landed) for (const fn of landListeners) fn();
+      // A listener or a rule may launch the hero, or stop it somewhere else.
+      now.grounded = wasGrounded && !launchedY;
+      coyote = now.grounded ? settings.coyoteTime : coyote - dt;
       buffer = intent.jumpPressed ? settings.jumpBuffer : buffer - dt;
       if (intent.x !== 0) facing = intent.x < 0 ? -1 : 1;
 
       now.dt = dt;
       now.intent = intent;
-      now.grounded = grounded && !launchedY;
-      const taken = takeOvers.some((rule) => rule(now));
-      // A rule may launch the hero and leave the step to the others.
-      const standing = (now.grounded = grounded && !launchedY);
-      if (taken || standing) carried = launchedX;
-      if (taken) cuttable = false;
-      else {
-        if (!carried) velocity.x = intent.x * settings.run;
+      const outsideX = launchedX;
+      const outsideY = launchedY;
+      launchedX = launchedY = false;
+      if (takeOvers.some(ask)) {
+        // It swallows a launch from outside: only its own keeps the hero from the player.
+        carried &&= launchedX;
+        cuttable = false;
+      } else {
+        launchedX ||= outsideX;
+        launchedY ||= outsideY;
+        const standing = wasGrounded && !launchedY;
+        if (standing) carried = false;
+        if (!carried && !launchedX) velocity.x = intent.x * settings.run;
         if (standing) velocity.y = 0;
         else if (!launchedY) velocity.y += settings.gravity * dt;
 
@@ -147,7 +155,7 @@ export function createPlatformerMotion(
         // From here, a launch is the one of a rule.
         launchedX = launchedY = false;
         if (wanted && (standing || coyote >= -ROUNDING)) jumpNow("ground");
-        else if (wanted && airJumps.some((rule) => rule(now))) jumpNow("air");
+        else if (wanted && airJumps.some(ask)) jumpNow("air");
         // From the step after the jump: the shortest tap gives the same height everywhere.
         else if (cuttable && !intent.jumpHeld) {
           if (velocity.y < 0) velocity.y *= settings.shortJump;
@@ -168,7 +176,7 @@ export function createPlatformerMotion(
     launch({ x, y }) {
       if (x !== undefined) {
         velocity.x = x;
-        launchedX = carried = true;
+        launchedX = true;
       }
       if (y !== undefined) {
         velocity.y = y;
@@ -176,6 +184,8 @@ export function createPlatformerMotion(
         coyote = buffer = SPENT;
         cuttable = false;
       }
+      // On the ground, x alone is for one step: the hero may be past a ledge at the next one.
+      if (launchedX) carried = launchedY || !wasGrounded;
     },
     airJump: (rule) => void airJumps.push(rule),
     takeOver: (rule) => void takeOvers.push(rule),

@@ -61,6 +61,7 @@ describe("launch", () => {
     motion.airJump(() => true);
     motion.launch({ x: -300 });
     expect(step({ x: 1 }).x).toBe(-300);
+    expect(step({ x: 1 }).x).toBe(-300);
     step({ x: 1, ...PRESS });
     expect(step({ x: 1, jumpHeld: true }).x).toBe(240);
   });

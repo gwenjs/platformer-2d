@@ -139,12 +139,12 @@ export const Hero = defineActor("hero", () => {
 
 | Member | What it does |
 |---|---|
-| `launch({ x, y })` | Gives a speed. A release of the button does not cut it. With `x`, the player does not steer before the hero lands or jumps. On the ground, `x` alone lasts one step: a conveyor calls it at each step |
+| `launch({ x, y })` | Gives a speed, from anywhere: between two steps, in `onLand` or in a rule. With `y: -600`, the hero goes as high as with a jump of 600, and a release of the button does not cut it. With `x`, the player does not steer before the hero lands or jumps. On the ground, `x` alone lasts one step: a conveyor calls it at each step. A press in the air after it is an air jump, at the speed of a jump |
 | `airJump(rule)` | Asks `rule` when the player wants a jump with no ground. `true` jumps, at `settings.jump`, or at the speed that the rule gave to `launch`: a wall jump. After a `false`, it asks again as long as `jumpBuffer` keeps the press |
-| `takeOver(rule)` | Asks `rule` at each step, before the run and the gravity. After `true`, the speed is the one that the rule wrote |
+| `takeOver(rule)` | Asks `rule` at each step, before the run and the gravity. After `true`, the speed is the one that the rule wrote, and a `launch` from outside at this step is lost: a dash swallows a hit |
 | `onLand(fn)` | Calls `fn` each time the hero touches the ground |
 
-A rule is a `PlatformerRule`. It gets a `PlatformerStep`: `dt`, `intent`, `velocity`, `grounded`. **The first rule that answers `true` wins**, in the order you added them, and the next ones are not asked.
+A rule is a `PlatformerRule`. It gets a `PlatformerStep`: `dt`, `intent`, `velocity`, `grounded`. It is the same object at each step: copy it to keep it. **The first rule that answers `true` wins**, in the order you added them, and the next ones are not asked.
 
 A step runs in this order: intent, late and early jump, `takeOver`, run and gravity, jump from the ground, `airJump`, cut of a short jump, move.
 
