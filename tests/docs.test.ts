@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { errorDocsAnchor } from "@gwenjs/schema";
 import { describe, expect, it } from "vitest";
 import { createPlatformerMotion, PlatformerHooks } from "../src/index.js";
 import { touching } from "./support/groups.js";
@@ -62,6 +63,13 @@ describe("the docs", () => {
       expect(Object.fromEntries(rows)).toEqual(touching());
     },
   );
+
+  it.each(["api", "fr/api"])("%s/errors.md has the place that each error links to", (dir) => {
+    const text = readFileSync(path.join(docs, dir, "errors.md"), "utf8");
+    const codes = [...text.matchAll(/^### (PLATFORMER:\w+) \{#([\w-]+)\}$/gm)];
+    expect(codes.map(([, code]) => code)).toEqual(["PLATFORMER:LEVEL_INVALID"]);
+    for (const [, code = "", anchor = ""] of codes) expect(anchor).toBe(errorDocsAnchor(code));
+  });
 
   it.each(["guide", "fr/guide"])(
     "%s/move-a-hero.md gives the settings and their defaults",

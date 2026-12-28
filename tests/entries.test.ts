@@ -70,6 +70,8 @@ async function shipped(code: string): Promise<Shipped> {
     root: game,
     configFile: false,
     logLevel: "silent",
+    // As in the game that a player gets.
+    define: { __GWEN_DEV__: "false" },
     build: {
       write: false,
       rollupOptions: { input: path.join(game, "game.js"), external: /^@gwenjs\/(?!platformer-2d)/ },
@@ -101,7 +103,8 @@ describe("the bundle of a game", () => {
     ["PlatformerHooks", "", ["events.js"], EVENTS, ["@gwenjs/core"]],
     // The motion alone: a game with its own collisions ships no physics.
     ["createPlatformerMotion", "", ["motion.js"], [], []],
-    // The actors are values that the game gives: one that it does not give is not here.
+    // The actors are values that the game gives: one that it does not give is not here. The checks
+    // of the level are for dev: they are not here.
     [
       "usePlatformerLevel",
       "",

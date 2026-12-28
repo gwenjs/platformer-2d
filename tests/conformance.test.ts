@@ -1,5 +1,5 @@
-// The two profiles together run every check of the suite but `error-prefix`: the kit has no error
-// code. `plugin` alone runs less: a missing `./module` stops the checks of the built package.
+// The two profiles together run every check of the suite. `plugin` alone runs less: a missing
+// `./module` stops the checks of the built package.
 // Run `pnpm build` first.
 import { checkPluginPackage } from "@gwenjs/plugin-conformance";
 import { describe, expect, it } from "vitest";
@@ -50,6 +50,7 @@ describe("gwen-conformance", () => {
       "imports",
       "augment",
       "hooks",
+      "error-prefix",
       "test-mocks",
       "peers",
       "manifest",
