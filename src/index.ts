@@ -20,3 +20,5 @@ export type {
   PlatformerLevel,
   PlatformProps,
 } from "./level-data.js";
+export { usePatrol } from "./patrol.js";
+export type { PatrolOptions } from "./patrol.js";
