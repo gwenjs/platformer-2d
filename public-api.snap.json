@@ -53,6 +53,7 @@
     "values": [
       "Block",
       "Coin",
+      "Door",
       "Enemy",
       "Platform"
     ],
@@ -88,6 +89,16 @@
     ],
     "types": [
       "PlatformerLooks"
+    ]
+  },
+  "./world": {
+    "values": [
+      "WorldHooks",
+      "useDoor"
+    ],
+    "types": [
+      "DoorOptions",
+      "DoorProps"
     ]
   }
 }
