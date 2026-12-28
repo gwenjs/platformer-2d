@@ -3,6 +3,7 @@ import { useActor } from "#gwen/actor";
 import { useHook } from "#gwen/core";
 import { onEnter } from "#gwen/scene";
 import type { EntityId } from "@gwenjs/schema";
+import { useFall } from "../fall.js";
 import { checkLevel } from "../level-checks.js";
 import { levelBounds } from "../level-bounds.js";
 import type { PlacedLevel, PlatformerLevel } from "../level-data.js";
@@ -48,14 +49,14 @@ export function useWorldLevel(
   world: World,
   { door: actor, ...actors }: PlatformerActors & Pick<WorldActors, "door">,
 ): PlacedLevel & PlayedLevel {
-  const { here, check, go } = useRoute(world);
+  const { here, check, go, leaves } = useRoute(world);
   const doors = new Map<EntityId, WorldDoor>();
+  const ways = world.doors.filter(({ from }) => from === here.level);
   onEnter((params, { fresh }) => {
     if (!fresh) return;
     check(params);
     // Before the level: the hero is in front of the doors.
-    for (const way of world.doors) {
-      if (way.from !== here.level) continue;
+    for (const way of ways) {
       const { at, w = 40, h = 60, to, place } = way;
       const [x = 0, y = 0] = at;
       const size = { w, h, to };
@@ -68,7 +69,7 @@ export function useWorldLevel(
     const way = doors.get(id);
     if (way) go({ level: way.to, place: way.place });
   });
-  const { places = {}, ...level } = here.data;
+  const { places = {}, fall = world.fall ?? true, ...level } = here.data;
   // The line under it reads the hero: a JSON file may have none.
   if (__GWEN_DEV__) checkLevel(level, actors);
   const at = (here.place !== undefined && places[here.place]) || level.hero.at;
@@ -81,9 +82,15 @@ export function useWorldLevel(
   const placed = usePlatformerLevel(played, actors);
   // The same box, whatever the way in: with the start of the hero, and each place.
   const coins = [...all, ...Object.values(places)];
+  const bounds = levelBounds({ ...level, coins });
+  if (fall !== false) {
+    // A door may be in a pit: the hero falls to it.
+    const pits = levelBounds({ ...level, coins: [...coins, ...ways.map((way) => way.at)] });
+    useFall({ hero: placed.hero, bounds: pits }, fall === true ? undefined : fall, leaves);
+  }
   return {
     ...placed,
-    bounds: levelBounds({ ...level, coins }),
+    bounds,
     level: here.level,
     restart: () => go(here),
   };

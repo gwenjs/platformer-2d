@@ -9,7 +9,11 @@ import type { PlatformerLevel } from "../level-data.js";
 export interface WorldLevel extends PlatformerLevel {
   /** The name of each place, and where the centre of the hero arrives: `[x, y]`. */
   readonly places?: Readonly<Record<string, readonly number[]>>;
+  /** The `fall` of this level, instead of the one of the world. */
+  readonly fall?: Fall;
 }
+/** World units, or `false` for none. `true` is the 200 of the kit. */
+type Fall = number | boolean;
 /** `undefined` is for a level that is there sometimes: `{ cave, ...(DEV ? { test } : {}) }`. */
 export type Levels = Readonly<Record<string, WorldLevel | undefined>>;
 
@@ -38,6 +42,11 @@ export interface World<All extends Levels = Levels> {
   readonly scene?: GwenSceneName;
   /** The levels with a scene of their own: `{ castle: "Boss" }`. */
   readonly scenes?: Readonly<Record<string, GwenSceneName | undefined>>;
+  /**
+   * A hero that is this far under its level comes back. Default 200 world units. `false`: it falls
+   * for ever. A level can have its own.
+   */
+  readonly fall?: Fall;
   /** What stays when the hero leaves a level. The score always does. */
   readonly keep?: {
     /** `false`: the coins are there again each time the hero comes in. Default `true`. */
@@ -97,6 +106,7 @@ export interface Written {
   readonly scene?: string;
   readonly scenes?: Readonly<Record<string, string | undefined>>;
   readonly keep?: World["keep"];
+  readonly fall?: Fall;
 }
 /** What `defineWorld` takes: a world whose names are the ones of its levels. */
 export type Checked<Given extends Written> = [Given] extends [never]
@@ -108,4 +118,5 @@ export type Checked<Given extends Written> = [Given] extends [never]
       readonly scene?: Known<Given["start"] & Given["scene"], GwenSceneName>;
       readonly scenes?: ScenesIn<Given["levels"], Given["start"], Given["scenes"]>;
       readonly keep?: World["keep"];
+      readonly fall?: Fall;
     };

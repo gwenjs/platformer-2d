@@ -47,6 +47,8 @@ export function useRoute(world: World): {
   /** Throws when the params of the move are not the ones that the factory went by. */
   check(params: Readonly<Record<string, unknown>> | undefined): void;
   go(to: Stop): void;
+  /** A door opened, and its move is not over. */
+  leaves(): boolean;
 } {
   const scene = useOwnerScene();
   if (scene === null)
@@ -88,6 +90,7 @@ export function useRoute(world: World): {
   useHook("scene:enter", () => void known.played.set(scene, { ...here, first: level }));
   return {
     here: { ...here, data },
+    leaves: () => known.asked.length > 0,
     check(params) {
       const { level = first.level, place } = params ?? {};
       if (level === here.level && place === here.place) return;

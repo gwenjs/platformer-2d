@@ -77,7 +77,7 @@ export function nearest(key: string, known: readonly string[]): string | undefin
   return near?.far === other?.far ? undefined : near?.name;
 }
 
-const finite = (value: unknown): value is number => Number.isFinite(value);
+export const finite = (value: unknown): value is number => Number.isFinite(value);
 const number = must(finite, "Give a finite number.");
 export const size = must((value) => finite(value) && value > 0, "Give a finite number above 0.");
 export const at = must(
@@ -188,4 +188,17 @@ export function sayGravity(level: PlatformerLevel): void {
   useLogger().warn(
     "The gravity of a level is for its hero only. A crate, and any other dynamic body, keeps the one of physics2d: give the body a `gravityScale` to change it.",
   );
+}
+
+/** Says what loses a hero that falls: the margin, then the place where it comes back. */
+export function useFallChecks(margin: number): (limit: number, at?: readonly number[]) => void {
+  const logger = useLogger();
+  if (!(margin >= 0))
+    logger.warn(`The margin of \`useFallLimit\` is ${margin}. Give 0 or more world units.`);
+  return (limit, at = []) => {
+    if ((at[1] ?? limit) > limit)
+      logger.warn(
+        `The hero comes back at [${at.join(", ")}], under the limit of its level: ${limit}. It falls for ever. Put that place higher, or give a larger margin.`,
+      );
+  };
 }
