@@ -221,6 +221,16 @@ describe("the load of the pictures", () => {
     expect(drawn()).toHaveLength(6);
   });
 
+  it("two calls load once what the scene shows, and not a look that is replaced", async () => {
+    await play({
+      Level: [
+        { coin: image("/same.png"), enemy: image("/shared.png") },
+        { block: image("/same.png"), enemy: image("/level.png") },
+      ],
+    });
+    expect(loads.urls).toEqual(["/same.png", "/level.png"]);
+  });
+
   it("the pictures of another level do not load before it, and are not its own", async () => {
     const { world, go } = await play({
       One: [{ coin: image("/one.png") }],
