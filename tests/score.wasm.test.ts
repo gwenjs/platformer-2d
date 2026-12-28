@@ -4,7 +4,7 @@ import { createEntityId, emit, useHook } from "#gwen/core";
 import { defineScene, onEnter, useSystem } from "#gwen/scene";
 import type { SceneFactory } from "#gwen/scene";
 import { useStore } from "#gwen/store";
-import { defineSystem } from "#gwen/system";
+import { defineSystem, onUpdate } from "#gwen/system";
 import { createRealEngine, startScenes } from "@gwenjs/core/testing";
 import type { RealEngineHandle } from "@gwenjs/core/testing";
 import { afterEach, expect, it } from "vitest";
@@ -184,19 +184,22 @@ it("when nobody counts any more, a coin is worth nothing, until a next caller", 
     const self = useSelf();
     end = () => self.release();
   });
+  // One caller for each frame.
+  const Spawner = defineSystem("spawner", () => {
+    const counters = useActor(Counter);
+    onUpdate(() => void counters.spawn());
+  });
   const game = await play(
     defineScene("Level", () => {
-      const counters = useActor(Counter);
-      onEnter(() => void counters.spawn());
-      useHook("platformer:land", () => void counters.spawn());
+      useSystem(Spawner());
     }),
   );
+  await game.engine.advance(1 / 60);
   game.coin();
   end();
   game.coin();
   expect(score.points).toBe(1);
-  // The scene spawns the next one.
-  game.engine.run(() => emit("platformer:land", HERO));
+  await game.engine.advance(1 / 60);
   game.coin();
   expect(score.points).toBe(2);
 });
