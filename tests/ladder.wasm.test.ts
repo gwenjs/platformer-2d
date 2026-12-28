@@ -182,14 +182,17 @@ describe("useLadder", () => {
     expect(hero.movement.velocity.y).toBeGreaterThan(120);
   });
 
-  it("a launch of 0 is not a hit: the hero still climbs", async () => {
-    const { hero, move, world } = await hanging();
-    hero.hold.y = -1;
-    await world.advance(2);
-    hero.movement.launch({ x: 0, y: 0 });
-    await world.advance(1);
-    expect([move.active, hero.movement.velocity.y]).toEqual([true, -120]);
-  });
+  it.each([0, 0.5])(
+    "a launch of 0 is not a hit: with a stick at %f, the hero still climbs",
+    async (x) => {
+      const { hero, move, world } = await hanging();
+      Object.assign(hero.hold, { x, y: -1 });
+      await world.advance(2);
+      hero.movement.launch({ x: 0, y: 0 });
+      await world.advance(1);
+      expect([move.active, hero.movement.velocity.y]).toEqual([true, -120]);
+    },
+  );
 
   it("the press that takes the ladder does not jump once the hero is off it", async () => {
     const { hero, world, jumps } = await climber({ speed: 1200 });
