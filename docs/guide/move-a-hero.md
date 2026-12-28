@@ -1,6 +1,64 @@
 # Move a hero
 
-Run, late jump, early jump and short jump are what makes a platform game feel right. The kit holds them in one small calculation, `createPlatformerMotion`. It imports nothing: you say if the hero is on the ground, it says how fast the hero goes.
+One line gives a hero that runs and jumps, on the character controller of `@gwenjs/physics2d`:
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useBoxCollider } from "@gwenjs/physics2d";
+import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
+import { myKeys } from "../keys";
+
+export const Hero = defineActor("hero", () => {
+  usePlatformerMovement({ intent: myKeys, run: 300 });
+  useBoxCollider({ w: 20, h: 40, group: Groups.hero });
+});
+```
+
+`intent` says what moves the hero. It is the only option you must give: without it, TypeScript stops you.
+
+## What moves the hero
+
+`intent` is a function, read once for each step. Here are keys written by hand, in `src/keys.ts`. An AI, a replay or a cutscene is a function too.
+
+```ts
+import type { PlatformerIntent } from "@gwenjs/platformer-2d";
+
+const down = new Set<string>();
+addEventListener("keydown", (event) => down.add(event.code));
+addEventListener("keyup", (event) => down.delete(event.code));
+
+let held = false;
+export function myKeys(): PlatformerIntent {
+  const jump = down.has("KeyW");
+  const jumpPressed = jump && !held;
+  held = jump;
+  return { x: Number(down.has("KeyD")) - Number(down.has("KeyA")), jumpPressed, jumpHeld: jump };
+}
+```
+
+| Field of `PlatformerIntent` | What it says |
+|---|---|
+| `x` | From -1, left, to 1, right |
+| `jumpPressed` | `true` at the step of the press only |
+| `jumpHeld` | `true` as long as the button is down |
+
+## In the world
+
+- The hero stops at once under a ceiling, and stops at a wall. It does not climb a step, even a small one.
+- **It does not push a crate.** A dynamic body stops it like a wall, and does not move. Jump on it.
+- The gravity of `physics2d()` does not pull it: the character moves by its own speed. Set `gravity` here too when you change the one of the world.
+- From an actor pool, it comes back with no speed. It keeps its last side, and the settings you changed.
+
+`usePlatformerMovement` gives a `PlatformerMovement`. `PlatformerMovementOptions` is the type of its options.
+
+| Member | What it is |
+|---|---|
+| `settings` | The [settings](#the-settings). Write to one: the next step reads it |
+| `velocity`, `facing`, `grounded` | The speed, the last side (-1 or 1), and if it stands on the ground |
+| `teleport(x, y)` | Puts the hero at a place, with no speed |
+| `body` | The character of `@gwenjs/physics2d`: `body.groundEntity`, `body.onMeet`. To move it, use the `teleport` above |
+
+It sends the [events](./getting-started.md#events) `platformer:jump` and `platformer:land`.
 
 ## The settings
 
@@ -18,8 +76,8 @@ Speeds are in world units per second, times in seconds. +y is down.
 `PlatformerMotionSettings` is their type. Give the ones you want, and change one while the game runs: the next step reads it.
 
 ```ts
-const motion = createPlatformerMotion({ run: 300 });
-motion.settings.jump = 700; // the next jump
+const movement = usePlatformerMovement({ intent, run: 300 });
+movement.settings.jump = 700; // the next jump
 ```
 
 ### How high does it jump?
@@ -29,12 +87,14 @@ For a jump of `h` units, write the speed from the gravity:
 ```ts
 const gravity = 1500;
 const h = 120;
-const motion = createPlatformerMotion({ gravity, jump: Math.sqrt(2 * gravity * h) });
+usePlatformerMovement({ intent, gravity, jump: Math.sqrt(2 * gravity * h) });
 ```
 
 The hero goes a little higher, by half a step of the first speed: 125 units here, at 60 steps per second.
 
 ## The motion alone
+
+Run, late jump, early jump and short jump are one small calculation, `createPlatformerMotion`. It imports nothing: you say if the hero is on the ground, it says how fast the hero goes.
 
 Use it when your game has its own collisions: a grid of tiles, for example. `@gwenjs/physics2d` stays installed, as the kit needs it, but the game you build does not hold it.
 
@@ -62,8 +122,6 @@ export const Runner = defineActor("runner", () => {
   });
 });
 ```
-
-`PlatformerIntent` is what moves the hero at a step: `x` from -1, left, to 1, right; `jumpPressed`, true at the step of the press only; `jumpHeld`.
 
 `PlatformerMotion` is what you get:
 

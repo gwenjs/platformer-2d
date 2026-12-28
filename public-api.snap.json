@@ -3,12 +3,15 @@
     "values": [
       "Groups",
       "PlatformerHooks",
-      "createPlatformerMotion"
+      "createPlatformerMotion",
+      "usePlatformerMovement"
     ],
     "types": [
       "PlatformerIntent",
       "PlatformerMotion",
-      "PlatformerMotionSettings"
+      "PlatformerMotionSettings",
+      "PlatformerMovement",
+      "PlatformerMovementOptions"
     ]
   },
   "./player": {

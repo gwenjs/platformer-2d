@@ -1,6 +1,64 @@
 # Déplacer un héros
 
-La course, le saut en retard, le saut en avance et le saut court font la sensation d'un jeu de plateforme. Le kit les met dans un petit calcul, `createPlatformerMotion`. Il n'importe rien : vous dites si le héros est au sol, il dit à quelle vitesse va le héros.
+Une ligne donne un héros qui court et qui saute, sur le contrôleur de personnage de `@gwenjs/physics2d` :
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useBoxCollider } from "@gwenjs/physics2d";
+import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
+import { myKeys } from "../keys";
+
+export const Hero = defineActor("hero", () => {
+  usePlatformerMovement({ intent: myKeys, run: 300 });
+  useBoxCollider({ w: 20, h: 40, group: Groups.hero });
+});
+```
+
+`intent` dit ce qui déplace le héros. C'est la seule option à donner : sans elle, TypeScript vous arrête.
+
+## Ce qui déplace le héros
+
+`intent` est une fonction, lue une fois à chaque pas. Voici des touches écrites à la main, dans `src/keys.ts`. Une IA, une rediffusion ou une cinématique est aussi une fonction.
+
+```ts
+import type { PlatformerIntent } from "@gwenjs/platformer-2d";
+
+const down = new Set<string>();
+addEventListener("keydown", (event) => down.add(event.code));
+addEventListener("keyup", (event) => down.delete(event.code));
+
+let held = false;
+export function myKeys(): PlatformerIntent {
+  const jump = down.has("KeyW");
+  const jumpPressed = jump && !held;
+  held = jump;
+  return { x: Number(down.has("KeyD")) - Number(down.has("KeyA")), jumpPressed, jumpHeld: jump };
+}
+```
+
+| Champ de `PlatformerIntent` | Ce qu'il dit |
+|---|---|
+| `x` | De -1, gauche, à 1, droite |
+| `jumpPressed` | `true` au pas de l'appui seulement |
+| `jumpHeld` | `true` tant que le bouton est enfoncé |
+
+## Dans le monde
+
+- Le héros s'arrête aussitôt sous un plafond, et s'arrête à un mur. Il ne monte pas une marche, même petite.
+- **Il ne pousse pas une caisse.** Un corps dynamique l'arrête comme un mur, et ne bouge pas. Sautez dessus.
+- La gravité de `physics2d()` ne le tire pas : le personnage bouge avec sa propre vitesse. Réglez aussi `gravity` ici quand vous changez celle du monde.
+- D'une réserve d'acteurs, il revient sans vitesse. Il garde son dernier côté, et les réglages que vous avez changés.
+
+`usePlatformerMovement` donne un `PlatformerMovement`. `PlatformerMovementOptions` est le type de ses options.
+
+| Membre | Ce que c'est |
+|---|---|
+| `settings` | Les [réglages](#les-reglages). Écrivez dans l'un d'eux : le pas suivant le lit |
+| `velocity`, `facing`, `grounded` | La vitesse, le dernier côté (-1 ou 1), et s'il est debout sur le sol |
+| `teleport(x, y)` | Met le héros à un endroit, sans vitesse |
+| `body` | Le personnage de `@gwenjs/physics2d` : `body.groundEntity`, `body.onMeet`. Pour le déplacer, prenez le `teleport` ci-dessus |
+
+Il envoie les [événements](./getting-started.md#evenements) `platformer:jump` et `platformer:land`.
 
 ## Les réglages
 
@@ -18,8 +76,8 @@ Les vitesses sont en unités du monde par seconde, les temps en secondes. +y va 
 `PlatformerMotionSettings` est leur type. Donnez ceux que vous voulez, et changez-en un pendant le jeu : le pas suivant le lit.
 
 ```ts
-const motion = createPlatformerMotion({ run: 300 });
-motion.settings.jump = 700; // le prochain saut
+const movement = usePlatformerMovement({ intent, run: 300 });
+movement.settings.jump = 700; // le prochain saut
 ```
 
 ### À quelle hauteur saute-t-il ?
@@ -29,12 +87,14 @@ Pour un saut de `h` unités, écrivez la vitesse à partir de la gravité :
 ```ts
 const gravity = 1500;
 const h = 120;
-const motion = createPlatformerMotion({ gravity, jump: Math.sqrt(2 * gravity * h) });
+usePlatformerMovement({ intent, gravity, jump: Math.sqrt(2 * gravity * h) });
 ```
 
 Le héros monte un peu plus haut, d'un demi-pas de la première vitesse : 125 unités ici, à 60 pas par seconde.
 
 ## Le mouvement seul
+
+La course, le saut en retard, le saut en avance et le saut court sont un petit calcul, `createPlatformerMotion`. Il n'importe rien : vous dites si le héros est au sol, il dit à quelle vitesse va le héros.
 
 Utilisez-le quand votre jeu a ses propres collisions : une grille de tuiles, par exemple. `@gwenjs/physics2d` reste installé, car le kit le demande, mais le jeu que vous construisez ne le contient pas.
 
@@ -62,8 +122,6 @@ export const Runner = defineActor("runner", () => {
   });
 });
 ```
-
-`PlatformerIntent` est ce qui déplace le héros à un pas : `x` de -1, gauche, à 1, droite ; `jumpPressed`, vrai au pas de l'appui seulement ; `jumpHeld`.
 
 `PlatformerMotion` est ce que vous obtenez :
 
