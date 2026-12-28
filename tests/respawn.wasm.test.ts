@@ -1,10 +1,10 @@
 // Where a hero comes back, on the real WASM of physics2d: with a level, and in a game with none.
-import { defineActor, defineActorPool, useActorPool } from "#gwen/actor";
+import { defineActor, defineActorPool, useActorPool, useEntityId } from "#gwen/actor";
 import { defineScene, useSystem } from "#gwen/scene";
 import { useHook } from "#gwen/core";
 import { defineStore, useStore } from "#gwen/store";
 import { defineSystem } from "#gwen/system";
-import { startScenes } from "@gwenjs/core/testing";
+import { hotReplaceActor, startScenes } from "@gwenjs/core/testing";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import type { EntityId } from "@gwenjs/schema";
 import { afterEach, describe, expect, it } from "vitest";
@@ -16,7 +16,7 @@ import {
   useRespawnPoint,
   useWallSlide,
 } from "../src/index.js";
-import type { PlatformerLevel, PlatformerMovement } from "../src/index.js";
+import type { HeroProps, PlatformerLevel, PlatformerMovement } from "../src/index.js";
 import { usePlatformerLooks } from "../src/looks.js";
 import type { PlatformerLooks } from "../src/looks.js";
 import { useRespawns } from "../src/respawn.js";
@@ -163,6 +163,47 @@ describe("a hero that comes back", () => {
     expect(heroes()).toBe(1);
     await go("Other");
     expect(heroes()).toBe(0);
+  });
+
+  it.each(["its scene", "the game"])("does nothing once %s took it away", async (who) => {
+    const { world, go, movement, heard, id } = await play();
+    if (who === "the game") world.engine.destroyEntity(id);
+    else await go("Other");
+    await world.advance(1);
+    // A timer of the game that was set before.
+    movement.respawn();
+    expect(heard).toEqual([]);
+  });
+
+  it.each([
+    [100, 0],
+    [300, 200],
+  ])("after a save of its own file at %i, goes back to %i", async (stop, start) => {
+    const world = await openWorld();
+    const { block } = levelActors();
+    const made: { readonly id: EntityId; readonly movement: PlatformerMovement }[] = [];
+    let side = 1;
+    const heroOf = (run: number) =>
+      defineActor("test:edited-hero", (_props: HeroProps) => {
+        const intent = () => ({ x: side, jumpPressed: false, jumpHeld: false });
+        made.push({ id: useEntityId("test"), movement: usePlatformerMovement({ run, intent }) });
+        useBoxCollider({ ...HERO, group: Groups.hero });
+      });
+    const hero = heroOf(240);
+    await enterLevel(world, LEVEL, { hero, block: block.actor, respawn: RespawnPoint });
+    const [{ id } = { id: undefined }] = made;
+    if (id === undefined) throw new Error("no hero");
+    const x = () => Math.round(world.at(id).x);
+    for (let i = 0; i < 200 && x() < stop; i += 1) await world.advance(1);
+    side = 0;
+    await world.advance(1);
+    await hotReplaceActor(hero, heroOf(100));
+    await world.advance(2);
+    expect(made.map((hero) => hero.id)).toEqual([id, id]);
+    expect(x()).toBeGreaterThan(stop - 1);
+    made[1]?.movement.respawn();
+    await world.advance(1);
+    expect(x()).toBe(start);
   });
 
   it("takes a life of the game", async () => {

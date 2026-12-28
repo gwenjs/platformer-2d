@@ -147,7 +147,7 @@ describe("a level with a mistake, in dev", () => {
       "level.respawns.1.w is 0. Give a finite number above 0.",
     ]);
     expect(await linesOf({ ...good, respawns: [{ at: [0, 0] }, { at: [449, 81] }] })).toEqual([
-      "level.respawns.1.at is inside level.blocks.2. Move the hero out of it: +y is down.",
+      "level.respawns.1.at is inside level.blocks.2. Move the point out of it: +y is down.",
     ]);
     const without = await mistakes({ ...good, respawns: [{ at: [0, 0] }] }, ({ hero, block }) => ({
       hero,
