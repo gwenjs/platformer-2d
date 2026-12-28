@@ -75,6 +75,7 @@ Les parties du kit se parlent par des événements. `PlatformerHooks` les décla
 | `platformer:stomp` | `enemy`, `hero` | Le héros retombe sur un ennemi |
 | `platformer:hurt` | `hero`, `enemy` | Un ennemi blesse le héros |
 | `platformer:coin` | `coin`, `hero` | Le héros prend une pièce |
+| `platformer:reload` | `hero` | En dev seulement : vous avez [enregistré le niveau](./make-a-level.md#enregistrer-pendant-que-le-jeu-tourne), et il est refait |
 
 ```ts
 import { useHook } from "@gwenjs/core";

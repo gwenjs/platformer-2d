@@ -92,6 +92,12 @@ La gravité d'un niveau est pour son héros seulement. Une caisse, comme tout co
 
 En dev, une faute dans le niveau arrête la scène, dans un fichier JSON aussi. L'erreur donne le chemin de chaque faute et sa correction : `level.blocks.2.h is 0. Give a finite number above 0.` Elle trouve une taille de 0, un nombre qui n'est pas fini, un `from` qui n'est pas plus petit que son `to`, un héros dans un bloc, une clé inconnue et une liste sans acteur. Les [erreurs](../api/errors.md#platformer-level-invalid) en disent plus. Un jeu livré ne contient pas ces contrôles.
 
+## Enregistrer pendant que le jeu tourne
+
+En dev, enregistrez un niveau, en TypeScript ou en JSON, et voyez-le aussitôt : le héros garde sa place, et sa vitesse avec `usePlatformerMovement`. Le score du kit revient à 0 avec toutes les pièces, donc rien n'est compté deux fois : remettez en place ce que compte votre jeu dans `useHook("platformer:reload", …)`. Un héros qui est maintenant dans un bloc va à la place libre la plus proche, ou à son départ. Un héros tombé sous le niveau revient à son départ. La console le dit.
+
+Un fichier avec une faute attend votre prochain enregistrement correct. Quand le premier enregistrement d'une page a une erreur de syntaxe, le prochain enregistrement correct recharge la page. Quand le jeu est cassé à l'ouverture de la page, rechargez-la vous-même après la correction.
+
 ## Ce que reçoivent vos acteurs
 
 Un acteur d'un niveau reçoit des props. Écrivez leur type, et votre acteur va dans le niveau.

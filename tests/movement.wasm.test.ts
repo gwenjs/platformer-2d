@@ -54,6 +54,13 @@ async function record(
 const highest = (path: { y: number }[]): number => Math.min(...path.map(({ y }) => y));
 
 describe("the run and the jump", () => {
+  it("a hero that is made with a speed upward goes up: it did not meet a ceiling", async () => {
+    const world = await openWorld();
+    const hero = await spawnHero(world, 0, STANDING);
+    hero.movement.velocity.y = -800;
+    expect(highest(await record(world, hero, 20))).toBeLessThan(STANDING - 50);
+  });
+
   it("runs at the speed of `run`, faces its side, and stops when nothing is held", async () => {
     const { world, hero } = await stage({ run: 120 });
     const from = world.at(hero.id).x;

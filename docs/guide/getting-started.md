@@ -75,6 +75,7 @@ The parts of the kit speak through events. `PlatformerHooks` declares them, and 
 | `platformer:stomp` | `enemy`, `hero` | The hero lands on an enemy |
 | `platformer:hurt` | `hero`, `enemy` | An enemy hurts the hero |
 | `platformer:coin` | `coin`, `hero` | The hero takes a coin |
+| `platformer:reload` | `hero` | In dev only: you [saved the level](./make-a-level.md#save-while-the-game-runs), and it is made again |
 
 ```ts
 import { useHook } from "@gwenjs/core";

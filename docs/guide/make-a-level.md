@@ -92,6 +92,12 @@ The gravity of a level is for its hero only. A crate, and any other dynamic body
 
 In dev, a mistake in the level stops the scene, in a JSON file too. The error gives the path of each mistake and its fix: `level.blocks.2.h is 0. Give a finite number above 0.` It finds a size of 0, a number that is not finite, a `from` that is not less than its `to`, a hero inside a block, a key that is not known and a list with no actor. The [errors](../api/errors.md#platformer-level-invalid) say more. A shipped game does not hold these checks.
 
+## Save while the game runs
+
+In dev, save a level, in TypeScript or in JSON, and see it at once: the hero keeps its place, and its speed with `usePlatformerMovement`. The score of the kit goes back to 0 with all the coins, so nothing is counted twice: put back what your game counts in `useHook("platformer:reload", …)`. A hero that is now inside a block goes to the nearest free place, or to its start. A hero that fell under the level goes to its start. The console says so.
+
+A file with a mistake waits for your next good save. When the first save of a page has a syntax error, the next good one loads the page again. When the game is broken as the page opens, reload it yourself after the fix.
+
 ## What your actors get
 
 An actor of a level gets props. Write their type, and your actor fits the level.

@@ -13,6 +13,11 @@ export const PlatformerHooks = /* @__PURE__ */ defineHooks({
   "platformer:hurt": (_hero: EntityId, _enemy: EntityId): void => undefined,
   /** The hero takes a coin. */
   "platformer:coin": (_coin: EntityId, _hero: EntityId): void => undefined,
+  /**
+   * Dev only. You saved the level: it is made again, and the kit counts from 0. Listen to it to put
+   * back what your game counts.
+   */
+  "platformer:reload": (_hero: EntityId): void => undefined,
 });
 
 declare module "@gwenjs/schema" {

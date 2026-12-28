@@ -1,6 +1,7 @@
 /**
  * Installs the packed kit in a copy of a game of fixtures/, outside this repository, builds the game
- * and serves it: `<game> <folder> <port>`. Run `pnpm build` first.
+ * and serves it: `<game> <folder> <port>`. With `dev` at the end, its dev server
+ * serves it. Run `pnpm build` first.
  * pnpm reads the `.npmrc` of this repository: the stack harness writes the address of its registry there.
  */
 import { execFileSync } from "node:child_process";
@@ -15,7 +16,7 @@ import {
 import path from "node:path";
 import { preview } from "vite";
 
-const [game, folder, port] = process.argv.slice(2);
+const [game, folder, port, mode] = process.argv.slice(2);
 const root = path.resolve(import.meta.dirname, "..");
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: "inherit" });
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -51,6 +52,8 @@ writeFileSync(path.join(folder, "package.json"), JSON.stringify(manifest, null, 
 run("pnpm", ["install", "--ignore-workspace", "--no-frozen-lockfile"], folder);
 run("pnpm", ["build"], folder);
 run("pnpm", ["typecheck"], folder);
+// The dev server runs until the tests stop it.
+if (mode === "dev") run("node", ["dev.mjs", port], folder);
 
 const server = await preview({
   root: folder,

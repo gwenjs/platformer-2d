@@ -118,7 +118,9 @@ async function shipped(code: string): Promise<Shipped> {
 
 const CORE = ["@gwenjs/core", "@gwenjs/core/actor", "@gwenjs/core/system"];
 const READY = ["#gwen/visual", "@gwenjs/core/actor", "@gwenjs/kit", "@gwenjs/physics2d"];
-const EVENTS = ["coin", "hurt", "jump", "land", "stomp"].map((name) => `platformer:${name}`);
+const EVENTS = ["coin", "hurt", "jump", "land", "reload", "stomp"].map(
+  (name) => `platformer:${name}`,
+);
 
 describe("the bundle of a game", () => {
   it.each([
