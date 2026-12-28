@@ -6,10 +6,10 @@ import type { LdtkOptions } from "./level.js";
 import type { Project } from "./project.js";
 import { codeOf, namesOf, typesOf } from "./write.js";
 
-/** What Vite says of a file that the page has. */
-interface Imported {
-  readonly id: string | null;
-  readonly importers: Iterable<Imported>;
+/** What Vite has for the page. */
+interface Page {
+  readonly name: string;
+  readonly moduleGraph: { getModulesByFile(file: string): Iterable<unknown> | undefined };
 }
 
 const nothing = (): void => {};
@@ -81,6 +81,8 @@ export const ldtk = defineGwenModule<LdtkOptions>({
     let root = process.cwd();
     /** What the page has of each project. */
     const made = new Map<string, string>();
+    /** The mistake of the last save. */
+    let wrong: unknown;
     const codeAt = (file: string, opened?: (file: string) => void): string =>
       codeOf(readLevels(path.relative(root, file), projectAt(root, file, opened), options));
     kit.addVitePlugin({
@@ -91,28 +93,29 @@ export const ldtk = defineGwenModule<LdtkOptions>({
       },
       load(this: { addWatchFile(file: string): void }, id: string) {
         if (!id.endsWith(".ldtk")) return null;
+        if (wrong !== undefined) throw wrong;
         const code = codeAt(id, (file) => this.addWatchFile(file));
         made.set(id, code);
         return { code, map: { mappings: "" }, moduleType: "js" };
       },
-      hotUpdate(
-        this: { readonly environment: { readonly name: string } },
-        { file, modules }: { readonly file: string; readonly modules: readonly Imported[] },
-      ) {
-        if (this.environment.name !== "client" || !/\.ldtkl?$/.test(file)) return undefined;
-        // The file of one level has no id: its project imports it.
-        const ids = modules
-          .flatMap((module) => [module, ...module.importers])
-          .flatMap(({ id }) => (id?.endsWith(".ldtk") ? [id] : []));
+      hotUpdate(this: { readonly environment: Page }, { file }: { readonly file: string }) {
+        const { name, moduleGraph } = this.environment;
+        if (name !== "client" || !/\.ldtkl?$/.test(file)) return undefined;
+        const failed = wrong !== undefined;
         try {
           writeTypes(root, options);
-          // A colour or a tile was changed: the page has nothing to do.
-          if (ids.length > 0 && ids.every((id) => codeAt(id) === made.get(id))) return [];
-        } catch {
-          // `load` says it on the page. The page then waits for the next save, also of the same data.
-          for (const id of ids) made.delete(id);
+          // A colour or a tile was changed: the page has nothing to do. After a mistake it gets all
+          // of its projects: the message goes away.
+          const changed = [...made]
+            .filter(([id, code]) => existsSync(id) && (failed || codeAt(id) !== code))
+            .flatMap(([id]) => [...(moduleGraph.getModulesByFile(id) ?? [])]);
+          wrong = undefined;
+          return changed;
+        } catch (error) {
+          // Vite says it on the page, and the game goes on with the level it has.
+          wrong = error;
+          throw error;
         }
-        return undefined;
       },
     });
   },
