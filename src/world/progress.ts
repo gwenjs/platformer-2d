@@ -1,6 +1,10 @@
-import { defineStore } from "#gwen/store";
+import { useHook } from "#gwen/core";
+import { onEnter } from "#gwen/scene";
+import { defineStore, useStore } from "#gwen/store";
 import type { StoreDefinition } from "#gwen/store";
 import type { EntityId } from "@gwenjs/schema";
+import { hotSaved } from "../hot.js";
+import { Score } from "../score.js";
 import type { World } from "./data.js";
 
 /** The coins that were taken: for each level, their turn in its list. From 0. */
@@ -16,12 +20,57 @@ export const Progress: StoreDefinition<{ points: number; coins: Taken }> =
     coins: {},
   }));
 
-/** Nothing stays yet. */
+/** The progress when the hero came in, for each scene. A save gives it to the scene it makes. */
+const Entered = /* @__PURE__ */ defineStore(
+  "platformer:entered",
+  (): { level: string; coins: number[]; points: number } => ({ level: "", coins: [], points: 0 }),
+  { scope: "scene" },
+);
+
+/** After a save, the level is again as the hero found it: no coin counts twice. Dev only. */
+function useSavedProgress(level: string): void {
+  const progress = useStore(Progress);
+  const entered = useStore(Entered);
+  if (hotSaved()) progress.coins[entered.level] = entered.coins;
+  else onEnter((_params, { fresh }) => void (fresh && (entered.points = progress.points)));
+  entered.level = level;
+  entered.coins = [...(progress.coins[level] ?? [])];
+  useHook("platformer:reload", () => void (progress.points = entered.points));
+}
+
+/** The score of the scene is the one of the game: one number, and `Progress` holds it. */
+function useStayingScore(): void {
+  const progress = useStore(Progress);
+  const score = useStore(Score);
+  Object.defineProperty(score, "points", {
+    configurable: true,
+    enumerable: true,
+    get: () => progress.points,
+    set(points: number) {
+      progress.points = points;
+    },
+  });
+}
+
+/**
+ * What the hero did before in this level. Call it before the level. It gives the coins that nobody
+ * took yet: `made` gives the coin of each one, in their order.
+ */
 export function useProgress<Coin>(
-  _world: World,
-  _level: string,
+  { keep }: World,
+  level: string,
   all: readonly Coin[],
-  _made: () => readonly EntityId[],
+  made: () => readonly EntityId[],
 ): readonly Coin[] {
-  return all;
+  useStayingScore();
+  if (__GWEN_DEV__) useSavedProgress(level);
+  if (keep?.coins === false) return all;
+  const progress = useStore(Progress);
+  const taken = progress.coins[level] ?? [];
+  const left = [...all.keys()].filter((turn) => !taken.includes(turn));
+  useHook("platformer:coin", (coin) => {
+    const turn = left[made().indexOf(coin)];
+    if (turn !== undefined) (progress.coins[level] ??= []).push(turn);
+  });
+  return all.filter((_coin, turn) => left.includes(turn));
 }

@@ -85,6 +85,6 @@ export function useWorldLevel(
     ...placed,
     bounds: levelBounds({ ...level, coins }),
     level: here.level,
-    restart: () => undefined,
+    restart: () => go(here),
   };
 }

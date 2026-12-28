@@ -169,7 +169,7 @@ export const ShowScore = defineSystem("show-score", () => {
 
 - Il écoute les événements, donc il n'a pas besoin de physique : une pièce à vous qui envoie `platformer:coin` compte aussi.
 - `Score` est le store qui garde les points. `useStore(Score)`, de `@gwenjs/core/store`, les lit et les écrit partout dans la scène, sans compter.
-- Chaque scène commence à 0. Pour un score de tout le jeu, écoutez les événements dans un store à vous.
+- Chaque scène commence à 0. Dans un [monde](./many-levels.md#ce-qui-reste), le score continue d'un niveau à l'autre. Pour un autre score de tout le jeu, écoutez les événements dans un store à vous.
 - Appelé deux fois dans une scène, il compte une fois : ce sont les options du premier appel qui comptent. Il compte jusqu'à la fin de la scène, même quand un appelant est en pause ou se termine.
 - Un replay qui refait un pas peut renvoyer ses événements : les points de ce pas comptent alors deux fois.
 

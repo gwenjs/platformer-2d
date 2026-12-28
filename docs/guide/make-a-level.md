@@ -76,7 +76,7 @@ export const Hills = defineScene("Hills", () => {
 });
 ```
 
-Read `hero.entityId` in an `onEnter` written after the call: the hero is made when the scene starts. Before, it throws [`PLATFORMER:HERO_NOT_READY`](../api/errors.md#platformer-hero-not-ready).
+Read `hero.entityId` in an `onEnter` written after the call: the hero is made when the scene starts. Before, it throws [`PLATFORMER:HERO_NOT_READY`](../api/errors.md#platformer-hero-not-ready). `coins` holds the id of each coin, in the order of the level: it is empty before the scene starts.
 
 `bounds` is `{ x, y, width, height }`, and `x`, `y` is its top left. It holds the start of the hero, the blocks, the coins, and the platforms and enemies with their paths. A level does not know the size of a hero, a coin or an enemy: `bounds` reads their centre.
 

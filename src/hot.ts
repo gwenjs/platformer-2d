@@ -36,6 +36,9 @@ const Left = /* @__PURE__ */ defineStore(
   { scope: "scene" },
 );
 
+/** `true` in the scene that a save puts in the place of another one. */
+export const hotSaved = (): boolean => useStore(Left).saved;
+
 /** How many levels each scene has now. */
 const calls = /* @__PURE__ */ new WeakMap<object, number>();
 const motions = /* @__PURE__ */ new WeakMap<object, Map<EntityId, PlatformerMotion>>();

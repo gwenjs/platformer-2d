@@ -43,7 +43,7 @@ export const Level = defineScene("Level", () => {
 });
 ```
 
-`defineWorld` donne un `World`, et `useWorldLevel` en joue un niveau. C'est `usePlatformerLevel` pour un monde : `WorldActors` sont les acteurs de ses niveaux, avec une `door`. Il renvoie la même chose, avec le nom du niveau dans `level`. Une `WorldDoor` a :
+`defineWorld` donne un `World`, et `useWorldLevel` en joue un niveau. C'est `usePlatformerLevel` pour un monde : `WorldActors` sont les acteurs de ses niveaux, avec une `door`. Il renvoie la même chose, avec le nom du niveau dans `level`, et `restart` : `PlayedLevel` est leur type. Une `WorldDoor` a :
 
 | Clé | Ce qu'elle dit |
 |---|---|
@@ -56,6 +56,33 @@ Une seule scène, `"Level"`, est pour tous les niveaux. `scene: "Play"` donne un
 Un nom faux est une erreur de type, quand TypeScript connaît les noms. Il ne les connaît pas dans un fichier JSON : prenez aussi `start` dans ce fichier, sinon TypeScript refuse les portes du fichier. Là, un nom faux est une erreur au démarrage du jeu, en dev : [`PLATFORMER:WORLD_INVALID`](../api/errors.md#platformer-world-invalid). Il ne les connaît pas non plus dans un niveau écrit `const forest: WorldLevel` : écrivez `satisfies`, comme plus haut.
 
 Pour changer de niveau, prenez une porte. Jusqu'à [gwen#2103](https://github.com/gwenjs/gwen/issues/2103), un déplacement écrit à la main vers la scène d'un niveau est [refusé](../api/errors.md#platformer-world-move) quand il demande un autre niveau que celui qui est là, même le départ : passez d'abord par une scène sans niveau, comme un menu, avec `scenes.replace("Menu", undefined, { clearHistory: true })`. Le `scenes.replace("Level")` suivant est alors le départ.
+
+## Ce qui reste
+
+À travers une porte, le héros garde ses points : le score du kit continue. Une pièce prise reste prise quand le héros revient. Les ennemis reviennent toujours.
+
+Après une blessure, le niveau continue : rien n'y est recréé. Pour le recommencer là où le héros est entré, appelez le `restart` que renvoie `useWorldLevel` : `useHook("platformer:hurt", restart)`.
+
+Avec `keep: { coins: false }` dans `defineWorld`, toutes les pièces sont là de nouveau à chaque début de niveau, après une porte ou un `restart`. Les points restent, donc une pièce prise deux fois compte deux fois : c'est ce que veut dire ce réglage.
+
+Pour le reste, comme les vies ou les clés, prenez un store à vous, fait avec `defineStore` : GWEN le garde d'une scène à l'autre.
+
+`Progress` est le store du kit : `points`, et `coins`, les pièces prises dans chaque niveau. `useScore` donne les mêmes points. Quand vous enregistrez un niveau en dev, il est de nouveau comme le héros l'a trouvé : aucune pièce ne compte deux fois. Une nouvelle partie vide `Progress` :
+
+```ts
+import { defineStore } from "@gwenjs/core/store";
+import { Progress } from "@gwenjs/platformer-2d/world";
+
+export const Run = defineStore("run", () => ({ lives: 3 }));
+
+/** Appelez-la dans une scène, avant d'aller au premier niveau. */
+export function newGame(): void {
+  Run.reset();
+  Progress.reset();
+}
+```
+
+Pour sauver la partie, donnez les deux stores à `useSave` : `stores: [Run, Progress]`. Une pièce est connue par son rang dans la liste de son niveau : quand une mise à jour de votre jeu change cette liste, montez la `version` de la sauvegarde.
 
 ## Une porte sans monde
 
