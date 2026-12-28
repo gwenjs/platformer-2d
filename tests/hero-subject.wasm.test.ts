@@ -165,6 +165,22 @@ describe("the state of a hero", () => {
     expect(names(await seen(game, 20))).toEqual(["run"]);
   });
 
+  it.each([0, 1, 4, 12])(
+    "shows no state for one step in a jump %i units under a ceiling",
+    async (gap) => {
+      const game = await stage(plain, { y: STAND });
+      const under = FLOOR - HERO.h - gap;
+      await game.world.block({ x: 0, y: under - 20, w: 4000, h: 40, group: Groups.ground });
+      game.hero.hold.x = 1;
+      await seen(game, 20);
+      game.hero.hold.jump = true;
+      // The last one is not over.
+      const states = (await seen(game, 40)).slice(0, -1);
+      expect(states[0]?.[0]).toBe("jump");
+      for (const [state, steps] of states) expect([state, steps >= 3]).toEqual([state, true]);
+    },
+  );
+
   it("does not blink when the frames are shorter than the steps of the physics", async () => {
     const game = await stage(plain, { y: STAND });
     game.hero.hold.x = 1;
@@ -287,7 +303,8 @@ describe("the side of a hero", () => {
 });
 
 describe("a hero of a pool", () => {
-  it("comes back idle, with no run nor fall of its last life", async () => {
+  /** One hero that pushes to the right, and a floor far to the right with a wall in front of it. */
+  async function pooled() {
     const world = await openWorld();
     const subjects: LookSubject<HeroState>[] = [];
     const Hero = defineActor("test:hero", () => {
@@ -304,22 +321,35 @@ describe("a hero of a pool", () => {
     const pool = world.engine.run(() => useActorPool(heroes));
     await world.block({ x: 2000, y: FLOOR + 20, w: 400, h: 40, group: Groups.ground });
     await world.block({ x: 2000 + HERO.w, y: STAND, w: HERO.w, h: HERO.h, group: Groups.ground });
-    const hero = pool.acquire({ at: [0, 0] });
-    await world.advance(30);
-    const [subject] = subjects;
-    if (hero === null || subject === undefined) throw new Error("the hero did not start");
-    expect(subject.state).toBe("fall");
-    pool.release(hero);
-    await world.advance(2);
-    expect(subject.state).toBe("idle");
+    /** Runs one life, step by step. The states it shows. */
+    const life = async (at: [number, number], steps: number): Promise<HeroState[]> => {
+      const id = pool.acquire({ at });
+      const [subject] = subjects;
+      if (id === null || subject === undefined) throw new Error("the hero did not start");
+      const states: HeroState[] = [];
+      for (let i = 0; i < steps; i += 1) {
+        await world.advance(1);
+        states.push(subject.state);
+      }
+      pool.release(id);
+      await world.advance(2);
+      expect(subject.state).toBe("idle");
+      return states;
+    };
+    return life;
+  }
+
+  it("comes back with no run nor fall of its last life", async () => {
+    const life = await pooled();
+    expect((await life([0, 0], 30)).at(-1)).toBe("fall");
     // It stands far to the right, and pushes against a wall.
-    pool.acquire({ at: [2000, STAND] });
-    const states: string[] = [];
-    for (let i = 0; i < 10; i += 1) {
-      await world.advance(1);
-      states.push(subject.state);
-    }
-    expect([...new Set(states)]).toEqual(["idle"]);
+    expect(new Set(await life([2000, STAND], 10))).toEqual(new Set(["idle"]));
+  });
+
+  it("falls from its first step in the air, after a life on the ground", async () => {
+    const life = await pooled();
+    await life([2000, STAND], 10);
+    expect(new Set(await life([0, 0], 10))).toEqual(new Set(["fall"]));
   });
 });
 

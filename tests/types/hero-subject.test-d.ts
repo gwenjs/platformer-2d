@@ -1,6 +1,6 @@
-import type { HeroState, PlatformerMovement } from "@gwenjs/platformer-2d";
+import type { HeroState, Look, LookSubject, PlatformerMovement } from "@gwenjs/platformer-2d";
 import { useHeroSubject, useLadder } from "@gwenjs/platformer-2d";
-import type { Look, LookSubject } from "@gwenjs/schema";
+import type * as Contract from "@gwenjs/schema";
 import { describe, expectTypeOf, it } from "vitest";
 
 declare const movement: PlatformerMovement;
@@ -12,6 +12,8 @@ describe("useHeroSubject", () => {
   it("fits a look with the four states", () => {
     const subject = useHeroSubject(movement, { w: 20, h: 40 });
     expectTypeOf(subject).toEqualTypeOf<LookSubject<HeroState>>();
+    // The types of the contract, which a game cannot import itself.
+    expectTypeOf<Look<HeroState>>().toEqualTypeOf<Contract.Look<HeroState>>();
     four(subject);
     // @ts-expect-error the look has no `fall`
     three(subject);
