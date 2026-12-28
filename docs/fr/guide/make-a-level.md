@@ -96,6 +96,8 @@ En dev, une faute dans le niveau arrête la scène, dans un fichier JSON aussi. 
 
 En dev, enregistrez un niveau, en TypeScript ou en JSON, et voyez-le aussitôt : le héros garde sa place et sa vitesse. Si un bloc est maintenant sur lui, il va à la place libre la plus proche, ou à son départ si celui-ci est plus près, et la console le dit. Un fichier avec une faute attend votre prochain enregistrement correct.
 
+Le héros ne peut pas garder sa place dans deux cas. Si le premier enregistrement après l'ouverture de la page a une erreur de syntaxe, le prochain enregistrement correct recharge la page. Si le jeu est cassé à l'ouverture de la page, rechargez vous-même la page une fois la faute corrigée.
+
 Ce que le kit compte revient à 0 avec toutes les pièces et les ennemis : rien n'est compté deux fois. Ce que votre jeu compte est à vous : remettez-le en place sur `platformer:reload`.
 
 ```ts

@@ -3,6 +3,7 @@ import { emit } from "#gwen/core";
 import { onUpdate } from "#gwen/system";
 import { useCharacterController, usePhysics2D } from "@gwenjs/physics2d";
 import type { UseCharacterControllerHandle } from "@gwenjs/physics2d";
+import { keepMotion } from "./hot.js";
 import { createPlatformerMotion } from "./motion.js";
 import type { PlatformerIntent, PlatformerMotion, PlatformerMotionSettings } from "./motion.js";
 
@@ -42,10 +43,12 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
   const motion = createPlatformerMotion(settings);
   motion.onJump((kind) => emit("platformer:jump", id, kind));
   motion.onLand(() => emit("platformer:land", id));
+  if (__GWEN_DEV__) keepMotion(id, motion);
   const physics = usePhysics2D();
   const place = { x: 0, y: 0, rotation: 0 };
-  // The height before the last move, and what that move wanted to add to it.
-  let from = 0;
+  // The height before the last move, and what that move wanted to add to it. No move yet: a hero
+  // that is made with a speed upward, after a hot reload, did not meet a ceiling.
+  let from = Number.POSITIVE_INFINITY;
   let wanted = 0;
   onDisable(motion.stop);
   onUpdate((dt) => {

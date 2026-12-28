@@ -96,6 +96,8 @@ In dev, a mistake in the level stops the scene, in a JSON file too. The error gi
 
 In dev, save a level, in TypeScript or in JSON, and see it at once: the hero keeps its place and its speed. If a block is now over it, it goes to the nearest free place, or to its start when that is nearer, and the console says so. A file with a mistake waits for your next good save.
 
+The hero cannot keep its place in two cases. If the first save after the page opens has a syntax error, the next good save loads the page again. If the game is broken when the page opens, reload the page yourself once it is fixed.
+
 What the kit counts goes back to 0 with all the coins and the enemies, so nothing is counted twice. What your game counts is yours: put it back on `platformer:reload`.
 
 ```ts

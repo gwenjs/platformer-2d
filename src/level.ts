@@ -4,6 +4,7 @@ import { onEnter } from "#gwen/scene";
 import { GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
 import type { EntityId, SpawnPlace } from "@gwenjs/schema";
 import { PlatformerError } from "./errors.js";
+import { useHotLevel } from "./hot.js";
 import { levelBounds } from "./level-bounds.js";
 import { checkLevel, sayGravity } from "./level-checks.js";
 import type {
@@ -138,9 +139,12 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
     for (const { at, ...props } of level.platforms ?? []) platform?.spawn(props, place(at));
     for (const at of level.coins ?? []) coin?.spawn(place(at));
     for (const { at, ...props } of level.enemies ?? []) enemy?.spawn(props, place(at));
-    entityId = hero.spawn(heroProps(level), place(level.hero.at));
+    const at = __GWEN_DEV__ && hot ? hot.start() : level.hero.at;
+    entityId = hero.spawn(heroProps(level), place(at));
     score?.spawn();
+    if (__GWEN_DEV__) hot?.entered(entityId);
   });
+  const hot = __GWEN_DEV__ ? useHotLevel(level) : undefined;
   const hero = useActor(actors.hero);
   const block = useActor(actors.block);
   const platform = actors.platform && useActor(actors.platform);
