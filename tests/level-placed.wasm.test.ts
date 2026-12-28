@@ -3,7 +3,7 @@ import { onEnter } from "#gwen/scene";
 import { GwenError } from "@gwenjs/schema";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EnemyProps, PlacedLevel, PlatformerLevel, PlatformProps } from "../src/index.js";
-import { createPlatformerMotion } from "../src/index.js";
+import { createPlatformerMotion, usePlatformerLevel } from "../src/index.js";
 import { HERO } from "./support/hero.js";
 import { enterLevel, levelActors, plain, recorder } from "./support/level.js";
 import { closeWorlds, openWorld } from "./support/world.js";
@@ -80,9 +80,17 @@ describe("the settings of a level", () => {
     const said = () => warn.mock.calls.flat().filter((text) => String(text).includes("crate"));
     await start({ hero: { ...standing, gravity: 400 }, blocks: [floor] });
     expect(said()).toEqual([]);
-    const { go } = await start({ hero: standing, blocks: [floor], gravity: 400 });
+    const world = await openWorld();
+    const { hero, block } = levelActors();
+    const cast = { hero: hero.actor, block: block.actor };
+    const level = { hero: standing, blocks: [floor] };
+    const go = await enterLevel(world, level, cast, {
+      // A level written in the scene is a new one at each visit.
+      after: () => void usePlatformerLevel({ ...level, gravity: 400 }, cast),
+    });
     await go("Other");
     await go("Level");
+    expect(hero.made).toHaveLength(4);
     expect(said()).toHaveLength(1);
     expect(String(said()[0])).toContain("The gravity of a level is for its hero only");
   });
