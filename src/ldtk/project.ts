@@ -57,11 +57,153 @@ export interface Project {
 /** Why a file is not a project that can be read. */
 export class ProjectError extends Error {}
 
+/** One value of the file, with its path: a file that was changed by hand says where it is wrong. */
+class Json {
+  constructor(
+    readonly value: unknown,
+    readonly path: string,
+  ) {}
+  static parse(text: string, file: string): Json {
+    try {
+      return new Json(JSON.parse(text), file);
+    } catch (cause) {
+      throw new ProjectError(`${file} is not a file of LDtk: ${String(cause)}`, { cause });
+    }
+  }
+  private not(what: string): ProjectError {
+    return new ProjectError(`${this.path} is not ${what}. Open the project in LDtk and save it.`);
+  }
+  get(key: string): Json {
+    if (typeof this.value !== "object" || this.value === null) throw this.not("an object");
+    const found: unknown = Reflect.get(this.value, key);
+    return new Json(found, `${this.path}: ${key}`);
+  }
+  list(): Json[] {
+    if (!Array.isArray(this.value)) throw this.not("a list");
+    return this.value.map((item: unknown, i) => new Json(item, `${this.path}.${i}`));
+  }
+  text(): string {
+    if (typeof this.value !== "string") throw this.not("a text");
+    return this.value;
+  }
+  number(): number {
+    if (typeof this.value !== "number") throw this.not("a number");
+    return this.value;
+  }
+  /** A layer has up to a million of them: read at once. */
+  numbers(): readonly number[] {
+    const { value } = this;
+    const right = (all: unknown): all is number[] =>
+      Array.isArray(all) && all.every((one) => typeof one === "number");
+    if (!right(value)) throw this.not("a list of numbers");
+    return value;
+  }
+  point(): Point {
+    const [x, y] = this.numbers();
+    if (x === undefined || y === undefined) throw this.not("[x, y]");
+    return [x, y];
+  }
+}
+
+function checkVersion(project: Json): void {
+  const version = project.get("jsonVersion").value;
+  if (typeof version !== "string")
+    throw new ProjectError(`${project.path} is not a project of LDtk: it has no jsonVersion.`);
+  const [major, minor] = version.split(".");
+  if (VERSIONS.includes(`${major}.${minor}`)) return;
+  const fix =
+    major === "0"
+      ? "Open the project in a newer LDtk and save it."
+      : "Ask for this version: https://github.com/gwenjs/platformer-2d/issues";
+  throw new ProjectError(
+    `The project has the format ${version} of LDtk. The formats ${VERSIONS.at(0)} to ${VERSIONS.at(-1)} are known. ${fix}`,
+  );
+}
+
+function readField(field: Json): Field {
+  const type = field.get("__type").text();
+  const given = field.get("__value");
+  // LDtk writes `null` for a point that is not placed yet, in a list too.
+  const points = type === "Point" ? [given] : type === "Array<Point>" ? given.list() : [];
+  const cells = points
+    .filter(({ value }) => value !== null)
+    .map((point): Point => [point.get("cx").number(), point.get("cy").number()]);
+  return { type, value: given.value, cells };
+}
+
+function readEntity(entity: Json, offset: Point, grid: number): Entity {
+  const [x, y] = entity.get("px").point();
+  const [pivotX, pivotY] = entity.get("__pivot").point();
+  const [w, h] = [entity.get("width").number(), entity.get("height").number()];
+  return {
+    name: entity.get("__identifier").text(),
+    at: [x, y],
+    centre: [offset[0] + x + (0.5 - pivotX) * w, offset[1] + y + (0.5 - pivotY) * h],
+    w,
+    h,
+    cell: entity.get("__grid").point(),
+    grid,
+    fields: new Map(
+      entity
+        .get("fieldInstances")
+        .list()
+        .map((field) => [field.get("__identifier").text(), readField(field)]),
+    ),
+  };
+}
+
 /** `open` gives the text of another file of the project, by its path from the project. */
-export function readProject(
-  _file: string,
-  _text: string,
-  _open: (path: string) => string,
-): Project {
-  return { levels: [], entities: [] };
+export function readProject(file: string, text: string, open: (path: string) => string): Project {
+  const project = Json.parse(text, file);
+  checkVersion(project);
+  if (project.get("worlds").list().length > 0)
+    throw new ProjectError(
+      `${file} has several worlds. Save each world in a project of its own: its levels need one name each.`,
+    );
+  const defs = project.get("defs");
+  const names = new Map(
+    defs
+      .get("layers")
+      .list()
+      .map((layer) => {
+        const values = layer.get("intGridValues").list();
+        const named = values.flatMap((one): [number, string][] => {
+          const name = one.get("identifier").value;
+          return typeof name === "string" ? [[one.get("value").number(), name]] : [];
+        });
+        return [layer.get("uid").number(), new Map(named)];
+      }),
+  );
+  const readLevel = (level: Json): Drawn => {
+    const path = level.get("externalRelPath").value;
+    const drawn = typeof path === "string" ? Json.parse(open(path), path) : level;
+    const entities: Entity[] = [];
+    const layers: Cells[] = [];
+    for (const layer of drawn.get("layerInstances").list()) {
+      const grid = layer.get("__gridSize").number();
+      const at: Point = [
+        layer.get("__pxTotalOffsetX").number(),
+        layer.get("__pxTotalOffsetY").number(),
+      ];
+      for (const entity of layer.get("entityInstances").list())
+        entities.push(readEntity(entity, at, grid));
+      const values = layer.get("intGridCsv").numbers();
+      if (values.length > 0)
+        layers.push({
+          at,
+          grid,
+          columns: layer.get("__cWid").number(),
+          values,
+          names: names.get(layer.get("layerDefUid").number()) ?? new Map(),
+        });
+    }
+    return { name: level.get("identifier").text(), entities, layers };
+  };
+  return {
+    levels: project.get("levels").list().map(readLevel),
+    entities: defs
+      .get("entities")
+      .list()
+      .map((entity) => entity.get("identifier").text()),
+  };
 }
