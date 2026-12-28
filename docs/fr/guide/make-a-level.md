@@ -80,11 +80,13 @@ Lisez `hero.entityId` dans un `onEnter` écrit après l'appel : le héros est cr
 
 `bounds` est `{ x, y, width, height }`, et `x`, `y` est son coin en haut à gauche. Il contient le départ du héros, les blocs, les pièces, et les plateformes et les ennemis avec leurs trajets. Un niveau ne connaît pas la taille d'un héros, d'une pièce ou d'un ennemi : `bounds` lit leur centre.
 
+La caméra garde son **centre** dans `bounds`, pas toute sa vue : au bout d'un niveau, la moitié de l'écran peut être dehors. Pour l'arrêter plus tôt, donnez-lui une boîte plus petite : `{ ...bounds, x: bounds.x + 400, width: bounds.width - 800 }` pour une vue de 800.
+
 ## Les réglages d'un niveau
 
 Un réglage est lu dans le kit, puis le niveau, puis `hero` : le dernier l'emporte. Ainsi, `gravity: 400` à la racine d'un niveau fait sauter son héros plus haut là, et pas dans les autres. Un réglage que vous n'écrivez pas garde la [valeur du kit](./move-a-hero.md#les-reglages).
 
-La gravité d'un niveau est pour son héros seulement. Une caisse, comme tout corps dynamique, garde celle de `physics2d()` : donnez au corps un `gravityScale` pour la changer. Le kit le dit une fois en dev.
+La gravité d'un niveau est pour son héros seulement. Une caisse, comme tout corps dynamique, garde celle de `physics2d()` : donnez au corps un `gravityScale` pour la changer. Le kit le dit une fois en dev, pour tout le jeu.
 
 ## Quand un niveau est faux
 

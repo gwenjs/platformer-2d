@@ -80,11 +80,13 @@ Read `hero.entityId` in an `onEnter` written after the call: the hero is made wh
 
 `bounds` is `{ x, y, width, height }`, and `x`, `y` is its top left. It holds the start of the hero, the blocks, the coins, and the platforms and enemies with their paths. A level does not know the size of a hero, a coin or an enemy: `bounds` reads their centre.
 
+The camera keeps its **centre** in `bounds`, not its whole view: at the end of a level, half of the screen can be outside. To stop earlier, give it a smaller box: `{ ...bounds, x: bounds.x + 400, width: bounds.width - 800 }` for a view of 800.
+
 ## The settings of a level
 
 A setting is read from the kit, then the level, then `hero`: the last one wins. So `gravity: 400` at the root of a level makes its hero jump higher there, and not in the others. A setting that you do not write keeps the [value of the kit](./move-a-hero.md#the-settings).
 
-The gravity of a level is for its hero only. A crate, and any other dynamic body, keeps the one of `physics2d()`: give the body a `gravityScale` to change it. The kit says it once in dev.
+The gravity of a level is for its hero only. A crate, and any other dynamic body, keeps the one of `physics2d()`: give the body a `gravityScale` to change it. The kit says it once in dev, for the whole game.
 
 ## When a level is wrong
 
