@@ -248,6 +248,13 @@ describe("the bundle of a game", () => {
     ],
     ["defineWorld", "/world", ["world/define.js"], [], []],
     [
+      "useWorldLevel",
+      "/world",
+      ["errors.js", "level-bounds.js", "level.js", "world/level.js", "world/route.js"],
+      ["platformer:door"],
+      ["@gwenjs/core", "@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit", "@gwenjs/schema"],
+    ],
+    [
       "usePatrol",
       "",
       ["patrol.js"],

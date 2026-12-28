@@ -32,3 +32,13 @@ Les trois dernières sont lues quand toutes les valeurs sont justes.
 Le jeu a lu `hero.entityId`, dans ce que renvoie `usePlatformerLevel`, avant la création du héros. Le héros est créé quand la scène commence, pas dans la factory de la scène.
 
 Lisez-le dans un `onEnter` écrit après l'appel : `onEnter(() => camera.follow(hero.entityId))`.
+
+### PLATFORMER:WORLD_MOVE {#platformer-world-move}
+
+Une scène qui appelle `useWorldLevel` ne peut pas jouer ce qui lui est demandé. Quand le jeu change de niveau, il reste sur le niveau où il était.
+
+| Message | Correction |
+|---|---|
+| La scène a été demandée pour un niveau, et elle en a créé un autre | Changez de niveau par une porte du monde |
+| Le monde n'a pas de niveau de ce nom | Donnez-le dans `levels`, ou changez le nom dans `start` ou dans le `to` d'une porte |
+| Aucun niveau du monde n'est pour cette scène | Dans `defineWorld`, écrivez `scene` pour tous les niveaux, ou `scenes` pour un seul |

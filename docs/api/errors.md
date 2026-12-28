@@ -32,3 +32,13 @@ The last three are read once every value is right.
 The game read `hero.entityId`, of what `usePlatformerLevel` returns, before the hero was made. The hero is made when the scene starts, not in the factory of the scene.
 
 Read it in an `onEnter` written after the call: `onEnter(() => camera.follow(hero.entityId))`.
+
+### PLATFORMER:WORLD_MOVE {#platformer-world-move}
+
+A scene that calls `useWorldLevel` cannot play what it was asked for. When the game changes level, it stays on the level it was on.
+
+| Message | Fix |
+|---|---|
+| The scene was asked for a level, and it made another one | Change level with a door of the world |
+| The world has no level of this name | Give it in `levels`, or change the name in `start` or in the `to` of a door |
+| No level of the world is for this scene | In `defineWorld`, write `scene` for all the levels, or `scenes` for one |

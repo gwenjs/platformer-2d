@@ -1,5 +1,7 @@
-import type { World, WorldLevel } from "@gwenjs/platformer-2d/world";
-import { defineWorld } from "@gwenjs/platformer-2d/world";
+import { defineActor } from "#gwen/actor";
+import type { BlockProps, EnemyProps, HeroProps } from "@gwenjs/platformer-2d";
+import type { DoorProps, World, WorldLevel } from "@gwenjs/platformer-2d/world";
+import { defineWorld, useDoor, useWorldLevel } from "@gwenjs/platformer-2d/world";
 import { describe, expectTypeOf, it } from "vitest";
 import json from "../fixtures/world.json";
 
@@ -117,5 +119,36 @@ describe("defineWorld", () => {
 
   it("takes a JSON file with no cast: TypeScript knows none of its names", () => {
     expectTypeOf(defineWorld(json)).toEqualTypeOf<World<typeof json.levels>>();
+  });
+});
+
+describe("useWorldLevel", () => {
+  const Hero = defineActor("hero", (_props: HeroProps) => ({}));
+  const Block = defineActor("block", (_props: BlockProps) => ({}));
+  const Enemy = defineActor("enemy", (_props: EnemyProps) => ({}));
+  const Door = defineActor("door", (props: DoorProps) => useDoor(props));
+  const cast = { hero: Hero, block: Block, door: Door };
+
+  it("gives the name of the level, and what a level gives", () => {
+    const placed = useWorldLevel(defineWorld({ start: "cave", levels, doors: [] }), cast);
+    expectTypeOf(placed.level).toEqualTypeOf<"cave" | "forest" | "plain">();
+    expectTypeOf(placed.bounds.width).toBeNumber();
+  });
+
+  it("names the actor that is missing", () => {
+    const world = defineWorld({ start: "cave", levels, doors: [] });
+    // @ts-expect-error `door`
+    useWorldLevel(world, { hero: Hero, block: Block });
+    // @ts-expect-error a door gives no path
+    useWorldLevel(world, { ...cast, door: Enemy });
+    const enemies = [{ at, from: 0, to: 9, speed: 9 }];
+    const dark = defineWorld({
+      start: "cave",
+      levels: { cave, den: { ...plain, enemies } },
+      doors: [],
+    });
+    // @ts-expect-error one of the levels has enemies
+    useWorldLevel(dark, cast);
+    useWorldLevel(dark, { ...cast, enemy: Enemy });
   });
 });

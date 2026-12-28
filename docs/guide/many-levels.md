@@ -30,7 +30,20 @@ export const world = defineWorld({
 });
 ```
 
-`defineWorld` gives a `World`. A `WorldDoor` has:
+```ts
+// src/scenes/Level.ts
+import { defineScene } from "@gwenjs/core/scene";
+import { Block, Door } from "@gwenjs/platformer-2d/actors";
+import { Hero } from "@gwenjs/platformer-2d/player";
+import { useWorldLevel } from "@gwenjs/platformer-2d/world";
+import { world } from "../world";
+
+export const Level = defineScene("Level", () => {
+  useWorldLevel(world, { hero: Hero, block: Block, door: Door });
+});
+```
+
+`defineWorld` gives a `World`, and `useWorldLevel` plays one level of it. It is `usePlatformerLevel` for a world: `WorldActors` are the actors of its levels, with a `door`. It returns the same, with the name of the `level`. A `WorldDoor` has:
 
 | Key | What it says |
 |---|---|
@@ -38,11 +51,11 @@ export const world = defineWorld({
 | `to`, `place` | Where it leads. With no `place`: the start of the hero of that level |
 | `w`, `h` | Its size. Default 40 by 60 |
 
-One scene, `"Level"`, is for all the levels. `scene: "Play"` gives another name. `scenes: { cave: "Boss" }` gives a level its own scene.
+One scene, `"Level"`, is for all the levels. `scene: "Play"` gives another name. `scenes: { cave: "Boss" }` gives a level its own scene: call `useWorldLevel` there too.
 
 A wrong name is a type error, when TypeScript knows the names. It does not know them in a JSON file: take `start` from the file too, or TypeScript refuses the doors of the file. Nor does it know them in a level written `const forest: WorldLevel`: write `satisfies`, as above.
 
-The kit does not play a world yet: `usePlatformerLevel` refuses a level with `places`.
+To change level, use a door. Until [gwen#2103](https://github.com/gwenjs/gwen/issues/2103), a move by hand to the scene of a level is [refused](../api/errors.md#platformer-world-move) when it asks for another level than the one there, the start too: go to a scene with no level first, such as a menu, with `scenes.replace("Menu", undefined, { clearHistory: true })`. The next `scenes.replace("Level")` is then the start.
 
 ## A door with no world
 
@@ -66,7 +79,7 @@ export const Cave = defineScene("Cave", () => {
 });
 ```
 
-`Door` is a [ready actor](./ready-actors.md), and `DoorProps` is what it gets: `w` and `h`. Spawn it before the level, as here: the hero is then in front of it.
+`Door` is a [ready actor](./ready-actors.md), and `DoorProps` is what it gets: `w` and `h`, and in a world `to` and `place`. Spawn it before the level, as here: the hero is then in front of it.
 
 | Event | Arguments | When |
 |---|---|---|
