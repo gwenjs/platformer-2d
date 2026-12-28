@@ -10,6 +10,7 @@
     "@gwenjs/camera-core": "integration",
     "@gwenjs/camera2d": "integration",
     "@gwenjs/input": "*",
-    "@gwenjs/renderer-core": "integration"
+    "@gwenjs/renderer-core": "integration",
+    "@gwenjs/renderer-html": "*"
   }
 }

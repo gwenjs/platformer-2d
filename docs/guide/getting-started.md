@@ -28,9 +28,10 @@ Take the parts you want. A part you do not import is not in your game.
 |---|---|---|
 | `@gwenjs/platformer-2d` | The rules: [groups](#groups), [events](#events), the [movement of a hero](./move-a-hero.md) and a [level](./make-a-level.md) made from data | `@gwenjs/physics2d` |
 | `@gwenjs/platformer-2d/controls` | The [controls](#controls) of the hero, and `usePlayerIntent` to [move it](./move-a-hero.md) with them | `@gwenjs/input` |
-| `@gwenjs/platformer-2d/actors` | Four [ready actors](./ready-actors.md): a block, a platform, an enemy and a coin | `@gwenjs/physics2d` |
+| `@gwenjs/platformer-2d/actors` | Four [ready actors](./ready-actors.md): a block, a platform, an enemy and a coin | `@gwenjs/physics2d` and a renderer |
+| `@gwenjs/platformer-2d/player` | The [ready hero](./ready-actors.md) | `@gwenjs/physics2d`, `@gwenjs/input` and a renderer |
 
-The rules draw nothing, read no key and play no sound: you choose the packages that do.
+The rules draw nothing, read no key and play no sound: you choose the packages that do. To see a level at once, start with the [ready actors](./ready-actors.md): they are drawn as boxes.
 
 ## Groups
 
@@ -89,7 +90,7 @@ An object of your own game sends the same events with `emit`: a coin that you wr
 
 ## Controls
 
-The entry `@gwenjs/platformer-2d/controls` holds the keys of the hero. It is the only entry that needs `@gwenjs/input`: a game that reads its own keys does not install it.
+The entry `@gwenjs/platformer-2d/controls` holds the keys of the hero. Only this entry and the ready hero need `@gwenjs/input`: a game that reads its own keys does not install it.
 
 ```sh
 pnpm add @gwenjs/input

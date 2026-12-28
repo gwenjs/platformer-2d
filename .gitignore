@@ -8,3 +8,5 @@ coverage/
 docs/.vitepress/dist
 docs/.vitepress/cache
 test-results/
+# Written by `gwen()`
+.gwen/

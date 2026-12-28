@@ -15,6 +15,8 @@ const REFUSED_FOR_A_KIT = [
   'CONFORMANCE:EXPORTS_INVALID subpath "./module" is required for profile plugin',
   // A kit is made of plugins: it imports them.
   'CONFORMANCE:IMPORT_FORBIDDEN_ENTRY @gwenjs/physics2d cannot be imported by a plugin ("@gwenjs/physics2d")',
+  // The project of the WASM tests lists its module.
+  'CONFORMANCE:IMPORT_FORBIDDEN_ENTRY @gwenjs/physics2d cannot be imported by a plugin ("@gwenjs/physics2d/module")',
   // The entry `./controls`, and its test.
   'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/input" is another plugin package',
   'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/input/augment" is another plugin package',

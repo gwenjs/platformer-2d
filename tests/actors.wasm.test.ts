@@ -21,7 +21,8 @@ async function put<Props>(
   actor: ActorDefinition<Props, void>,
   ...args: SpawnArgs<Props>
 ): Promise<EntityId> {
-  await engine.use(actor.plugin);
+  // A scene installs the actors that an actor makes. Here, no scene does it.
+  for (const plugin of [actor.plugin, ...(actor._plugin._deps ?? [])]) await engine.use(plugin);
   return engine.run(() => useActor(actor).spawn(...args));
 }
 /** A floor made of one block actor: two boxes, with a hole of 100 between them. */

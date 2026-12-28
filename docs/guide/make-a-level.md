@@ -122,3 +122,5 @@ export const Block = defineActor("block", ({ boxes }: BlockProps) => {
 ```
 
 One actor holds all the blocks that have no name: 1,000 blocks are made much faster than 1,000 actors. A block with a `name` is an actor of its own, with one box: it can have its own look, or break, without the others. Name the blocks that need it only: each name costs an actor.
+
+The [ready `Block`](./ready-actors.md) also makes one small actor to draw each box. So each block takes one of the 10,000 entities that a game has by default: beyond that, the level stops with `CORE:ENTITY_LIMIT_REACHED`. Write `engine: { maxEntities: 20_000 }` in `gwen.config.ts`, or join the blocks that touch.
