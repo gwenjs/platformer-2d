@@ -1,7 +1,10 @@
 // The entry `./ldtk`: a game that imports a project of the editor LDtk. Run `pnpm build` first.
+import { rmSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { LdtkOptions } from "../src/ldtk.js";
 import { LdtkGame, TYPES } from "./support/ldtk-game.js";
+import type { LdtkDev } from "./support/ldtk-game.js";
 import { changed, sample } from "./support/ldtk.js";
 
 const FILE = "platformer-1.5.3.ldtk";
@@ -144,6 +147,178 @@ import { Cave } from "./levels/world.ldtk";
     await expect(game.run(OPTIONS)).rejects.toThrow(
       "src/levels/world.ldtk and src/old/world.ldtk have the same name: TypeScript cannot tell one from the other. Rename one.",
     );
+  });
+});
+
+describe("the names that the config gives", () => {
+  it("are the ones of the project for TypeScript, and so are the roles", async () => {
+    const game = gameWith({ [WORLD]: two, "src/game.js": "" });
+    await game.run(OPTIONS);
+    const [right, entity, role, value, level] = game.compile(
+      [
+        `{ entities: { Mob: { as: "enemies", path: "patrol" }, Door: false }, solid: ["dirt", 3], levels: ["Cave"] }`,
+        `{ entities: { Mobb: "enemies" } }`,
+        `{ entities: { Mob: "enemys" } }`,
+        `{ entities: {}, solid: ["dirtt"] }`,
+        `{ entities: {}, levels: ["Cav"] }`,
+      ].map(
+        (options) =>
+          `import ldtk from "@gwenjs/platformer-2d/ldtk"; export default ldtk(${options});`,
+      ),
+    );
+    expect(right).toBe("");
+    expect(entity).toContain("'Mobb' does not exist");
+    expect(role).toContain(`'"enemys"'`);
+    expect(value).toContain(`'"dirtt"'`);
+    expect(level).toContain(`'"Cav"'`);
+  });
+
+  it("are there for an entity that the config does not say yet", async () => {
+    const game = gameWith({ [WORLD]: two, "src/game.js": "" });
+    await expect(game.run({ entities: { Player: "hero" } })).rejects.toThrow('"Chest": false');
+    expect(game.read(".gwen/types/ldtk-names.d.ts")).toContain(
+      '"Player" | "Chest" | "Mob" | "Door"',
+    );
+  });
+
+  it("are each in a project of the game, or the game is not built", async () => {
+    const { entities } = OPTIONS;
+    const said = `gwen.config names what is not there:
+- entities: "Bat" is in no project of src/. Give one of: Player, Chest, Mob, Door.
+- solid: "dirtt" is in no project of src/. Give one of: 1, dirt, 3, stone, 2, ladder.
+- solid: 9 is in no project of src/. Give one of: 1, dirt, 3, stone, 2, ladder.
+- levels: "Cav" is in no project of src/. Give one of: Cave, Top, class, World_Level_3.`;
+    const wrong: any = {
+      entities: { ...entities, Bat: false },
+      solid: ["dirtt", 9],
+      levels: ["Cav"],
+    };
+    await expect(gameWith({ [WORLD]: two, "src/game.js": "" }).run(wrong)).rejects.toThrow(said);
+  });
+});
+
+describe("a project that is saved while the game runs", () => {
+  const servers: LdtkDev[] = [];
+  afterEach(async () => {
+    for (const { server } of servers.splice(0)) await server.close();
+  });
+  const playing = async (game: LdtkGame, options: LdtkOptions, file = WORLD): Promise<LdtkDev> => {
+    const dev = await game.dev(options, file);
+    servers.push(dev);
+    return dev;
+  };
+  const edit = (change: (level: any) => void): string => {
+    const project = JSON.parse(two);
+    change(project.levels[0]);
+    return JSON.stringify(project);
+  };
+  const further = edit((level) => {
+    level.layerInstances[0].entityInstances[0].px[0] += 16;
+  });
+
+  it("goes to the page when a level changes, and not for a colour", async () => {
+    const { load, save } = await playing(gameWith({ [WORLD]: two }), OPTIONS);
+    expect(await load()).toContain('"hero":{"at":[184,196]}');
+    expect(
+      await save(
+        WORLD,
+        edit((level) => (level.__bgColor = "#123456")),
+      ),
+    ).toEqual([]);
+    expect(await save(WORLD, further)).toEqual(["full-reload"]);
+    expect(await load()).toContain('"hero":{"at":[200,196]}');
+  });
+
+  it("and is broken says why, then the same levels go to the page again", async () => {
+    const { load, save } = await playing(gameWith({ [WORLD]: two }), OPTIONS);
+    // The page asks for the level, and gets the mistake.
+    expect(await save(WORLD, two.slice(0, 9000))).toEqual(["full-reload"]);
+    await expect(load()).rejects.toThrow("src/levels/world.ldtk is not a file of LDtk");
+    expect(await save(WORLD, two)).toEqual(["full-reload"]);
+    expect(await load()).toContain('"hero":{"at":[184,196]}');
+  });
+
+  it("and has no more a name of the config says it, as a build does", async () => {
+    const { load, save } = await playing(gameWith({ [WORLD]: two }), OPTIONS);
+    expect(await save(WORLD, two.replaceAll('"dirt"', '"mud"'))).toEqual(["full-reload"]);
+    await expect(load()).rejects.toThrow(
+      `solid: "dirt" is in no project of src/. Give one of: 1, mud`,
+    );
+    expect(await save(WORLD, two)).toEqual(["full-reload"]);
+  });
+
+  it("says a mistake in another project than the one of the page", async () => {
+    const other = "src/levels/other.ldtk";
+    const { load, save } = await playing(gameWith({ [WORLD]: two, [other]: two }), OPTIONS);
+    const message = `${other} is not a file of LDtk`;
+    expect(await save(other, "{")).toEqual(["full-reload"]);
+    await expect(load()).rejects.toThrow(message);
+    expect(await save(WORLD, further)).toEqual(["full-reload"]);
+    await expect(load()).rejects.toThrow(message);
+    // The page gets the level that was saved in between.
+    expect(await save(other, two)).toEqual(["full-reload"]);
+    expect(await load()).toContain('"hero":{"at":[200,196]}');
+    // Then a good save of the other project is nothing for the page.
+    expect(await save(other, further)).toEqual([]);
+  });
+
+  it("says a mistake on a page that has no project", async () => {
+    const game = gameWith({ [WORLD]: two, "src/game.js": "" });
+    const { save } = await playing(game, OPTIONS, "src/game.js");
+    const message = "src/levels/world.ldtk is not a file of LDtk";
+    expect(await save(WORLD, "{")).toEqual([expect.stringContaining(message)]);
+    expect(await save(WORLD, two)).toEqual([]);
+  });
+
+  it("is nothing for a page whose own project was deleted", async () => {
+    const other = "src/levels/other.ldtk";
+    const game = gameWith({ [WORLD]: two, [other]: two });
+    const { save } = await playing(game, OPTIONS);
+    rmSync(path.join(game.folder, WORLD));
+    expect(await save(other, further)).toEqual([]);
+  });
+
+  it("goes to the page when the file of one level changes", async () => {
+    const folder = "src/levels/SeparateLevelFiles";
+    // This sample has no entity: its levels take the hero of the other one.
+    const [things] = JSON.parse(two).levels[0].layerInstances;
+    const withHero = (i: number, x: number): Record<string, string> => {
+      const file = `World_Level_${i}.ldtkl`;
+      const [hero] = things.entityInstances;
+      const layer = { ...things, entityInstances: [{ ...hero, px: [x, 208] }] };
+      const text = changed(`SeparateLevelFiles/${file}`, (level) =>
+        level.layerInstances.push(layer),
+      );
+      return { [`${folder}/${file}`]: text };
+    };
+    const main = `${folder}.ldtk`;
+    const project = changed("SeparateLevelFiles.ldtk", ({ defs }) => {
+      defs.entities = [{ identifier: "Player" }];
+    });
+    const game = gameWith({
+      [main]: project,
+      ...withHero(0, 100),
+      ...withHero(1, 200),
+      ...withHero(2, 300),
+    });
+    // Its value 1 has no name.
+    const options = { entities: { Player: "hero" }, solid: [1] } as const;
+    const { load, save } = await playing(game, options, main);
+    expect(await load()).toContain('"hero":{"at":[200,196]}');
+    const [[file = "", text = ""] = []] = Object.entries(withHero(1, 250));
+    // The same level, written in another way.
+    expect(await save(file, JSON.stringify(JSON.parse(game.read(file))))).toEqual([]);
+    expect(await save(file, text)).toEqual(["full-reload"]);
+    expect(await load()).toContain('"hero":{"at":[250,196]}');
+    expect(await save(file, "{")).toEqual(["full-reload"]);
+    await expect(load()).rejects.toThrow("is not a file of LDtk");
+  });
+
+  it("gives its new names to TypeScript", async () => {
+    const game = gameWith({ [WORLD]: two });
+    const { save } = await playing(game, OPTIONS);
+    await save(WORLD, two.replaceAll('"gate"', '"well"'));
+    expect(game.read(TYPES)).toContain('"well"');
   });
 });
 

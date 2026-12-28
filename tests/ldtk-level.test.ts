@@ -1,7 +1,7 @@
 // The levels of the kit, made from a project that the editor LDtk wrote.
 import { describe, expect, it } from "vitest";
 import { PlatformerError } from "../src/errors.js";
-import { type LdtkOptions, readLevels } from "../src/ldtk/level.js";
+import { type LdtkOptions, openProject, readLevels } from "../src/ldtk/level.js";
 import { ProjectError } from "../src/ldtk/project.js";
 import { changed, noFile, sample } from "./support/ldtk.js";
 
@@ -10,7 +10,7 @@ const LEVEL = "Your_typical_2D_platformer";
 const NONE = { Player: false, Chest: false, Mob: false, Door: false } as const;
 
 const read = (options: LdtkOptions, text = sample(FILE)) =>
-  readLevels("world.ldtk", text, noFile, options);
+  readLevels("world.ldtk", openProject("world.ldtk", text, noFile), options);
 /** The first level of the sample, that has the hero. What is not in `entities` is left out. */
 const first = (entities: LdtkOptions["entities"], text?: string, options = {}) =>
   read(

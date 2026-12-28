@@ -2,6 +2,7 @@
 import { formatReceived } from "@gwenjs/schema";
 import type { GwenConfigIssue } from "@gwenjs/schema";
 import { PlatformerError } from "../errors.js";
+import type { LdtkNames } from "../ldtk.js";
 import type { PlatformerLevel } from "../level-data.js";
 import type { PlatformerMotionSettings } from "../motion.js";
 import type { WorldLevel } from "../world/data.js";
@@ -34,15 +35,22 @@ export type LdtkEntity =
   | Role
   | { [Name in Role]: { readonly as: Name } & Roles[Name] }[Role];
 
+/** These names of the projects of the game, or any text when nothing says them yet. */
+type Names<Kind extends string, All = LdtkNames> = All extends {
+  readonly [Key in Kind]: infer Name extends string;
+}
+  ? Name
+  : string;
+
 export interface LdtkOptions {
   /** What each entity of the project is, by its name in LDtk. */
-  readonly entities: Readonly<Record<string, LdtkEntity>>;
+  readonly entities: { readonly [Name in Names<"entities">]?: LdtkEntity };
   /** The values of the `IntGrid` layers that are blocks: their name, or their number. */
-  readonly solid?: readonly (string | number)[];
+  readonly solid?: readonly (Names<"solid"> | number)[];
   /** World units for one pixel. Default 1. A speed or a setting is in world units already. */
   readonly scale?: number;
   /** The levels to read. Default: all of them. */
-  readonly levels?: readonly string[];
+  readonly levels?: readonly Names<"levels">[];
 }
 
 /** A level of a project: the lists that hold something, and the names of its places. */
@@ -85,7 +93,7 @@ export function checkOptions(options: Partial<LdtkOptions>): GwenConfigIssue[] {
   if (!entities || typeof entities !== "object")
     say("entities", "what each entity of LDtk is", entities);
   for (const [name, given] of Object.entries(entities ?? {})) {
-    if (given === false) continue;
+    if (given === undefined || given === false) continue;
     const { as, ...from } = given && typeof given === "object" ? given : { as: given };
     const values = new Map(Object.entries(Object.hasOwn(VALUES, as) ? VALUES[as] : {}));
     if (!Object.hasOwn(VALUES, as))
@@ -264,26 +272,53 @@ function levelOf(drawn: Drawn, options: LdtkOptions, sayAll: Say): WorldLevel | 
 }
 
 const MOST = 10;
+function linesOf(title: string, mistakes: readonly string[]): string {
+  const lines = mistakes.slice(0, MOST);
+  if (mistakes.length > MOST) lines.push(`and ${mistakes.length - MOST} more.`);
+  return `${title}:\n${lines.map((line) => `- ${line}`).join("\n")}`;
+}
 export const invalid = (message: string, cause?: unknown): PlatformerError =>
   new PlatformerError("PLATFORMER:LDTK_INVALID", message, { composable: "ldtk", cause });
 
-/**
- * The levels of a project, by their name in LDtk: the same data as levels written by hand. `file` is
- * the name to say in an error. `open` gives the text of another file of the project.
- */
-export function readLevels(
-  file: string,
-  text: string,
-  open: (path: string) => string,
-  options: LdtkOptions,
-): ReadonlyMap<string, WorldLevel> {
-  let project: Project;
+/** `readProject`, with the error of the kit. */
+export function openProject(...given: Parameters<typeof readProject>): Project {
   try {
-    project = readProject(file, text, open);
+    return readProject(...given);
   } catch (cause) {
     if (cause instanceof ProjectError) throw invalid(cause.message, cause);
     throw cause;
   }
+}
+
+/** The names of the config that no project has: a wrong one would be silent. */
+export function checkNames(projects: Iterable<Project>, options: LdtkOptions): void {
+  const all = [...projects];
+  const { entities, solid = [], levels = [] } = options;
+  const given: [string, (string | number)[], (string | number)[]][] = [
+    ["entities", Object.keys(entities), all.flatMap((project) => project.entities)],
+    ["solid", [...solid], all.flatMap((project) => project.values)],
+    ["levels", [...levels], all.flatMap((project) => project.levels.map(({ name }) => name))],
+  ];
+  const mistakes = given.flatMap(([option, names, there]) =>
+    names
+      .filter((name) => !there.includes(name))
+      .map(
+        (name) =>
+          `${option}: ${JSON.stringify(name)} is in no project of src/. Give one of: ${[...new Set(there)].join(", ") || "none"}.`,
+      ),
+  );
+  if (mistakes.length > 0) throw invalid(linesOf("gwen.config names what is not there", mistakes));
+}
+
+/**
+ * The levels of a project, by their name in LDtk: the same data as levels written by hand. `file` is
+ * the name to say in an error.
+ */
+export function readLevels(
+  file: string,
+  project: Project,
+  options: LdtkOptions,
+): ReadonlyMap<string, WorldLevel> {
   const mistakes: string[] = [];
   const unknown = project.entities.filter((name) => !Object.hasOwn(options.entities, name));
   if (unknown.length > 0)
@@ -298,7 +333,5 @@ export function readLevels(
       if (level) levels.set(drawn.name, level);
     }
   if (mistakes.length === 0) return levels;
-  const lines = mistakes.slice(0, MOST);
-  if (mistakes.length > MOST) lines.push(`and ${mistakes.length - MOST} more.`);
-  throw invalid(`${file} cannot be read:\n${lines.map((line) => `- ${line}`).join("\n")}`);
+  throw invalid(linesOf(`${file} cannot be read`, mistakes));
 }

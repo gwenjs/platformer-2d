@@ -1,18 +1,34 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { GwenApp, resolveGwenConfig } from "@gwenjs/app/resolve";
-import { build } from "vite";
-import type { Plugin } from "vite";
+import { build, createServer } from "vite";
+import type { HotPayload, Plugin, ViteDevServer } from "vite";
 import type { LdtkOptions } from "../../src/ldtk.js";
 import { root } from "./repo.js";
 
 export const TYPES = ".gwen/types/ldtk.d.ts";
 
+export interface LdtkDev {
+  readonly server: ViteDevServer;
+  /** What the page gets when it asks for the project. */
+  readonly load: () => Promise<string>;
+  /** Saves a file, and gives what the page gets for it: a kind of update, or the text of an error. */
+  readonly save: (file: string, text: string) => Promise<string[]>;
+}
+
 /** The folder of a game, with these files. `dispose` removes it. */
 export class LdtkGame {
-  readonly folder = mkdtempSync(path.join(tmpdir(), "platformer-2d-ldtk-"));
+  readonly folder = realpathSync(mkdtempSync(path.join(tmpdir(), "platformer-2d-ldtk-")));
 
   constructor(files: Readonly<Record<string, string>>) {
     for (const [file, text] of Object.entries(files)) this.write(file, text);
@@ -57,6 +73,54 @@ export default { modules: [ldtk(${JSON.stringify(options)})] };`,
       code,
       made: await import(/* @vite-ignore */ `data:text/javascript,${encodeURIComponent(code)}`),
     };
+  }
+  /**
+   * The dev server of the game, with `file` on its page. `save` writes a file, as the editor does,
+   * and tells the server. `sent` is what the page gets.
+   */
+  async dev(options: LdtkOptions, file: string): Promise<LdtkDev> {
+    let done = (): void => {};
+    // The last thing that Vite asks for a save. It then tells the page at once.
+    const last: Plugin = {
+      name: "last",
+      hotUpdate: {
+        order: "post",
+        handler() {
+          if (this.environment.name === "ssr") setImmediate(done);
+        },
+      },
+    };
+    const server = await createServer({
+      root: this.folder,
+      configFile: false,
+      logLevel: "silent",
+      appType: "custom",
+      optimizeDeps: { noDiscovery: true },
+      // The test says each save itself, once.
+      server: { middlewareMode: true, watch: null, ws: false },
+      plugins: [...(await this.setup(options)), last],
+    });
+    const { client } = server.environments;
+    const sent: HotPayload[] = [];
+    const send = client.hot.send.bind(client.hot);
+    client.hot.send = (payload: any, ...rest: any[]) => {
+      sent.push(payload);
+      send(payload, ...rest);
+    };
+    const load = async () => (await client.transformRequest(`/${file}`))?.code ?? "";
+    await load();
+    const save = async (name: string, text: string): Promise<string[]> => {
+      const before = sent.length;
+      this.write(name, text);
+      await new Promise<void>((resolve) => {
+        done = resolve;
+        server.watcher.emit("change", path.join(this.folder, name));
+      });
+      return sent
+        .slice(before)
+        .map((payload) => (payload.type === "error" ? payload.err.message : payload.type));
+    };
+    return { server, load, save };
   }
   /** What `tsc` says of each code, with the types that the module wrote. One run: it takes 1 s. */
   compile(codes: readonly string[]): string[] {

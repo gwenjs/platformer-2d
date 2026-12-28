@@ -1,4 +1,5 @@
 import type { WorldLevel } from "../world/data.js";
+import type { Project } from "./project.js";
 
 /**
  * A level is exported under its name as a text: LDtk takes names that a variable cannot have, such
@@ -15,10 +16,25 @@ export function codeOf(levels: ReadonlyMap<string, WorldLevel>): string {
   return `${values.join("")}export { ${exported(levels.keys())} };\n`;
 }
 
+const union = (names: Iterable<string>): string =>
+  [...new Set(names)].map((name) => JSON.stringify(name)).join(" | ") || "never";
+
+/** The types of the names that `gwen.config.ts` gives. */
+export function namesOf(projects: readonly Project[]): string {
+  const solid = projects.flatMap(({ values }) => values.filter((name) => typeof name === "string"));
+  return `declare module "@gwenjs/platformer-2d/ldtk" {
+  interface LdtkNames {
+    readonly entities: ${union(projects.flatMap(({ entities }) => entities))};
+    readonly solid: ${union(solid)};
+    readonly levels: ${union(projects.flatMap(({ levels }) => levels.map(({ name }) => name)))};
+  }
+}
+export {};
+`;
+}
+
 /** The types of that module, for any path to `file`. */
 export function typesOf(file: string, levels: ReadonlyMap<string, WorldLevel>): string {
-  const union = (names: string[]): string =>
-    names.map((name) => JSON.stringify(name)).join(" | ") || "never";
   const values = [...levels.values()].map((level, i) => {
     const lists = (["platforms", "enemies", "coins"] as const).filter(
       (list) => level[list]?.length,

@@ -39,6 +39,37 @@ export const world = defineWorld({
 });
 ```
 
-`LdtkOptions` sont les options de `ldtk`, et une `LdtkEntity` est ce qu'une entité peut être. Une valeur est un nombre pour toutes, ou le nom d'un champ : ici `patrol`, de type `Array<Point>`. Sans héros, un niveau commence à sa première place, dans l'ordre de leurs noms.
+## Enregistrer et voir
 
-TypeScript connaît chaque niveau, un `LdtkLevel`, et ses places : un nom faux est une erreur de type. Une faute dans le projet donne son niveau, son entité et son champ : [`PLATFORMER:LDTK_INVALID`](../api/errors.md#platformer-ldtk-invalid).
+Avec le serveur de dev, enregistrez dans LDtk : le jeu joue aussitôt le nouveau niveau, et le héros reste où il est. Un projet illisible dit pourquoi sur la page, et le jeu continue avec le niveau qu'il a. Le prochain bon enregistrement est joué.
+
+TypeScript connaît les noms de votre projet : les niveaux et leurs places dans le jeu, les entités, les valeurs et les niveaux dans `gwen.config.ts`. Un nom faux est une erreur de type. Le serveur de dev, un build et `gwen prepare` les écrivent dans `.gwen/types` : `LdtkNames` contient ceux de la configuration, et chaque niveau est un `LdtkLevel`.
+
+## Les options
+
+`LdtkOptions` contient :
+
+| Option | Ce qu'elle dit |
+|---|---|
+| `entities` | Ce qu'est chaque entité : une `LdtkEntity`, un des noms ci-dessous, ou `false` pour la laisser de côté. Une entité dont on ne dit rien est une erreur |
+| `solid` | Les valeurs des calques `IntGrid` qui sont des blocs, par nom ou par numéro. Leurs cases font peu de grands blocs |
+| `scale` | Unités du monde pour un pixel. Par défaut 1. Les vitesses et les réglages sont déjà en unités du monde |
+| `levels` | Les niveaux à lire. Par défaut : tous |
+
+| Nom | Ce qu'il crée | Ses valeurs |
+|---|---|---|
+| `"hero"` | Le héros | Les [réglages de son mouvement](./move-a-hero.md) |
+| `"blocks"` | Un bloc de la taille de l'entité | `name`, pour un acteur à lui |
+| `"platforms"`, `"enemies"` | Une chose qui va et vient | `path` et `speed` |
+| `"coins"` | Une pièce | Aucune |
+| `"places"` | Où est une porte, ou bien où elle mène | `name`. Par défaut : celui de l'entité |
+
+Une valeur vient du champ de l'entité qui a son nom. `path: "patrol"` nomme un autre champ, et `speed: 60` donne un même nombre à toutes. Un `name` est un `String`, un `path` est un `Point` ou un `Array<Point>`, et les autres sont un `Int` ou un `Float`.
+
+Dessinez les points d'un chemin sur la ligne ou sur la colonne de l'entité. Elle va d'abord vers son premier point : une vitesse n'a pas de signe ici. Un niveau sans héros commence à sa première place, dans l'ordre de leurs noms.
+
+## Ce qui est lu
+
+Les formats 1.0 à 1.5 de LDtk, avec un seul fichier ou un par niveau. Un projet a un seul monde, et deux projets d'un jeu ont deux noms. Ses tuiles ne sont pas encore dessinées : [gwen#2072](https://github.com/gwenjs/gwen/issues/2072).
+
+Une faute donne son niveau, son entité et son champ : [`PLATFORMER:LDTK_INVALID`](../api/errors.md#platformer-ldtk-invalid).
