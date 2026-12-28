@@ -32,7 +32,7 @@ export const Cave = defineScene("Cave", () => {
 
 `WorldHooks` declares this event. TypeScript knows it once one file of the game imports `@gwenjs/platformer-2d/world`, or the ready actors.
 
-A hero that is in the zone when the door is made has just come through: it leaves the door first. So a door on both sides does not send it back.
+A hero that arrives in an open door is not sent back: it leaves the door first. So two doors can lead to each other.
 
 ## A door with a key
 
