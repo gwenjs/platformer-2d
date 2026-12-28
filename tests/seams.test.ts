@@ -68,6 +68,7 @@ describe("launch", () => {
 
   it("with x alone on the ground, lasts one step, as for a conveyor", () => {
     const { motion, step } = stage();
+    motion.takeOver(() => false);
     motion.launch({ x: 90 });
     expect(step()).toEqual({ x: 90, y: 0 });
     expect(step()).toEqual({ x: 0, y: 0 });
@@ -81,6 +82,14 @@ describe("launch", () => {
     // `late`: the ground ended between the launch and its step.
     if (late === 1) expect(step({ x: -1 }).x).toBe(90);
     expect(step({ x: -1 }).x).toBe(-240);
+  });
+
+  it.each([0, 1])("with x, holds the hero that just jumped: a long jump", (late) => {
+    const { motion, step } = stage();
+    if (late === 0) motion.onJump(() => motion.launch({ x: 500 }));
+    step(PRESS);
+    if (late === 1) motion.launch({ x: 500 });
+    for (let i = 0; i < 3; i += 1) expect(step({ jumpHeld: true }).x).toBe(500);
   });
 
   it("with y alone, leaves the run to the player", () => {
@@ -110,7 +119,6 @@ describe("launch", () => {
     while (at.y < 0) step();
     expect(step().y).toBe(-400);
     expect(grounded.at(-1)).toBe(false);
-    // No late jump after it.
     expect(step(PRESS).y).toBeCloseTo(-400 + PULL);
     expect(jumps).toEqual([]);
   });
@@ -216,16 +224,26 @@ describe("takeOver", () => {
     expect(step().y).toBeCloseTo(-600 + PULL);
   });
 
-  it.each([1, 2, 3])("swallows a launch from outside at step %i of a dash", (hit) => {
+  it.each([
+    [1, "outside"],
+    [2, "outside"],
+    [3, "outside"],
+    [3, "the rule before it"],
+  ])("swallows at step %i of a dash a launch from %s", (hit, from) => {
     const { motion, step } = stage(-500);
     let dash = 0;
+    const launch = (): void => motion.launch({ x: -300, y: -300 });
+    motion.takeOver(() => {
+      if (from !== "outside" && dash + 1 === hit) launch();
+      return false;
+    });
     motion.takeOver(({ velocity }) => {
       dash += 1;
       if (dash < 4) Object.assign(velocity, { x: 900, y: 0 });
       return dash < 4;
     });
     for (let i = 1; i < 4; i += 1) {
-      if (i === hit) motion.launch({ x: -300, y: -300 });
+      if (from === "outside" && i === hit) launch();
       expect(step()).toEqual({ x: 900, y: 0 });
     }
     expect(step({ x: 1 })).toEqual({ x: 240, y: PULL });
