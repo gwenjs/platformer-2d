@@ -231,34 +231,43 @@ describe("a project that is saved while the game runs", () => {
 
   it("and is broken says why, then the same levels go to the page again", async () => {
     const { load, save } = await playing(gameWith({ [WORLD]: two }), OPTIONS);
-    const message = "src/levels/world.ldtk is not a file of LDtk";
-    expect(await save(WORLD, two.slice(0, 9000))).toEqual([expect.stringContaining(message)]);
-    // The author loads the page again.
-    await expect(load()).rejects.toThrow(message);
+    // The page asks for the level, and gets the mistake.
+    expect(await save(WORLD, two.slice(0, 9000))).toEqual(["full-reload"]);
+    await expect(load()).rejects.toThrow("src/levels/world.ldtk is not a file of LDtk");
     expect(await save(WORLD, two)).toEqual(["full-reload"]);
     expect(await load()).toContain('"hero":{"at":[184,196]}');
   });
 
   it("and has no more a name of the config says it, as a build does", async () => {
     const { load, save } = await playing(gameWith({ [WORLD]: two }), OPTIONS);
-    const message = `solid: "dirt" is in no project of src/. Give one of: 1, mud`;
-    const renamed = two.replaceAll('"dirt"', '"mud"');
-    expect(await save(WORLD, renamed)).toEqual([expect.stringContaining(message)]);
-    await expect(load()).rejects.toThrow(message);
+    expect(await save(WORLD, two.replaceAll('"dirt"', '"mud"'))).toEqual(["full-reload"]);
+    await expect(load()).rejects.toThrow(
+      `solid: "dirt" is in no project of src/. Give one of: 1, mud`,
+    );
     expect(await save(WORLD, two)).toEqual(["full-reload"]);
   });
 
-  it("says a mistake in a project that the page does not have", async () => {
+  it("says a mistake in another project than the one of the page", async () => {
     const other = "src/levels/other.ldtk";
     const { load, save } = await playing(gameWith({ [WORLD]: two, [other]: two }), OPTIONS);
     const message = `${other} is not a file of LDtk`;
-    expect(await save(other, "{")).toEqual([expect.stringContaining(message)]);
-    expect(await save(WORLD, further)).toEqual([expect.stringContaining(message)]);
-    // The page gets the level that was saved in between, and the message goes away.
+    expect(await save(other, "{")).toEqual(["full-reload"]);
+    await expect(load()).rejects.toThrow(message);
+    expect(await save(WORLD, further)).toEqual(["full-reload"]);
+    await expect(load()).rejects.toThrow(message);
+    // The page gets the level that was saved in between.
     expect(await save(other, two)).toEqual(["full-reload"]);
     expect(await load()).toContain('"hero":{"at":[200,196]}');
     // Then a good save of the other project is nothing for the page.
     expect(await save(other, further)).toEqual([]);
+  });
+
+  it("says a mistake on a page that has no project", async () => {
+    const game = gameWith({ [WORLD]: two, "src/game.js": "" });
+    const { save } = await playing(game, OPTIONS, "src/game.js");
+    const message = "src/levels/world.ldtk is not a file of LDtk";
+    expect(await save(WORLD, "{")).toEqual([expect.stringContaining(message)]);
+    expect(await save(WORLD, two)).toEqual([]);
   });
 
   it("is nothing for a page whose own project was deleted", async () => {
@@ -301,8 +310,7 @@ describe("a project that is saved while the game runs", () => {
     expect(await save(file, JSON.stringify(JSON.parse(game.read(file))))).toEqual([]);
     expect(await save(file, text)).toEqual(["full-reload"]);
     expect(await load()).toContain('"hero":{"at":[250,196]}');
-    // The author loads the page again after a save that is broken.
-    expect(await save(file, "{")).toEqual([expect.stringContaining("is not a file of LDtk")]);
+    expect(await save(file, "{")).toEqual(["full-reload"]);
     await expect(load()).rejects.toThrow("is not a file of LDtk");
   });
 

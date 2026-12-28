@@ -22,7 +22,7 @@ export interface LdtkDev {
   readonly server: ViteDevServer;
   /** What the page gets when it asks for the project. */
   readonly load: () => Promise<string>;
-  /** Saves a file, and gives the number of messages that the page gets for it. */
+  /** Saves a file, and gives what the page gets for it: a kind of update, or the text of an error. */
   readonly save: (file: string, text: string) => Promise<string[]>;
 }
 

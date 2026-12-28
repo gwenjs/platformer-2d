@@ -65,6 +65,8 @@ test("a broken save says why and the game goes on, then the next good one plays"
   page,
 }) => {
   await open(page);
+  const at = await run(page);
+  // The first save of this page is a mistake.
   await save(DRAWN.slice(0, 9000));
   const overlay = page.locator("vite-error-overlay");
   await expect(overlay).toContainText("src/levels/world.ldtk is not a file of LDtk");
@@ -73,4 +75,6 @@ test("a broken save says why and the game goes on, then the next good one plays"
   await save(moved());
   await expect.poll(() => leftmost(page), { intervals: [20] }).toBeLessThan(500);
   await expect(overlay).toHaveCount(0);
+  expect((await frame(page))?.hero[0]).toBeCloseTo(at, 0);
+  expect(await samePage(page)).toBe(true);
 });
