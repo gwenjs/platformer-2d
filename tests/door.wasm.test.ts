@@ -166,6 +166,7 @@ it("a door of a pool opens in each of its lives", async () => {
     hero.movement.teleport(100, STANDING);
     await world.advance(5);
     pool.release(door);
+    await world.advance(1);
     hero.movement.teleport(0, STANDING);
     await world.advance(1);
   }
