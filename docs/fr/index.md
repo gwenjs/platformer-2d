@@ -8,4 +8,5 @@ Kit de jeu de plateforme 2D pour GWEN : les règles du genre, sur `@gwenjs/physi
 - [Ennemis et pièces](./guide/enemies-and-coins.md)
 - [Faire un niveau](./guide/make-a-level.md)
 - [Acteurs prêts](./guide/ready-actors.md)
+- [Mettez vos images](./guide/give-it-your-art.md)
 - [Erreurs](./api/errors.md)
