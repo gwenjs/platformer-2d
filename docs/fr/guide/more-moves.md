@@ -75,13 +75,13 @@ const input = usePlayer(); // de "@gwenjs/input"
 useDash(movement, { pressed: () => input.action(Dash).isJustTriggered });
 ```
 
-Avec une glissade, la ruée peut quitter le mur :
+Avec une glissade, la ruée peut quitter le mur. Dans une glissade, la vitesse du héros va vers le mur, même quand le joueur se tourne au pas de l'appui :
 
 ```ts
 const slide = useWallSlide(movement);
 useDash(movement, {
   pressed: () => input.action(Dash).isJustTriggered,
-  side: () => (slide.active ? -movement.facing : movement.facing),
+  side: () => (slide.active ? -movement.velocity.x : movement.facing),
 });
 ```
 

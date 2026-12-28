@@ -306,7 +306,7 @@ describe("the dash, the double jump and the wall slide on one hero", () => {
     const game = await stage(
       (movement) => {
         const slide = useWallSlide(movement);
-        const side = (): number => (slide.active ? -movement.facing : movement.facing);
+        const side = (): number => (slide.active ? -movement.velocity.x : movement.facing);
         useDash(movement, away ? { pressed, side } : { pressed });
         return slide;
       },
