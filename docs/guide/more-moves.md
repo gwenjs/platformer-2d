@@ -16,7 +16,7 @@ export const Hero = defineActor("hero", () => {
 });
 ```
 
-Each move gives back its `settings`: write to one, and the next step reads it. All but the double jump also give `active`, `true` when the move had the last step: for a picture or a sound. `PlatformerMove` is the type of what they give.
+Each move gives back its `settings`: write to one, and the next step reads it. All but the double jump also give `active`, `true` when the move had the last step: for a picture or a sound. `PlatformerMove` is the type of these.
 
 ## Double jump
 
@@ -49,6 +49,7 @@ With `useWallSlide(movement)`, a hero that the player pushes against a wall fall
 
 - **A wall is what stops the hero**: a block, a tilemap, a crate too.
 - The hero knows a wall one step after it pushes against it.
+- The jump still works for the `coyoteTime` of the movement after the hero leaves the wall: a player who turns away and then jumps gets it. One wall gives one jump.
 - A jump from a wall is a full one: a release of the button does not cut it.
 
 ## Who goes first

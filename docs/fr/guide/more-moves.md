@@ -16,7 +16,7 @@ export const Hero = defineActor("hero", () => {
 });
 ```
 
-Chaque mouvement rend ses `settings` : écrivez dans l'un d'eux, et le pas suivant le lit. Tous sauf le double saut donnent aussi `active`, `true` quand le mouvement a eu le dernier pas : pour une image ou un son. `PlatformerMove` est le type de ce qu'ils donnent.
+Chaque mouvement rend ses `settings` : écrivez dans l'un d'eux, et le pas suivant le lit. Tous sauf le double saut donnent aussi `active`, `true` quand le mouvement a eu le dernier pas : pour une image ou un son. `PlatformerMove` est le type de ceux-là.
 
 ## Double saut
 
@@ -49,6 +49,7 @@ Avec `useWallSlide(movement)`, un héros que le joueur pousse contre un mur tomb
 
 - **Un mur est ce qui arrête le héros** : un bloc, une grille de tuiles, une caisse aussi.
 - Le héros connaît un mur un pas après avoir poussé contre lui.
+- Le saut marche encore pendant le `coyoteTime` du mouvement après que le héros a quitté le mur : un joueur qui se tourne puis saute l'obtient. Un mur donne un seul saut.
 - Un saut depuis un mur est complet : relâcher le bouton ne le coupe pas.
 
 ## Qui passe d'abord
