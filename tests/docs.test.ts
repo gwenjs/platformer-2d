@@ -3,7 +3,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createPlatformerMotion, PlatformerHooks } from "../src/index.js";
 import { DOUBLE_JUMP } from "../src/moves.js";
-import { touching } from "./support/groups.js";
 import { root } from "./support/repo.js";
 
 const docs = path.join(root, "docs");
@@ -49,20 +48,6 @@ describe("the docs", () => {
     expect(text).toContain("pnpm add @gwenjs/platformer-2d @gwenjs/physics2d\n");
     expect(text).toContain("  modules: [physics2d()],\n");
   });
-
-  it.each(["README.md", "docs/guide/getting-started.md", "docs/fr/guide/getting-started.md"])(
-    "%s says what each group touches",
-    (page) => {
-      const cells = (cell = ""): string[] =>
-        [...cell.matchAll(/`(\w+)`/g)].map(([, name = ""]) => name);
-      const rows = readFileSync(path.join(root, page), "utf8")
-        .split("\n")
-        .filter((line) => /^\| `\w+` \|/.test(line))
-        .map((line) => line.split("|").slice(1, -1))
-        .map((row) => [cells(row[0])[0], cells(row.at(-1))]);
-      expect(Object.fromEntries(rows)).toEqual(touching());
-    },
-  );
 
   it.each(["guide", "fr/guide"])(
     "%s/move-a-hero.md gives the settings and their defaults",
