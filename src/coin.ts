@@ -36,7 +36,7 @@ export function useCoin(options: CoinOptions): void {
     taken = false;
   });
   onUpdate(() => {
-    const hero = taken ? undefined : touched();
+    const [hero] = taken ? [] : touched();
     if (hero === undefined) return;
     taken = true;
     emit("platformer:coin", self.id, hero);

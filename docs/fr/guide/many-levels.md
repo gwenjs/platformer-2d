@@ -28,13 +28,15 @@ export const Cave = defineScene("Cave", () => {
 
 | Événement | Arguments | Quand |
 |---|---|---|
-| `platformer:door` | `door`, `hero` | Un héros passe une porte : une fois, puis de nouveau après l'avoir quittée |
+| `platformer:door` | `door`, `hero` | Une porte s'ouvre à un héros : il entre, ou `when` passe à vrai |
 
 `WorldHooks` déclare cet événement. TypeScript le connaît dès qu'un fichier du jeu importe `@gwenjs/platformer-2d/world`, ou les acteurs prêts.
 
+Un héros déjà dans la zone à la création de la porte vient de la passer : il doit d'abord la quitter. Une porte des deux côtés ne le renvoie donc pas.
+
 ## Une porte à clé
 
-Écrivez votre propre acteur. `DoorOptions` sont les options de `useDoor` : `w` et `h` sont la taille de la zone, et `when` dit si la porte s'ouvre. Elle est demandée à chaque pas tant qu'un héros est dans la zone : la porte peut donc s'ouvrir plus tard, quand le joueur appuie sur un bouton par exemple.
+Écrivez votre propre acteur. `DoorOptions` sont les options de `useDoor` : `w` et `h` sont la taille de la zone, et `when` dit si la porte est ouverte. Elle est demandée à chaque pas, pour chaque héros dans la zone : la porte peut donc s'ouvrir plus tard, quand le joueur appuie sur un bouton par exemple.
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";

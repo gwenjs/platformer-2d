@@ -25,13 +25,14 @@ export interface DoorOptions {
   /** The size of the zone where a hero goes through, in world units. The actor is its centre. */
   w: number;
   h: number;
-  /** Asked at each step while a hero is in the zone: a key it holds, a button. Default: yes. */
+  /** Asked at each step for each hero in the zone: a key it holds, a button. Default: yes. */
   when?: (hero: EntityId) => boolean;
 }
 
 /**
  * A door that a hero goes through by touching it. Call it in the factory of an actor: it makes the
- * collider. It emits `platformer:door` once, and once more after the hero left the zone.
+ * collider. It emits `platformer:door` when it opens to a hero: the hero comes in, or `when` turns
+ * true. A hero that is there when the door is made has just come through: it is not sent back.
  *
  * @example
  * ```ts
@@ -42,16 +43,15 @@ export function useDoor(options: DoorOptions): void {
   const { w, h, when = () => true } = options;
   const { id } = useSelf();
   const touched = useHeroZone(w, h);
-  let through = false;
+  /** The heroes that the door was open to at the last step. None yet: the first step. */
+  let before: readonly EntityId[] | undefined;
   onDisable(() => {
-    through = false;
+    before = undefined;
   });
   onUpdate(() => {
-    const hero = touched();
-    if (hero === undefined) through = false;
-    else if (!through && when(hero)) {
-      through = true;
-      emit("platformer:door", id, hero);
-    }
+    const open = touched().filter(when);
+    const came = before ? open.filter((hero) => !before?.includes(hero)) : [];
+    before = open;
+    for (const hero of came) emit("platformer:door", id, hero);
   });
 }
