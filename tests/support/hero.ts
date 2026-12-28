@@ -11,7 +11,7 @@ export interface TestHero {
   readonly id: EntityId;
   readonly movement: PlatformerMovement;
   /** What its player holds. The press of a jump is the step where `jump` becomes `true`. */
-  readonly hold: { x: number; jump: boolean };
+  readonly hold: { x: number; y: number; jump: boolean };
 }
 
 /** Spawns a hero whose centre is at a place. `add` runs in its factory. */
@@ -22,7 +22,7 @@ export async function spawnHero(
   settings: Partial<PlatformerMotionSettings> = {},
   add: (movement: PlatformerMovement) => void = () => undefined,
 ): Promise<TestHero> {
-  const hold = { x: 0, jump: false };
+  const hold = { x: 0, y: 0, jump: false };
   let held = false;
   let movement: PlatformerMovement | undefined;
   const id = await world.spawn(x, y, () => {
@@ -31,7 +31,7 @@ export async function spawnHero(
       intent: () => {
         const jumpPressed = hold.jump && !held;
         held = hold.jump;
-        return { x: hold.x, jumpPressed, jumpHeld: hold.jump };
+        return { x: hold.x, y: hold.y, jumpPressed, jumpHeld: hold.jump };
       },
     });
     useBoxCollider({ ...HERO, group: Groups.hero });
