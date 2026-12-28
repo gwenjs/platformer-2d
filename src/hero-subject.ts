@@ -19,7 +19,10 @@ export interface HeroSubjectOptions<Move extends string = never> {
   readonly moves?: Readonly<Record<Move, Pick<PlatformerMove<unknown>, "active">>>;
 }
 
-/** A hero with no ground, or that does not go on, for less than this does the same as before. */
+/**
+ * No state is shown for less than this. A hero with no ground, or that does not go on, for less than
+ * this does the same as before.
+ */
 const DOUBT = 0.05;
 /** A hero that does less than this part of the way it wants is stopped by a wall. */
 const STOPPED = 0.1;
@@ -53,6 +56,8 @@ export function useHeroSubject<Move extends string = never>(
   let still = DOUBT;
   let facing: -1 | 1 = 1;
   let state: HeroState | Move = "idle";
+  /** How long it has been shown. */
+  let shown = DOUBT;
 
   const next = (): HeroState | Move => {
     const active = names.find((name) => moves?.[name].active);
@@ -69,8 +74,13 @@ export function useHeroSubject<Move extends string = never>(
     if ((place.x - from) * Math.sign(wanted) > Math.abs(wanted) * STOPPED) still = 0;
     if (movement.grounded) air = 0;
     if (x !== 0) facing = x < 0 ? -1 : 1;
-    state = next();
+    const now = next();
+    if (now !== state && shown >= DOUBT) {
+      state = now;
+      shown = 0;
+    }
     // After the state: one long step is a doubt too.
+    shown += dt;
     still += dt;
     air += dt;
     from = place.x;
@@ -78,7 +88,7 @@ export function useHeroSubject<Move extends string = never>(
   });
   onDisable(() => {
     state = "idle";
-    still = DOUBT;
+    shown = air = still = DOUBT;
     wanted = 0;
   });
   return {

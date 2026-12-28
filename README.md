@@ -166,7 +166,7 @@ usePlatformerLevel(cave, { hero: Hero, block: Block, platform: Platform, enemy: 
 
 ## The art
 
-The kit does not draw. `useHeroSubject` says what the hero does, for the code that draws it: a `LookSubject` of `@gwenjs/schema`, whose `state` is a `HeroState` (`"idle"`, `"run"`, `"jump"`, `"fall"`) or a name of `moves`, in `HeroSubjectOptions`. It comes from how the hero moves, not from the keys: a hero pushed against a wall does not run. See `docs/guide/give-it-your-art.md`.
+The kit does not draw. `useHeroSubject` says what the hero does, for the code that draws it: a `LookSubject`, whose `state` is a `HeroState` (`"idle"`, `"run"`, `"jump"`, `"fall"`) or a name of `moves`, in `HeroSubjectOptions`. It comes from how the hero moves, not from the keys: a hero pushed against a wall does not run. A `Look` is the function that draws it. See `docs/guide/give-it-your-art.md`.
 
 ```ts
 const climb = useLadder(movement);

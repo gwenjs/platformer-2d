@@ -29,6 +29,8 @@
       "HeroState",
       "HeroSubjectOptions",
       "LadderSettings",
+      "Look",
+      "LookSubject",
       "PatrolOptions",
       "PlacedLevel",
       "PlatformProps",

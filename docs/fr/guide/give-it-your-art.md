@@ -21,7 +21,7 @@ export const Hero = defineActor("hero", () => {
 });
 ```
 
-Appelez `useHeroSubject` après le mouvement et ses ajouts. Il donne un `LookSubject`, le type de `@gwenjs/schema` que lit un look :
+Appelez `useHeroSubject` après le mouvement et ses ajouts. Il donne un `LookSubject`, ce que lit un look :
 
 | Champ | Ce qu'il dit |
 |---|---|
@@ -37,7 +37,7 @@ Ils viennent de la façon dont le héros **bouge**, pas des touches.
 
 - Un héros que le joueur pousse contre un mur est `idle` : il ne court pas.
 - `jump` est toute montée : un saut, un ressort, le rebond sur un ennemi. `fall` est toute descente.
-- Aucun état ne clignote. Un héros qui perd le sol, ou qui est arrêté, pendant moins de 0,05 s garde son état.
+- Aucun état ne clignote : chacun dure 0,05 s ou plus, dans un saut sous un plafond bas aussi. Un héros qui perd le sol, ou qui est arrêté, pendant moins que cela garde son état.
 - `facing` est le côté où va le héros, et reste quand il s'arrête. Dans un saut depuis un mur, il regarde à l'opposé du mur, même avec la touche encore vers le mur. `movement.facing` est le côté que le joueur demande.
 - Une plateforme qui ramène le héros en arrière aussi vite qu'il court le rend `idle` : il reste sur place.
 
@@ -52,14 +52,14 @@ const subject = useHeroSubject(movement, { w: 20, h: 40, moves: { slide, climb }
 // subject.state: "idle" | "run" | "jump" | "fall" | "slide" | "climb"
 ```
 
-Un mouvement que vous ne donnez pas est un `jump` ou un `fall` : quatre images suffisent donc à tout héros. `HeroSubjectOptions` est le type des options.
+Un mouvement que vous ne donnez pas est un `run`, un `jump` ou un `fall` : quatre images suffisent donc à tout héros. `HeroSubjectOptions` est le type des options.
 
 ## Un look
 
-Un look est une fonction qui dessine un sujet. `Look`, de `@gwenjs/schema`, est son type, avec les états qu'il sait dessiner. TypeScript vous arrête quand il en manque un :
+Un look est une fonction qui dessine un sujet. `Look` est son type, avec les états qu'il sait dessiner. TypeScript vous arrête quand il en manque un :
 
 ```ts
-import type { Look } from "@gwenjs/schema";
+import type { Look } from "@gwenjs/platformer-2d";
 
 declare const knight: Look<"idle" | "run" | "jump">;
 knight(subject); // Erreur : ce look ne connaît pas "fall".

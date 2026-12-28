@@ -21,7 +21,7 @@ export const Hero = defineActor("hero", () => {
 });
 ```
 
-Call `useHeroSubject` after the movement and the moves. It gives a `LookSubject`, the type of `@gwenjs/schema` that a look reads:
+Call `useHeroSubject` after the movement and the moves. It gives a `LookSubject`, what a look reads:
 
 | Field | What it says |
 |---|---|
@@ -37,7 +37,7 @@ They come from how the hero **moves**, not from the keys.
 
 - A hero that the player pushes against a wall is `idle`: it does not run.
 - `jump` is any way up: a jump, a spring, the bounce on an enemy. `fall` is any way down.
-- No state blinks. A hero that loses the ground, or is stopped, for less than 0.05 s keeps its state.
+- No state blinks: each one lasts 0.05 s or more, in a jump under a low ceiling too. A hero that loses the ground, or is stopped, for less than that keeps its state.
 - `facing` is the way the hero goes, and stays when it stops. In a jump from a wall, it looks away from the wall, even with the key still to the wall. `movement.facing` is the side that the player asks for.
 - A platform that carries the hero back as fast as it runs makes it `idle`: it stays in place.
 
@@ -52,14 +52,14 @@ const subject = useHeroSubject(movement, { w: 20, h: 40, moves: { slide, climb }
 // subject.state: "idle" | "run" | "jump" | "fall" | "slide" | "climb"
 ```
 
-A move that you do not give is a `jump` or a `fall`, so four pictures are enough for every hero. `HeroSubjectOptions` is the type of the options.
+A move that you do not give is a `run`, a `jump` or a `fall`, so four pictures are enough for every hero. `HeroSubjectOptions` is the type of the options.
 
 ## A look
 
-A look is a function that draws a subject. `Look`, of `@gwenjs/schema`, is its type, with the states it can draw. TypeScript stops you when one is not there:
+A look is a function that draws a subject. `Look` is its type, with the states it can draw. TypeScript stops you when one is not there:
 
 ```ts
-import type { Look } from "@gwenjs/schema";
+import type { Look } from "@gwenjs/platformer-2d";
 
 declare const knight: Look<"idle" | "run" | "jump">;
 knight(subject); // Error: this look does not know "fall".
