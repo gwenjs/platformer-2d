@@ -291,10 +291,26 @@ test("a syntax error keeps the game running, and the next good save is applied",
   expect(await samePage(page)).toBe(true);
 });
 
-test("after a wrong value, the next good save finds the hero at its place", async ({ page }) => {
+test("a wrong value shows its message on the page, and the game goes on after the fix", async ({
+  page,
+}) => {
   const { hero } = await runTo600(page);
+  const message = page.getByRole("alert");
+  await expect(message).toHaveCount(0);
   await save(page, CAVE, script(level([400, 0, 40, 0])));
+  await expect(message).toHaveText(
+    "The level cannot start:\n- level.blocks.1.h is 0. Give a finite number above 0.",
+  );
+  // One message, the one of the last save.
+  await save(page, CAVE, script(level([400, 0, 0, 40])));
+  await expect(message).toHaveText(
+    "The level cannot start:\n- level.blocks.1.w is 0. Give a finite number above 0.",
+  );
   await save(page, CAVE, script(level(MOVED)));
+  await expect(message).toHaveCount(0);
   expect(await frame(page)).toMatchObject({ hero, heard: ["reload"], points: 0 });
+  await page.keyboard.down("ArrowRight");
+  await until(page, ({ hero: { x } }) => x > hero.x + 50);
+  await page.keyboard.up("ArrowRight");
   expect(await samePage(page)).toBe(true);
 });
