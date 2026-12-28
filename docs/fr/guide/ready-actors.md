@@ -1,12 +1,33 @@
 # Acteurs prêts
 
-Quatre acteurs qui jouent un [niveau](./make-a-level.md). Chacun réunit les comportements des [ennemis et pièces](./enemies-and-coins.md) et un collider, en moins de 15 lignes. Vous écrivez le héros.
+Un héros et quatre acteurs qui jouent un [niveau](./make-a-level.md), sans aucune image : chacun est dessiné comme une boîte de sa taille. Vous jouez donc votre niveau avant d'avoir le moindre dessin.
+
+```sh
+pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/input @gwenjs/renderer-html
+```
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import input from "@gwenjs/input/module";
+import physics2d from "@gwenjs/physics2d/module";
+import { createPlatformerContext } from "@gwenjs/platformer-2d/controls";
+import rendererHtml from "@gwenjs/renderer-html/module";
+
+export default defineConfig({
+  modules: [
+    physics2d(),
+    input({ contexts: { "platformer:controls": createPlatformerContext() } }),
+    rendererHtml(),
+  ],
+});
+```
 
 ```ts
 import { defineScene } from "@gwenjs/core/scene";
 import { usePlatformerLevel } from "@gwenjs/platformer-2d";
 import { Block, Coin, Enemy, Platform } from "@gwenjs/platformer-2d/actors";
-import { Hero } from "../actors/Hero";
+import { Hero } from "@gwenjs/platformer-2d/player";
 import { cave } from "../levels/cave";
 
 export const Level = defineScene("Level", () => {
@@ -14,20 +35,22 @@ export const Level = defineScene("Level", () => {
 });
 ```
 
-| Acteur | Ce que c'est | Props |
-|---|---|---|
-| `Block` | Un sol ou un mur. Un acteur tient plusieurs boîtes | `BlockProps` |
-| `Platform` | Va et vient, et porte le héros, qui la traverse en sautant par-dessous | `PlatformProps` |
-| `Enemy` | 40 unités sur 40. Va et vient, blesse le héros, et meurt quand le héros atterrit dessus | `EnemyProps` |
-| `Coin` | 30 unités sur 30. Un héros la prend une fois | aucune |
+| Acteur | Ce que c'est | Couleur | Props |
+|---|---|---|---|
+| `Hero` | 20 unités sur 40. Court et saute avec les [touches du kit](./getting-started.md#commandes), et tue un ennemi sur lequel il atterrit. Un ennemi qui le blesse le renvoie à son départ | vert | `HeroProps` |
+| `Block` | Un sol ou un mur. Un acteur tient plusieurs boîtes | brun | `BlockProps` |
+| `Platform` | Va et vient, et porte le héros, qui la traverse en sautant par-dessous | orange | `PlatformProps` |
+| `Enemy` | 40 unités sur 40. Va et vient, blesse le héros, et meurt quand le héros atterrit dessus | rouge | `EnemyProps` |
+| `Coin` | 30 unités sur 30, ronde. Un héros la prend une fois | jaune | aucune |
 
 - `useActor(Coin).spawn({ at: [500, 160] })` en crée une sans niveau. Les [props](./make-a-level.md#ce-que-recoivent-vos-acteurs) sont celles d'un niveau.
-- Ils marchent avec tout héros qui a un collider dans `Groups.hero`. Pour tuer un ennemi ou être blessé par lui, le héros a besoin de `useStomper`.
-- Ils n'ont pas d'image : le kit ne dessine pas.
+- Les quatre marchent avec tout héros qui a un collider dans `Groups.hero`. Pour tuer un ennemi ou être blessé par lui, votre héros a besoin de `useStomper`.
+- **Ils demandent un renderer.** Ils dessinent avec `#gwen/visual`, une entrée que donne un renderer comme `@gwenjs/renderer-html`. Sans renderer dans `modules`, le build s'arrête sur ce nom. Un jeu qui ne les importe pas n'en a pas besoin.
+- Un héros qui tombe hors du niveau tombe sans fin : fermez le niveau avec des blocs.
 
 ## En changer un
 
-Un acteur n'a pas d'option pour sa taille ni pour son image. Écrivez plutôt le vôtre : c'est aussi court. Un ennemi deux fois plus large :
+Un acteur n'a pas d'option pour sa taille ni pour sa couleur. Chacun réunit les comportements des [ennemis et pièces](./enemies-and-coins.md) et un collider, en moins de 15 lignes : écrivez donc le vôtre. Un ennemi deux fois plus large :
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";

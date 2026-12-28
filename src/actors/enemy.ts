@@ -1,4 +1,5 @@
 import { defineActor } from "#gwen/actor";
+import { useBox } from "#gwen/visual";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups } from "../groups.js";
 import type { EnemyProps } from "../level-data.js";
@@ -10,4 +11,5 @@ export const Enemy = /* @__PURE__ */ defineActor("platformer:enemy", (props: Ene
   usePatrol(props);
   useBoxCollider({ w: 40, h: 40, group: Groups.enemy });
   useStompable();
+  useBox({ w: 40, h: 40, color: "#c1121f" });
 });

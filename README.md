@@ -2,7 +2,7 @@
 
 2D platformer kit for GWEN: the rules of the genre, on `@gwenjs/physics2d`. Not published yet.
 
-The main entry holds rules only: no renderer, no input and no sound.
+The main entry holds rules only: no renderer, no input and no sound. The [ready actors](#ready-actors) draw.
 
 ## Groups
 
@@ -156,10 +156,11 @@ export const Level = defineScene("Level", () => {
 
 ## Ready actors
 
-`@gwenjs/platformer-2d/actors` has four actors that play a level: `Block`, `Platform`, `Enemy` and `Coin`. You write the hero. They are thin, and have no picture.
+`@gwenjs/platformer-2d/actors` has four actors that play a level: `Block`, `Platform`, `Enemy` and `Coin`. `@gwenjs/platformer-2d/player` has the `Hero`. Each one is drawn as a box of its size, with `#gwen/visual`: they need a renderer, such as `@gwenjs/renderer-html`.
 
 ```ts
 import { Block, Coin, Enemy, Platform } from "@gwenjs/platformer-2d/actors";
+import { Hero } from "@gwenjs/platformer-2d/player";
 
 usePlatformerLevel(cave, { hero: Hero, block: Block, platform: Platform, enemy: Enemy, coin: Coin });
 ```
