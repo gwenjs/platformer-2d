@@ -92,18 +92,28 @@ async function shipped(code: string): Promise<Shipped> {
   return { files: files.sort(), names: [...names].sort(), packages: packages.sort() };
 }
 
+const CORE = ["@gwenjs/core", "@gwenjs/core/actor", "@gwenjs/core/system"];
 const EVENTS = ["coin", "hurt", "jump", "land", "stomp"].map((name) => `platformer:${name}`);
 
 describe("the bundle of a game", () => {
   it.each([
-    ["Groups", "", "groups.js", [], ["@gwenjs/physics2d"]],
-    ["PlatformerHooks", "", "events.js", EVENTS, ["@gwenjs/core"]],
+    ["Groups", "", ["groups.js"], [], ["@gwenjs/physics2d"]],
+    ["PlatformerHooks", "", ["events.js"], EVENTS, ["@gwenjs/core"]],
     // The motion alone: a game with its own collisions ships no physics.
-    ["createPlatformerMotion", "", "motion.js", [], []],
-    ["Move", "/player", "controls.js", ["platformer:move"], ["@gwenjs/input"]],
-  ])("that uses %s only holds that part only", async (name, entry, file, names, packages) => {
+    ["createPlatformerMotion", "", ["motion.js"], [], []],
+    ["Move", "/player", ["controls.js"], ["platformer:move"], ["@gwenjs/input"]],
+    // A game with enemies and no hero of the kit, then the other way round.
+    ["useStompable", "", ["stomp.js"], ["platformer:stomp"], CORE],
+    [
+      "useStomper",
+      "",
+      ["groups.js", "stomp.js"],
+      ["platformer:hurt", "platformer:stomp"],
+      [...CORE, "@gwenjs/physics2d"],
+    ],
+  ])("that uses %s only holds that part only", async (name, entry, files, names, packages) => {
     const code = `import { ${name} } from "@gwenjs/platformer-2d${entry}";\nconsole.log(${name});\n`;
-    expect(await shipped(code)).toEqual({ files: [file], names, packages });
+    expect(await shipped(code)).toEqual({ files, names, packages });
   });
 
   it("that uses nothing of the kit holds nothing of the kit", async () => {

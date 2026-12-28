@@ -14,12 +14,13 @@ export interface TestHero {
   readonly hold: { x: number; jump: boolean };
 }
 
-/** Spawns a hero whose centre is at a place. */
+/** Spawns a hero whose centre is at a place. `add` runs in its factory. */
 export async function spawnHero(
   world: World,
   x: number,
   y: number,
   settings: Partial<PlatformerMotionSettings> = {},
+  add: (movement: PlatformerMovement) => void = () => undefined,
 ): Promise<TestHero> {
   const hold = { x: 0, jump: false };
   let held = false;
@@ -34,6 +35,7 @@ export async function spawnHero(
       },
     });
     useBoxCollider({ ...HERO, group: Groups.hero });
+    add(movement);
   });
   if (movement === undefined) throw new Error("the hero did not start");
   return { id, movement, hold };
