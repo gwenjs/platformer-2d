@@ -7,7 +7,7 @@ import { useFall } from "../fall.js";
 import { checkLevel } from "../level-checks.js";
 import { levelBounds } from "../level-bounds.js";
 import type { PlacedLevel, PlatformerLevel } from "../level-data.js";
-import { usePlatformerLevel } from "../level.js";
+import { settingsOf, usePlatformerLevel } from "../level.js";
 import type { PlatformerActors } from "../level.js";
 import type { Levels, Name, World, WorldDoor } from "./data.js";
 import type { DoorProps } from "./door.js";
@@ -74,7 +74,11 @@ export function useWorldLevel(
   if (__GWEN_DEV__) checkLevel(level, actors);
   const at = (here.place !== undefined && places[here.place]) || level.hero.at;
   const all = level.coins ?? [];
-  const now = { ...level, coins: useProgress(world, here.level, all, () => placed.coins) };
+  const now = {
+    ...level,
+    ...settingsOf(level, world),
+    coins: useProgress(world, here.level, all, () => placed.coins),
+  };
   // The lists have their actors: the type of `actors` asks for them, and the check of the level too.
   const played: Pick<PlatformerLevel, "hero" | "blocks"> = { ...now, hero: { ...level.hero, at } };
   if (__GWEN_DEV__ && here.place !== undefined)
