@@ -1,8 +1,35 @@
 # Plusieurs niveaux
 
-`@gwenjs/platformer-2d/world` contient les portes entre les niveaux. Un jeu à un seul niveau ne l'importe pas, et n'en porte rien.
+`@gwenjs/platformer-2d/world` contient un monde : des niveaux, et les portes entre eux. Un jeu à un seul niveau ne l'importe pas, et n'en porte rien.
 
-## Une porte
+## Deux niveaux et une porte
+
+```ts
+// src/world.ts
+import { defineWorld } from "@gwenjs/platformer-2d/world";
+import { cave } from "./levels/cave";
+import { forest } from "./levels/forest";
+
+export const world = defineWorld({
+  start: "cave",
+  levels: { cave, forest },
+  doors: [{ from: "cave", at: [600, 270], to: "forest", place: "gate" }],
+});
+```
+
+`defineWorld` donne un `World`. Un `WorldLevel` est un [niveau](./make-a-level.md) avec des `places` : `places: { gate: [300, 480] }` est l'endroit où arrive le centre du héros. Une `WorldDoor` a :
+
+| Clé | Ce qu'elle dit |
+|---|---|
+| `from`, `at` | Son niveau, et son centre dans ce niveau |
+| `to`, `place` | Où elle mène. Sans `place` : le départ du héros de ce niveau |
+| `w`, `h` | Sa taille. Par défaut 40 sur 60 |
+
+Un nom qui n'existe pas est une erreur de type. Dans un fichier JSON, TypeScript ne connaît pas les noms : il accepte tout texte.
+
+La scène qui joue un monde n'est pas encore dans le kit.
+
+## Une porte sans monde
 
 `useDoor` fait d'un acteur une porte. Quand un héros la touche, elle émet `platformer:door` : votre scène va alors où vous voulez, avec le navigateur de GWEN.
 

@@ -156,7 +156,17 @@ export const Level = defineScene("Level", () => {
 
 ## Many levels
 
-`useDoor`, of `@gwenjs/platformer-2d/world`, makes a door of an actor: it emits `platformer:door` when a hero goes through. `DoorOptions` has the size of the door, and `when` for one that wants a key. `WorldHooks` declares the event, and `DoorProps` is what the ready `Door` gets. A game with one level carries none of it.
+`defineWorld`, of `@gwenjs/platformer-2d/world`, makes a `World`: your levels, and the doors between them. A `WorldLevel` is a level with `places`, and a `WorldDoor` leads to one. A name that is not there is a type error.
+
+```ts
+export const world = defineWorld({
+  start: "cave",
+  levels: { cave, forest },
+  doors: [{ from: "cave", at: [600, 270], to: "forest", place: "gate" }],
+});
+```
+
+With no world, `useDoor` makes a door of an actor: it emits `platformer:door` when a hero goes through. `DoorOptions` has the size of the door, and `when` for one that wants a key. `WorldHooks` declares the event, and `DoorProps` is what the ready `Door` gets. A game with one level carries none of it.
 
 ```ts
 useHook("platformer:door", () => void scenes.replace("Forest")); // from "@gwenjs/core"

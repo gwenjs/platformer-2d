@@ -94,11 +94,15 @@
   "./world": {
     "values": [
       "WorldHooks",
+      "defineWorld",
       "useDoor"
     ],
     "types": [
       "DoorOptions",
-      "DoorProps"
+      "DoorProps",
+      "World",
+      "WorldDoor",
+      "WorldLevel"
     ]
   }
 }
