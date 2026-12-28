@@ -34,15 +34,14 @@ async function write(file: string, text: string): Promise<void> {
   await new Promise((done) => setTimeout(done, 100));
   writeFileSync(file, text);
 }
-let saves = 0;
 /**
  * Saves a file of the game, and waits for GWEN to say that the scene is swapped. The file says when
- * the page reads it: on a slow machine, GWEN may still talk about the save before.
+ * the page reads it: Vite sometimes sends the save before twice.
  */
 async function save(page: Page, file: string, text: string, scene = "Level"): Promise<void> {
   // A JSON file says nothing itself: the file that imports it says its text.
   const json = file.endsWith(".json");
-  const mark = json ? text : `save ${(saves += 1)}`;
+  const mark = json ? text : `save ${Date.now()}`;
   let read = false;
   const applied = page.waitForEvent("console", (line) => {
     read ||= line.text() === mark;
