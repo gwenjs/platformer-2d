@@ -150,6 +150,7 @@ describe("a file that is not a project", () => {
     ["no width", 0, 21],
     ["sizes below 0", -53, -21],
     ["a width that is not a whole number", 1.5, 742],
+    ["a height that is not a whole number", 2, 556.5],
     ["another width", 52, 21],
   ])("with a layer of %s says so", (_name, columns, rows) => {
     const text = changed(FILE, ({ levels: [level] }) => {
