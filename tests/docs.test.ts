@@ -83,6 +83,7 @@ describe("the docs", () => {
       "PLATFORMER:HERO_NOT_READY",
       "PLATFORMER:WORLD_INVALID",
       "PLATFORMER:WORLD_MOVE",
+      "PLATFORMER:LDTK_INVALID",
     ]);
     for (const [, code = "", anchor = ""] of codes) expect(anchor).toBe(errorDocsAnchor(code));
   });
