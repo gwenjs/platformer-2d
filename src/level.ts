@@ -133,11 +133,12 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
 ): PlacedLevel {
   if (__GWEN_DEV__) checkLevel(level, actors);
   let entityId: EntityId | undefined;
+  const coins: EntityId[] = [];
   whenEntered(() => {
     // What is made last is drawn in front: the hero is in front of its level.
     spawnBlocks(level.blocks, block.spawn);
     for (const { at, ...props } of level.platforms ?? []) platform?.spawn(props, place(at));
-    for (const at of level.coins ?? []) coin?.spawn(place(at));
+    if (coin) for (const at of level.coins ?? []) coins.push(coin.spawn(place(at)));
     for (const { at, ...props } of level.enemies ?? []) enemy?.spawn(props, place(at));
     const at = __GWEN_DEV__ && hot ? hot.start() : level.hero.at;
     entityId = hero.spawn(heroProps(level), place(at));
@@ -166,6 +167,7 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
         );
       },
     },
+    coins,
     bounds: levelBounds(level),
   };
 }

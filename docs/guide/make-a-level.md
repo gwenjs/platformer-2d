@@ -76,7 +76,7 @@ export const Hills = defineScene("Hills", () => {
 });
 ```
 
-Read `hero.entityId` in an `onEnter` written after the call: the hero is made when the scene starts. Before, it throws [`PLATFORMER:HERO_NOT_READY`](../api/errors.md#platformer-hero-not-ready).
+Read `hero.entityId` in an `onEnter` written after the call: the hero is made when the scene starts. Before, it throws [`PLATFORMER:HERO_NOT_READY`](../api/errors.md#platformer-hero-not-ready). `coins` holds the id of each coin, in the order of the level: it is empty before the scene starts. In a [world](./many-levels.md#what-stays), the coins taken before are not in it, unless `keep.coins` is `false`.
 
 `bounds` is `{ x, y, width, height }`, and `x`, `y` is its top left. It holds the start of the hero, the blocks, the coins, and the platforms and enemies with their paths. A level does not know the size of a hero, a coin or an enemy: `bounds` reads their centre.
 
@@ -94,7 +94,7 @@ In dev, a mistake in the level stops the scene, in a JSON file too. The error gi
 
 ## Save while the game runs
 
-In dev, save a level, in TypeScript or in JSON, and see it at once: the hero keeps its place, and its speed with `usePlatformerMovement`. The score of the kit goes back to 0 with all the coins, so nothing is counted twice: put back what your game counts in `useHook("platformer:reload", …)`. A hero that is now inside a block goes to the nearest free place, or to its start. A hero that fell under the level goes to its start. The console says so.
+In dev, save a level, in TypeScript or in JSON, and see it at once: the hero keeps its place, and its speed with `usePlatformerMovement`. The score of the kit goes back to 0 with all the coins, or in a [world](./many-levels.md#what-stays) to the score and the coins that the hero came in with, so nothing is counted twice: put back what your game counts in `useHook("platformer:reload", …)`. A hero that is now inside a block goes to the nearest free place, or to its start. A hero that fell under the level goes to its start. The console says so.
 
 A file with a mistake waits for your next good save, and the page shows the mistake until the level starts, or until you click it. When the first save of a page has a syntax error, the next good one loads the page again. When the game is broken as the page opens, reload it yourself after the fix.
 

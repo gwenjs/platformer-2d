@@ -76,7 +76,7 @@ export const Hills = defineScene("Hills", () => {
 });
 ```
 
-Lisez `hero.entityId` dans un `onEnter` écrit après l'appel : le héros est créé quand la scène commence. Avant, la lecture lance [`PLATFORMER:HERO_NOT_READY`](../api/errors.md#platformer-hero-not-ready).
+Lisez `hero.entityId` dans un `onEnter` écrit après l'appel : le héros est créé quand la scène commence. Avant, la lecture lance [`PLATFORMER:HERO_NOT_READY`](../api/errors.md#platformer-hero-not-ready). `coins` contient l'identifiant de chaque pièce, dans l'ordre du niveau : il est vide avant le début de la scène. Dans un [monde](./many-levels.md#ce-qui-reste), les pièces prises avant n'y sont pas, sauf si `keep.coins` vaut `false`.
 
 `bounds` est `{ x, y, width, height }`, et `x`, `y` est son coin en haut à gauche. Il contient le départ du héros, les blocs, les pièces, et les plateformes et les ennemis avec leurs trajets. Un niveau ne connaît pas la taille d'un héros, d'une pièce ou d'un ennemi : `bounds` lit leur centre.
 
@@ -94,7 +94,7 @@ En dev, une faute dans le niveau arrête la scène, dans un fichier JSON aussi. 
 
 ## Enregistrer pendant que le jeu tourne
 
-En dev, enregistrez un niveau, en TypeScript ou en JSON, et voyez-le aussitôt : le héros garde sa place, et sa vitesse avec `usePlatformerMovement`. Le score du kit revient à 0 avec toutes les pièces, donc rien n'est compté deux fois : remettez en place ce que compte votre jeu dans `useHook("platformer:reload", …)`. Un héros qui est maintenant dans un bloc va à la place libre la plus proche, ou à son départ. Un héros tombé sous le niveau revient à son départ. La console le dit.
+En dev, enregistrez un niveau, en TypeScript ou en JSON, et voyez-le aussitôt : le héros garde sa place, et sa vitesse avec `usePlatformerMovement`. Le score du kit revient à 0 avec toutes les pièces, ou dans un [monde](./many-levels.md#ce-qui-reste) au score et aux pièces de l'entrée du héros, donc rien n'est compté deux fois : remettez en place ce que compte votre jeu dans `useHook("platformer:reload", …)`. Un héros qui est maintenant dans un bloc va à la place libre la plus proche, ou à son départ. Un héros tombé sous le niveau revient à son départ. La console le dit.
 
 Un fichier avec une faute attend votre prochain enregistrement correct, et la page montre la faute jusqu'au départ du niveau, ou jusqu'à votre clic. Quand le premier enregistrement d'une page a une erreur de syntaxe, le prochain enregistrement correct recharge la page. Quand le jeu est cassé à l'ouverture de la page, rechargez-la vous-même après la correction.
 

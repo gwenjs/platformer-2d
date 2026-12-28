@@ -43,7 +43,7 @@ export const Level = defineScene("Level", () => {
 });
 ```
 
-`defineWorld` gives a `World`, and `useWorldLevel` plays one level of it. It is `usePlatformerLevel` for a world: `WorldActors` are the actors of its levels, with a `door`. It returns the same, with the name of the `level`. A `WorldDoor` has:
+`defineWorld` gives a `World`, and `useWorldLevel` plays one level of it. It is `usePlatformerLevel` for a world: `WorldActors` are the actors of its levels, with a `door`. It returns the same, with the name of the `level` and `restart`: `PlayedLevel` is their type. A `WorldDoor` has:
 
 | Key | What it says |
 |---|---|
@@ -56,6 +56,35 @@ One scene, `"Level"`, is for all the levels. `scene: "Play"` gives another name.
 A wrong name is a type error, when TypeScript knows the names. It does not know them in a JSON file: take `start` from the file too, or TypeScript refuses the doors of the file. There, a wrong name is an error when the game starts, in dev: [`PLATFORMER:WORLD_INVALID`](../api/errors.md#platformer-world-invalid). Nor does it know them in a level written `const forest: WorldLevel`: write `satisfies`, as above.
 
 To change level, use a door. Until [gwen#2103](https://github.com/gwenjs/gwen/issues/2103), a move by hand to the scene of a level is [refused](../api/errors.md#platformer-world-move) when it asks for another level than the one there, the start too: go to a scene with no level first, such as a menu, with `scenes.replace("Menu", undefined, { clearHistory: true })`. The next `scenes.replace("Level")` is then the start.
+
+## What stays
+
+Through a door, the hero keeps its points: the score of the kit goes on. Call `useScore`, or give `score: ScoreText`, in each scene that plays a level: with neither, a coin gives no point, and it is taken. A coin that was taken stays taken when the hero comes back. The enemies always come back.
+
+After a hurt, the level goes on: nothing in it is made again. To start it again from where the hero came in, call the `restart` that `useWorldLevel` returns: `useHook("platformer:hurt", restart)`.
+
+With `keep: { coins: false }` in `defineWorld`, all the coins are there again each time a level starts, after a door or a `restart`. The points stay, so a coin taken twice counts twice: that is what this setting means.
+
+For the rest, such as lives or keys, use a store of your own, made with `defineStore`: GWEN keeps it from one scene to the other.
+
+`Progress` is the store of the kit: `points`, and `coins`, the coins taken in each level. `useScore` gives the same points. When you save a level in dev, it is again as the hero found it: no coin counts twice. With `keepAlive`, that is as it was the first time the hero came in. A new game clears `Progress`:
+
+```ts
+import { defineStore } from "@gwenjs/core/store";
+import { Progress } from "@gwenjs/platformer-2d/world";
+
+export const Run = defineStore("run", () => ({ lives: 3 }));
+
+/** Call it in a scene, before you go to the first level. */
+export function newGame(): void {
+  Run.reset();
+  Progress.reset();
+}
+```
+
+To save the game, give both stores to `useSave`: `stores: [Run, Progress]`. Load it in a menu, before the first level. In a level, call `restart` after `load()`: the level is then made with the coins that are left.
+
+A coin is known by its place in the level, `[x, y]`, and a level by its name. In an update of your game, you can add coins or put them in another order: the saved games stay right. A coin that you move is a new coin.
 
 ## A door with no world
 

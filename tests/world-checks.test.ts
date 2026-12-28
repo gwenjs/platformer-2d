@@ -6,7 +6,9 @@ import json from "./fixtures/world.json";
 
 type Json = typeof json;
 /** The lines of the error, for the world of the file with some keys changed. */
-function mistakes(change: Partial<Record<keyof Json | "scene" | "scenes" | "door", unknown>>) {
+function mistakes(
+  change: Partial<Record<keyof Json | "scene" | "scenes" | "keep" | "door", unknown>>,
+) {
   const world: Json = Object.assign({}, json, change);
   try {
     defineWorld(world);
@@ -33,6 +35,8 @@ describe("a world in JSON", () => {
     expect(mistakes({ doors: [] })).toEqual([]);
     expect(mistakes({ levels: { cave: { ...cave, places: undefined }, forest } })).toEqual([]);
     expect(mistakes(doors({ place: undefined, w: 0.5, h: 1 }))).toEqual([]);
+    expect(mistakes({ keep: {} })).toEqual([]);
+    expect(mistakes({ keep: { coins: false } })).toEqual([]);
     expect(mistakes({ scene: "Play", scenes: { forest: "Boss" } })).toEqual([]);
   });
 
@@ -50,6 +54,9 @@ describe("a world in JSON", () => {
       `A key of world.scenes is "castle". ${LEVELS}`,
     ],
     ["the scenes", { scenes: ["Boss"] }, 'world.scenes is ["Boss"]. Give an object.'],
+    ["what stays", { keep: ["coins"] }, 'world.keep is ["coins"]. Give an object.'],
+    ["if coins stay", { keep: { coins: "no" } }, 'world.keep.coins is "no". Give true or false.'],
+    ["a key of it", { keep: { coin: true } }, "world.keep.coin is not known. Did you mean coins?"],
     ["a key", { door: [] }, "world.door is not known. Did you mean doors?"],
     [
       "the level of a door",

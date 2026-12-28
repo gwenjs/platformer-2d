@@ -1,6 +1,17 @@
 // What is wrong in a world, said to the author of the game. Dev only: a shipped game has none of it.
 import { PlatformerError } from "../errors.js";
-import { at, keys, linesOf, list, must, nearest, optional, size, text } from "../level-checks.js";
+import {
+  at,
+  flag,
+  keys,
+  linesOf,
+  list,
+  must,
+  nearest,
+  optional,
+  size,
+  text,
+} from "../level-checks.js";
 import type { Rule, Rules } from "../level-checks.js";
 import type { World, WorldDoor } from "./data.js";
 
@@ -30,12 +41,14 @@ const door: Rules<WorldDoor> = {
   to: text,
   place: optional(text),
 };
+const keep: Rules<NonNullable<World["keep"]>> = { coins: optional(flag) };
 const rules: Rules<World> = {
   start: text,
   levels: named(level),
   doors: list(keys(door)),
   scene: optional(text),
   scenes: optional(named(text)),
+  keep: optional(keys(keep)),
 };
 const readWorld = keys(rules);
 function isWorld(value: unknown, say: (mistake: string) => void): value is World {

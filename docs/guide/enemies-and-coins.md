@@ -169,7 +169,7 @@ export const ShowScore = defineSystem("show-score", () => {
 
 - It listens to the events, so it needs no physics: a coin of your own that sends `platformer:coin` counts too.
 - `Score` is the store that holds the points. `useStore(Score)`, from `@gwenjs/core/store`, reads and writes them anywhere in the scene, without counting.
-- Each scene starts at 0. For a score of the whole game, listen to the events in a store of your own.
+- Each scene starts at 0. In a [world](./many-levels.md#what-stays), the score goes on from one level to the other. For another score of the whole game, listen to the events in a store of your own.
 - Called twice in a scene, it counts once: the options of the first call are the ones that count. It counts until the scene ends, even when a caller is paused or ends.
 - A replay that runs a step again can send its events again: the points of that step then count twice.
 
