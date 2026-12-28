@@ -9,6 +9,7 @@ export interface Rectangle {
 /**
  * Covers the cells that hold 1, each one once, with few rectangles: a wide row first, then the same
  * row under it. A drawn floor has hundreds of cells, and each block is a box of the physics.
+ * `columns` is a whole number from 1: the reader refuses a layer with another one.
  */
 export function rectangles(cells: Uint8Array, columns: number): Rectangle[] {
   const left = cells.slice();

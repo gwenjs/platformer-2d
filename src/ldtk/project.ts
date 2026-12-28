@@ -194,7 +194,11 @@ export function readProject(file: string, text: string, open: (path: string) => 
       const values = cells.numbers();
       if (values.length === 0) continue;
       const [columns, rows] = [layer.get("__cWid").number(), layer.get("__cHei").number()];
-      if (!Number.isInteger(columns) || columns < 1 || columns * rows !== values.length)
+      if (
+        ![columns, rows].every(Number.isInteger) ||
+        columns < 1 ||
+        columns * rows !== values.length
+      )
         throw cells.not(`a list of ${columns} by ${rows} cells`);
       const uid = layer.get("layerDefUid").number();
       layers.push({ at, grid, columns, values, names: names.get(uid) ?? new Map() });
