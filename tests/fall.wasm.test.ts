@@ -2,8 +2,8 @@
 import { defineScene } from "#gwen/scene";
 import { startScenes } from "@gwenjs/core/testing";
 import { useBoxCollider, useKinematicBody } from "@gwenjs/physics2d";
-import { afterEach, describe, expect, it } from "vitest";
-import { Groups, useFallLimit } from "../src/index.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Groups, useFallLimit, useRespawnPoint } from "../src/index.js";
 import type { PlatformerLevel } from "../src/index.js";
 import { defineWorld } from "../src/world.js";
 import type { WorldLevel } from "../src/world.js";
@@ -72,6 +72,20 @@ describe("useFallLimit, with one level", () => {
     }
   });
 
+  it.each([
+    [-100, 1, "The margin of `useFallLimit` is -100. Give 0 or more world units."],
+    [Number.NaN, 0, "The margin of `useFallLimit` is NaN. Give 0 or more world units."],
+    [0, 1, "The hero comes back at [-100, 355], under the limit of its level: 340."],
+  ])("with a margin of %s that loses the hero, says it in dev", async (margin, falls, line) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { world, y } = await play(margin);
+    if (margin === 0) await world.spawn(-100, 355, () => useRespawnPoint({ w: 40, h: 20 }));
+    const { heard } = await fall(world, y, 100);
+    expect(heard).toHaveLength(falls * 2);
+    await world.advance(60);
+    expect(warn.mock.calls.flat().map(String)).toContainEqual(expect.stringContaining(line));
+  });
+
   it("says nothing of a hero that is no more there", async () => {
     const { world, y, id } = await play();
     const problems: unknown[] = [];
@@ -107,7 +121,7 @@ it("a hero that the game moves itself: one event for each fall, and the game ans
 
 describe("in a world", () => {
   const cave = { ...levels.cave, hero: { ...levels.cave.hero, at: [-200, 280] } };
-  type Fall = Pick<WorldLevel, "fall">;
+  type Fall = Pick<WorldLevel, "fall" | "places">;
   const world = (more: Fall, level: Fall = {}) => ({
     ...defineWorld({
       start: "cave",
@@ -120,6 +134,7 @@ describe("in a world", () => {
     ["200 under its level", world({}), 540],
     ["where the world says", world({ fall: 50 }), 390],
     ["where the level says, first", world({ fall: 50 }, { fall: 100 }), 440],
+    ["200 under its lowest place", world({}, { places: { deep: [-200, 400] } }), 600],
     ["from 200 again with `true`", world({ fall: false }, { fall: true }), 540],
   ])("the hero comes back %s", async (_where, given, limit) => {
     const { world, now } = await playWorld(given);
@@ -128,6 +143,13 @@ describe("in a world", () => {
     expect([low, near(limit, low)]).toEqual([low, true]);
     await world.advance(1);
     expect(now().slice(0, 2)).toEqual(["cave", -200]);
+  });
+
+  it("falls to a door that is in a pit, and goes through it", async () => {
+    const pit = { from: "cave", at: [-200, 700], w: 200, to: "forest" } as const;
+    const { world: engine, now } = await playWorld({ ...world({ fall: 0 }), doors: [pit] });
+    expect((await fall(engine, () => now()[2], 100)).heard).toEqual([]);
+    expect(now()[0]).toBe("forest");
   });
 
   it.each([
