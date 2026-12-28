@@ -4,7 +4,9 @@
       "Groups",
       "PlatformerHooks",
       "createPlatformerMotion",
-      "usePlatformerMovement"
+      "usePlatformerMovement",
+      "useStompable",
+      "useStomper"
     ],
     "types": [
       "PlatformerIntent",
@@ -13,7 +15,8 @@
       "PlatformerMovement",
       "PlatformerMovementOptions",
       "PlatformerRule",
-      "PlatformerStep"
+      "PlatformerStep",
+      "StomperOptions"
     ]
   },
   "./player": {

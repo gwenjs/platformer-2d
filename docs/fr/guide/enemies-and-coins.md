@@ -1,0 +1,81 @@
+# Ennemis et pièces
+
+Un comportement est une ligne dans la fabrique d'un acteur. Vous écrivez l'acteur, sa taille et son image ; le comportement lui donne son rôle dans le jeu.
+
+## Ennemis
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useBoxCollider, useKinematicBody } from "@gwenjs/physics2d";
+import { Groups, usePlatformerMovement, useStompable, useStomper } from "@gwenjs/platformer-2d";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+
+export const Hero = defineActor("hero", () => {
+  const movement = usePlatformerMovement({ intent: usePlayerIntent() });
+  useBoxCollider({ w: 20, h: 40, group: Groups.hero });
+  useStomper(movement, { onHurt: () => movement.teleport(0, 0) });
+});
+
+export const Slime = defineActor("slime", () => {
+  useKinematicBody();
+  useBoxCollider({ w: 40, h: 40, group: Groups.enemy });
+  useStompable();
+});
+```
+
+Le héros tombe sur le slime : le slime meurt, et le héros rebondit. Tout autre contact blesse le héros.
+
+**Le héros ne connaît aucune classe d'ennemi.** Il regarde le groupe de ce qu'il touche, puis envoie un événement. Un ennemi de votre jeu a donc besoin de deux choses : un collider dans `Groups.enemy`, et `useStompable`.
+
+`useStomper` est pour le héros. `StomperOptions` est le type de ses options :
+
+| Option | Défaut | Ce qu'elle fait |
+|---|---|---|
+| `bounce` | 400 | Vitesse du héros vers le haut après un écrasement |
+| `onHurt(enemy, contact)` | rien | Votre réponse à une blessure : une vie en moins, un retour au départ |
+
+`contact.normalX` pointe vers le héros, de -1 à 1. Ceci le repousse donc en arrière :
+
+```ts
+useStomper(movement, {
+  onHurt: (_enemy, contact) => movement.launch({ x: contact.normalX * 300, y: -300 }),
+});
+```
+
+- Un ennemi qui reste contre le héros le blesse une fois. Il le blesse à nouveau après que les deux se sont séparés.
+- Deux ennemis touchés au même pas comptent tous les deux : deux événements.
+- Sur une pente, le héros se pose sur un côté incliné à moins de 45 degrés.
+
+### Écrire le vôtre
+
+`useStompable(fn)` appelle `fn` au lieu de terminer l'ennemi. Un boss avec trois vies :
+
+```ts
+import { defineActor, useSelf } from "@gwenjs/core/actor";
+import { useBoxCollider, useKinematicBody } from "@gwenjs/physics2d";
+import { Groups, useStompable } from "@gwenjs/platformer-2d";
+
+export const Boss = defineActor("boss", () => {
+  const self = useSelf();
+  let lives = 3;
+  useKinematicBody();
+  useBoxCollider({ w: 80, h: 80, group: Groups.enemy });
+  useStompable(() => {
+    lives -= 1;
+    if (lives === 0) self.release();
+  });
+});
+```
+
+`fn` reçoit l'id du héros. Elle s'exécute à la fin de la frame : un son ou un score qui écoute `platformer:stomp` trouve encore l'ennemi à sa place. Si deux héros se posent dans la même frame, elle s'exécute une fois.
+
+Un acteur de `Groups.enemy` sans `useStompable` survit : le héros rebondit dessus sans fin.
+
+## Événements
+
+| Événement | Arguments | Quand |
+|---|---|---|
+| `platformer:stomp` | `enemy`, `hero` | Le héros se pose sur un ennemi |
+| `platformer:hurt` | `hero`, `enemy` | Un ennemi touche le héros ailleurs |
+
+Un événement peut être envoyé une fois de plus quand un replay refait le même pas.
