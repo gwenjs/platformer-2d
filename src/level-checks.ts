@@ -5,6 +5,7 @@ import { PlatformerError } from "./errors.js";
 import type { PlatformerLevel } from "./level-data.js";
 import type { PlatformerActors } from "./level.js";
 import type { PlatformerMotionSettings } from "./motion.js";
+import { sayOnPage } from "./page.js";
 
 /** Reads one value, and says each mistake with its path. A JSON file is not typed: it reads all. */
 type Rule = (value: unknown, path: string, say: (mistake: string) => void) => void;
@@ -141,19 +142,20 @@ function* between(
 
 const MOST = 10;
 
-/** Throws one error with the mistakes of a level, each with its path and its fix. */
+/** Throws one error with the mistakes of a level, each with its path and its fix. The page shows it. */
 export function checkLevel(level: PlatformerLevel, actors?: Partial<PlatformerActors>): void {
+  sayOnPage();
   const mistakes: string[] = [];
   readLevel(level, "level", (mistake) => mistakes.push(mistake));
   if (mistakes.length === 0) mistakes.push(...between(level, actors));
   if (mistakes.length === 0) return;
   const lines = mistakes.slice(0, MOST);
   if (mistakes.length > MOST) lines.push(`and ${mistakes.length - MOST} more.`);
-  throw new PlatformerError(
-    "PLATFORMER:LEVEL_INVALID",
-    `The level cannot start:\n${lines.map((line) => `- ${line}`).join("\n")}`,
-    { composable: "usePlatformerLevel" },
-  );
+  const message = `The level cannot start:\n${lines.map((line) => `- ${line}`).join("\n")}`;
+  sayOnPage(message);
+  throw new PlatformerError("PLATFORMER:LEVEL_INVALID", message, {
+    composable: "usePlatformerLevel",
+  });
 }
 
 /** The games that were told: once is enough, whatever the number of levels and visits. */
