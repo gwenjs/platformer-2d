@@ -6,7 +6,7 @@ import { defineSystem, onUpdate } from "#gwen/system";
 import { startScenes } from "@gwenjs/core/testing";
 import { defineSheet, image, sprite } from "@gwenjs/sprite";
 import { afterEach, describe, expect, it } from "vitest";
-import { Block, Coin, Enemy, Platform } from "../src/actors.js";
+import { Block, Coin, Enemy, Platform, RespawnPoint } from "../src/actors.js";
 import { createPlatformerContext } from "../src/controls.js";
 import { usePlatformerLevel } from "../src/index.js";
 import type { LookSubject, PlatformerLevel } from "../src/index.js";
@@ -65,7 +65,14 @@ async function play(
   await world.engine.use(
     InputPlugin({ contexts: { "platformer:controls": createPlatformerContext() }, eventTarget }),
   );
-  const actors = { hero: Hero, block: Block, platform: Platform, enemy: Enemy, coin: Coin };
+  const actors = {
+    hero: Hero,
+    block: Block,
+    platform: Platform,
+    enemy: Enemy,
+    coin: Coin,
+    respawn: RespawnPoint,
+  };
   await startScenes(
     world.engine,
     (registry) => {

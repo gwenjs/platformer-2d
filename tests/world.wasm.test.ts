@@ -7,7 +7,7 @@ import { Groups } from "../src/index.js";
 import { defineWorld, useWorldLevel } from "../src/world.js";
 import type { DoorProps, WorldLevel } from "../src/world.js";
 import { levelActors, recorder } from "./support/level.js";
-import { at, floor, levels, names, play, settle } from "./support/levels.js";
+import { at, floor, levels, names, play, settle, stand } from "./support/levels.js";
 import type { Shipped } from "./support/levels.js";
 import { closeWorlds, openWorld } from "./support/world.js";
 
@@ -323,6 +323,27 @@ it.each(["gate", ""])(
     );
   },
 );
+
+it("after a hurt, the hero comes back where the door led it, then at the point it touched", async () => {
+  const game = await play(
+    defineWorld({
+      start: "cave",
+      levels: { ...levels, forest: { ...levels.forest, respawns: [{ at: [500, stand(500)] }] } },
+      doors: [{ from: "cave", at, to: "forest", place: "gate" }],
+    }),
+  );
+  await game.walk();
+  game.respawn();
+  await settle(game.world);
+  expect(game.now()).toEqual(["forest", 400, 480]);
+  game.hold.x = 1;
+  await game.world.advance(60);
+  game.hold.x = 0;
+  expect(game.now()[1]).toBeGreaterThan(600);
+  game.respawn();
+  await settle(game.world);
+  expect(game.now()).toEqual(["forest", 500, 480]);
+});
 
 describe("two moves at once", () => {
   const first = { from: "cave", at: [80, 270], w: 20, to: "castle", place: "tower" } as const;

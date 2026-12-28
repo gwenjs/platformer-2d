@@ -13,6 +13,10 @@ export const PlatformerHooks = /* @__PURE__ */ defineHooks({
   "platformer:hurt": (_hero: EntityId, _enemy: EntityId): void => undefined,
   /** The hero takes a coin. */
   "platformer:coin": (_coin: EntityId, _hero: EntityId): void => undefined,
+  /** The hero touches a respawn point: from now on, it comes back there. */
+  "platformer:respawn-point": (_point: EntityId, _hero: EntityId): void => undefined,
+  /** The hero is back at its respawn point, or at the start of its level: take a life here. */
+  "platformer:respawn": (_hero: EntityId): void => undefined,
   /**
    * Dev only. You saved the level: it is made again, and the kit counts from 0. Listen to it to put
    * back what your game counts.

@@ -28,7 +28,7 @@ const ON_TOP = -0.7;
  * @example
  * ```ts
  * const movement = usePlatformerMovement({ intent: usePlayerIntent() });
- * useStomper(movement, { onHurt: () => movement.teleport(0, 0) });
+ * useStomper(movement, { onHurt: movement.respawn });
  * ```
  */
 export function useStomper(movement: PlatformerMovement, options: StomperOptions = {}): void {

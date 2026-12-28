@@ -23,6 +23,7 @@ export type { PlatformerMovement, PlatformerMovementOptions } from "./movement.j
 export { useHeroSubject } from "./hero-subject.js";
 export type { HeroState, HeroSubjectOptions } from "./hero-subject.js";
 export type { Look, LookSubject } from "@gwenjs/schema";
+export { useRespawnPoint } from "./respawn-point.js";
 export { useCoin } from "./coin.js";
 export type { CoinOptions } from "./coin.js";
 export { Score, useScore } from "./score.js";
@@ -36,6 +37,7 @@ export type {
   PlacedLevel,
   PlatformerLevel,
   PlatformProps,
+  RespawnPointProps,
 } from "./level-data.js";
 export { usePlatformerLevel } from "./level.js";
 export type { PlatformerActors } from "./level.js";

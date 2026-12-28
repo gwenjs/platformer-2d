@@ -13,7 +13,7 @@ import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 export const Hero = defineActor("hero", () => {
   const movement = usePlatformerMovement({ intent: usePlayerIntent() });
   useBoxCollider({ w: 20, h: 40, group: Groups.hero });
-  useStomper(movement, { onHurt: () => movement.teleport(0, 0) });
+  useStomper(movement, { onHurt: movement.respawn });
 });
 
 export const Slime = defineActor("slime", () => {
@@ -23,7 +23,7 @@ export const Slime = defineActor("slime", () => {
 });
 ```
 
-Le héros tombe sur le slime : le slime meurt, et le héros rebondit. Tout autre contact blesse le héros.
+Le héros tombe sur le slime : le slime meurt, et le héros rebondit. Tout autre contact blesse le héros : ici, il revient à son [point de retour](./make-a-level.md#ou-le-heros-revient).
 
 **Le héros ne connaît aucune classe d'ennemi.** Il regarde le groupe de ce qu'il touche, puis envoie un événement. Un ennemi de votre jeu a donc besoin de deux choses : un collider dans `Groups.enemy`, et `useStompable`.
 

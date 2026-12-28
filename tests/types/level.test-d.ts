@@ -7,6 +7,7 @@ import type {
   PlatformerIntent,
   PlatformerLevel,
   PlatformProps,
+  RespawnPointProps,
 } from "@gwenjs/platformer-2d";
 import { Groups, usePlatformerLevel, usePlatformerMovement } from "@gwenjs/platformer-2d";
 import { describe, expectTypeOf, it } from "vitest";
@@ -24,6 +25,7 @@ describe("a level", () => {
     expectTypeOf<keyof typeof cave.hero>().toExtend<keyof Level["hero"]>();
     expectTypeOf<keyof (typeof cave.blocks)[0]>().toExtend<keyof Line<Level["blocks"]>>();
     expectTypeOf<keyof (typeof cave.platforms)[0]>().toExtend<keyof Line<Level["platforms"]>>();
+    expectTypeOf<keyof (typeof cave.respawns)[0]>().toExtend<keyof Line<Level["respawns"]>>();
     expectTypeOf<keyof (typeof cave.enemies)[0]>().toExtend<keyof Line<Level["enemies"]>>();
   });
 
@@ -84,8 +86,10 @@ describe("usePlatformerLevel", () => {
   const Platform = defineActor("platform", (_props: PlatformProps) => ({}));
   const Enemy = defineActor("enemy", (_props: EnemyProps) => ({}));
   const Coin = defineActor("coin", () => ({}));
+  const Respawn = defineActor("respawn", (_props: RespawnPointProps) => ({}));
   const hero = { at: [0, 0] };
-  const all = { hero: Hero, block: Block, platform: Platform, enemy: Enemy, coin: Coin };
+  const scenery = { hero: Hero, block: Block, platform: Platform, coin: Coin };
+  const all = { ...scenery, enemy: Enemy, respawn: Respawn };
 
   it("takes a level and the actors that play it, whatever they return", () => {
     usePlatformerLevel(cave, all);
@@ -100,10 +104,10 @@ describe("usePlatformerLevel", () => {
       [Part in keyof Refused<Level>]-?: undefined extends Refused<Level>[Part] ? never : Part;
     }[keyof Refused<Level>];
     expectTypeOf<Missing<typeof cave>>().toEqualTypeOf<
-      "hero" | "block" | "platform" | "enemy" | "coin"
+      "hero" | "block" | "platform" | "enemy" | "coin" | "respawn"
     >();
     // @ts-expect-error `enemy` is missing
-    usePlatformerLevel(cave, { hero: Hero, block: Block, platform: Platform, coin: Coin });
+    usePlatformerLevel(cave, { ...scenery, respawn: Respawn });
     const annotated: PlatformerLevel = cave;
     // @ts-expect-error the type `PlatformerLevel` does not say which lists it has: all are needed
     usePlatformerLevel(annotated, { hero: Hero, block: Block });

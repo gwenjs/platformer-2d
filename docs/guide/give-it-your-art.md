@@ -50,6 +50,7 @@ export const Level = defineScene("Level", () => {
 | `enemy` | `"walk"`. It faces the way it goes, and right when it goes up and down | 40 by 40 |
 | `coin` | `"idle"` | 30 by 30 |
 | `platform` | `"idle"` | The one of the level |
+| `respawn` | `"idle"` | The one of the level: 40 by 60 |
 | `door` | `"idle"` | The one that you give it |
 | `block` | `"idle"`. Each block is drawn on its own, at its size | The one of the level |
 

@@ -120,6 +120,18 @@ test("a save puts the coins back and the score to 0: no coin counts twice", asyn
   expect((await until(page, ({ hero }) => hero.x < 50)).at(-1)?.points).toBe(2);
 });
 
+test("a hero that is hurt after a save goes back to the start of its level", async ({ page }) => {
+  await runTo600(page);
+  const enemies = [{ at: [700, 280], from: 690, to: 710, speed: 20 }];
+  await save(page, CAVE, script(level(CRATE, { enemies })));
+  await page.keyboard.down("ArrowRight");
+  const way = await until(page, ({ heard }) => heard.includes("hurt"));
+  await page.keyboard.up("ArrowRight");
+  expect(way[0]?.hero.x).toBeGreaterThan(590);
+  await page.clock.runFor(32);
+  expect(Math.abs((await now(page)).hero.x)).toBeLessThan(15);
+});
+
 test("a block saved on the hero sends it to the nearest free place, and says so", async ({
   page,
 }) => {

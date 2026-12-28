@@ -94,7 +94,7 @@ async function bundle(code: string): Promise<Bundle> {
           for (const chunk of Object.values(bundle)) {
             if (chunk.type !== "chunk") continue;
             written += chunk.code;
-            for (const [name] of chunk.code.matchAll(/platformer:[a-z]+/g)) names.add(name);
+            for (const [name] of chunk.code.matchAll(/platformer:[a-z-]+/g)) names.add(name);
             packages.push(...chunk.imports);
             for (const [id, { renderedLength }] of Object.entries(chunk.modules))
               if (id.startsWith(`${dist}/`) && renderedLength > 0)
@@ -118,7 +118,7 @@ async function shipped(code: string): Promise<Shipped> {
 
 const CORE = ["@gwenjs/core", "@gwenjs/core/actor", "@gwenjs/core/system"];
 const READY = ["#gwen/visual", "@gwenjs/core/actor", "@gwenjs/kit", "@gwenjs/physics2d"];
-const EVENTS = ["coin", "hurt", "jump", "land", "reload", "stomp"].map(
+const EVENTS = ["coin", "hurt", "jump", "land", "reload", "respawn", "respawn-point", "stomp"].map(
   (name) => `platformer:${name}`,
 );
 
@@ -133,9 +133,9 @@ describe("the bundle of a game", () => {
     [
       "usePlatformerLevel",
       "",
-      ["errors.js", "level-bounds.js", "level.js"],
+      ["errors.js", "level-bounds.js", "level.js", "respawn.js"],
       [],
-      ["@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit", "@gwenjs/schema"],
+      ["@gwenjs/core", "@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit", "@gwenjs/schema"],
     ],
     // The state of a hero for its look, with no renderer.
     [
@@ -159,7 +159,7 @@ describe("the bundle of a game", () => {
       "ScoreText",
       "/hud",
       ["hud/score-text.js", "score.js"],
-      ["platformer:coin", "platformer:score", "platformer:stomp"],
+      ["platformer:coin", "platformer:score", "platformer:score-text", "platformer:stomp"],
       [
         "#gwen/hud",
         "@gwenjs/core/actor",
@@ -180,7 +180,7 @@ describe("the bundle of a game", () => {
       "Block",
       "/actors",
       ["actors/block.js", "groups.js", "scene-looks.js"],
-      ["platformer:block"],
+      ["platformer:block", "platformer:block-look"],
       READY,
     ],
     [
@@ -194,10 +194,11 @@ describe("the bundle of a game", () => {
         "movement.js",
         "player-intent.js",
         "player/hero.js",
+        "respawn.js",
         "scene-looks.js",
         "stomp.js",
       ],
-      ["climb", "hero", "hurt", "jump", "land", "move", "stomp"].map(
+      ["climb", "hero", "hurt", "jump", "land", "move", "respawn", "stomp"].map(
         (name) => `platformer:${name}`,
       ),
       [...CORE, "#gwen/visual", "@gwenjs/input", "@gwenjs/kit", "@gwenjs/physics2d"],
@@ -233,6 +234,27 @@ describe("the bundle of a game", () => {
       [...CORE, "@gwenjs/physics2d"],
     ],
     [
+      "RespawnPoint",
+      "/actors",
+      [
+        "actors/respawn-point.js",
+        "groups.js",
+        "hero-zone.js",
+        "respawn-point.js",
+        "respawn.js",
+        "scene-looks.js",
+      ],
+      ["platformer:respawn-point"],
+      [...CORE, "#gwen/visual", "@gwenjs/kit", "@gwenjs/physics2d"],
+    ],
+    [
+      "useRespawnPoint",
+      "",
+      ["groups.js", "hero-zone.js", "respawn-point.js", "respawn.js"],
+      ["platformer:respawn-point"],
+      [...CORE, "@gwenjs/physics2d"],
+    ],
+    [
       "Door",
       "/actors",
       ["actors/door.js", "groups.js", "hero-zone.js", "scene-looks.js", "world/door.js"],
@@ -254,6 +276,7 @@ describe("the bundle of a game", () => {
         "errors.js",
         "level-bounds.js",
         "level.js",
+        "respawn.js",
         "score.js",
         "world/level.js",
         "world/progress.js",
@@ -302,7 +325,7 @@ describe("the bundle of a game", () => {
     // The entry has every move. The file of the movement knows none.
     const kit = await hero("@gwenjs/platformer-2d");
     const alone = await hero(path.join(dist, "movement.js"));
-    expect(kit.files).toEqual(["motion.js", "movement.js"]);
+    expect(kit.files).toEqual(["motion.js", "movement.js", "respawn.js"]);
     expect(kit.code).toBe(alone.code);
     expect(alone.code).toContain("useCharacterController");
   });

@@ -7,6 +7,7 @@ import { expect } from "vitest";
 import type { HeroProps, PlacedLevel } from "../../src/index.js";
 import { useDoor, useWorldLevel } from "../../src/world.js";
 import type { DoorProps, World as Levels, WorldLevel } from "../../src/world.js";
+import { RespawnPoint } from "../../src/actors.js";
 import { HERO } from "./hero.js";
 import { levelActors, recorder } from "./level.js";
 import type { Made } from "./level.js";
@@ -44,6 +45,8 @@ export interface Game {
   readonly heroes: readonly Made<HeroProps>[];
   /** The levels that the factories made, in their order. */
   readonly shown: readonly Shown[];
+  /** What the hero does when it is hurt. */
+  respawn(): void;
   /** The level on the screen: its name, and where its hero is. */
   now(): readonly [level: string, x: number, y: number];
   /** Holds right until the hero went through a door, or `doors` of them, and lets the move end. */
@@ -56,7 +59,7 @@ export async function play(
   options: { level?: SceneOptions; boss?: SceneOptions; onBuild?: (level: string) => void } = {},
 ): Promise<Game> {
   const world = await openWorld();
-  const { hold, hero, block } = levelActors();
+  const { hold, movements, hero, block } = levelActors();
   const door = recorder<DoorProps>("door", (props) => useDoor(props));
   const shown: Shown[] = [];
   const factory = () => {
@@ -64,6 +67,7 @@ export async function play(
       hero: hero.actor,
       block: block.actor,
       door: door.actor,
+      respawn: RespawnPoint,
     });
     shown.push(placed);
     options.onBuild?.(placed.level);
@@ -97,6 +101,7 @@ export async function play(
     heroes: hero.made,
     shown,
     now,
+    respawn: () => movements.at(-1)?.respawn(),
     async walk(doors = 1) {
       let through = 0;
       const stop = world.engine.hooks.hook("platformer:door", () => void (through += 1));

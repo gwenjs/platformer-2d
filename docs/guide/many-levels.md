@@ -61,7 +61,7 @@ To change level, use a door. Until [gwen#2103](https://github.com/gwenjs/gwen/is
 
 Through a door, the hero keeps its points: the score of the kit goes on. Call `useScore`, or give `score: ScoreText`, in each scene that plays a level: with neither, a coin gives no point, and it is taken. A coin that was taken stays taken when the hero comes back. The enemies always come back.
 
-After a hurt, the level goes on: nothing in it is made again. To start it again from where the hero came in, call the `restart` that `useWorldLevel` returns: `useHook("platformer:hurt", restart)`.
+After a hurt, the hero goes back to its last [respawn point](./make-a-level.md#where-the-hero-comes-back), or to where it came in. The level goes on: nothing in it is made again. To start it again instead, from where the hero came in, call the `restart` that `useWorldLevel` returns: `useHook("platformer:respawn", restart)`.
 
 With `keep: { coins: false }` in `defineWorld`, all the coins are there again each time a level starts, after a door or a `restart`. The points stay, so a coin taken twice counts twice: that is what this setting means.
 

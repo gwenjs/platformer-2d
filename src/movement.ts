@@ -1,11 +1,12 @@
 import { onDisable, useEntityId } from "#gwen/actor";
-import { emit } from "#gwen/core";
+import { emit, useEngine } from "#gwen/core";
 import { onUpdate } from "#gwen/system";
 import { useCharacterController, usePhysics2D } from "@gwenjs/physics2d";
 import type { UseCharacterControllerHandle } from "@gwenjs/physics2d";
 import { keepMotion } from "./hot.js";
 import { createPlatformerMotion } from "./motion.js";
 import type { PlatformerIntent, PlatformerMotion, PlatformerMotionSettings } from "./motion.js";
+import { useRespawn } from "./respawn.js";
 
 /** Options of {@link usePlatformerMovement}. */
 export interface PlatformerMovementOptions extends Partial<PlatformerMotionSettings> {
@@ -24,6 +25,11 @@ export interface PlatformerMovement extends Pick<
   readonly grounded: boolean;
   /** Puts the hero at a place, with no speed. */
   teleport(x: number, y: number): void;
+  /**
+   * Puts the hero back at the last respawn point it touched, or at the start of its level, with no
+   * speed. It emits `platformer:respawn`. For a hero that is hurt.
+   */
+  respawn(): void;
 }
 
 /**
@@ -46,6 +52,8 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
   if (__GWEN_DEV__) keepMotion(id, motion);
   const physics = usePhysics2D();
   const place = { x: 0, y: 0, rotation: 0 };
+  const back = useRespawn(id);
+  const engine = useEngine();
   // The height before the last move, and what that move wanted to add to it. No move yet: a hero
   // that is made with a speed upward, after a hot reload, did not meet a ceiling.
   let from = Number.POSITIVE_INFINITY;
@@ -56,6 +64,7 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
     // In a pause, the last move still waits for its step: it did not meet a ceiling.
     if (dt === 0) return;
     physics.getPosition(id, place);
+    back.at ??= [place.x, place.y];
     // `onMeet` says nothing for a tilemap, nor for a body that the hero already touches. So a
     // ceiling is what takes half of a rise: along a slope of 45 degrees, half of it is left.
     // In a fall, `bump` does nothing.
@@ -65,6 +74,12 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
     from = place.y;
     wanted = motion.velocity.y * dt;
   });
+  const teleport = (x: number, y: number): void => {
+    body.teleport(x, y);
+    motion.stop();
+    // In a rule, the rest of the step starts from here.
+    place.y = y;
+  };
   return {
     body,
     settings: motion.settings,
@@ -79,11 +94,13 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
     get grounded() {
       return body.grounded;
     },
-    teleport(x, y) {
-      body.teleport(x, y);
-      motion.stop();
-      // In a rule, the rest of the step starts from here.
-      place.y = y;
+    teleport,
+    respawn() {
+      const [x, y] = back.at ?? [];
+      if (x === undefined || y === undefined) return;
+      teleport(x, y);
+      // The game may call this from anywhere: a button, a timer.
+      engine.run(() => emit("platformer:respawn", id));
     },
   };
 }

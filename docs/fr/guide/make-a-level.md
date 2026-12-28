@@ -30,6 +30,7 @@ Les places et les tailles sont en unités du monde, et +y va vers le bas. `at` e
 | `platforms` | Ce qui bouge et porte le héros : `at`, `w`, `h` et un trajet |
 | `enemies` | `at` et un trajet |
 | `coins` | La place de chaque pièce |
+| `respawns` | Où le héros [revient](#ou-le-heros-revient) : `at`, et `w`, `h` si 40 sur 60 ne va pas |
 | `run`, `jump`, `gravity`… | Un [réglage du mouvement](./move-a-hero.md#les-reglages) pour ce niveau. Celui de `hero` l'emporte |
 
 Un trajet, c'est `from`, `to` et `speed` : la chose va et vient entre deux x, ou entre deux y avec `vertical: true`. Ce sont des places de son centre, et `from` est plus petit que `to`. Si `at` est en dehors, elle y entre d'abord. Entre les deux, elle part vers la droite, ou vers le bas ; avec un `speed` sous 0, vers la gauche, ou vers le haut.
@@ -56,6 +57,48 @@ export const Level = defineScene("Level", () => {
 `PlatformerActors` est le type du second argument. `hero` et `block` sont toujours là. Les autres sont nécessaires quand le niveau a leur liste : avec `enemies` et sans `enemy`, TypeScript dit que `enemy` manque. Pour un niveau typé `const cave: PlatformerLevel`, il les faut tous : ce type ne dit pas quelles listes sont là, `satisfies` le dit. Un acteur que vous ne donnez pas n'est pas dans votre jeu. `score` est créé une fois avec le niveau : le [score à l'écran](./enemies-and-coins.md#a-l-ecran), par exemple.
 
 Le niveau est créé quand la scène commence, et il part avec elle. Un `onEnter` écrit après l'appel le trouve prêt. Dans une scène avec `keepAlive`, le niveau dort et se réveille tel qu'il était, et votre `onEnter` s'exécute de nouveau.
+
+## Où le héros revient
+
+Le [`Hero` prêt](./ready-actors.md) qui est blessé revient au dernier point de retour qu'il a touché. Avant le premier, il revient au départ du niveau. Rien d'autre n'est refait : une pièce prise reste prise.
+
+```ts
+import { defineScene } from "@gwenjs/core/scene";
+import { usePlatformerLevel } from "@gwenjs/platformer-2d";
+import { Block, RespawnPoint } from "@gwenjs/platformer-2d/actors";
+import { Hero } from "@gwenjs/platformer-2d/player";
+
+const cave = {
+  hero: { at: [0, 280] },
+  blocks: [{ at: [0, 320], w: 2000, h: 40 }],
+  respawns: [{ at: [400, 280] }],
+};
+
+export const Level = defineScene("Level", () => {
+  usePlatformerLevel(cave, { hero: Hero, block: Block, respawn: RespawnPoint });
+});
+```
+
+- Votre propre héros fait de même avec `onHurt: movement.respawn` : voir les [ennemis](./enemies-and-coins.md#ennemis). `movement.respawn()` marche de partout, d'un bouton de votre menu par exemple.
+- Votre propre point est un acteur qui appelle `useRespawnPoint`, avec `{ w: 40, h: 60 }` par exemple. Il crée la zone : n'ajoutez pas de collider. Il marche aussi sans niveau : le départ est alors la première place du héros.
+- Le centre du héros va au centre du point. Laissez-lui de la place au-dessus du sol.
+
+Chaque retour envoie `platformer:respawn`. Pour enlever une vie, écoutez-le :
+
+```ts
+import { useHook } from "@gwenjs/core";
+import { defineStore, useStore } from "@gwenjs/core/store";
+import { defineSystem } from "@gwenjs/core/system";
+
+export const Run = defineStore("run", () => ({ lives: 3 }));
+
+export const Lives = defineSystem("lives", () => {
+  const run = useStore(Run);
+  useHook("platformer:respawn", () => {
+    run.lives -= 1;
+  });
+});
+```
 
 ## Suivre le héros avec une caméra
 
@@ -90,11 +133,11 @@ La gravité d'un niveau est pour son héros seulement. Une caisse, comme tout co
 
 ## Quand un niveau est faux
 
-En dev, une faute dans le niveau arrête la scène, dans un fichier JSON aussi. L'erreur donne le chemin de chaque faute et sa correction : `level.blocks.2.h is 0. Give a finite number above 0.` Elle trouve une taille de 0, un nombre qui n'est pas fini, un `from` qui n'est pas plus petit que son `to`, un héros dans un bloc, une clé inconnue et une liste sans acteur. Les [erreurs](../api/errors.md#platformer-level-invalid) en disent plus. Un jeu livré ne contient pas ces contrôles.
+En dev, une faute dans le niveau arrête la scène, dans un fichier JSON aussi. L'erreur donne le chemin de chaque faute et sa correction : `level.blocks.2.h is 0. Give a finite number above 0.` Elle trouve une taille de 0, un nombre qui n'est pas fini, un `from` qui n'est pas plus petit que son `to`, un héros ou un point de retour dans un bloc, une clé inconnue et une liste sans acteur. Les [erreurs](../api/errors.md#platformer-level-invalid) en disent plus. Un jeu livré ne contient pas ces contrôles.
 
 ## Enregistrer pendant que le jeu tourne
 
-En dev, enregistrez un niveau, en TypeScript ou en JSON, et voyez-le aussitôt : le héros garde sa place, et sa vitesse avec `usePlatformerMovement`. Le score du kit revient à 0 avec toutes les pièces, ou dans un [monde](./many-levels.md#ce-qui-reste) au score et aux pièces de l'entrée du héros, donc rien n'est compté deux fois : remettez en place ce que compte votre jeu dans `useHook("platformer:reload", …)`. Un héros qui est maintenant dans un bloc va à la place libre la plus proche, ou à son départ. Un héros tombé sous le niveau revient à son départ. La console le dit.
+En dev, enregistrez un niveau, en TypeScript ou en JSON, et voyez-le aussitôt : le héros garde sa place, et sa vitesse avec `usePlatformerMovement`. Le score du kit revient à 0 avec toutes les pièces, ou dans un [monde](./many-levels.md#ce-qui-reste) au score et aux pièces de l'entrée du héros, donc rien n'est compté deux fois : remettez en place ce que compte votre jeu dans `useHook("platformer:reload", …)`. Un héros qui est maintenant dans un bloc va à la place libre la plus proche, ou à son départ. Un héros tombé sous le niveau revient à son départ. La console le dit. Le héros oublie le point de retour qu'il a touché : blessé, il revient au départ du niveau.
 
 Un fichier avec une faute attend votre prochain enregistrement correct, et la page montre la faute jusqu'au départ du niveau, ou jusqu'à votre clic. Quand le premier enregistrement d'une page a une erreur de syntaxe, le prochain enregistrement correct recharge la page. Quand le jeu est cassé à l'ouverture de la page, rechargez-la vous-même après la correction.
 
@@ -108,6 +151,7 @@ Un acteur d'un niveau reçoit des props. Écrivez leur type, et votre acteur va 
 | Blocs | `BlockProps` | `boxes` : chacune a `w`, `h`, `offsetX` et `offsetY`. Et `name` |
 | Plateforme | `PlatformProps` | `w`, `h`, `from`, `to`, `speed`, `vertical` |
 | Ennemi | `EnemyProps` | `from`, `to`, `speed`, `vertical` |
+| Point de retour | `RespawnPointProps` | `w`, `h` |
 | Pièce, score | aucune | La place d'une pièce est celle de son acteur |
 
 ```ts

@@ -4,7 +4,12 @@ import { defineScene, onEnter } from "#gwen/scene";
 import { startScenes } from "@gwenjs/core/testing";
 import { GwenError } from "@gwenjs/schema";
 import { afterEach, describe, expect, it } from "vitest";
-import type { EnemyProps, PlatformerLevel, PlatformProps } from "../src/index.js";
+import type {
+  EnemyProps,
+  PlatformerLevel,
+  PlatformProps,
+  RespawnPointProps,
+} from "../src/index.js";
 import { usePlatformerLevel } from "../src/index.js";
 import cave from "./fixtures/cave.json";
 import { HERO } from "./support/hero.js";
@@ -33,6 +38,7 @@ describe("usePlatformerLevel", () => {
     const platform = recorder<PlatformProps>("platform");
     const enemy = recorder<EnemyProps>("enemy");
     const coin = plain("coin");
+    const respawn = recorder<RespawnPointProps>("respawn");
     const score = plain("score");
     await enterLevel(world, cave, {
       hero: hero.actor,
@@ -40,6 +46,7 @@ describe("usePlatformerLevel", () => {
       platform: platform.actor,
       enemy: enemy.actor,
       coin: coin.actor,
+      respawn: respawn.actor,
       score: score.actor,
     });
     const places = (list: readonly Made<unknown>[]) => list.map(({ at }) => at);
@@ -60,9 +67,10 @@ describe("usePlatformerLevel", () => {
       [100, 250],
       [150, 250],
     ]);
+    expect(respawn.made).toMatchObject([{ at: [400, 280], props: { w: 40, h: 60 } }]);
     expect(score.made).toHaveLength(1);
     // What is made last is in front.
-    const turns = [block, platform, coin, enemy, hero].map(({ made }) =>
+    const turns = [block, platform, respawn, coin, enemy, hero].map(({ made }) =>
       made.map(({ turn }) => turn),
     );
     expect(turns.flat()).toEqual(turns.flat().sort((a, b) => a - b));

@@ -61,7 +61,7 @@ Pour changer de niveau, prenez une porte. Jusqu'à [gwen#2103](https://github.co
 
 À travers une porte, le héros garde ses points : le score du kit continue. Appelez `useScore`, ou donnez `score: ScoreText`, dans chaque scène qui joue un niveau : sans l'un des deux, une pièce ne donne aucun point, et elle est prise. Une pièce prise reste prise quand le héros revient. Les ennemis reviennent toujours.
 
-Après une blessure, le niveau continue : rien n'y est recréé. Pour le recommencer là où le héros est entré, appelez le `restart` que renvoie `useWorldLevel` : `useHook("platformer:hurt", restart)`.
+Après une blessure, le héros revient à son dernier [point de retour](./make-a-level.md#ou-le-heros-revient), ou là où il est entré. Le niveau continue : rien n'y est recréé. Pour le recommencer plutôt, là où le héros est entré, appelez le `restart` que renvoie `useWorldLevel` : `useHook("platformer:respawn", restart)`.
 
 Avec `keep: { coins: false }` dans `defineWorld`, toutes les pièces sont là de nouveau à chaque début de niveau, après une porte ou un `restart`. Les points restent, donc une pièce prise deux fois compte deux fois : c'est ce que veut dire ce réglage.
 
