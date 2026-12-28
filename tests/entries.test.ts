@@ -124,9 +124,9 @@ describe("the bundle of a game", () => {
     [
       "usePlatformerLevel",
       "",
-      ["level.js"],
+      ["errors.js", "level-bounds.js", "level.js"],
       [],
-      ["@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit"],
+      ["@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit", "@gwenjs/schema"],
     ],
     ["Move", "/player", ["controls.js"], ["platformer:move"], ["@gwenjs/input"]],
     // A game with enemies and no hero of the kit, then the other way round.

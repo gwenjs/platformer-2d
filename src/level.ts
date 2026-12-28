@@ -1,5 +1,6 @@
 import type { ActorDefinition } from "#gwen/actor";
 import { useActor } from "#gwen/actor";
+import { createEntityId } from "#gwen/core";
 import { onEnter } from "#gwen/scene";
 import { GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
 import type { EntityId, SpawnPlace } from "@gwenjs/schema";
@@ -8,6 +9,7 @@ import type {
   BlockProps,
   EnemyProps,
   HeroProps,
+  PlacedLevel,
   PlatformerLevel,
   PlatformProps,
 } from "./level-data.js";
@@ -119,7 +121,7 @@ function whenEntered(enter: () => void): void {
 export function usePlatformerLevel<Level extends PlatformerLevel>(
   level: Level,
   actors: PlatformerActors & Needed<Level>,
-): void {
+): PlacedLevel {
   if (__GWEN_DEV__) checkLevel(level, actors);
   whenEntered(() => {
     // What is made last is drawn in front: the hero is in front of its level.
@@ -136,4 +138,5 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
   const enemy = actors.enemy && useActor(actors.enemy);
   const coin = actors.coin && useActor(actors.coin);
   const score = actors.score && useActor(actors.score);
+  return { hero: { entityId: createEntityId(0, 0) }, bounds: { x: 0, y: 0, width: 0, height: 0 } };
 }
