@@ -189,3 +189,16 @@ export function sayGravity(level: PlatformerLevel): void {
     "The gravity of a level is for its hero only. A crate, and any other dynamic body, keeps the one of physics2d: give the body a `gravityScale` to change it.",
   );
 }
+
+/** Says what loses a hero that falls: the margin, then the place where it comes back. */
+export function useFallChecks(margin: number): (limit: number, at?: readonly number[]) => void {
+  const logger = useLogger();
+  if (!(margin >= 0))
+    logger.warn(`The margin of \`useFallLimit\` is ${margin}. Give 0 or more world units.`);
+  return (limit, at = []) => {
+    if ((at[1] ?? limit) > limit)
+      logger.warn(
+        `The hero comes back at [${at.join(", ")}], under the limit of its level: ${limit}. It falls for ever. Put that place higher, or give a larger margin.`,
+      );
+  };
+}

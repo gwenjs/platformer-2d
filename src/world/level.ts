@@ -51,12 +51,12 @@ export function useWorldLevel(
 ): PlacedLevel & PlayedLevel {
   const { here, check, go } = useRoute(world);
   const doors = new Map<EntityId, WorldDoor>();
+  const ways = world.doors.filter(({ from }) => from === here.level);
   onEnter((params, { fresh }) => {
     if (!fresh) return;
     check(params);
     // Before the level: the hero is in front of the doors.
-    for (const way of world.doors) {
-      if (way.from !== here.level) continue;
+    for (const way of ways) {
       const { at, w = 40, h = 60, to, place } = way;
       const [x = 0, y = 0] = at;
       const size = { w, h, to };
@@ -83,7 +83,11 @@ export function useWorldLevel(
   // The same box, whatever the way in: with the start of the hero, and each place.
   const coins = [...all, ...Object.values(places)];
   const bounds = levelBounds({ ...level, coins });
-  if (fall !== false) useFallLimit({ hero: placed.hero, bounds }, fall === true ? undefined : fall);
+  if (fall !== false) {
+    // A door may be in a pit: the hero falls to it.
+    const pits = levelBounds({ ...level, coins: [...coins, ...ways.map((way) => way.at)] });
+    useFallLimit({ hero: placed.hero, bounds: pits }, fall === true ? undefined : fall);
+  }
   return {
     ...placed,
     bounds,

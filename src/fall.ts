@@ -1,6 +1,7 @@
 import { emit } from "#gwen/core";
 import { onUpdate } from "#gwen/system";
 import { usePhysics2D } from "@gwenjs/physics2d";
+import { useFallChecks } from "./level-checks.js";
 import type { PlacedLevel } from "./level-data.js";
 import { useRespawns } from "./respawn.js";
 
@@ -17,17 +18,23 @@ import { useRespawns } from "./respawn.js";
 export function useFallLimit(level: Pick<PlacedLevel, "hero" | "bounds">, margin = 200): void {
   const physics = usePhysics2D();
   const respawns = useRespawns();
+  const check = __GWEN_DEV__ ? useFallChecks(margin) : undefined;
   const { hero, bounds } = level;
   const limit = bounds.y + bounds.height + margin;
+  const place = { x: 0, y: 0, rotation: 0 };
   let under = false;
   onUpdate(() => {
     const id = hero.entityId;
     const was = under;
     // The game may have removed the hero.
-    under = physics.hasBody(id) && (physics.getPosition(id)?.y ?? limit) > limit;
+    const there = physics.hasBody(id);
+    if (there) physics.getPosition(id, place);
+    under = there && place.y > limit;
     // Once for each fall: a hero that the kit does not move may stay there.
     if (!under || was) return;
     emit("platformer:fall", id);
-    respawns.get(id)?.go();
+    const back = respawns.get(id);
+    back?.go();
+    if (__GWEN_DEV__) check?.(limit, back?.at);
   });
 }

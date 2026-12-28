@@ -63,7 +63,7 @@ Through a door, the hero keeps its points: the score of the kit goes on. Call `u
 
 After a hurt, the hero goes back to its last [respawn point](./make-a-level.md#where-the-hero-comes-back), or to where it came in. The level goes on: nothing in it is made again. To start it again instead, from where the hero came in, call the `restart` that `useWorldLevel` returns: `useHook("platformer:respawn", restart)`.
 
-A hero that falls out of its level goes back in the same way, once it is 200 units under it. `fall: 100` in `defineWorld` is another distance, and `fall: false` lets it fall. A level can have its own `fall`: it wins.
+A hero that falls out of its level goes back in the same way, once it is 200 units under it. `fall: 100` in `defineWorld` is another distance, and `fall: false` lets it fall. A level can have its own `fall`: it wins. The bottom of a level is the one of its blocks, its places, its doors and the rest of its data. The kit does not see a ground that your game adds itself, such as a tilemap: give a larger `fall`, or `false`.
 
 With `keep: { coins: false }` in `defineWorld`, all the coins are there again each time a level starts, after a door or a `restart`. The points stay, so a coin taken twice counts twice: that is what this setting means.
 
