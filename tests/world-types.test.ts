@@ -9,8 +9,8 @@ import { root } from "./support/repo.js";
 const TSC = path.join(root, "node_modules/typescript/bin/tsc");
 const OPTIONS = "--ignoreConfig --noEmit --strict --skipLibCheck --module esnext --target es2022";
 
-/** What `tsc` says of a game with this one file. */
-function compile(code: string): string {
+/** What `tsc` says of a game with this file, and maybe a `world.json`. */
+function compile(code: string, json = {}): string {
   const game = mkdtempSync(path.join(tmpdir(), "platformer-2d-types-"));
   try {
     const modules = path.join(game, "node_modules/@gwenjs");
@@ -19,7 +19,8 @@ function compile(code: string): string {
     for (const name of ["core", "schema"])
       symlinkSync(path.join(root, "node_modules/@gwenjs", name), path.join(modules, name), "dir");
     writeFileSync(path.join(game, "game.ts"), code);
-    const options = [...OPTIONS.split(" "), "--moduleResolution", "bundler"];
+    writeFileSync(path.join(game, "world.json"), JSON.stringify(json));
+    const options = [...OPTIONS.split(" "), "--moduleResolution", "bundler", "--resolveJsonModule"];
     return spawnSync(process.execPath, [TSC, ...options, "game.ts"], {
       cwd: game,
       encoding: "utf8",
@@ -47,16 +48,50 @@ it("one import of the main entry: it does not", () => {
   expect(compile(listens(""))).toContain('"platformer:door"');
 });
 
-it.each([
-  ["the start", 'start: "cav", doors: []', "cave"],
-  ["the level of a door", 'start: "cave", doors: [{ from: "cave", at, to: "forst" }]', "forest"],
-  ["the place", 'start: "cave", doors: [{ from: "cave", at, to: "forest", place: "gat" }]', "gate"],
-])("a mistake in %s: the error gives the right name", (_what, wrong, right) => {
-  const said = compile(`import { defineWorld } from "@gwenjs/platformer-2d/world";
+const LEVELS = `import { defineWorld } from "@gwenjs/platformer-2d/world";
 const at = [0, 0];
 const cave = { hero: { at }, blocks: [] };
 const forest = { ...cave, places: { gate: at, well: at } };
-defineWorld({ levels: { cave, forest }, ${wrong} });
-`);
+`;
+it.each([
+  ["the start", 'start: "cav", doors: []', "cave"],
+  ["the level of a door", 'start: "cave", doors: [{ from: "cav", at, to: "forest" }]', "cave"],
+  ["where it leads", 'start: "cave", doors: [{ from: "cave", at, to: "forst" }]', "forest"],
+  ["its place", 'start: "cave", doors: [{ from: "cave", at, to: "forest", place: "gat" }]', "gate"],
+])("a mistake in %s: the error gives the right name", (_what, wrong, right) => {
+  const said = compile(`${LEVELS}defineWorld({ levels: { cave, forest }, ${wrong} });`);
   expect(said).toContain(`Did you mean '"${right}"'?`);
+});
+
+it("a place in a level that has none: the error does not offer it", () => {
+  const said = compile(`${LEVELS}const tower = { ...cave, places: { top: at } };
+defineWorld({ start: "cave", levels: { cave, tower },
+  doors: [{ from: "tower", at, to: "cave", place: "top" }] });`);
+  expect(said).toContain("error TS2322");
+  expect(said).not.toContain('"top"');
+});
+
+it("a game that has its list of scenes: a world in JSON names them, with no cast", () => {
+  const level = { hero: { at: [0, 0] }, blocks: [] };
+  const json = {
+    start: "cave",
+    levels: { cave: level },
+    doors: [{ from: "cave", at: [0, 0], to: "cave" }],
+    scene: "Play",
+    scenes: { cave: "Boss" },
+  };
+  const scenes = `import type {} from "@gwenjs/schema";
+declare module "@gwenjs/schema" {
+  interface GwenSceneRegistry { Play: { params: undefined }; Boss: { params: undefined } }
+}
+`;
+  const said = compile(
+    `${scenes}${LEVELS}import json from "./world.json";
+defineWorld(json);
+defineWorld({ start: "cave", levels: { cave }, doors: [], scene: "Pay" });`,
+    json,
+  );
+  // The second one shows that the list is read.
+  expect(said.match(/error/g)).toHaveLength(1);
+  expect(said).toContain(`Did you mean '"Play"'?`);
 });

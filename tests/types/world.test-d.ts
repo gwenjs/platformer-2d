@@ -41,6 +41,13 @@ describe("defineWorld", () => {
     defineWorld({ start: "cave", levels, doors: [{ from, at, to: "forest", place: "top" }] });
     // @ts-expect-error a level with no place
     defineWorld({ start: "cave", levels, doors: [{ from, at, to: "plain", place: "gate" }] });
+    const start: string = "cave";
+    // @ts-expect-error the level of a door, when `start` is any text
+    defineWorld({ start, levels, doors: [{ from: "cav", at, to: "forest" }] });
+    const one = Math.random() > 0.5 ? cave : forest;
+    const through = [{ from: "one", at, to: "one", place: "top" }] as const;
+    // @ts-expect-error a place that one of the two levels does not have
+    defineWorld({ start: "one", levels: { one }, doors: through });
     // @ts-expect-error the level that has its own scene
     defineWorld({ start: "cave", levels, doors: [], scenes: { castle: "Boss" } });
   });
@@ -58,6 +65,22 @@ describe("defineWorld", () => {
     defineWorld({ start: "cave", levels });
     // @ts-expect-error `spawn`
     defineWorld({ start: "cave", levels, doors: [], spawn: "cave" });
+  });
+
+  it("takes any name of a level that says no more than `WorldLevel`", () => {
+    const any: WorldLevel = cave;
+    defineWorld({
+      start: "any",
+      levels: { any },
+      doors: [{ from: "any", at, to: "any", place: "x" }],
+    });
+  });
+
+  it("takes a number for the name of a level", () => {
+    const doors = [{ from: "1", at, to: "2", place: "gate" }] as const;
+    defineWorld({ start: "1", levels: { 1: cave, 2: forest }, doors });
+    // @ts-expect-error there is no level 3
+    defineWorld({ start: "3", levels: { 1: cave, 2: forest }, doors });
   });
 
   it("takes a JSON file with no cast: TypeScript knows none of its names", () => {
