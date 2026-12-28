@@ -1,6 +1,7 @@
 // What a world gives to each of its levels, and the way from one to the other, on the real WASM.
+import { useEngine } from "#gwen/core";
 import { onTransitionEnter, onTransitionExit } from "#gwen/scene";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPlatformerMotion } from "../src/index.js";
 import { defineWorld } from "../src/world.js";
 import { at, levels, names, play, settle } from "./support/levels.js";
@@ -71,6 +72,16 @@ describe("the settings of a world", () => {
   });
 });
 
+it("a gravity of a world says once in dev that a crate keeps its own", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const game = await play(defineWorld({ start: "cave", gravity: 2000, levels, doors }));
+  await game.walk();
+  const said = warn.mock.calls.flat().filter((text) => String(text).includes("crate"));
+  expect(said).toEqual([
+    expect.stringContaining("A gravity in a level or a world is for the hero only"),
+  ]);
+});
+
 describe("the way from one level to the other", () => {
   it("waits for the animation of the author: before the level leaves, then once the next one is there", async () => {
     const seen: [string, string, number, number][] = [];
@@ -83,7 +94,18 @@ describe("the way from one level to the other", () => {
     const game: Game = await play(defineWorld({ start: "cave", levels, doors }), {
       onBuild(level) {
         if (level === "cave") onTransitionExit(animation("fade out"));
-        else onTransitionEnter(animation("fade in"));
+        else {
+          // As the guide writes it: GWEN holds the game on the way out only.
+          const { time } = useEngine();
+          onTransitionEnter(async () => {
+            const release = time.holdSimulation();
+            try {
+              await animation("fade in")();
+            } finally {
+              release();
+            }
+          });
+        }
       },
     });
     await game.walk();
@@ -97,9 +119,14 @@ describe("the way from one level to the other", () => {
     end();
     await settle(game.world);
     expect(seen.slice(1)).toEqual([["fade in", "forest", 400, 480]]);
+    game.hold.x = -1;
+    await game.world.advance(40);
+    expect([game.now(), names(game)]).toEqual([
+      ["forest", 400, 480],
+      ["cave", "forest"],
+    ]);
     end();
     await settle(game.world);
-    expect(names(game)).toEqual(["cave", "forest"]);
-    expect(game.now()).toEqual(["forest", 400, 480]);
+    expect(game.now()[1]).toBeLessThan(390);
   });
 });
