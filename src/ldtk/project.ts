@@ -11,19 +11,19 @@ export interface Field {
   readonly type: string;
   /** `null` when the author left it empty. */
   readonly value: unknown;
-  /** The cells of a field of type `Point` or `Array<Point>`. With any other type, none. */
+  /** The cells of the layer that a field of type `Point` or `Array<Point>` holds, or none. */
   readonly cells: readonly Point[];
 }
 
 /** A thing that the author placed. In pixels of its level: +y is down. */
 export interface Entity {
   readonly name: string;
-  /** Where LDtk shows it: its pivot. */
+  /** Its pivot: LDtk places it there. */
   readonly at: Point;
   readonly centre: Point;
   readonly w: number;
   readonly h: number;
-  /** The cell it stands in, and the size of a cell. */
+  /** The cell of its layer it stands in, and the size of a cell. Compare it with `Field.cells`. */
   readonly cell: Point;
   readonly grid: number;
   readonly fields: ReadonlyMap<string, Field>;
@@ -70,7 +70,7 @@ class Json {
       throw new ProjectError(`${file} is not a file of LDtk: ${String(cause)}`, { cause });
     }
   }
-  private not(what: string): ProjectError {
+  not(what: string): ProjectError {
     return new ProjectError(`${this.path} is not ${what}. Open the project in LDtk and save it.`);
   }
   get(key: string): Json {
@@ -132,13 +132,14 @@ function readField(field: Json): Field {
 }
 
 function readEntity(entity: Json, offset: Point, grid: number): Entity {
-  const [x, y] = entity.get("px").point();
+  const px = entity.get("px").point();
+  const [x, y] = [offset[0] + px[0], offset[1] + px[1]];
   const [pivotX, pivotY] = entity.get("__pivot").point();
   const [w, h] = [entity.get("width").number(), entity.get("height").number()];
   return {
     name: entity.get("__identifier").text(),
     at: [x, y],
-    centre: [offset[0] + x + (0.5 - pivotX) * w, offset[1] + y + (0.5 - pivotY) * h],
+    centre: [x + (0.5 - pivotX) * w, y + (0.5 - pivotY) * h],
     w,
     h,
     cell: entity.get("__grid").point(),
@@ -156,9 +157,11 @@ function readEntity(entity: Json, offset: Point, grid: number): Entity {
 export function readProject(file: string, text: string, open: (path: string) => string): Project {
   const project = Json.parse(text, file);
   checkVersion(project);
-  if (project.get("worlds").list().length > 0)
+  // With the option Multi-worlds, the levels are in their world.
+  const worlds = project.get("worlds").list();
+  if (worlds.length > 1)
     throw new ProjectError(
-      `${file} has several worlds. Save each world in a project of its own: its levels need one name each.`,
+      `${file} has ${worlds.length} worlds. Save each world in a project of its own: its levels need one name each.`,
     );
   const defs = project.get("defs");
   const names = new Map(
@@ -187,20 +190,19 @@ export function readProject(file: string, text: string, open: (path: string) => 
       ];
       for (const entity of layer.get("entityInstances").list())
         entities.push(readEntity(entity, at, grid));
-      const values = layer.get("intGridCsv").numbers();
-      if (values.length > 0)
-        layers.push({
-          at,
-          grid,
-          columns: layer.get("__cWid").number(),
-          values,
-          names: names.get(layer.get("layerDefUid").number()) ?? new Map(),
-        });
+      const cells = layer.get("intGridCsv");
+      const values = cells.numbers();
+      if (values.length === 0) continue;
+      const [columns, rows] = [layer.get("__cWid").number(), layer.get("__cHei").number()];
+      if (!Number.isInteger(columns) || columns < 1 || columns * rows !== values.length)
+        throw cells.not(`a list of ${columns} by ${rows} cells`);
+      const uid = layer.get("layerDefUid").number();
+      layers.push({ at, grid, columns, values, names: names.get(uid) ?? new Map() });
     }
     return { name: level.get("identifier").text(), entities, layers };
   };
   return {
-    levels: project.get("levels").list().map(readLevel),
+    levels: (worlds[0] ?? project).get("levels").list().map(readLevel),
     entities: defs
       .get("entities")
       .list()
