@@ -217,6 +217,10 @@ it("two scenes with a door at the same place: the hero goes there, and is not se
   const world = await openWorld();
   const { hold, hero } = levelActors();
   const visits: string[] = [];
+  // Another zone is there before the doors: the physics knows it, and not the door yet.
+  await world.spawn(60, 270, () => {
+    useBoxCollider({ w: 30, h: 30, sensor: true, group: Groups.pickup });
+  });
   const blocks = [{ at: [0, 320], w: 1000, h: 40 }];
   const scene = (name: "Cave" | "Forest", other: "Cave" | "Forest", start: number) =>
     defineScene(name, () => {
