@@ -34,12 +34,21 @@ async function write(file: string, text: string): Promise<void> {
   await new Promise((done) => setTimeout(done, 100));
   writeFileSync(file, text);
 }
-/** Saves a file of the game, and waits for GWEN to say that the scene is swapped. */
+let saves = 0;
+/**
+ * Saves a file of the game, and waits for GWEN to say that the scene is swapped. The file says when
+ * the page reads it: on a slow machine, GWEN may still talk about the save before.
+ */
 async function save(page: Page, file: string, text: string, scene = "Level"): Promise<void> {
-  const applied = page.waitForEvent("console", (line) =>
-    line.text().includes(`[GWEN HMR] applied scene ${scene}`),
-  );
-  await Promise.all([applied, write(file, text)]);
+  // A JSON file says nothing itself: the file that imports it says its text.
+  const json = file.endsWith(".json");
+  const mark = json ? text : `save ${(saves += 1)}`;
+  let read = false;
+  const applied = page.waitForEvent("console", (line) => {
+    read ||= line.text() === mark;
+    return read && line.text().includes(`[GWEN HMR] applied scene ${scene}`);
+  });
+  await Promise.all([applied, write(file, json ? text : `${text}console.info("${mark}");\n`)]);
 }
 const there = (page: Page, group: "ground" | "hero", x: number, y: number) =>
   page.evaluate((at) => window.caveTools?.there(...at), [group, x, y] as const);
@@ -82,9 +91,10 @@ test.beforeAll(async ({ browser }) => {
 
 // Waits for each file that is put back: a late save would be one of the next test.
 test.afterEach(async ({ page }) => {
-  if (readFileSync(CAVE, "utf8") !== script(level(CRATE)))
+  if (!readFileSync(CAVE, "utf8").startsWith(script(level(CRATE))))
     await save(page, CAVE, script(level(CRATE)));
-  if (readFileSync(ATTIC, "utf8") !== SAVED_ATTIC) await save(page, ATTIC, SAVED_ATTIC, "Attic");
+  if (!readFileSync(ATTIC, "utf8").startsWith(SAVED_ATTIC))
+    await save(page, ATTIC, SAVED_ATTIC, "Attic");
 });
 
 test("a save moves a block, and the hero is still at 600", async ({ page }) => {
@@ -249,7 +259,8 @@ test("a level in JSON reloads like a level in TypeScript", async ({ page }) => {
   const name = `cave-${test.info().repeatEachIndex}.json`;
   const json = path.join(levels, name);
   await write(json, JSON.stringify(level(CRATE)));
-  await save(page, CAVE, `import data from "./${name}";\nexport const cave = data;\n`);
+  const says = "console.info(JSON.stringify(data));";
+  await save(page, CAVE, `import data from "./${name}";\nexport const cave = data;\n${says}\n`);
   await save(page, json, JSON.stringify(level(MOVED)));
   expect(await frame(page)).toMatchObject({ hero, heard: ["reload"], points: 0 });
   await frame(page);
