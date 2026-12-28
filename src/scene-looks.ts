@@ -14,6 +14,8 @@ export interface PlatformerLooks {
   readonly coin?: Look<"idle">;
   /** The size is the one of each door. */
   readonly door?: Look<"idle">;
+  /** The size is the one of each respawn point. */
+  readonly respawn?: Look<"idle">;
 }
 
 /** The looks of each scene that has some, by its scope. */

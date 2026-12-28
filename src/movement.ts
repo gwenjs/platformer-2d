@@ -24,6 +24,8 @@ export interface PlatformerMovement extends Pick<
   readonly grounded: boolean;
   /** Puts the hero at a place, with no speed. */
   teleport(x: number, y: number): void;
+  /** Not done yet. */
+  respawn(): void;
 }
 
 /**
@@ -79,6 +81,7 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
     get grounded() {
       return body.grounded;
     },
+    respawn() {},
     teleport(x, y) {
       body.teleport(x, y);
       motion.stop();

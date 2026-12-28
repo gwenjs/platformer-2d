@@ -3,6 +3,7 @@ import { onEnter } from "#gwen/scene";
 import { GwenError } from "@gwenjs/schema";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EnemyProps, PlacedLevel, PlatformerLevel, PlatformProps } from "../src/index.js";
+import { RespawnPoint } from "../src/actors.js";
 import { createPlatformerMotion, usePlatformerLevel } from "../src/index.js";
 import { HERO } from "./support/hero.js";
 import { enterLevel, levelActors, plain, recorder } from "./support/level.js";
@@ -25,7 +26,7 @@ async function start(level: PlatformerLevel, after?: (placed: PlacedLevel) => vo
   const enemy = recorder<EnemyProps>("enemy").actor;
   const own = { hero: hero.actor, block: block.actor };
   const coin = plain("coin");
-  const cast = { ...own, platform, enemy, coin: coin.actor };
+  const cast = { ...own, platform, enemy, coin: coin.actor, respawn: RespawnPoint };
   const given: PlacedLevel[] = [];
   const go = await enterLevel(world, level, cast, {
     after: (placed) => {
@@ -166,6 +167,7 @@ describe("what usePlatformerLevel returns", () => {
       { x: -300, y: -7, width: 340, height: 7 },
     ],
     ["the coins", { coins: [[-9, 12]] }, { x: -9, y: 0, width: 9, height: 12 }],
+    ["the respawn points", { respawns: [{ at: [-9, 12] }] }, { x: -9, y: 0, width: 9, height: 12 }],
   ])("bounds that hold %s", async (_what, part, bounds) => {
     expect((await start({ hero, blocks: [], ...part })).placed.bounds).toEqual(bounds);
   });

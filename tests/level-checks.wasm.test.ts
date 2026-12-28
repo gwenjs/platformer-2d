@@ -1,7 +1,13 @@
 // The mistakes of a level, in dev: each one says where it is and how to fix it.
 import { GwenError } from "@gwenjs/schema";
 import { afterEach, describe, expect, it } from "vitest";
-import type { EnemyProps, PlatformerActors, PlatformerLevel, PlatformProps } from "../src/index.js";
+import type {
+  EnemyProps,
+  PlatformerActors,
+  PlatformerLevel,
+  PlatformProps,
+  RespawnPointProps,
+} from "../src/index.js";
 import { usePlatformerLevel } from "../src/index.js";
 import cave from "./fixtures/cave.json";
 import { enterLevel, levelActors, plain, recorder } from "./support/level.js";
@@ -39,6 +45,7 @@ async function mistakes(
     platform: recorder<PlatformProps>("platform").actor,
     enemy: recorder<EnemyProps>("enemy").actor,
     coin: plain("coin").actor,
+    respawn: recorder<RespawnPointProps>("respawn").actor,
   };
   let error: unknown;
   await enterLevel(world, { hero: good.hero, blocks: [] }, cast, {
@@ -129,6 +136,26 @@ describe("a level with a mistake, in dev", () => {
     expect(await at(351, 119)).toEqual([line]);
     expect(await at(450, 100)).toEqual([]);
     expect(await at(400, 80)).toEqual([]);
+  });
+
+  it("reads the respawn points: their place, their size, and no block on them", async () => {
+    const { error } = await mistakes({ ...good, respawns: [{ at: [450, 100] }] });
+    expect(error).toBeUndefined();
+    const respawns = [{ at: [0] }, { at: [0, 0], w: 0 }];
+    expect(await linesOf({ ...good, respawns })).toEqual([
+      "level.respawns.0.at is [0]. Give [x, y]: two finite numbers.",
+      "level.respawns.1.w is 0. Give a finite number above 0.",
+    ]);
+    expect(await linesOf({ ...good, respawns: [{ at: [0, 0] }, { at: [449, 81] }] })).toEqual([
+      "level.respawns.1.at is inside level.blocks.2. Move the hero out of it: +y is down.",
+    ]);
+    const without = await mistakes({ ...good, respawns: [{ at: [0, 0] }] }, ({ hero, block }) => ({
+      hero,
+      block,
+    }));
+    expect(without.lines).toEqual([
+      "level.respawns has no actor to play it. Give `respawn` in the second argument.",
+    ]);
   });
 
   it("says which key was meant", async () => {

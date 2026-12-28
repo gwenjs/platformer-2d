@@ -51,6 +51,12 @@ export interface PlatformProps extends EnemyProps {
   readonly h: number;
 }
 
+/** What a respawn point gets: the size of the zone that the hero touches, in world units. */
+export interface RespawnPointProps {
+  readonly w: number;
+  readonly h: number;
+}
+
 /** A thing of the level. */
 interface Placed {
   /** Its centre, `[x, y]`, in world units. +y is down. */
@@ -74,6 +80,11 @@ export interface PlatformerLevel extends Readonly<Partial<PlatformerMotionSettin
   readonly enemies?: readonly (Placed & EnemyProps)[];
   /** The place of each coin. */
   readonly coins?: readonly Point[];
+  /**
+   * Once the hero touched one, it comes back there: its centre goes to `at`. The zone is 40 by 60,
+   * or `w` by `h`.
+   */
+  readonly respawns?: readonly (Placed & Partial<RespawnPointProps>)[];
 }
 
 /** What a level gives to its scene. */

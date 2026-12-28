@@ -11,7 +11,7 @@ import { sayOnPage } from "./page.js";
 export type Rule = (value: unknown, path: string, say: (mistake: string) => void) => void;
 /** One rule for each key of `Thing`: the compiler refuses a list that misses one. */
 export type Rules<Thing> = { readonly [Key in keyof Required<Thing>]: Rule };
-type Item<List extends "blocks" | "platforms" | "enemies"> = NonNullable<
+type Item<List extends "blocks" | "platforms" | "enemies" | "respawns"> = NonNullable<
   PlatformerLevel[List]
 >[number];
 
@@ -101,12 +101,14 @@ const hero: Rules<PlatformerLevel["hero"]> = { at, ...settings };
 const block: Rules<Item<"blocks">> = { at, w: size, h: size, name: optional(text) };
 const platform: Rules<Item<"platforms">> = { at, w: size, h: size, ...path };
 const enemy: Rules<Item<"enemies">> = { at, ...path };
+const respawn: Rules<Item<"respawns">> = { at, w: optional(size), h: optional(size) };
 const rules: Rules<PlatformerLevel> = {
   hero: keys(hero),
   blocks: list(keys(block)),
   platforms: optional(list(keys(platform))),
   enemies: optional(list(keys(enemy))),
   coins: optional(list(at)),
+  respawns: optional(list(keys(respawn))),
   ...settings,
 };
 const readLevel = keys(rules);
@@ -117,13 +119,14 @@ function* between(
   actors: Partial<PlatformerActors> = {},
   start = "level.hero.at",
 ): Generator<string> {
-  const { blocks, platforms = [], enemies = [], coins = [] } = level;
-  const [x = 0, y = 0] = level.hero.at;
-  for (const [i, { at: centre, w, h }] of blocks.entries()) {
-    const [blockX = 0, blockY = 0] = centre;
-    if (Math.abs(x - blockX) < w / 2 && Math.abs(y - blockY) < h / 2)
-      yield `${start} is inside level.blocks.${i}. Move the hero out of it: +y is down.`;
-  }
+  const { blocks, platforms = [], enemies = [], coins = [], respawns = [] } = level;
+  const starts = [[start, level.hero.at]] as const;
+  for (const [path, [x = 0, y = 0]] of starts)
+    for (const [i, { at: centre, w, h }] of blocks.entries()) {
+      const [blockX = 0, blockY = 0] = centre;
+      if (Math.abs(x - blockX) < w / 2 && Math.abs(y - blockY) < h / 2)
+        yield `${path} is inside level.blocks.${i}. Move the hero out of it: +y is down.`;
+    }
   for (const [name, things] of Object.entries({ platforms, enemies }))
     for (const [i, { from, to }] of things.entries())
       if (from >= to)

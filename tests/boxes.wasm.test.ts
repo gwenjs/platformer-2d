@@ -5,7 +5,7 @@ import { defineScene, onEnter } from "#gwen/scene";
 import { startScenes } from "@gwenjs/core/testing";
 import { InputPlugin, Keys } from "@gwenjs/input";
 import { afterEach, describe, expect, it } from "vitest";
-import { Block, Coin, Enemy, Platform } from "../src/actors.js";
+import { Block, Coin, Enemy, Platform, RespawnPoint } from "../src/actors.js";
 import { createPlatformerContext } from "../src/controls.js";
 import type { PlatformerLevel } from "../src/index.js";
 import { Hero } from "../src/player.js";
@@ -20,7 +20,14 @@ afterEach(async () => {
   expect(drawn()).toEqual([]);
 });
 
-const ACTORS = { hero: Hero, block: Block, platform: Platform, enemy: Enemy, coin: Coin };
+const ACTORS = {
+  hero: Hero,
+  block: Block,
+  platform: Platform,
+  enemy: Enemy,
+  coin: Coin,
+  respawn: RespawnPoint,
+};
 const LEVEL = {
   hero: { at: [0, 279] },
   blocks: [
@@ -34,7 +41,7 @@ const LEVEL = {
 } satisfies PlatformerLevel;
 
 /** A level with the ready actors. `key` sends a real keyboard event. */
-async function play(start: PlatformerLevel["hero"] = LEVEL.hero) {
+async function play(more: Partial<PlatformerLevel> = {}) {
   const world = await openWorld();
   const eventTarget = new EventTarget();
   await world.engine.use(
@@ -43,7 +50,7 @@ async function play(start: PlatformerLevel["hero"] = LEVEL.hero) {
   const heard: string[] = [];
   for (const name of ["platformer:hurt", "platformer:stomp"] as const)
     world.engine.hooks.hook(name, () => void heard.push(name));
-  const go = await enterLevel(world, { ...LEVEL, hero: start }, ACTORS);
+  const go = await enterLevel(world, { ...LEVEL, ...more }, ACTORS);
   await world.advance(1);
   /** The hero is made last. */
   const hero = (): Pick<Drawn, "x" | "y"> => drawn().at(-1) ?? { x: Number.NaN, y: Number.NaN };
@@ -139,10 +146,19 @@ describe("the ready hero", () => {
   });
 
   it("has the settings of its level", async () => {
-    const { world, hero, key } = await play({ at: [0, 279], run: 60 });
+    const { world, hero, key } = await play({ hero: { at: [0, 279], run: 60 } });
     key("keydown", Keys.ArrowRight);
     await world.advance(31);
     expect(hero().x).toBeCloseTo(30, -0.5);
+  });
+
+  it("goes back to the respawn point that it touched when an enemy hurts it", async () => {
+    const { world, hero, key, heard } = await play({ respawns: [{ at: [150, 279] }] });
+    key("keydown", Keys.ArrowRight);
+    for (let i = 0; i < 200 && heard.length === 0; i += 1) await world.advance(1);
+    expect(heard).toEqual(["platformer:hurt"]);
+    await world.advance(1);
+    expect(Math.abs(hero().x - 150)).toBeLessThan(10);
   });
 
   it("goes back to its start when an enemy hurts it, and kills one that it lands on", async () => {

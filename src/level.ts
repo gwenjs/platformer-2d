@@ -14,6 +14,7 @@ import type {
   PlacedLevel,
   PlatformerLevel,
   PlatformProps,
+  RespawnPointProps,
 } from "./level-data.js";
 import type { PlatformerMotionSettings } from "./motion.js";
 
@@ -33,6 +34,7 @@ export interface PlatformerActors {
   readonly platform?: Takes<PlatformProps>;
   readonly enemy?: Takes<EnemyProps>;
   readonly coin?: Takes<void>;
+  readonly respawn?: Takes<RespawnPointProps>;
   /** Made once with the level: a text on the screen, for example. */
   readonly score?: Takes<void>;
 }
@@ -42,6 +44,7 @@ interface Players {
   readonly platforms: "platform";
   readonly enemies: "enemy";
   readonly coins: "coin";
+  readonly respawns: "respawn";
 }
 /** What a list holds, in each level that `Level` may be: `keyof` alone keeps the common ones. */
 type ListOf<Level, List> = Level extends unknown
