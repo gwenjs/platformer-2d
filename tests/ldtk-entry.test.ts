@@ -184,6 +184,11 @@ describe("a mistake in the config", () => {
       `"modules.0.entities" expected what each entity of LDtk is, received null`,
     ],
     [
+      "entities that are no object",
+      { entities: true },
+      `"modules.0.entities" expected what each entity of LDtk is, received true`,
+    ],
+    [
       "a role that is null",
       { entities: { Mob: null } },
       `"modules.0.entities.Mob" expected false, or one of: hero, blocks, platforms, enemies, coins, places, received null`,
