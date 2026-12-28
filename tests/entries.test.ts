@@ -178,6 +178,7 @@ describe("the bundle of a game", () => {
   });
 
   it.each([
+    ["useDash", "dash.js"],
     ["useDoubleJump", "double-jump.js"],
     ["useWallSlide", "wall-slide.js"],
   ])("that uses %s holds this move, and no other one", async (name, file) => {

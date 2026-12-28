@@ -5,6 +5,7 @@
       "PlatformerHooks",
       "createPlatformerMotion",
       "useCoin",
+      "useDash",
       "useDoubleJump",
       "usePatrol",
       "usePlatformerLevel",
@@ -16,6 +17,8 @@
     "types": [
       "BlockProps",
       "CoinOptions",
+      "DashOptions",
+      "DashSettings",
       "DoubleJumpSettings",
       "EnemyProps",
       "HeroProps",

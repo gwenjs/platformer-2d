@@ -10,6 +10,8 @@ export interface PlatformerMove<Settings> {
 
 // The priorities of the moves, all different: the order of the calls changes nothing. Under 0: a
 // rule of the game, with no priority, goes before them. Ten apart: another one fits between two.
+/** First: a dash leaves a ladder and a wall. They take each step, so it would never start. */
+export const DASH = -10;
 /** A slow fall leads nowhere, and the jump from a wall gives more than one more jump. */
 export const WALL_SLIDE = -30;
 /** Last: what else gives a jump does not spend one of these. */
