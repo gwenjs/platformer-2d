@@ -11,6 +11,8 @@ export type {
 } from "./motion.js";
 export { usePlatformerMovement } from "./movement.js";
 export type { PlatformerMovement, PlatformerMovementOptions } from "./movement.js";
+export { useStompable, useStomper } from "./stomp.js";
+export type { StomperOptions } from "./stomp.js";
 export type {
   BlockProps,
   EnemyProps,

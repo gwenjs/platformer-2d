@@ -100,6 +100,22 @@ export const Hero = defineActor("hero", () => {
 
 A game adds its own moves with `launch`, `airJump` and `takeOver`: a spring, a double jump, a dash. A `PlatformerRule` gets the `PlatformerStep` and answers `true` when it takes it. The docs have the three.
 
+## Enemies
+
+`useStomper(movement)` lets the hero bounce on an enemy and be hurt by any other touch. `StomperOptions` has the bounce and what a hurt does. `useStompable()` is for the enemy: a collider in `Groups.enemy` and this line are enough for an enemy of your own game.
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useBoxCollider, useKinematicBody } from "@gwenjs/physics2d";
+import { Groups, useStompable } from "@gwenjs/platformer-2d";
+
+export const Slime = defineActor("slime", () => {
+  useKinematicBody();
+  useBoxCollider({ w: 40, h: 40, group: Groups.enemy });
+  useStompable();
+});
+```
+
 ## A level
 
 `PlatformerLevel` is the type of a level: plain data, a JSON file too. An actor of a level gets props: `HeroProps`, `BlockProps`, `PlatformProps` or `EnemyProps`. The call that puts a level in a scene comes next.

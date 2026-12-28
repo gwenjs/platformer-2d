@@ -4,3 +4,4 @@
 
 - [Getting started](./guide/getting-started.md)
 - [Move a hero](./guide/move-a-hero.md)
+- [Enemies and coins](./guide/enemies-and-coins.md)
