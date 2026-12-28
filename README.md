@@ -105,12 +105,14 @@ A game adds its own moves with `launch`, `airJump` and `takeOver`: a spring, a d
 
 ## Ready moves
 
-`useDoubleJump` and `useWallSlide` are one line each, after `usePlatformerMovement`. The order of the calls changes nothing, and a move that is not imported adds nothing to the game. Each one gives its settings, `DoubleJumpSettings` and `WallSlideSettings`, to change while the game runs. `useWallSlide` gives a `PlatformerMove`: it says when it is `active` too.
+`useDoubleJump`, `useWallSlide` and `useDash` are one line each, after `usePlatformerMovement`. The order of the calls changes nothing, and a move that is not imported adds nothing to the game. Each one gives its settings, `DoubleJumpSettings`, `WallSlideSettings` or `DashSettings`, to change while the game runs. The last two give a `PlatformerMove`: it says when it is `active` too. A dash wants its button: `pressed`, in `DashOptions`. Here `Dash` is an action of your game: see "Dash" in `docs/guide/more-moves.md`.
 
 ```ts
 const movement = usePlatformerMovement({ intent: usePlayerIntent() });
+const input = usePlayer(); // from "@gwenjs/input"
 useDoubleJump(movement);
 useWallSlide(movement, { speed: 60 });
+useDash(movement, { pressed: () => input.action(Dash).isJustTriggered });
 ```
 
 ## Enemies and coins
