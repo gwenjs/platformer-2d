@@ -6,6 +6,7 @@ import { onExit } from "#gwen/scene";
 import { defineStore, useStore } from "#gwen/store";
 import { onBeforeUpdate } from "#gwen/system";
 import { getCurrentScope, useLogger } from "@gwenjs/kit";
+import { castShape } from "@gwenjs/physics2d";
 import type { Physics2DAPI } from "@gwenjs/physics2d";
 import type { EntityId } from "@gwenjs/schema";
 import { freePlace } from "./free-place.js";
@@ -20,6 +21,8 @@ interface KeptHero {
   readonly at: Place;
   readonly velocity: Readonly<PlatformerMotion["velocity"]>;
   readonly reach: Reach;
+  /** Nothing is under it, as far as the physics sees. */
+  readonly falls: boolean;
 }
 
 /**
@@ -70,6 +73,14 @@ function reachOf(physics: Physics2DAPI, id: EntityId, [x = 0, y = 0]: Place): Re
   return { left: far(-1, 0), right: far(1, 0), up: far(0, -1), down: far(0, 1) };
 }
 
+/** `true` with no ground under any part of the hero: a level does not know the floors of its game. */
+function fallsFrom(physics: Physics2DAPI, [x = 0, y = 0]: Place, { left, right }: Reach): boolean {
+  const shape = { type: "box", w: left + right, h: 1 } as const;
+  const origin = { x: x + (right - left) / 2, y };
+  const down = { x: 0, y: 1 };
+  return !castShape(physics, { shape, origin, direction: down, groups: Groups.ground }).hit;
+}
+
 /**
  * Makes a level go on after a save. The hero keeps its place and its speed. What the kit counts goes
  * back to 0 with all the coins and the enemies: a coin that is back is never counted twice.
@@ -108,12 +119,13 @@ export function useHotLevel(level: PlatformerLevel): {
     if (pose === null) return;
     const at = [pose.x, pose.y];
     const velocity = { x: 0, y: 0, ...motionsOf(engine).get(hero)?.velocity };
-    left.heroes[nth] = { at, velocity, reach: reachOf(physics, hero, at) };
+    const reach = reachOf(physics, hero, at);
+    left.heroes[nth] = { at, velocity, reach, falls: fallsFrom(physics, at, reach) };
   });
   return {
     start() {
       if (kept === undefined) return level.hero.at;
-      const { at, block, fell } = freePlace(level, { ...kept, falls: kept.velocity.y > 0 });
+      const { at, block, fell } = freePlace(level, kept);
       if (block === undefined && !fell) return at;
       still = false;
       const was = fell
