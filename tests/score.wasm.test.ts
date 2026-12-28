@@ -148,6 +148,7 @@ it("the first caller goes back to its pool: the score goes on", async () => {
     }),
   );
   release();
+  await game.engine.advance(1 / 60);
   game.coin();
   expect(score.points).toBe(1);
 });
@@ -175,7 +176,7 @@ it("the first caller ends on the coin: the coin counts once", async () => {
   expect(score.points).toBe(2);
 });
 
-it("when nobody counts any more, a coin is worth nothing", async () => {
+it("when nobody counts any more, a coin is worth nothing, until a next caller", async () => {
   let score = { points: -1 };
   let end = (): void => undefined;
   const Counter = defineActor("test:counter", () => {
@@ -187,10 +188,15 @@ it("when nobody counts any more, a coin is worth nothing", async () => {
     defineScene("Level", () => {
       const counters = useActor(Counter);
       onEnter(() => void counters.spawn());
+      useHook("platformer:land", () => void counters.spawn());
     }),
   );
   game.coin();
   end();
   game.coin();
   expect(score.points).toBe(1);
+  // The scene spawns the next one.
+  game.engine.run(() => emit("platformer:land", HERO));
+  game.coin();
+  expect(score.points).toBe(2);
 });
