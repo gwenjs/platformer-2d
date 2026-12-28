@@ -214,6 +214,15 @@ describe("priority", () => {
     },
   );
 
+  it("not a number is 0: the others keep their order", () => {
+    const rules: [string, number][] = [
+      ["low", 1],
+      ["broken", Number.NaN],
+      ["high", 5],
+    ];
+    expect(asked("takeOver", rules)).toEqual(["high", "low", "broken"]);
+  });
+
   it("a rule added by a rule is asked from the next step, and nobody is asked twice", () => {
     const { motion, step } = stage(-500);
     const names: string[] = [];
