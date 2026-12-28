@@ -55,7 +55,24 @@ Une seule scène, `"Level"`, est pour tous les niveaux. `scene: "Play"` donne un
 
 Un nom faux est une erreur de type, quand TypeScript connaît les noms. Il ne les connaît pas dans un fichier JSON : prenez aussi `start` dans ce fichier, sinon TypeScript refuse les portes du fichier. Là, un nom faux est une erreur au démarrage du jeu, en dev : [`PLATFORMER:WORLD_INVALID`](../api/errors.md#platformer-world-invalid). Il ne les connaît pas non plus dans un niveau écrit `const forest: WorldLevel` : écrivez `satisfies`, comme plus haut.
 
+Un [réglage du mouvement](./move-a-hero.md#les-reglages) à la racine de `defineWorld` est pour les héros de tous les niveaux : `defineWorld({ gravity: 1200, … })`. Un réglage est lu dans le kit, puis le monde, puis le niveau, puis son `hero` : le dernier l'emporte.
+
 Pour changer de niveau, prenez une porte. Jusqu'à [gwen#2103](https://github.com/gwenjs/gwen/issues/2103), un déplacement écrit à la main vers la scène d'un niveau est [refusé](../api/errors.md#platformer-world-move) quand il demande un autre niveau que celui qui est là, même le départ : passez d'abord par une scène sans niveau, comme un menu, avec `scenes.replace("Menu", undefined, { clearHistory: true })`. Le `scenes.replace("Level")` suivant est alors le départ.
+
+## Animer le passage
+
+Le passage par une porte est une transition d'une scène GWEN. Écrivez la vôtre dans la scène des niveaux : GWEN l'attend avant que le niveau parte, puis dès que le suivant est là.
+
+```ts
+import { onTransitionEnter, onTransitionExit } from "@gwenjs/core/scene";
+import { fadeIn, fadeOut } from "../fade";
+
+// Dans la fabrique de la scène, à côté de `useWorldLevel`.
+onTransitionExit(() => fadeOut(300));
+onTransitionEnter(() => fadeIn(300));
+```
+
+Le jeu attend pendant l'animation : le héros ne bouge pas, et rien ne le blesse. GWEN coupe une animation de plus de 5 secondes.
 
 ## Ce qui reste
 

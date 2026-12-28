@@ -10,6 +10,7 @@ import {
   must,
   nearest,
   optional,
+  settings,
   size,
   text,
 } from "../level-checks.js";
@@ -58,12 +59,7 @@ const rules: Rules<World> = {
   scenes: optional(named(text)),
   keep: optional(keys(keep)),
   fall,
-  run: () => undefined,
-  jump: () => undefined,
-  gravity: () => undefined,
-  coyoteTime: () => undefined,
-  jumpBuffer: () => undefined,
-  shortJump: () => undefined,
+  ...settings,
 };
 const readWorld = keys(rules);
 function isWorld(value: unknown, say: (mistake: string) => void): value is World {

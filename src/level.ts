@@ -76,14 +76,18 @@ const SETTINGS: { readonly [Name in keyof Settings]: Name } = {
   shortJump: "shortJump",
 };
 
-/** The settings of the hero, over the ones of its level. The kit fills the ones that are left. */
-function heroProps(level: PlatformerLevel): HeroProps {
+/** The settings of the first one, then the ones of the second one that it does not have. */
+export function settingsOf(first: Partial<Settings>, second: Partial<Settings>): Partial<Settings> {
   const settings: Partial<Settings> = {};
   for (const name of Object.values(SETTINGS)) {
-    const value = level.hero[name] ?? level[name];
+    const value = first[name] ?? second[name];
     if (value !== undefined) settings[name] = value;
   }
-  return { ...settings, at: place(level.hero.at).at };
+  return settings;
+}
+/** The settings of the hero, over the ones of its level. The kit fills the ones that are left. */
+function heroProps(level: PlatformerLevel): HeroProps {
+  return { ...settingsOf(level.hero, level), at: place(level.hero.at).at };
 }
 
 /** The blocks with no name in one actor: one body with a thousand boxes is made much faster. */
