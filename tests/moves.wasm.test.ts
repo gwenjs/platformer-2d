@@ -201,7 +201,7 @@ describe("useWallSlide", () => {
       },
     ],
     [
-      "a heavy crate that falls beside it",
+      "a crate that floats beside it",
       ({ world }: Slider) =>
         world.spawn(WALL + 20, 0, () => {
           useDynamicBody({ fixedRotation: true, gravityScale: 0 });

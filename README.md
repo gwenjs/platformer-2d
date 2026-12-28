@@ -102,11 +102,12 @@ A game adds its own moves with `launch`, `airJump` and `takeOver`: a spring, a d
 
 ## Ready moves
 
-`useDoubleJump` is one line after `usePlatformerMovement`: one more jump in the air. `DoubleJumpSettings` are its settings. A move that is not imported adds nothing to the game.
+`useDoubleJump` and `useWallSlide` are one line each, after `usePlatformerMovement`. The order of the calls changes nothing, and a move that is not imported adds nothing to the game. Each one gives a `PlatformerMove`, with its settings: `DoubleJumpSettings`, `WallSlideSettings`.
 
 ```ts
 const movement = usePlatformerMovement({ intent: usePlayerIntent() });
 useDoubleJump(movement);
+useWallSlide(movement, { speed: 60 });
 ```
 
 ## Enemies and coins

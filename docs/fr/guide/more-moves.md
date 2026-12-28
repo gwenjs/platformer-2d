@@ -5,17 +5,18 @@ Un mouvement est une ligne dans le héros, après `usePlatformerMovement`. Ceux 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider } from "@gwenjs/physics2d";
-import { Groups, useDoubleJump, usePlatformerMovement } from "@gwenjs/platformer-2d";
+import { Groups, useDoubleJump, usePlatformerMovement, useWallSlide } from "@gwenjs/platformer-2d";
 import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
 
 export const Hero = defineActor("hero", () => {
   const movement = usePlatformerMovement({ intent: usePlayerIntent() });
   useBoxCollider({ w: 20, h: 40, group: Groups.hero });
   useDoubleJump(movement);
+  useWallSlide(movement);
 });
 ```
 
-Chaque mouvement rend ses `settings` : écrivez dans l'un d'eux, et le pas suivant le lit.
+Chaque mouvement rend ses `settings` : écrivez dans l'un d'eux, et le pas suivant le lit. Tous sauf le double saut donnent aussi `active`, `true` quand le mouvement a eu le dernier pas : pour une image ou un son. `PlatformerMove` est le type de ce qu'ils donnent.
 
 ## Double saut
 
@@ -34,12 +35,29 @@ return { learnDoubleJump: () => void (doubleJump.settings.extra = 1) };
 
 Il ne demande que `airJump` et `onLand` : il marche aussi sur `createPlatformerMotion`.
 
+## Glissade sur un mur
+
+Avec `useWallSlide(movement)`, un héros que le joueur pousse contre un mur tombe lentement. Un saut à cet endroit s'éloigne du mur, aussi haut qu'un saut depuis le sol.
+
+| Réglage | Par défaut | Ce qu'il fait |
+|---|---|---|
+| `speed` | 80 | La chute la plus rapide le long du mur. 0 : le héros s'y tient |
+| `push` | 300 | Vitesse qui l'éloigne du mur, quand il en saute |
+| `pushTime` | 0.15 | Le joueur dirige à nouveau ce temps après ce saut. À 0.15, le héros peut escalader un seul mur ; à 0.4, il lui en faut deux |
+
+`WallSlideSettings` est leur type. Les vitesses sont en unités du monde par seconde, les temps en secondes.
+
+- **Un mur est ce qui arrête le héros** : un bloc, une grille de tuiles, une caisse aussi.
+- Le héros connaît un mur un pas après avoir poussé contre lui.
+- Un saut depuis un mur est complet : relâcher le bouton ne le coupe pas.
+
 ## Qui passe d'abord
 
 **L'ordre de vos appels ne change rien.** Chaque mouvement a sa propre [priorité](./move-a-hero.md#vos-propres-mouvements) :
 
 | Mouvement | Priorité | Pourquoi là |
 |---|---|---|
-| `useDoubleJump` | -40 | Dernier : un saut qui vient d'ailleurs ne le dépense pas |
+| `useWallSlide` | -30 | La glissade prend chaque pas : ce que le joueur demande passe avant elle |
+| `useDoubleJump` | -40 | Dernier : un saut depuis un mur ne le dépense pas |
 
-Une règle de votre jeu a la priorité 0, elle passe donc avant eux tous. Donnez-lui un autre nombre pour la mettre après l'un d'eux, -50 par exemple.
+Une règle de votre jeu a la priorité 0, elle passe donc avant eux tous : un héros assommé ne glisse pas. Donnez-lui un autre nombre pour la mettre entre deux mouvements, -35 par exemple.
