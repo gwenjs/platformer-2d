@@ -286,6 +286,16 @@ describe("useWallSlide", () => {
     expect(climbed < 0).toBe(what.startsWith("cannot"));
   });
 
+  it("a `push` of 0 jumps along the wall, and the player still steers", async () => {
+    const { hero, world, jumps } = await sliding({ push: 0 });
+    hero.hold.jump = true;
+    await world.advance(1);
+    hero.hold.x = -1;
+    await world.advance(2);
+    expect(jumps).toEqual(["air"]);
+    expect(hero.movement.velocity).toEqual({ x: -240, y: -550 });
+  });
+
   it("a hit in the jump from a wall holds the hero, as any hit", async () => {
     const { hero, world } = await sliding();
     hero.hold.jump = true;
