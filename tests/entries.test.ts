@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdtempSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -93,7 +94,8 @@ async function bundle(code: string): Promise<Bundle> {
             for (const [name] of chunk.code.matchAll(/platformer:[a-z]+/g)) names.add(name);
             packages.push(...chunk.imports);
             for (const [id, { renderedLength }] of Object.entries(chunk.modules))
-              if (id.startsWith(`${dist}/`) && renderedLength > 0) files.push(path.basename(id));
+              if (id.startsWith(`${dist}/`) && renderedLength > 0)
+                files.push(path.relative(dist, id));
           }
         },
       },
@@ -112,6 +114,7 @@ async function shipped(code: string): Promise<Shipped> {
 }
 
 const CORE = ["@gwenjs/core", "@gwenjs/core/actor", "@gwenjs/core/system"];
+const READY = ["@gwenjs/core/actor", "@gwenjs/physics2d"];
 const EVENTS = ["coin", "hurt", "jump", "land", "stomp"].map((name) => `platformer:${name}`);
 
 describe("the bundle of a game", () => {
@@ -130,6 +133,28 @@ describe("the bundle of a game", () => {
       ["@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit", "@gwenjs/schema"],
     ],
     ["Move", "/player", ["controls.js"], ["platformer:move"], ["@gwenjs/input"]],
+    ["Block", "/actors", ["actors/block.js", "groups.js"], ["platformer:block"], READY],
+    [
+      "Platform",
+      "/actors",
+      ["actors/platform.js", "groups.js", "patrol.js"],
+      ["platformer:platform"],
+      [...READY, "@gwenjs/core/system"],
+    ],
+    [
+      "Enemy",
+      "/actors",
+      ["actors/enemy.js", "groups.js", "patrol.js", "stomp.js"],
+      ["platformer:enemy", "platformer:stomp"],
+      [...CORE, "@gwenjs/physics2d"],
+    ],
+    [
+      "Coin",
+      "/actors",
+      ["actors/coin.js", "coin.js", "groups.js"],
+      ["platformer:coin"],
+      [...CORE, "@gwenjs/physics2d"],
+    ],
     // A game with enemies and no hero of the kit, then the other way round.
     ["useStompable", "", ["stomp.js"], ["platformer:stomp"], CORE],
     ["useCoin", "", ["coin.js", "groups.js"], ["platformer:coin"], [...CORE, "@gwenjs/physics2d"]],
@@ -149,7 +174,7 @@ describe("the bundle of a game", () => {
     ],
   ])("that uses %s only holds that part only", async (name, entry, files, names, packages) => {
     const code = `import { ${name} } from "@gwenjs/platformer-2d${entry}";\nconsole.log(${name});\n`;
-    expect(await shipped(code)).toEqual({ files, names, packages });
+    expect(await shipped(code)).toEqual({ files, names, packages: [...packages].sort() });
   });
 
   it.each([
@@ -175,12 +200,23 @@ describe("the bundle of a game", () => {
   });
 
   it("that uses nothing of the kit holds nothing of the kit", async () => {
-    const code = ["", "/player"].map((entry) => `import "@gwenjs/platformer-2d${entry}";\n`);
+    const code = ["", "/actors", "/player"].map(
+      (entry) => `import "@gwenjs/platformer-2d${entry}";\n`,
+    );
     expect(await shipped(`${code.join("")}console.log(1);\n`)).toEqual({
       files: [],
       names: [],
       packages: [],
     });
+  });
+});
+
+describe("the entry ./actors", () => {
+  const dir = path.join(root, "src/actors");
+  it.each(readdirSync(dir))("%s: the ready actor has less than 15 lines", (file) => {
+    const [, actor = ""] = readFileSync(path.join(dir, file), "utf8").split(/^(?=export const )/m);
+    expect(actor).toMatch(/^export const \w+ = [^(]*defineActor\(/);
+    expect(actor.trimEnd().split("\n").length).toBeLessThan(15);
   });
 });
 

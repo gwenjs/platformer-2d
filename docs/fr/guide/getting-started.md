@@ -28,6 +28,7 @@ Prenez les parties que vous voulez. Une partie que vous n'importez pas n'est pas
 |---|---|---|
 | `@gwenjs/platformer-2d` | Les règles : [groupes](#groupes), [événements](#evenements), le [mouvement d'un héros](./move-a-hero.md) et un [niveau](./make-a-level.md) fait de données | `@gwenjs/physics2d` |
 | `@gwenjs/platformer-2d/player` | Les [commandes](#commandes) du héros, et `usePlayerIntent` pour [le déplacer](./move-a-hero.md) avec elles | `@gwenjs/input` |
+| `@gwenjs/platformer-2d/actors` | Quatre [acteurs prêts](./ready-actors.md) : un bloc, une plateforme, un ennemi et une pièce | `@gwenjs/physics2d` |
 
 Les règles ne dessinent rien, ne lisent aucune touche et ne jouent aucun son : vous choisissez les paquets qui le font.
 

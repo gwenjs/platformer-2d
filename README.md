@@ -146,6 +146,16 @@ export const Level = defineScene("Level", () => {
 });
 ```
 
+## Ready actors
+
+`@gwenjs/platformer-2d/actors` has four actors that play a level: `Block`, `Platform`, `Enemy` and `Coin`. You write the hero. They are thin, and have no picture.
+
+```ts
+import { Block, Coin, Enemy, Platform } from "@gwenjs/platformer-2d/actors";
+
+usePlatformerLevel(cave, { hero: Hero, block: Block, platform: Platform, enemy: Enemy, coin: Coin });
+```
+
 ## The motion alone
 
 `createPlatformerMotion` is the feel of a platformer hero: run, late jump (`coyoteTime`), early jump (`jumpBuffer`) and short jump (`shortJump`). It takes a `PlatformerIntent` at each step and gives a `PlatformerMotion`, whose `velocity` moves the hero. `PlatformerMotionSettings` are its settings. It imports nothing: a game with its own collisions uses it with no physics.

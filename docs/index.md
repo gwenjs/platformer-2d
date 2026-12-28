@@ -7,4 +7,5 @@
 - [More moves](./guide/more-moves.md): double jump, wall slide
 - [Enemies and coins](./guide/enemies-and-coins.md)
 - [Make a level](./guide/make-a-level.md)
+- [Ready actors](./guide/ready-actors.md)
 - [Errors](./api/errors.md)
