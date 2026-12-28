@@ -179,6 +179,36 @@ describe("a mistake in the config", () => {
       `"modules.0.entities" expected what each entity of LDtk is, received undefined`,
     ],
     [
+      "entities that are null",
+      { entities: null },
+      `"modules.0.entities" expected what each entity of LDtk is, received null`,
+    ],
+    [
+      "a role that is null",
+      { entities: { Mob: null } },
+      `"modules.0.entities.Mob" expected false, or one of: hero, blocks, platforms, enemies, coins, places, received null`,
+    ],
+    [
+      "one value that is solid, with no list",
+      { entities, solid: 1 },
+      `"modules.0.solid" expected a list of names or numbers, received 1`,
+    ],
+    [
+      "a solid value that is no name and no number",
+      { entities, solid: ["dirt", 1, true] },
+      `"modules.0.solid" expected a list of names or numbers`,
+    ],
+    [
+      "one level, with no list",
+      { entities, levels: "Cave" },
+      `"modules.0.levels" expected a list of names, received "Cave"`,
+    ],
+    [
+      "a level that is a number",
+      { entities, levels: ["Cave", 3] },
+      `"modules.0.levels" expected a list of names`,
+    ],
+    [
       "an option",
       { entities, solids: ["dirt"] },
       `"modules.0.solids" expected one of: entities, solid, scale, levels`,
