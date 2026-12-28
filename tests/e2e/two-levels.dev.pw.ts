@@ -1,0 +1,57 @@
+/** The levels of a world that are saved while the game runs, on the dev server of GWEN. */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+import { mark, samePage, save, warm } from "./support/save.js";
+import { open, toForest, until } from "./support/two-levels.js";
+
+const src = path.join(process.env["E2E_GAMES"] ?? "", "two-levels.dev/src");
+const files = ["levels/cave.ts", "levels/forest.ts", "world.ts"].map((file) => {
+  const at = path.join(src, file);
+  return { at, text: readFileSync(at, "utf8") };
+});
+const [CAVE, FOREST, WORLD] = files;
+if (!CAVE || !FOREST || !WORLD) throw new Error("no files");
+/** One more body, far from the hero: the blocks with no name share one. */
+const more = (text: string) =>
+  text.replace("blocks: [", 'blocks: [{ name: "far", at: [900, 0], w: 40, h: 40 }, ');
+
+test.beforeAll(({ browser }) => warm(browser));
+// Waits for each file that is put back: a late save would be one of the next test.
+test.afterEach(async ({ page }) => {
+  for (const { at, text } of files)
+    if (!readFileSync(at, "utf8").startsWith(text)) await save(page, at, text);
+});
+
+test("a save of a level keeps the hero in the level where the door led it", async ({ page }) => {
+  await open(page);
+  await mark(page);
+  await toForest(page);
+  await page.keyboard.down("ArrowRight");
+  await until(page, ({ x }) => x > 400);
+  await page.keyboard.up("ArrowRight");
+  await page.clock.runFor(500);
+  const { x } = await until(page, ({ bodies }) => bodies === 2);
+  // The level on the screen, then the other one, then the world.
+  for (const { at, text } of [FOREST, CAVE, WORLD]) {
+    // The game writes it again once the new scene runs.
+    await page.evaluate(() => void delete window.seen);
+    await save(page, at, at === WORLD.at ? text.replace("[200, 270]", "[250, 270]") : more(text));
+    const after = await until(page, ({ bodies }) => bodies === 3);
+    expect(after).toMatchObject({ level: "forest", x });
+    expect(after.y).toBeCloseTo(480, 0);
+  }
+  expect(await samePage(page)).toBe(true);
+});
+
+test("after a save of each file, the door leads to its place as they say it", async ({ page }) => {
+  await open(page);
+  await until(page, ({ bodies }) => bodies === 3);
+  await save(page, CAVE.at, more(CAVE.text));
+  expect(await until(page, ({ bodies }) => bodies === 4)).toMatchObject({ level: "cave", x: 0 });
+  await save(page, FOREST.at, FOREST.text.replace("gate: [300, 480]", "gate: [350, 480]"));
+  await save(page, WORLD.at, WORLD.text.replace("[200, 270]", "[250, 270]"));
+  const forest = await toForest(page, 250);
+  expect(forest.x).toBe(350);
+  expect(forest.y).toBeCloseTo(480, 0);
+});
