@@ -81,7 +81,7 @@ onTransitionEnter(async () => {
 });
 ```
 
-À la sortie, GWEN retient le jeu : le héros ne bouge pas, et rien ne le blesse. À l'entrée, le niveau joue déjà : `holdSimulation` le fait attendre la fin de l'animation. Sans lui, le héros peut bouger pendant `fadeIn`. Après 5 secondes, GWEN n'attend plus une animation.
+À la sortie, GWEN retient le jeu : le héros ne bouge pas, et rien ne le blesse. À l'entrée, le niveau joue déjà : `holdSimulation` le fait attendre la fin de l'animation. Sans lui, le héros peut bouger pendant `fadeIn`. Après 5 secondes, GWEN n'attend plus une animation, mais votre `holdSimulation` reste jusqu'à la fin de `fadeIn`. Écrivez donc les deux avec le temps réel, une transition CSS par exemple : `useTimer` et `useTween` s'arrêtent avec le jeu, et l'animation ne finirait jamais.
 
 ## Ce qui reste
 

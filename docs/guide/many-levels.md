@@ -81,7 +81,7 @@ onTransitionEnter(async () => {
 });
 ```
 
-On the way out, GWEN holds the game: the hero does not move, and nothing hurts it. On the way in, the level already plays: `holdSimulation` makes it wait for the end of the animation. Without it, the hero can move during `fadeIn`. After 5 seconds, GWEN no longer waits for an animation.
+On the way out, GWEN holds the game: the hero does not move, and nothing hurts it. On the way in, the level already plays: `holdSimulation` makes it wait for the end of the animation. Without it, the hero can move during `fadeIn`. After 5 seconds, GWEN no longer waits for an animation, but your `holdSimulation` stays until `fadeIn` ends. So write both with the real time, a CSS transition for example: `useTimer` and `useTween` stop with the game, and the animation would never end.
 
 ## What stays
 
