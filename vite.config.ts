@@ -31,7 +31,10 @@ export default defineConfig({
   resolve: { alias: engineEntryAliases() },
   build: {
     lib: {
-      entry: { index: resolve(import.meta.dirname, "src/index.ts") },
+      entry: {
+        index: resolve(import.meta.dirname, "src/index.ts"),
+        player: resolve(import.meta.dirname, "src/player.ts"),
+      },
       formats: ["es"],
       fileName: (_format, entryName) => `${entryName}.js`,
     },

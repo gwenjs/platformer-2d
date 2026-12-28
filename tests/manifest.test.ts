@@ -25,6 +25,12 @@ describe("package.json", () => {
     expect(manifest.dependencies).toBeUndefined();
   });
 
+  it("@gwenjs/input is the one optional peer", () => {
+    const optional = Object.entries(manifest.peerDependenciesMeta ?? {});
+    expect(optional).toEqual([["@gwenjs/input", { optional: true }]]);
+    expect(Object.keys(manifest.peerDependencies)).toContain("@gwenjs/input");
+  });
+
   it("names no sound and no camera", () => {
     expect(text).not.toMatch(/audio|howler|camera/i);
   });

@@ -45,6 +45,7 @@
   "devDependencies": {
     "@gwenjs/app": "1.0.0-integration.20261228132642.ge28331a",
     "@gwenjs/core": "1.0.0-integration.20261228132642.ge28331a",
+    "@gwenjs/input": "0.1.2",
     "@gwenjs/kit": "1.0.0-integration.20261228132642.ge28331a",
     "@gwenjs/physics2d": "1.0.0-integration.20261228132642.ge28331a",
     "@gwenjs/plugin-conformance": "1.0.0-integration.20261228132642.ge28331a",

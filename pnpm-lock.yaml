@@ -14,6 +14,9 @@ importers:
       '@gwenjs/core':
         specifier: 1.0.0-integration.20261228132642.ge28331a
         version: 1.0.0-integration.20261228132642.ge28331a
+      '@gwenjs/input':
+        specifier: 0.1.2
+        version: 0.1.2(@gwenjs/core@1.0.0-integration.20261228132642.ge28331a)(@gwenjs/kit@1.0.0-integration.20261228132642.ge28331a)(@gwenjs/schema@1.0.0-integration.20261228132642.ge28331a)
       '@gwenjs/kit':
         specifier: 1.0.0-integration.20261228132642.ge28331a
         version: 1.0.0-integration.20261228132642.ge28331a
@@ -349,6 +352,13 @@ packages:
 
   '@gwenjs/core@1.0.0-integration.20261228132642.ge28331a':
     resolution: {integrity: sha512-DLddwnmhNTkLI0TudbD0zBxUz75mQ2tx8NpcNCe70JQGo4Zi0mgU68D/SE2MYHTIuBZZKA0DurJuR90H+YpAeA==}
+
+  '@gwenjs/input@0.1.2':
+    resolution: {integrity: sha512-YCaTzF8VgLMxU7nPxfJ9hV+GxJiZO+TBZzlLBdCw9+a5TCnqmevb6Ox4USMjwvZe/FJfA4YXUoBsLy1Ox77LvA==}
+    peerDependencies:
+      '@gwenjs/core': ^1.0.0-alpha.0
+      '@gwenjs/kit': ^1.0.0-alpha.0
+      '@gwenjs/schema': ^0.1.1
 
   '@gwenjs/kit@1.0.0-integration.20261228132642.ge28331a':
     resolution: {integrity: sha512-Pd7AvweObPOisp2f6cWDKrcXCQM69+zA70t3+DxdxQ8B/yB4fAiIgG9KHHlmvgjMXg6YWM9JTBJK007EVYsHFA==}
@@ -2712,6 +2722,12 @@ snapshots:
       '@gwenjs/math': 1.0.0-integration.20261228132642.ge28331a
       '@gwenjs/schema': 1.0.0-integration.20261228132642.ge28331a
       hookable: 6.1.2
+
+  '@gwenjs/input@0.1.2(@gwenjs/core@1.0.0-integration.20261228132642.ge28331a)(@gwenjs/kit@1.0.0-integration.20261228132642.ge28331a)(@gwenjs/schema@1.0.0-integration.20261228132642.ge28331a)':
+    dependencies:
+      '@gwenjs/core': 1.0.0-integration.20261228132642.ge28331a
+      '@gwenjs/kit': 1.0.0-integration.20261228132642.ge28331a
+      '@gwenjs/schema': 1.0.0-integration.20261228132642.ge28331a
 
   '@gwenjs/kit@1.0.0-integration.20261228132642.ge28331a':
     dependencies:
