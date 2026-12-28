@@ -75,5 +75,11 @@
       "Hero"
     ],
     "types": []
+  },
+  "./hud": {
+    "values": [
+      "ScoreText"
+    ],
+    "types": []
   }
 }

@@ -106,11 +106,17 @@ test("a level of 20 lines plays, and a camera follows its hero", async ({ page }
   const file = path.join(import.meta.dirname, "../../fixtures/cave/src/levels/cave.ts");
   expect(readFileSync(file, "utf8").trimEnd().split("\n").length).toBeLessThanOrEqual(20);
   const problems = await open(page);
+  const score = page.locator('[data-gwen-hud="score"]');
+  await expect(score).toHaveText("SCORE 0");
+  const place = await score.boundingBox();
+  expect(place?.x).toBeLessThan(30);
+  expect(place?.y).toBeLessThan(30);
 
   // The coins, then a jump on the enemy, 220 units farther.
   await page.keyboard.down("ArrowRight");
   await until(page, ({ hero }) => hero.x > 97);
   expect((await now(page)).heard).toEqual(["coin", "coin"]);
+  await expect(score).toHaveText("SCORE 2");
   await page.keyboard.down("Space");
   const jump = await until(page, ({ heard }) => heard.length > 2);
   await page.keyboard.up("Space");
