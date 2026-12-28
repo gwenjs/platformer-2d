@@ -84,20 +84,7 @@ export function newGame(): void {
 
 Pour sauver la partie, donnez les deux stores à `useSave` : `stores: [Run, Progress]`. Chargez-la dans un menu, avant le premier niveau. Dans un niveau, appelez `restart` après `load()` : le niveau est alors créé avec les pièces qui restent.
 
-Une pièce est connue par son rang dans la liste de son niveau. Quand une mise à jour de votre jeu change cette liste, montez la `version` de la sauvegarde, et retirez l'ancien progrès dans `migrate`. Les points et les pièces repartent alors de zéro :
-
-```ts
-import { useSave } from "@gwenjs/core/store";
-import { Progress } from "@gwenjs/platformer-2d/world";
-import { Run } from "../run";
-
-const save = useSave({
-  slot: "main",
-  version: 2,
-  stores: [Run, Progress],
-  migrate: (_version, { "platformer:progress": _old, ...rest }) => rest,
-});
-```
+Une pièce est connue par sa place dans le niveau, `[x, y]`, et un niveau par son nom. Dans une mise à jour de votre jeu, vous pouvez ajouter des pièces ou changer leur ordre : les parties sauvées restent justes. Une pièce que vous déplacez est une nouvelle pièce.
 
 ## Une porte sans monde
 

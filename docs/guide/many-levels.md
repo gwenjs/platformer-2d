@@ -84,20 +84,7 @@ export function newGame(): void {
 
 To save the game, give both stores to `useSave`: `stores: [Run, Progress]`. Load it in a menu, before the first level. In a level, call `restart` after `load()`: the level is then made with the coins that are left.
 
-A coin is known by its turn in the list of its level. When an update of your game changes this list, raise the `version` of the save, and leave the old progress out in `migrate`. The points and the coins then start again:
-
-```ts
-import { useSave } from "@gwenjs/core/store";
-import { Progress } from "@gwenjs/platformer-2d/world";
-import { Run } from "../run";
-
-const save = useSave({
-  slot: "main",
-  version: 2,
-  stores: [Run, Progress],
-  migrate: (_version, { "platformer:progress": _old, ...rest }) => rest,
-});
-```
+A coin is known by its place in the level, `[x, y]`, and a level by its name. In an update of your game, you can add coins or put them in another order: the saved games stay right. A coin that you move is a new coin.
 
 ## A door with no world
 
