@@ -1,6 +1,6 @@
 # Make a level
 
-A level is plain data: a hero, blocks, platforms, enemies and coins. It holds no function and no actor, so a JSON file is a level too. `PlatformerLevel` is its type. With `satisfies PlatformerLevel`, as below, TypeScript stops you at a wrong key. It does not see one in a JSON file.
+A level is plain data: a hero, blocks, platforms, enemies and coins. It holds no function and no actor, so a JSON file is a level too. `PlatformerLevel` is its type. With `satisfies PlatformerLevel`, as below, TypeScript stops you at a wrong key. It does not see one in a JSON file: the [check in dev](#when-a-level-is-wrong) does.
 
 ```ts
 import type { PlatformerLevel } from "@gwenjs/platformer-2d";
@@ -57,6 +57,10 @@ export const Level = defineScene("Level", () => {
 
 The level is made when the scene starts, and it leaves with the scene. An `onEnter` written after the call finds it ready.
 
+## When a level is wrong
+
+In dev, a mistake in the level stops the scene, in a JSON file too. The error gives the path of each mistake and its fix: `level.blocks.2.h is 0. Give a finite number above 0.` It finds a size of 0, a number that is not finite, a `from` that is not less than its `to`, a hero inside a block, a key that is not known and a list with no actor. The [errors](../api/errors.md#platformer-level-invalid) say more. A shipped game does not hold these checks.
+
 ## What your actors get
 
 An actor of a level gets props. Write their type, and your actor fits the level.
@@ -86,4 +90,4 @@ export const Block = defineActor("block", ({ boxes }: BlockProps) => {
 });
 ```
 
-One actor holds all the blocks that have no name: it is faster to make than one actor for each. A block with a `name` is an actor of its own, with one box: it can have its own look, or break, without the others. Name the blocks that need it only: each name costs an actor.
+One actor holds all the blocks that have no name: 1,000 blocks are made much faster than 1,000 actors. A block with a `name` is an actor of its own, with one box: it can have its own look, or break, without the others. Name the blocks that need it only: each name costs an actor.

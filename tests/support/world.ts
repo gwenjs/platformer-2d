@@ -29,11 +29,11 @@ export interface World {
   at(id: EntityId): { readonly x: number; readonly y: number };
 }
 
-export async function openWorld(physicsHz = 60): Promise<World> {
-  const handle = await createRealEngine({ variant: "physics2d", maxEntities: 64, physicsHz });
+export async function openWorld(physicsHz = 60, maxEntities = 64): Promise<World> {
+  const handle = await createRealEngine({ variant: "physics2d", maxEntities, physicsHz });
   handles.push(handle);
   const { engine } = handle;
-  await engine.use(Physics2DPlugin({ maxEntities: 64 }));
+  await engine.use(Physics2DPlugin({ maxEntities }));
   const physics = engine.inject("physics2d");
   const spawn = async (x: number, y: number, setup: () => void): Promise<EntityId> => {
     count += 1;

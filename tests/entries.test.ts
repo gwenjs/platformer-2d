@@ -12,8 +12,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { build } from "vite";
-import { afterEach, describe, expect, it } from "vitest";
+import { engineEntryAliases } from "@gwenjs/vite";
+import { build, createServer } from "vite";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { root } from "./support/repo.js";
 
 const dist = path.join(root, "dist");
@@ -77,6 +78,8 @@ async function bundle(code: string): Promise<Bundle> {
     root: game,
     configFile: false,
     logLevel: "silent",
+    // As in the game that a player gets.
+    define: { __GWEN_DEV__: "false" },
     build: {
       write: false,
       rollupOptions: { input: path.join(game, "game.js"), external: /^@gwenjs\/(?!platformer-2d)/ },
@@ -120,7 +123,8 @@ describe("the bundle of a game", () => {
     ["PlatformerHooks", "", ["events.js"], EVENTS, ["@gwenjs/core"]],
     // The motion alone: a game with its own collisions ships no physics.
     ["createPlatformerMotion", "", ["motion.js"], [], []],
-    // The actors are values that the game gives: one that it does not give is not here.
+    // The actors are values that the game gives: one that it does not give is not here. The checks
+    // of the level are for dev: they are not here.
     [
       "usePlatformerLevel",
       "",
@@ -213,6 +217,46 @@ describe("the entry ./actors", () => {
     const [, actor = ""] = readFileSync(path.join(dir, file), "utf8").split(/^(?=export const )/m);
     expect(actor).toMatch(/^export const \w+ = [^(]*defineActor\(/);
     expect(actor.trimEnd().split("\n").length).toBeLessThan(15);
+  });
+});
+
+describe("the built kit in a build that says nothing of dev", () => {
+  /** The error of a wrong level, called outside a scene. */
+  async function codeOf(): Promise<unknown> {
+    const server = await createServer({
+      root,
+      configFile: false,
+      logLevel: "silent",
+      server: { middlewareMode: true, ws: false },
+      optimizeDeps: { noDiscovery: true },
+      resolve: { alias: engineEntryAliases() },
+      ssr: { noExternal: [/@gwenjs\//] },
+    });
+    try {
+      const { usePlatformerLevel } = await server.ssrLoadModule(path.join(dist, "index.js"));
+      usePlatformerLevel({ hero: { at: [0, 0] }, blocks: [{ at: [9, 9], w: 1, h: 0 }] }, {});
+    } catch (error) {
+      return error instanceof Error && "code" in error ? error.code : error;
+    } finally {
+      await server.close();
+    }
+    return undefined;
+  }
+
+  // Vitest gives the flag of its own config to every module.
+  beforeEach(() => void vi.stubGlobal("__GWEN_DEV__", undefined));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("checks a level, as the packages of GWEN do", async () => {
+    expect(await codeOf()).toBe("PLATFORMER:LEVEL_INVALID");
+  });
+
+  it("does not check it in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(await codeOf()).toBe("CORE:OUTSIDE_SCENE_CONTEXT");
   });
 });
 
