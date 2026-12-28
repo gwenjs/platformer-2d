@@ -53,6 +53,59 @@ it("launch: a hit throws the hero back until it lands", async () => {
   expect(world.at(hero.id).x).toBeGreaterThan(x + 100);
 });
 
+it("airJump and onLand: a double jump, ready again at each landing", async () => {
+  const { world, hero } = await stage();
+  let left = 0;
+  let landings = 0;
+  hero.movement.onLand(() => {
+    left = 1;
+    landings += 1;
+  });
+  hero.movement.airJump(() => left-- > 0);
+  await untilGrounded(world, hero);
+  await world.advance(1);
+  for (const landing of [1, 2]) {
+    expect([left, landings]).toEqual([1, landing]);
+    hero.hold.jump = true;
+    await world.advance(20);
+    hero.hold.jump = false;
+    await world.advance(1);
+    hero.hold.jump = true;
+    // The top of the first jump, and a whole jump more.
+    expect(await top(world, hero)).toBeGreaterThan(225);
+    hero.hold.jump = false;
+    await world.advance(1);
+  }
+});
+
+it("takeOver: a dash goes straight, and the first rule that answers true wins", async () => {
+  const { world, hero } = await stage(200);
+  let dash = 0;
+  hero.movement.takeOver(({ velocity }) => {
+    if (dash === 0) return false;
+    dash -= 1;
+    velocity.x = 900;
+    velocity.y = 0;
+    return true;
+  });
+  hero.movement.takeOver(({ velocity }) => {
+    velocity.x = 0;
+    velocity.y = 60;
+    return true;
+  });
+  await world.advance(2);
+  const from = world.at(hero.id);
+  dash = 10;
+  // physics2d applies the move of a step at the next one: one unit down, then the ten of the dash.
+  await world.advance(11);
+  const to = world.at(hero.id);
+  expect(to.x - from.x).toBeCloseTo(150, 0);
+  expect(to.y - from.y).toBeCloseTo(1);
+  await world.advance(60);
+  expect(world.at(hero.id).x).toBeCloseTo(to.x, 0);
+  expect(world.at(hero.id).y - to.y).toBeCloseTo(60, 0);
+});
+
 it("teleport in onLand: no jump is left in the air where the hero comes back", async () => {
   const { world, hero } = await stage(50);
   hero.movement.onLand(() => hero.movement.teleport(0, 0));

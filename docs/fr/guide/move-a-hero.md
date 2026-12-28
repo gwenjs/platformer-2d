@@ -139,9 +139,9 @@ export const Hero = defineActor("hero", () => {
 
 | Membre | Ce qu'il fait |
 |---|---|
-| `launch({ x, y })` | Donne une vitesse, depuis partout : entre deux pas, dans `onLand` ou dans une règle. Avec `y: -600`, le héros monte aussi haut qu'avec un saut de 600, et relâcher le bouton ne la coupe pas. Avec `x`, le joueur ne dirige plus avant que le héros touche le sol ou saute. Au sol, `x` seul dure un pas : un tapis roulant l'appelle à chaque pas. Un appui en l'air après lui est un saut en l'air, à la vitesse d'un saut |
+| `launch({ x, y })` | Donne une vitesse, depuis partout : entre deux pas, dans `onLand` ou dans une règle. Avec `y: -600`, le héros monte aussi haut qu'avec un saut de 600, et relâcher le bouton ne la coupe pas. Avec `x`, le joueur ne dirige plus avant que le héros touche le sol ou saute. Au sol, `x` sans `y` vers le haut dure un pas : un tapis roulant l'appelle à chaque pas. Un appui en l'air après lui est un saut en l'air, à la vitesse d'un saut |
 | `airJump(rule)` | Demande à `rule` quand le joueur veut sauter sans sol. `true` saute, à `settings.jump`, ou à la vitesse que la règle a donnée à `launch` : un saut mural. Après un `false`, il redemande tant que `jumpBuffer` garde l'appui |
-| `takeOver(rule)` | Demande à `rule` à chaque pas, avant la course et la gravité. Après `true`, la vitesse est celle que la règle a écrite, et un `launch` venu d'ailleurs à ce pas est perdu : une ruée avale un coup |
+| `takeOver(rule)` | Demande à `rule` à chaque pas, avant la course et la gravité. Après `true`, la vitesse est celle que la règle a écrite. Écrivez `x` et `y`, comme la ruée ci-dessus : elle avale alors un `launch` venu du dehors, ou d'une règle avant elle. Celui que la règle n'écrit pas garde sa vitesse, même celle d'un `launch` |
 | `onLand(fn)` | Appelle `fn` chaque fois que le héros touche le sol |
 
 Une règle est un `PlatformerRule`. Elle reçoit un `PlatformerStep` : `dt`, `intent`, `velocity`, `grounded`. C'est le même objet à chaque pas : copiez-le pour le garder. **La première règle qui répond `true` gagne**, dans l'ordre où vous les ajoutez, et les suivantes ne sont pas interrogées.

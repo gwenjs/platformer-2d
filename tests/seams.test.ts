@@ -249,6 +249,19 @@ describe("takeOver", () => {
     expect(step({ x: 1 })).toEqual({ x: 240, y: PULL });
   });
 
+  it("keeps the speed that its rule does not write, and gives the run back after it", () => {
+    const { motion, step } = stage(-500);
+    let taken = false;
+    motion.takeOver(({ velocity }) => {
+      if (taken) return false;
+      velocity.x = 900;
+      return (taken = true);
+    });
+    motion.launch({ x: -300, y: -300 });
+    expect(step({ x: 1 })).toEqual({ x: 900, y: -300 });
+    expect(step({ x: 1 })).toEqual({ x: 240, y: -300 + PULL });
+  });
+
   it("may launch the hero and leave the step: a spring", () => {
     const { motion, step } = stage();
     const seen: PlatformerStep[] = [];
