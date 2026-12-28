@@ -24,9 +24,7 @@ test("the game has the kit and the physics on its disk, and no @gwenjs/input", (
   expect(packages).not.toContain("gwenjs+input");
 });
 
-test("it runs: with its own keys, the hero jumps on the crate and stands on it", async ({
-  page,
-}) => {
+test("with its own keys, the hero runs, jumps on the crate and stands on it", async ({ page }) => {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   await page.clock.install({ time: 0 });
@@ -43,6 +41,9 @@ test("it runs: with its own keys, the hero jumps on the crate and stands on it",
   expect((await hero(page))?.y).toBeCloseTo(280, 0);
 
   await page.keyboard.down("KeyD");
+  await frames(page, 10);
+  // 120 units per second, for about ten steps.
+  expect((await hero(page))?.x).toBeGreaterThan(10);
   await page.keyboard.down("KeyW");
   await frames(page, 20);
   await page.keyboard.up("KeyW");

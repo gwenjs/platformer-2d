@@ -1,13 +1,14 @@
-/** The controls of the game, written by hand: the keys that are down. */
+import type { PlatformerIntent } from "@gwenjs/platformer-2d";
+
+/** The controls of the game, written by hand. */
 const down = new Set<string>();
 addEventListener("keydown", (event) => down.add(event.code));
 addEventListener("keyup", (event) => down.delete(event.code));
 
-export const keys = {
-  get right(): boolean {
-    return down.has("KeyD");
-  },
-  get jump(): boolean {
-    return down.has("KeyW");
-  },
-};
+let held = false;
+export function myKeys(): PlatformerIntent {
+  const jump = down.has("KeyW");
+  const jumpPressed = jump && !held;
+  held = jump;
+  return { x: Number(down.has("KeyD")) - Number(down.has("KeyA")), jumpPressed, jumpHeld: jump };
+}
