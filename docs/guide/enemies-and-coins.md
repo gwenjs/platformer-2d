@@ -71,6 +71,39 @@ export const Boss = defineActor("boss", () => {
 
 An actor of `Groups.enemy` with no `useStompable` lives: the hero bounces on it for ever.
 
+## Back and forth
+
+`usePatrol` moves an actor between two places. It makes the kinematic body of the actor: do not add another one.
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useBoxCollider } from "@gwenjs/physics2d";
+import { Groups, usePatrol, useStompable } from "@gwenjs/platformer-2d";
+
+export const Walker = defineActor("walker", () => {
+  usePatrol({ from: 100, to: 400, speed: 80 });
+  useBoxCollider({ w: 40, h: 40, group: Groups.enemy });
+  useStompable();
+});
+
+export const Lift = defineActor("lift", () => {
+  usePatrol({ from: 0, to: 200, speed: 60, vertical: true });
+  useBoxCollider({ w: 160, h: 20, oneWay: true, group: Groups.ground });
+});
+```
+
+The lift carries the hero, up, down, left or right. With `oneWay`, the hero jumps through it from below.
+
+`PatrolOptions` is the type of its options:
+
+| Option | What it is |
+|---|---|
+| `from`, `to` | The two ends, in world units: two x, or two y with `vertical`. The centre of the actor stops right there |
+| `speed` | In world units per second. Below 0, it goes to `from` first |
+| `vertical` | `true`: up and down. Default: left and right |
+
+It gives the body: `body.velocity.x` says which side a walker looks at.
+
 ## Events
 
 | Event | Arguments | When |

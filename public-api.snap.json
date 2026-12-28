@@ -4,6 +4,7 @@
       "Groups",
       "PlatformerHooks",
       "createPlatformerMotion",
+      "usePatrol",
       "usePlatformerMovement",
       "useStompable",
       "useStomper"
@@ -12,6 +13,7 @@
       "BlockProps",
       "EnemyProps",
       "HeroProps",
+      "PatrolOptions",
       "PlatformProps",
       "PlatformerIntent",
       "PlatformerLevel",

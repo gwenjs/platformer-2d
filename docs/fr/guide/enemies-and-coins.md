@@ -71,6 +71,39 @@ export const Boss = defineActor("boss", () => {
 
 Un acteur de `Groups.enemy` sans `useStompable` survit : le héros rebondit dessus sans fin.
 
+## Aller et retour
+
+`usePatrol` déplace un acteur entre deux endroits. Il crée le corps cinématique de l'acteur : n'en ajoutez pas un autre.
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useBoxCollider } from "@gwenjs/physics2d";
+import { Groups, usePatrol, useStompable } from "@gwenjs/platformer-2d";
+
+export const Walker = defineActor("walker", () => {
+  usePatrol({ from: 100, to: 400, speed: 80 });
+  useBoxCollider({ w: 40, h: 40, group: Groups.enemy });
+  useStompable();
+});
+
+export const Lift = defineActor("lift", () => {
+  usePatrol({ from: 0, to: 200, speed: 60, vertical: true });
+  useBoxCollider({ w: 160, h: 20, oneWay: true, group: Groups.ground });
+});
+```
+
+L'ascenseur porte le héros, vers le haut, le bas, la gauche ou la droite. Avec `oneWay`, le héros le traverse en sautant par-dessous.
+
+`PatrolOptions` est le type de ses options :
+
+| Option | Ce que c'est |
+|---|---|
+| `from`, `to` | Les deux bouts, en unités du monde : deux x, ou deux y avec `vertical`. Le centre de l'acteur s'arrête exactement là |
+| `speed` | En unités du monde par seconde. Sous 0, il va d'abord vers `from` |
+| `vertical` | `true` : de haut en bas. Par défaut : de gauche à droite |
+
+Il donne le corps : `body.velocity.x` dit de quel côté regarde un ennemi qui marche.
+
 ## Événements
 
 | Événement | Arguments | Quand |
