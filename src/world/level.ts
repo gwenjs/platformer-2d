@@ -1,10 +1,15 @@
 import type { ActorDefinition } from "#gwen/actor";
+import { useActor } from "#gwen/actor";
+import { useHook } from "#gwen/core";
+import { onEnter } from "#gwen/scene";
 import type { EntityId } from "@gwenjs/schema";
+import { levelBounds } from "../level-bounds.js";
 import type { PlacedLevel, PlatformerLevel } from "../level-data.js";
 import { usePlatformerLevel } from "../level.js";
 import type { PlatformerActors } from "../level.js";
-import type { Levels, Name, World } from "./data.js";
+import type { Levels, Name, World, WorldDoor } from "./data.js";
 import type { DoorProps } from "./door.js";
+import { useRoute } from "./route.js";
 
 type LevelActors<Level extends PlatformerLevel> = Parameters<typeof usePlatformerLevel<Level>>[1];
 /** Who plays each part of the levels of a world. A list of any level needs its actor. */
@@ -31,9 +36,37 @@ export function useWorldLevel<All extends Levels>(
 ): PlacedLevel & { readonly level: Name<All> };
 export function useWorldLevel(
   world: World,
-  { door: _door, ...actors }: PlatformerActors & Pick<WorldActors, "door">,
+  { door: actor, ...actors }: PlatformerActors & Pick<WorldActors, "door">,
 ): PlacedLevel & { readonly level: string } {
-  // Not written yet: the first level, with no door.
-  const { hero = { at: [] }, blocks = [] } = world.levels[world.start] ?? {};
-  return { ...usePlatformerLevel({ hero, blocks }, actors), level: world.start };
+  const { here, check, go } = useRoute(world);
+  const doors = new Map<EntityId, WorldDoor>();
+  onEnter((params, { fresh }) => {
+    if (!fresh) return;
+    check(params);
+    // Before the level: the hero is in front of the doors.
+    for (const way of world.doors) {
+      if (way.from !== here.level) continue;
+      const { at, w = 40, h = 60, to, place } = way;
+      const [x = 0, y = 0] = at;
+      const size = { w, h, to };
+      const id = door.spawn(place === undefined ? size : { ...size, place }, { at: [x, y] });
+      doors.set(id, way);
+    }
+  });
+  const door = useActor(actor);
+  useHook("platformer:door", (id) => {
+    const way = doors.get(id);
+    if (way) go({ level: way.to, place: way.place });
+  });
+  const { places = {}, ...level } = here.data;
+  const at = (here.place !== undefined && places[here.place]) || level.hero.at;
+  // The lists have their actors: the type of `actors` asks for them, and the check of the level too.
+  const played: Pick<PlatformerLevel, "hero" | "blocks"> = {
+    ...level,
+    hero: { ...level.hero, at },
+  };
+  const { hero } = usePlatformerLevel(played, actors);
+  // The same box, whatever the way in: with the start of the hero, and each place.
+  const coins = [...(level.coins ?? []), ...Object.values(places)];
+  return { hero, bounds: levelBounds({ ...level, coins }), level: here.level };
 }

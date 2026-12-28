@@ -32,3 +32,9 @@ The last three are read once every value is right.
 The game read `hero.entityId`, of what `usePlatformerLevel` returns, before the hero was made. The hero is made when the scene starts, not in the factory of the scene.
 
 Read it in an `onEnter` written after the call: `onEnter(() => camera.follow(hero.entityId))`.
+
+### PLATFORMER:WORLD_MOVE {#platformer-world-move}
+
+A scene that calls `useWorldLevel` was entered for a level that it did not make. The message has both. The game stays on the level it was on.
+
+Change level with a door of the world. With no level for this scene, the message gives the line to write in `defineWorld`: `scene`, or `scenes`.

@@ -30,7 +30,20 @@ export const world = defineWorld({
 });
 ```
 
-`defineWorld` donne un `World`. Une `WorldDoor` a :
+```ts
+// src/scenes/Level.ts
+import { defineScene } from "@gwenjs/core/scene";
+import { Block, Door } from "@gwenjs/platformer-2d/actors";
+import { Hero } from "@gwenjs/platformer-2d/player";
+import { useWorldLevel } from "@gwenjs/platformer-2d/world";
+import { world } from "../world";
+
+export const Level = defineScene("Level", () => {
+  useWorldLevel(world, { hero: Hero, block: Block, door: Door });
+});
+```
+
+`defineWorld` donne un `World`, et `useWorldLevel` en joue un niveau. C'est `usePlatformerLevel` pour un monde : `WorldActors` sont les acteurs de ses niveaux, avec une `door`. Il renvoie la même chose, avec le nom du niveau dans `level`. Une `WorldDoor` a :
 
 | Clé | Ce qu'elle dit |
 |---|---|
@@ -38,11 +51,11 @@ export const world = defineWorld({
 | `to`, `place` | Où elle mène. Sans `place` : le départ du héros de ce niveau |
 | `w`, `h` | Sa taille. Par défaut 40 sur 60 |
 
-Une seule scène, `"Level"`, est pour tous les niveaux. `scene: "Play"` donne un autre nom. `scenes: { cave: "Boss" }` donne à un niveau sa propre scène.
+Une seule scène, `"Level"`, est pour tous les niveaux. `scene: "Play"` donne un autre nom. `scenes: { cave: "Boss" }` donne à un niveau sa propre scène : appelez-y aussi `useWorldLevel`.
 
 Un nom faux est une erreur de type, quand TypeScript connaît les noms. Il ne les connaît pas dans un fichier JSON : prenez aussi `start` dans ce fichier, sinon TypeScript refuse les portes du fichier. Il ne les connaît pas non plus dans un niveau écrit `const forest: WorldLevel` : écrivez `satisfies`, comme plus haut.
 
-Le kit ne joue pas encore un monde : `usePlatformerLevel` refuse un niveau avec des `places`.
+Pour changer de niveau, prenez une porte : un `scenes.replace("Level", { level: "forest" })` écrit à la main est [refusé](../api/errors.md#platformer-world-move) aujourd'hui, jusqu'à [gwen#2103](https://github.com/gwenjs/gwen/issues/2103).
 
 ## Une porte sans monde
 
@@ -66,7 +79,7 @@ export const Cave = defineScene("Cave", () => {
 });
 ```
 
-`Door` est un [acteur prêt](./ready-actors.md), et `DoorProps` est ce qu'elle reçoit : `w` et `h`. Créez-la avant le niveau, comme ici : le héros est alors devant elle.
+`Door` est un [acteur prêt](./ready-actors.md), et `DoorProps` est ce qu'elle reçoit : `w` et `h`, et dans un monde `to` et `place`. Créez-la avant le niveau, comme ici : le héros est alors devant elle.
 
 | Événement | Arguments | Quand |
 |---|---|---|
