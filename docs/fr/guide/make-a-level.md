@@ -1,6 +1,6 @@
 # Faire un niveau
 
-Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. `PlatformerLevel` est son type. Avec `satisfies PlatformerLevel`, comme ci-dessous, TypeScript vous arrête sur une clé fausse. Il n'en voit pas dans un fichier JSON.
+Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. `PlatformerLevel` est son type. Avec `satisfies PlatformerLevel`, comme ci-dessous, TypeScript vous arrête sur une clé fausse. Il n'en voit pas dans un fichier JSON : le [contrôle en dev](#quand-un-niveau-est-faux) les voit.
 
 ```ts
 import type { PlatformerLevel } from "@gwenjs/platformer-2d";
@@ -56,6 +56,10 @@ export const Level = defineScene("Level", () => {
 `PlatformerActors` est le type du second argument. `hero` et `block` sont toujours là. Les autres sont nécessaires quand le niveau a leur liste : avec `enemies` et sans `enemy`, TypeScript dit que `enemy` manque. Pour un niveau typé `const cave: PlatformerLevel`, il les faut tous : ce type ne dit pas quelles listes sont là, `satisfies` le dit. Un acteur que vous ne donnez pas n'est pas dans votre jeu. `score` est créé une fois avec le niveau : un texte à l'écran, par exemple.
 
 Le niveau est créé quand la scène commence, et il part avec elle. Un `onEnter` écrit après l'appel le trouve prêt.
+
+## Quand un niveau est faux
+
+En dev, une faute dans le niveau arrête la scène, dans un fichier JSON aussi. L'erreur donne le chemin de chaque faute et sa correction : `level.blocks.2.h is 0. Give a number above 0.` Elle trouve une taille de 0, un nombre qui n'est pas fini, un `from` qui n'est pas plus petit que son `to`, un héros dans un bloc, une clé inconnue et une liste sans acteur. Les [erreurs](../api/errors.md#platformer-level-invalid) en disent plus. Un jeu livré ne contient pas ces contrôles.
 
 ## Ce que reçoivent vos acteurs
 

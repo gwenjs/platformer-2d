@@ -76,6 +76,7 @@
   },
   "gwen": {
     "type": "kit",
-    "hookNamespace": "platformer"
+    "hookNamespace": "platformer",
+    "errorPrefix": "PLATFORMER"
   }
 }

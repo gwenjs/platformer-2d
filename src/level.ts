@@ -3,6 +3,7 @@ import { useActor } from "#gwen/actor";
 import { onEnter } from "#gwen/scene";
 import { GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
 import type { EntityId, SpawnPlace } from "@gwenjs/schema";
+import { checkLevel } from "./level-checks.js";
 import type {
   BlockProps,
   EnemyProps,
@@ -102,6 +103,7 @@ function whenEntered(enter: () => void): void {
 
 /**
  * Puts a level in the scene that calls it. Call it in a `defineScene` factory, beside your own code.
+ * In dev, a mistake in the level stops here, with its path and its fix.
  *
  * @example
  * ```ts
@@ -112,6 +114,7 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
   level: Level,
   actors: PlatformerActors & Needed<Level>,
 ): void {
+  if (__GWEN_DEV__) checkLevel(level, actors);
   whenEntered(() => {
     // What is made last is drawn in front: the hero is in front of its level.
     spawnBlocks(level.blocks, block.spawn);

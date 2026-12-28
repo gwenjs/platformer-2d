@@ -5,3 +5,5 @@
 - [Getting started](./guide/getting-started.md)
 - [Move a hero](./guide/move-a-hero.md)
 - [Enemies and coins](./guide/enemies-and-coins.md)
+- [Make a level](./guide/make-a-level.md)
+- [Errors](./api/errors.md)

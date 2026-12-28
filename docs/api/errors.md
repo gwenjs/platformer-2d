@@ -1,0 +1,28 @@
+# Errors
+
+The kit throws a `GwenError` with a code. Other errors come from the packages it uses, such as `GwenContextError` when you call `usePlatformerLevel` outside a scene.
+
+## Codes
+
+### PLATFORMER:LEVEL_INVALID {#platformer-level-invalid}
+
+`usePlatformerLevel` got a level with a mistake. Dev only: a shipped game does not read its levels again. Nothing of the level is made.
+
+The error gives the first ten mistakes. Each line has the path of the value, then the fix. `level.blocks.2.h` is the height of the third block: lists begin at 0.
+
+```txt
+[usePlatformerLevel()] The level cannot start:
+- level.blocks.2.h is 0. Give a number above 0.
+- level.enemis is not known. Did you mean enemies?
+```
+
+| Mistake | Fix |
+|---|---|
+| A key that is not known | Take the key that the error gives. In a TypeScript file, `satisfies PlatformerLevel` shows it as you type |
+| A place, a speed or a setting that is not a finite number | Give a number. `at` and each coin are `[x, y]` |
+| A width or a height that is 0 or less | Give a number above 0 |
+| `from` that is not less than `to` | Swap them. To start the other way, give a `speed` below 0 |
+| The hero inside a block | Move `hero.at` out of the block: +y is down. The kit reads the centre of the hero, because its size is the one of your actor |
+| A list with no actor to play it | Give the actor in the second argument of `usePlatformerLevel` |
+
+The last three are read once every value is right.
