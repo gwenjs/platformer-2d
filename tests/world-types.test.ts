@@ -76,6 +76,14 @@ it("a wrong name in what stays", () => {
   expect(said).toContain("'coin'");
 });
 
+it("how far a hero falls: a number, true or false, as in a JSON file", () => {
+  const world = (fall: string) =>
+    compile(`${LEVELS}const fall = ${fall};
+defineWorld({ start: "cave", levels: { cave, forest: { ...forest, fall } }, doors: [], fall });`);
+  expect([world("50"), world("at.length > 1")]).toEqual(["", ""]);
+  expect(world('"far"')).toContain("'string'");
+});
+
 it("a level that is there sometimes, in a game with no strict optional keys", () => {
   const some = `const more = at.length > 1 ? { forest } : {};
 defineWorld({ start: "cave", levels: { cave, ...more },

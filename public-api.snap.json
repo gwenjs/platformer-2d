@@ -8,6 +8,7 @@
       "useCoin",
       "useDash",
       "useDoubleJump",
+      "useFallLimit",
       "useHeroSubject",
       "useLadder",
       "usePatrol",

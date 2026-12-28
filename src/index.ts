@@ -23,6 +23,7 @@ export type { PlatformerMovement, PlatformerMovementOptions } from "./movement.j
 export { useHeroSubject } from "./hero-subject.js";
 export type { HeroState, HeroSubjectOptions } from "./hero-subject.js";
 export type { Look, LookSubject } from "@gwenjs/schema";
+export { useFallLimit } from "./fall.js";
 export { useRespawnPoint } from "./respawn-point.js";
 export { useCoin } from "./coin.js";
 export type { CoinOptions } from "./coin.js";

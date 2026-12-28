@@ -7,7 +7,7 @@ import json from "./fixtures/world.json";
 type Json = typeof json;
 /** The lines of the error, for the world of the file with some keys changed. */
 function mistakes(
-  change: Partial<Record<keyof Json | "scene" | "scenes" | "keep" | "door", unknown>>,
+  change: Partial<Record<keyof Json | "scene" | "scenes" | "keep" | "fall" | "door", unknown>>,
 ) {
   const world: Json = Object.assign({}, json, change);
   try {
@@ -27,6 +27,7 @@ const LEVELS = "The levels are: cave, forest.";
 const numbered = (start: string) => ({ start, levels: { level1: cave, level2: cave }, doors: [] });
 const NUMBERED = "The levels are: level1, level2.";
 const POINT = "Give [x, y]: two finite numbers.";
+const FALL = "Give 0 or more world units, or false.";
 const ABOVE = "Give a finite number above 0.";
 
 describe("a world in JSON", () => {
@@ -37,6 +38,8 @@ describe("a world in JSON", () => {
     expect(mistakes(doors({ place: undefined, w: 0.5, h: 1 }))).toEqual([]);
     expect(mistakes({ keep: {} })).toEqual([]);
     expect(mistakes({ keep: { coins: false } })).toEqual([]);
+    for (const fall of [0, 50, true, false, undefined])
+      expect(mistakes({ fall, levels: { cave: { ...cave, fall }, forest } })).toEqual([]);
     expect(mistakes({ scene: "Play", scenes: { forest: "Boss" } })).toEqual([]);
   });
 
@@ -57,6 +60,12 @@ describe("a world in JSON", () => {
     ["what stays", { keep: ["coins"] }, 'world.keep is ["coins"]. Give an object.'],
     ["if coins stay", { keep: { coins: "no" } }, 'world.keep.coins is "no". Give true or false.'],
     ["a key of it", { keep: { coin: true } }, "world.keep.coin is not known. Did you mean coins?"],
+    ["how far a hero falls", { fall: -1 }, `world.fall is -1. ${FALL}`],
+    [
+      "the one of a level",
+      { levels: { cave: { ...cave, fall: "no" }, forest } },
+      `world.levels.cave.fall is "no". ${FALL}`,
+    ],
     ["a key", { door: [] }, "world.door is not known. Did you mean doors?"],
     [
       "the level of a door",

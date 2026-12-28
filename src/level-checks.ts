@@ -77,7 +77,7 @@ export function nearest(key: string, known: readonly string[]): string | undefin
   return near?.far === other?.far ? undefined : near?.name;
 }
 
-const finite = (value: unknown): value is number => Number.isFinite(value);
+export const finite = (value: unknown): value is number => Number.isFinite(value);
 const number = must(finite, "Give a finite number.");
 export const size = must((value) => finite(value) && value > 0, "Give a finite number above 0.");
 export const at = must(
