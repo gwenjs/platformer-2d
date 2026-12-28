@@ -10,12 +10,10 @@ import {
   InputPlugin,
   Keys,
 } from "@gwenjs/input";
-import type { InputPluginConfig } from "@gwenjs/input";
+import type { InputContextDef } from "@gwenjs/input";
 import type {} from "@gwenjs/input/augment";
 import { afterEach, describe, expect, it } from "vitest";
 import { createPlatformerContext, Jump, Move } from "../src/player.js";
-
-type Context = NonNullable<InputPluginConfig["contexts"]>[number];
 
 const opened: RealEngineHandle[] = [];
 afterEach(async () => {
@@ -23,7 +21,7 @@ afterEach(async () => {
 });
 
 /** The real input plugin on a real engine. `press` holds some keys for a frame, and reads. */
-async function play(context: Context) {
+async function play(context: InputContextDef) {
   const handle = await createRealEngine({ variant: "light", maxEntities: 8 });
   opened.push(handle);
   const { engine } = handle;
