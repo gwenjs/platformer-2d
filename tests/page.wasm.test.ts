@@ -7,11 +7,15 @@ import { usePlatformerLevel } from "../src/index.js";
 import { levelActors } from "./support/level.js";
 import { closeWorlds, openWorld } from "./support/world.js";
 
-afterEach(closeWorlds);
+afterEach(async () => {
+  await closeWorlds();
+  document.body.replaceChildren();
+});
 
 const messages = () => [...document.querySelectorAll("[role=alert]")].map((box) => box.textContent);
 
-it("stays when the game goes back to the scene before, until a click", async () => {
+/** A game in its menu, after a wrong level. */
+async function refused() {
   const world = await openWorld();
   const { hero, block } = levelActors();
   const Menu = defineScene("Menu", () => undefined);
@@ -26,10 +30,21 @@ it("stays when the game goes back to the scene before, until a click", async () 
   );
   const scenes = world.engine.inject("scenes");
   await expect(scenes.replace("Level")).rejects.toThrow("The level cannot start");
-  expect(scenes.current).toBe("Menu");
   expect(messages()).toEqual([
     "The level cannot start:\n- level.blocks.0.h is 0. Give a finite number above 0.",
   ]);
+  return scenes;
+}
+
+it("stays when the game goes back to the scene before, until a click", async () => {
+  const scenes = await refused();
+  expect(scenes.current).toBe("Menu");
   document.querySelector<HTMLElement>("[role=alert]")?.click();
+  expect(messages()).toEqual([]);
+});
+
+it("goes away when the game stops", async () => {
+  await refused();
+  await closeWorlds();
   expect(messages()).toEqual([]);
 });
