@@ -35,11 +35,11 @@ export async function open(page: Page): Promise<void> {
     })
     .toBe("cave");
 }
-/** The hero of the cave walks through the door. */
-export async function toForest(page: Page): Promise<Seen> {
+/** The hero of the cave walks through the door, at this x. */
+export async function toForest(page: Page, door = 200): Promise<Seen> {
   await page.keyboard.down("ArrowRight");
-  // The door begins at 180, and the hero is 20 wide.
-  await until(page, ({ x }) => x > 172);
+  // The door begins 20 before its centre, and the hero is 20 wide.
+  await until(page, ({ x }) => x > door - 28);
   await page.keyboard.up("ArrowRight");
   return until(page, ({ level }) => level === "forest");
 }

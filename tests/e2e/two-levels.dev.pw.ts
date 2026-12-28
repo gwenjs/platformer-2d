@@ -34,6 +34,8 @@ test("a save of a level keeps the hero in the level where the door led it", asyn
   const { x } = await until(page, ({ bodies }) => bodies === 2);
   // The level on the screen, then the other one, then the world.
   for (const { at, text } of [FOREST, CAVE, WORLD]) {
+    // The game writes it again once the new scene runs.
+    await page.evaluate(() => void delete window.seen);
     await save(page, at, at === WORLD.at ? text.replace("[200, 270]", "[250, 270]") : more(text));
     const after = await until(page, ({ bodies }) => bodies === 3);
     expect(after).toMatchObject({ level: "forest", x });
@@ -42,12 +44,14 @@ test("a save of a level keeps the hero in the level where the door led it", asyn
   expect(await samePage(page)).toBe(true);
 });
 
-test("after a save, the door still leads to its place", async ({ page }) => {
+test("after a save of each file, the door leads to its place as they say it", async ({ page }) => {
   await open(page);
   await until(page, ({ bodies }) => bodies === 3);
   await save(page, CAVE.at, more(CAVE.text));
   expect(await until(page, ({ bodies }) => bodies === 4)).toMatchObject({ level: "cave", x: 0 });
-  const forest = await toForest(page);
-  expect(forest.x).toBe(300);
+  await save(page, FOREST.at, FOREST.text.replace("gate: [300, 480]", "gate: [350, 480]"));
+  await save(page, WORLD.at, WORLD.text.replace("[200, 270]", "[250, 270]"));
+  const forest = await toForest(page, 250);
+  expect(forest.x).toBe(350);
   expect(forest.y).toBeCloseTo(480, 0);
 });
