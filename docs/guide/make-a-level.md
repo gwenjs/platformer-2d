@@ -57,6 +57,37 @@ export const Level = defineScene("Level", () => {
 
 The level is made when the scene starts, and it leaves with the scene. An `onEnter` written after the call finds it ready.
 
+## Follow the hero with a camera
+
+The call returns a `PlacedLevel`: the `hero` and the `bounds` of the level. That is what a camera needs, the one of `@gwenjs/camera2d` for example:
+
+```ts
+import { defineScene, onEnter } from "@gwenjs/core/scene";
+import { use2DCamera } from "@gwenjs/camera2d";
+import { usePlatformerLevel } from "@gwenjs/platformer-2d";
+import { Block } from "../actors/Block";
+import { Hero } from "../actors/Hero";
+import { hills } from "../levels/hills";
+
+export const Hills = defineScene("Hills", () => {
+  const { hero, bounds } = usePlatformerLevel(hills, { hero: Hero, block: Block });
+  const camera = use2DCamera({ bounds });
+  onEnter(() => camera.follow(hero.entityId));
+});
+```
+
+Read `hero.entityId` in an `onEnter` written after the call: the hero is made when the scene starts. Before, it throws [`PLATFORMER:HERO_NOT_READY`](../api/errors.md#platformer-hero-not-ready).
+
+`bounds` is `{ x, y, width, height }`, and `x`, `y` is its top left. It holds the start of the hero, the blocks, the coins, and the platforms and enemies with their paths. A level does not know the size of a hero, a coin or an enemy: `bounds` reads their centre.
+
+The camera keeps its **centre** in `bounds`, not its whole view: at the end of a level, half of the screen can be outside. To stop earlier, give it a smaller box: `{ ...bounds, x: bounds.x + 400, width: bounds.width - 800 }` for a view of 800.
+
+## The settings of a level
+
+A setting is read from the kit, then the level, then `hero`: the last one wins. So `gravity: 400` at the root of a level makes its hero jump higher there, and not in the others. A setting that you do not write keeps the [value of the kit](./move-a-hero.md#the-settings).
+
+The gravity of a level is for its hero only. A crate, and any other dynamic body, keeps the one of `physics2d()`: give the body a `gravityScale` to change it. The kit says it once in dev, for the whole game.
+
 ## When a level is wrong
 
 In dev, a mistake in the level stops the scene, in a JSON file too. The error gives the path of each mistake and its fix: `level.blocks.2.h is 0. Give a finite number above 0.` It finds a size of 0, a number that is not finite, a `from` that is not less than its `to`, a hero inside a block, a key that is not known and a list with no actor. The [errors](../api/errors.md#platformer-level-invalid) say more. A shipped game does not hold these checks.

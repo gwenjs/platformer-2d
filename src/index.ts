@@ -23,6 +23,7 @@ export type {
   BlockProps,
   EnemyProps,
   HeroProps,
+  PlacedLevel,
   PlatformerLevel,
   PlatformProps,
 } from "./level-data.js";

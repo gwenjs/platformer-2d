@@ -57,6 +57,37 @@ export const Level = defineScene("Level", () => {
 
 Le niveau est créé quand la scène commence, et il part avec elle. Un `onEnter` écrit après l'appel le trouve prêt.
 
+## Suivre le héros avec une caméra
+
+L'appel renvoie un `PlacedLevel` : le `hero` et les `bounds` du niveau. C'est ce qu'il faut à une caméra, celle de `@gwenjs/camera2d` par exemple :
+
+```ts
+import { defineScene, onEnter } from "@gwenjs/core/scene";
+import { use2DCamera } from "@gwenjs/camera2d";
+import { usePlatformerLevel } from "@gwenjs/platformer-2d";
+import { Block } from "../actors/Block";
+import { Hero } from "../actors/Hero";
+import { hills } from "../levels/hills";
+
+export const Hills = defineScene("Hills", () => {
+  const { hero, bounds } = usePlatformerLevel(hills, { hero: Hero, block: Block });
+  const camera = use2DCamera({ bounds });
+  onEnter(() => camera.follow(hero.entityId));
+});
+```
+
+Lisez `hero.entityId` dans un `onEnter` écrit après l'appel : le héros est créé quand la scène commence. Avant, la lecture lance [`PLATFORMER:HERO_NOT_READY`](../api/errors.md#platformer-hero-not-ready).
+
+`bounds` est `{ x, y, width, height }`, et `x`, `y` est son coin en haut à gauche. Il contient le départ du héros, les blocs, les pièces, et les plateformes et les ennemis avec leurs trajets. Un niveau ne connaît pas la taille d'un héros, d'une pièce ou d'un ennemi : `bounds` lit leur centre.
+
+La caméra garde son **centre** dans `bounds`, pas toute sa vue : au bout d'un niveau, la moitié de l'écran peut être dehors. Pour l'arrêter plus tôt, donnez-lui une boîte plus petite : `{ ...bounds, x: bounds.x + 400, width: bounds.width - 800 }` pour une vue de 800.
+
+## Les réglages d'un niveau
+
+Un réglage est lu dans le kit, puis le niveau, puis `hero` : le dernier l'emporte. Ainsi, `gravity: 400` à la racine d'un niveau fait sauter son héros plus haut là, et pas dans les autres. Un réglage que vous n'écrivez pas garde la [valeur du kit](./move-a-hero.md#les-reglages).
+
+La gravité d'un niveau est pour son héros seulement. Une caisse, comme tout corps dynamique, garde celle de `physics2d()` : donnez au corps un `gravityScale` pour la changer. Le kit le dit une fois en dev, pour tout le jeu.
+
 ## Quand un niveau est faux
 
 En dev, une faute dans le niveau arrête la scène, dans un fichier JSON aussi. L'erreur donne le chemin de chaque faute et sa correction : `level.blocks.2.h is 0. Give a finite number above 0.` Elle trouve une taille de 0, un nombre qui n'est pas fini, un `from` qui n'est pas plus petit que son `to`, un héros dans un bloc, une clé inconnue et une liste sans acteur. Les [erreurs](../api/errors.md#platformer-level-invalid) en disent plus. Un jeu livré ne contient pas ces contrôles.
