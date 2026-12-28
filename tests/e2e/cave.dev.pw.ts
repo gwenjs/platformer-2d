@@ -41,8 +41,8 @@ async function save(page: Page, file: string, text: string, scene = "Level"): Pr
   );
   await Promise.all([applied, write(file, text)]);
 }
-const solid = (page: Page, x: number, y: number) =>
-  page.evaluate(([atX, atY]) => window.caveTools?.solid(atX, atY), [x, y] as const);
+const there = (page: Page, group: "ground" | "hero", x: number, y: number) =>
+  page.evaluate((at) => window.caveTools?.there(...at), [group, x, y] as const);
 const reloaded = ({ heard }: Cave) => heard.includes("reload");
 /** Runs one frame. */
 async function frame(page: Page): Promise<Cave> {
@@ -62,6 +62,12 @@ async function runTo600(page: Page): Promise<Cave> {
   expect(state.hero.x).toBeLessThan(620);
   await page.evaluate(() => history.replaceState("same page", ""));
   return state;
+}
+/** What the console says from now on. */
+function said(page: Page): string[] {
+  const lines: string[] = [];
+  page.on("console", (line) => void lines.push(line.text()));
+  return lines;
 }
 /** The page did not load again. */
 const samePage = (page: Page) => page.evaluate(() => history.state === "same page");
@@ -86,7 +92,10 @@ test("a save moves a block, and the hero is still at 600", async ({ page }) => {
   await save(page, CAVE, script(level(MOVED)));
   expect(await frame(page)).toMatchObject({ hero, heard: ["reload"] });
   await frame(page);
-  expect([await solid(page, 300, 0), await solid(page, 400, 0)]).toEqual([false, true]);
+  expect([await there(page, "ground", 300, 0), await there(page, "ground", 400, 0)]).toEqual([
+    false,
+    true,
+  ]);
   expect(await samePage(page)).toBe(true);
 });
 
@@ -136,15 +145,14 @@ test("a save puts the coins back and the score to 0: no coin counts twice", asyn
 test("a block saved on the hero sends it to the nearest free place, and says so", async ({
   page,
 }) => {
-  const said: string[] = [];
-  page.on("console", (line) => void said.push(line.text()));
   const { hero } = await runTo600(page);
+  const lines = said(page);
   // From 30 under its feet to 30 above them: the way out is up.
   await save(page, CAVE, script(level([hero.x, 300, 200, 60])));
   const state = await until(page, reloaded);
   expect(state.at(-1)?.hero.x).toBeCloseTo(hero.x, 0);
   expect(state.at(-1)?.hero.y).toBeCloseTo(250, 0);
-  expect(said.join("\n")).toContain("The save put the hero inside level.blocks.1.");
+  expect(lines.join("\n")).toContain("The save put the hero inside level.blocks.1.");
   // It is free there: it stands, and it runs.
   await page.keyboard.down("ArrowRight");
   await until(page, ({ hero: { x } }) => x > hero.x + 60);
@@ -152,10 +160,58 @@ test("a block saved on the hero sends it to the nearest free place, and says so"
   expect((await frame(page)).hero.y).toBeCloseTo(250, 0);
 });
 
+test("a hero that has no nearer free place goes back to its start", async ({ page }) => {
+  await runTo600(page);
+  const lines = said(page);
+  // The first one holds the hero. The second one closes its left, and the start is on it.
+  const blocks = [
+    { at: [0, 320], w: 4000, h: 40 },
+    { at: [850, -330], w: 1500, h: 1340 },
+    { at: [-950, 295], w: 2100, h: 90 },
+  ];
+  await save(page, CAVE, script(level(CRATE, { hero: { at: [80, 230] }, blocks })));
+  expect((await frame(page)).hero.x).toBe(80);
+  expect(lines.join("\n")).toContain(
+    "The save put the hero inside level.blocks.1. It is now back at its start: [80, 230].",
+  );
+});
+
+test("a hero that fell out of its level goes back to its start, not on for ever", async ({
+  page,
+}) => {
+  await runTo600(page);
+  const lines = said(page);
+  await save(page, CAVE, script(level(CRATE, { blocks: [{ at: [0, 320], w: 40, h: 40 }] })));
+  await until(page, ({ hero }) => hero.y > 500);
+  await save(page, CAVE, script(level(CRATE)));
+  expect(await frame(page)).toMatchObject({ hero: { x: 0 }, heard: ["reload"] });
+  expect(lines.join("\n")).toContain(
+    "The hero was under the level. It is now back at its start: [0, 280].",
+  );
+});
+
+test("a scene with two levels keeps the hero of each one at its place", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => window.caveTools?.go("Attic"));
+  await until(page, ({ hero }) => hero.y < 200);
+  await page.keyboard.down("ArrowRight");
+  await until(page, ({ hero }) => hero.x > 150);
+  await page.keyboard.up("ArrowRight");
+  await frame(page);
+  const { hero } = await frame(page);
+  // The two heroes read the same keys.
+  const both = () =>
+    Promise.all([there(page, "hero", hero.x, 80), there(page, "hero", hero.x + 1000, 80)]);
+  expect(await both()).toEqual([true, true]);
+  await save(page, ATTIC, SAVED_ATTIC.replace("w: 1000", "w: 990"), "Attic");
+  await frame(page);
+  await frame(page);
+  expect(await both()).toEqual([true, true]);
+});
+
 test("a save of a level that is not on the screen does not touch the hero", async ({ page }) => {
   const state = await runTo600(page);
-  const attic = `export const attic = { hero: { at: [70, 80] }, blocks: [{ at: [0, 120], w: 2000, h: 40 }] };\n`;
-  await save(page, ATTIC, attic, "Attic");
+  await save(page, ATTIC, SAVED_ATTIC.replace("at: [50, 80]", "at: [70, 80]"), "Attic");
   expect(await frame(page)).toEqual(state);
   // The first visit of the new level is not the end of a save.
   await page.evaluate(() => window.caveTools?.go("Attic"));
@@ -180,7 +236,10 @@ test("a level in JSON reloads like a level in TypeScript", async ({ page }) => {
   await save(page, json, JSON.stringify(level(MOVED)));
   expect(await frame(page)).toMatchObject({ hero, heard: ["reload"], points: 0 });
   await frame(page);
-  expect([await solid(page, 300, 0), await solid(page, 400, 0)]).toEqual([false, true]);
+  expect([await there(page, "ground", 300, 0), await there(page, "ground", 400, 0)]).toEqual([
+    false,
+    true,
+  ]);
   expect(await samePage(page)).toBe(true);
 });
 
@@ -201,5 +260,13 @@ test("a syntax error keeps the game running, and the next good save is applied",
   await save(page, CAVE, script(level(MOVED)));
   expect(await frame(page)).toMatchObject({ hero: later.hero, heard: ["reload"] });
   await expect(page.locator("vite-error-overlay")).toHaveCount(0);
+  expect(await samePage(page)).toBe(true);
+});
+
+test("after a wrong value, the next good save finds the hero at its place", async ({ page }) => {
+  const { hero } = await runTo600(page);
+  await save(page, CAVE, script(level([400, 0, 40, 0])));
+  await save(page, CAVE, script(level(MOVED)));
+  expect(await frame(page)).toMatchObject({ hero, heard: ["reload"], points: 0 });
   expect(await samePage(page)).toBe(true);
 });

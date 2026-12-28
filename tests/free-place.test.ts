@@ -45,6 +45,13 @@ describe("a hero that a save puts inside a block", () => {
     expect(freePlace(level(end), last)).toEqual({ at: [1965, 280], block: 1 });
   });
 
+  it("goes back to its start from under the level, not from the edge of its floor", () => {
+    // The floor ends at 340, and the hero is 20 from its centre to its top.
+    const beside = (y: number) => ({ ...hero, at: [2100, y] });
+    expect(freePlace(level(), beside(360))).toEqual({ at: [2100, 360] });
+    expect(freePlace(level(), beside(361))).toEqual({ at: [0, 280], fell: true });
+  });
+
   it("goes to its start when it is nearer", () => {
     const solid = { at: [0, 0], w: 4000, h: 4000 };
     const lid = { at: [1050, -2020], w: 1900, h: 40 };
@@ -52,9 +59,10 @@ describe("a hero that a save puts inside a block", () => {
     expect(freePlace(data, hero)).toEqual({ at: [0, -2020], block: 0 });
   });
 
-  it("stays where it is when it only touches", () => {
+  it("stays where it is when it only touches, with a rounding of the physics", () => {
     const wall = { at: [270, 200], w: 40, h: 400 };
     expect(freePlace(level(wall), hero)).toEqual({ at: hero.at });
+    expect(freePlace(level({ ...wall, at: [269.9, 200] }), hero)).toEqual({ at: hero.at });
     expect(freePlace(level({ ...wall, at: [268, 200] }), hero)).toEqual({
       at: [238, 280],
       block: 1,

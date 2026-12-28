@@ -13,7 +13,7 @@ declare global {
   interface Window {
     cave?: Cave;
     caveTools?: {
-      solid(x: number, y: number): boolean;
+      there(group: "ground" | "hero", x: number, y: number): boolean;
       go(scene: string): void;
       removeHero(): void;
     };

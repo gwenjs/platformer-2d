@@ -15,8 +15,8 @@ declare global {
       points: number;
     };
     caveTools?: {
-      /** `true` where a block or a platform is. */
-      solid(x: number, y: number): boolean;
+      /** `true` where a block or a platform is, or a hero. */
+      there(group: "ground" | "hero", x: number, y: number): boolean;
       go(scene: "Level" | "Attic"): void;
       removeHero(): void;
     };
@@ -36,7 +36,7 @@ export const Spy = defineSystem("spy", (hero: PlacedLevel["hero"]) => {
   useHook("platformer:hurt", () => void heard.push("hurt"));
   useHook("platformer:reload", (id) => void heard.push(id === hero.entityId ? "reload" : "other"));
   window.caveTools = {
-    solid: (x, y) => physics.pointQuery(x, y, { groups: Groups.ground }).length > 0,
+    there: (group, x, y) => physics.pointQuery(x, y, { groups: Groups[group] }).length > 0,
     go: (scene) => void scenes.replace(scene),
     removeHero: () => engine.destroyEntity(hero.entityId),
   };
