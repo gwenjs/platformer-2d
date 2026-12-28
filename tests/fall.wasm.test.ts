@@ -1,5 +1,5 @@
 // A hero that falls out of its level, on the real WASM of physics2d: with one level, and in a world.
-import { defineScene } from "#gwen/scene";
+import { defineScene, deny } from "#gwen/scene";
 import { startScenes } from "@gwenjs/core/testing";
 import { useBoxCollider, useKinematicBody } from "@gwenjs/physics2d";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -169,6 +169,25 @@ describe("in a world", () => {
     expect(heard).toEqual(["fall", "respawn"]);
     expect([low, near(590, low)]).toEqual([low, true]);
     expect(now().slice(0, 2)).toEqual(["forest", -300]);
+  });
+
+  it("a move that is refused late: the hero that fell in the meantime comes back", async () => {
+    let answer: (() => void) | undefined;
+    let slow = false;
+    const canEnter = () =>
+      slow ? new Promise<ReturnType<typeof deny>>((done) => (answer = () => done(deny()))) : true;
+    // The hero starts beside the floor: it falls again while the move waits.
+    const game = await playWorld(world({}), { level: { canEnter } });
+    const stop = game.world.engine.hooks.hook("platformer:respawn", () => {
+      slow = true;
+      game.shown.at(-1)?.restart();
+    });
+    expect((await fall(game.world, () => game.now()[2])).heard).toEqual(["fall", "respawn"]);
+    stop();
+    expect((await fall(game.world, () => game.now()[2], 90)).heard).toEqual([]);
+    expect(game.now()[2]).toBeGreaterThan(540);
+    answer?.();
+    expect((await fall(game.world, () => game.now()[2], 20)).heard).toEqual(["fall", "respawn"]);
   });
 
   it.each([
