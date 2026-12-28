@@ -15,12 +15,12 @@ export interface Reach {
 
 /**
  * Where a hero of this size is free: at its place, or at the nearest one beside a block, or at its
- * start when that is nearer. `block` is the one that it was in. Under the level it falls for ever:
- * it goes back to its start, and `fell` is true.
+ * start when that is nearer. `block` is the one that it was in. One that falls under the level falls
+ * for ever: it goes back to its start, and `fell` is true. A game may have its own floor there.
  */
 export function freePlace(
   level: PlatformerLevel,
-  { at, reach }: { readonly at: Place; readonly reach: Reach },
+  { at, reach, falls }: { readonly at: Place; readonly reach: Reach; readonly falls: boolean },
 ): { readonly at: Place; readonly block?: number; readonly fell?: boolean } {
   const { left, right, up, down } = reach;
   // A hero that touches a block is not inside: one part in a hundred is for the rounding.
@@ -37,7 +37,7 @@ export function freePlace(
     });
   const [x = 0, y = 0] = at;
   const bounds = levelBounds(level);
-  if (y - up > bounds.y + bounds.height) return { at: level.hero.at, fell: true };
+  if (falls && y - up > bounds.y + bounds.height) return { at: level.hero.at, fell: true };
   const block = inside(at);
   if (block < 0) return { at };
   const far = ([toX = 0, toY = 0]: Place): number => Math.hypot(toX - x, toY - y);

@@ -113,11 +113,11 @@ export function useHotLevel(level: PlatformerLevel): {
   return {
     start() {
       if (kept === undefined) return level.hero.at;
-      const { at, block, fell } = freePlace(level, kept);
+      const { at, block, fell } = freePlace(level, { ...kept, falls: kept.velocity.y > 0 });
       if (block === undefined && !fell) return at;
       still = false;
       const was = fell
-        ? "The hero was under the level"
+        ? "The hero fell under the level"
         : `The save put the hero inside level.blocks.${block}`;
       const where = at === level.hero.at ? "back at its start" : "at the nearest free place";
       logger.warn(`${was}. It is now ${where}: [${at.join(", ")}].`);

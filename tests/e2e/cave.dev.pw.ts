@@ -186,7 +186,7 @@ test("a hero that fell out of its level goes back to its start, not on for ever"
   await save(page, CAVE, script(level(CRATE)));
   expect(await frame(page)).toMatchObject({ hero: { x: 0 }, heard: ["reload"] });
   expect(lines.join("\n")).toContain(
-    "The hero was under the level. It is now back at its start: [0, 280].",
+    "The hero fell under the level. It is now back at its start: [0, 280].",
   );
 });
 
