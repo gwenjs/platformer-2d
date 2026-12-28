@@ -27,7 +27,9 @@ async function play(context: InputContextDef) {
   const { engine } = handle;
   const eventTarget = new EventTarget();
   const defaultActiveContexts = [context.name];
-  await engine.use(InputPlugin({ contexts: [context], defaultActiveContexts, eventTarget }));
+  await engine.use(
+    InputPlugin({ contexts: { [context.name]: context }, defaultActiveContexts, eventTarget }),
+  );
   const player = engine.inject("input").player(0);
   const send = (type: "keydown" | "keyup", code: string): boolean =>
     eventTarget.dispatchEvent(new KeyboardEvent(type, { code }));
