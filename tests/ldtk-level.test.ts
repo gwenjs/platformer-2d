@@ -62,6 +62,22 @@ describe("the level of an LDtk project", () => {
     expect(area).toBe(636);
   });
 
+  it("is there for each level of the project, under its name", () => {
+    const text = changed(FILE, ({ levels }) => {
+      for (const {
+        layerInstances: [layer],
+      } of levels)
+        layer.entityInstances.splice(1);
+    });
+    const entities = { ...NONE, Player: "places", Chest: "places", Mob: "places" } as const;
+    expect([...read({ entities }, text)].map(([name, { places }]) => [name, places])).toEqual([
+      [LEVEL, { Player: [184, 196] }],
+      ["Top", { Mob: [456, 230] }],
+      ["Bottom", { Mob: [312, 166] }],
+      ["World_Level_3", { Chest: [152, 68] }],
+    ]);
+  });
+
   it.each([
     ["its name", ["ladder"], 1],
     ["its number", [2], 1],
@@ -75,11 +91,12 @@ describe("the level of an LDtk project", () => {
 
   it("has its cells where their layer is", () => {
     const moved = changed(FILE, ({ levels: [level] }) => {
-      for (const layer of level.layerInstances) layer.__pxTotalOffsetX = 8;
+      for (const layer of level.layerInstances)
+        [layer.__pxTotalOffsetX, layer.__pxTotalOffsetY] = [8, -4];
     });
     const at = (text?: string) => first({}, text, { solid: ["dirt"] })?.blocks[0]?.at;
     const [x = 0, y = 0] = at() ?? [];
-    expect(at(moved)).toEqual([x + 8, y]);
+    expect(at(moved)).toEqual([x + 8, y - 4]);
   });
 
   it("is in world units with a scale, and a speed does not change", () => {
@@ -95,20 +112,30 @@ describe("the level of an LDtk project", () => {
   });
 
   it("gives its settings to the hero: a field, or a number of the config", () => {
-    const text = withFields("Player", field("run", "Int", 200), field("high", "Float", 410.5));
+    const text = withFields(
+      "Player",
+      field("run", "Int", 200),
+      field("high", "Float", 410.5),
+      field("coyoteTime", "Float", 0.1),
+      field("jumpBuffer", "Float", 0.2),
+      field("shortJump", "Float", 0.3),
+    );
     const Player = { as: "hero", jump: "high", gravity: 900 } as const;
     expect(first({ Player }, text)?.hero).toEqual({
       at: [184, 196],
       run: 200,
       jump: 410.5,
       gravity: 900,
+      coyoteTime: 0.1,
+      jumpBuffer: 0.2,
+      shortJump: 0.3,
     });
   });
 
   it("gives its size and its two ends to a platform that goes up first", () => {
     const text = withFields(
       "Chest",
-      field("path", "Point", { cx: 30, cy: 11 }),
+      field("path", "Point", { cx: 31, cy: 11 }),
       field("speed", "Int", 60),
     );
     expect(first({ Chest: "platforms" }, text)?.platforms).toEqual([
@@ -116,16 +143,27 @@ describe("the level of an LDtk project", () => {
     ]);
   });
 
-  it("goes as far as the points of a path, on the two sides", () => {
-    const points = [36, 25, 33].map((cx) => ({ cx, cy: 17 }));
-    const text = withFields("Chest", field("path", "Array<Point>", points));
-    const [enemy] = first({ Chest: { as: "enemies", speed: 10 } }, text)?.enemies ?? [];
-    expect(enemy).toEqual({ at: [504, 276], from: 408, to: 584, speed: 10 });
-  });
+  it.each([
+    ["36, 33, 25", [36, 33, 25], 584, 10],
+    ["25, 33, 36", [25, 33, 36], 584, -10],
+    ["its own cell, 25", [31, 25], 504, -10],
+  ])(
+    "goes to the first point of its path first, then as far as the others: %s",
+    (_name, way, to, turned) => {
+      const points = way.map((cx) => ({ cx, cy: 17 }));
+      const text = withFields("Chest", field("path", "Array<Point>", points));
+      // The points say the way: the sign of the speed does not.
+      for (const speed of [10, -10]) {
+        const [enemy] = first({ Chest: { as: "enemies", speed } }, text)?.enemies ?? [];
+        expect(enemy).toEqual({ at: [504, 276], from: 408, to, speed: turned });
+      }
+    },
+  );
 
   it("gives its name to a block, if it has one", () => {
-    const nameOf = (value: string | null) =>
-      first({ Door: "blocks" }, withFields("Door", field("name", "String", value)))?.blocks;
+    const nameOf = (value: string | null, type = "String") =>
+      first({ Door: "blocks" }, withFields("Door", field("name", type, value)))?.blocks;
+    expect(nameOf("gate", "Multilines")).toEqual(nameOf("gate"));
     expect(nameOf("gate")).toEqual([{ at: [440, 272], w: 12, h: 32, name: "gate" }]);
     expect(nameOf(null)).toEqual([{ at: [440, 272], w: 12, h: 32 }]);
     expect(nameOf("")).toEqual([{ at: [440, 272], w: 12, h: 32 }]);
@@ -177,6 +215,16 @@ describe("a mistake of an LDtk project", () => {
       "a path with no point",
       [field("speed", "Int", 9), field("path", "Array<Point>", [])],
       `${MOB}, field "path": it goes nowhere. Draw a point in another cell.`,
+    ],
+    [
+      "a value that is not the one of its type",
+      [field("speed", "Float", "fast")],
+      `${MOB}, field "speed": its value is not a number. Open the project in LDtk and save it.`,
+    ],
+    [
+      "a path that turns",
+      [field("speed", "Int", 9), field("path", "Point", { cx: 30, cy: 16 })],
+      `${MOB}, field "path": it turns. Draw its points in one row or in one column, with the cell of the entity.`,
     ],
     [
       "a path to its own cell",
