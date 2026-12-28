@@ -62,3 +62,22 @@ Une scène qui appelle `useWorldLevel` ne peut pas jouer ce qui lui est demandé
 | La scène a été demandée pour un niveau, et elle en a créé un autre | Changez de niveau par une porte du monde |
 | Le monde n'a pas de niveau de ce nom | Donnez-le dans `levels`, ou changez le nom dans `start` ou dans le `to` d'une porte |
 | Aucun niveau du monde n'est pour cette scène | Dans `defineWorld`, écrivez `scene` pour tous les niveaux, ou `scenes` pour un seul |
+
+### PLATFORMER:LDTK_INVALID {#platformer-ldtk-invalid}
+
+Un projet de l'éditeur LDtk ne peut pas devenir des niveaux. L'erreur arrive quand le jeu est construit : un jeu livré ne lit jamais le projet.
+
+L'erreur donne les dix premières fautes, chacune avec sa correction, et son niveau, son entité et son champ quand il y en a. Les deux nombres sont la position que LDtk affiche, en pixels.
+
+```txt
+[ldtk()] world.ldtk cannot be read:
+- Cave, Mob at [328, 160], field "speed": it is not there. Add it in LDtk, of type Int or Float, or name another one: speed: "…".
+```
+
+| Faute | Correction |
+|---|---|
+| Une entité dont la configuration ne parle pas | Dites ce qu'elle est, ou donnez `false` pour la laisser de côté |
+| Un champ absent, vide, ou d'un autre type | Changez-le dans LDtk, ou nommez un autre champ dans la configuration |
+| Un chemin qui ne va nulle part, ou qui tourne | Dessinez ses points sur la ligne ou sur la colonne de l'entité, dans une autre case |
+| Ni héros ni place, deux héros, ou deux places du même nom | Gardez un héros, et donnez son nom à chaque place |
+| Un format inconnu | Avant 1.0, enregistrez le projet dans un LDtk plus récent. Après le dernier que l'erreur donne, demandez-le |
