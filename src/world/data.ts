@@ -38,6 +38,11 @@ export interface World<All extends Levels = Levels> {
   readonly scene?: GwenSceneName;
   /** The levels with a scene of their own: `{ castle: "Boss" }`. */
   readonly scenes?: Readonly<Record<string, GwenSceneName | undefined>>;
+  /** What stays when the hero leaves a level. The score always does. */
+  readonly keep?: {
+    /** `false`: the coins are there again each time the hero comes in. Default `true`. */
+    readonly coins?: boolean;
+  };
 }
 
 /** The names of these things, as text: `levels: { 1: cave }` has the name `"1"`. */
@@ -91,6 +96,7 @@ export interface Written {
   readonly doors?: readonly Partial<WorldDoor>[];
   readonly scene?: string;
   readonly scenes?: Readonly<Record<string, string | undefined>>;
+  readonly keep?: World["keep"];
 }
 /** What `defineWorld` takes: a world whose names are the ones of its levels. */
 export type Checked<Given extends Written> = [Given] extends [never]
@@ -101,4 +107,5 @@ export type Checked<Given extends Written> = [Given] extends [never]
       readonly doors: DoorsIn<Given["levels"], Given["start"], Exclude<Given["doors"], undefined>>;
       readonly scene?: Known<Given["start"] & Given["scene"], GwenSceneName>;
       readonly scenes?: ScenesIn<Given["levels"], Given["start"], Given["scenes"]>;
+      readonly keep?: World["keep"];
     };

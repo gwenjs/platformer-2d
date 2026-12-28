@@ -37,7 +37,8 @@ test("a save of a level keeps the hero in the level where the door led it", asyn
     // The game writes it again once the new scene runs.
     await page.evaluate(() => void delete window.seen);
     await save(page, at, at === WORLD.at ? text.replace("[200, 270]", "[250, 270]") : more(text));
-    const after = await until(page, ({ bodies }) => bodies === 3);
+    // The coin that the hero took here is back.
+    const after = await until(page, ({ bodies }) => bodies === 4);
     expect(after).toMatchObject({ level: "forest", x });
     expect(after.y).toBeCloseTo(480, 0);
   }
@@ -46,12 +47,26 @@ test("a save of a level keeps the hero in the level where the door led it", asyn
 
 test("after a save of each file, the door leads to its place as they say it", async ({ page }) => {
   await open(page);
-  await until(page, ({ bodies }) => bodies === 3);
+  await until(page, ({ bodies }) => bodies === 4);
   await save(page, CAVE.at, more(CAVE.text));
-  expect(await until(page, ({ bodies }) => bodies === 4)).toMatchObject({ level: "cave", x: 0 });
+  expect(await until(page, ({ bodies }) => bodies === 5)).toMatchObject({ level: "cave", x: 0 });
   await save(page, FOREST.at, FOREST.text.replace("gate: [300, 480]", "gate: [350, 480]"));
   await save(page, WORLD.at, WORLD.text.replace("[200, 270]", "[250, 270]"));
   const forest = await toForest(page, 250);
   expect(forest.x).toBe(350);
   expect(forest.y).toBeCloseTo(480, 0);
+});
+
+test("a save puts the level back as the hero found it: no coin counts twice", async ({ page }) => {
+  await open(page);
+  expect((await toForest(page)).points).toBe(1);
+  await page.keyboard.down("ArrowRight");
+  expect((await until(page, ({ x }) => x > 420)).points).toBe(2);
+  await page.keyboard.up("ArrowRight");
+  await save(page, FOREST.at, more(FOREST.text));
+  // The coin of the forest is back. The one of the cave is not, and it still counts.
+  expect((await until(page, ({ bodies }) => bodies === 4)).points).toBe(1);
+  await page.keyboard.down("ArrowLeft");
+  expect((await until(page, ({ x }) => x < 300)).points).toBe(2);
+  await page.keyboard.up("ArrowLeft");
 });

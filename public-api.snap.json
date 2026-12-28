@@ -103,6 +103,7 @@
   },
   "./world": {
     "values": [
+      "Progress",
       "WorldHooks",
       "defineWorld",
       "useDoor",
@@ -111,6 +112,7 @@
     "types": [
       "DoorOptions",
       "DoorProps",
+      "PlayedLevel",
       "World",
       "WorldActors",
       "WorldDoor",

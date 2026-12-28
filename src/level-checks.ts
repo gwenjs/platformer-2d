@@ -85,7 +85,7 @@ export const at = must(
   "Give [x, y]: two finite numbers.",
 );
 export const text = must((value) => typeof value === "string", "Give a text.");
-const flag = must((value) => typeof value === "boolean", "Give true or false.");
+export const flag = must((value) => typeof value === "boolean", "Give true or false.");
 
 const setting = optional(number);
 const settings: Rules<PlatformerMotionSettings> = {

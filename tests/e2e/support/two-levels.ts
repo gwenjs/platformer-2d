@@ -7,6 +7,7 @@ export interface Seen {
   readonly x: number;
   readonly y: number;
   readonly bodies: number;
+  readonly points: number;
 }
 declare global {
   interface Window {

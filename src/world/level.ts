@@ -10,6 +10,7 @@ import { usePlatformerLevel } from "../level.js";
 import type { PlatformerActors } from "../level.js";
 import type { Levels, Name, World, WorldDoor } from "./data.js";
 import type { DoorProps } from "./door.js";
+import { useProgress } from "./progress.js";
 import { useRoute } from "./route.js";
 
 type LevelActors<Level extends PlatformerLevel> = Parameters<typeof usePlatformerLevel<Level>>[1];
@@ -22,9 +23,17 @@ export type WorldActors<All extends Levels = Levels> = LevelActors<
   };
 };
 
+/** What {@link useWorldLevel} gives beside the level. */
+export interface PlayedLevel<LevelName extends string = string> {
+  /** The name of the level. */
+  readonly level: LevelName;
+  /** Starts the level again, from where the hero came in. What stays is there: see `keep`. */
+  restart(): void;
+}
+
 /**
  * Puts a level of the world in the scene that calls it: the one that the door leads to, or the first
- * one. It is `usePlatformerLevel`, with doors. `level` is the name of the level.
+ * one. It is `usePlatformerLevel`, with doors.
  *
  * @example
  * ```ts
@@ -34,11 +43,11 @@ export type WorldActors<All extends Levels = Levels> = LevelActors<
 export function useWorldLevel<All extends Levels>(
   world: World<All>,
   actors: WorldActors<All>,
-): PlacedLevel & { readonly level: Name<All> };
+): PlacedLevel & PlayedLevel<Name<All>>;
 export function useWorldLevel(
   world: World,
   { door: actor, ...actors }: PlatformerActors & Pick<WorldActors, "door">,
-): PlacedLevel & { readonly level: string } {
+): PlacedLevel & PlayedLevel {
   const { here, check, go } = useRoute(world);
   const doors = new Map<EntityId, WorldDoor>();
   onEnter((params, { fresh }) => {
@@ -63,15 +72,19 @@ export function useWorldLevel(
   // The line under it reads the hero: a JSON file may have none.
   if (__GWEN_DEV__) checkLevel(level, actors);
   const at = (here.place !== undefined && places[here.place]) || level.hero.at;
+  const all = level.coins ?? [];
+  const now = { ...level, coins: useProgress(world, here.level, all, () => placed.coins) };
   // The lists have their actors: the type of `actors` asks for them, and the check of the level too.
-  const played: Pick<PlatformerLevel, "hero" | "blocks"> = {
-    ...level,
-    hero: { ...level.hero, at },
-  };
+  const played: Pick<PlatformerLevel, "hero" | "blocks"> = { ...now, hero: { ...level.hero, at } };
   if (__GWEN_DEV__ && here.place !== undefined)
     checkLevel(played, actors, `level.places.${here.place}`);
-  const { hero } = usePlatformerLevel(played, actors);
+  const placed = usePlatformerLevel(played, actors);
   // The same box, whatever the way in: with the start of the hero, and each place.
-  const coins = [...(level.coins ?? []), ...Object.values(places)];
-  return { hero, bounds: levelBounds({ ...level, coins }), level: here.level };
+  const coins = [...all, ...Object.values(places)];
+  return {
+    ...placed,
+    bounds: levelBounds({ ...level, coins }),
+    level: here.level,
+    restart: () => undefined,
+  };
 }

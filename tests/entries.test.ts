@@ -250,9 +250,19 @@ describe("the bundle of a game", () => {
     [
       "useWorldLevel",
       "/world",
-      ["errors.js", "level-bounds.js", "level.js", "world/level.js", "world/route.js"],
-      ["platformer:door"],
-      ["@gwenjs/core", "@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit", "@gwenjs/schema"],
+      [
+        "errors.js",
+        "level-bounds.js",
+        "level.js",
+        "score.js",
+        "world/level.js",
+        "world/progress.js",
+        "world/route.js",
+      ],
+      ["platformer:coin", "platformer:door", "platformer:progress", "platformer:score"],
+      ["", "/actor", "/scene", "/store"]
+        .map((part) => `@gwenjs/core${part}`)
+        .concat("@gwenjs/kit", "@gwenjs/schema"),
     ],
     [
       "usePatrol",

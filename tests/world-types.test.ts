@@ -70,6 +70,12 @@ it("a wrong level and its place: one error, the one of the level", () => {
   expect(said.match(/error/g)).toHaveLength(1);
 });
 
+it("a wrong name in what stays", () => {
+  const said = compile(`${LEVELS}defineWorld({ start: "cave", levels: { cave, forest }, doors: [],
+  keep: { coin: false } });`);
+  expect(said).toContain("'coin'");
+});
+
 it("a level that is there sometimes, in a game with no strict optional keys", () => {
   const some = `const more = at.length > 1 ? { forest } : {};
 defineWorld({ start: "cave", levels: { cave, ...more },

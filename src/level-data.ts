@@ -82,6 +82,8 @@ export interface PlacedLevel {
     /** There once the scene started: read it in an `onEnter`, after the call. */
     readonly entityId: EntityId;
   };
+  /** The coins, in the order of the level. There once the scene started, taken or not. */
+  readonly coins: readonly EntityId[];
   /** The box around the level, in world units: `x` and `y` are its top left. For a camera. */
   readonly bounds: {
     readonly x: number;

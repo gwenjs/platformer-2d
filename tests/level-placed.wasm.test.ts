@@ -24,7 +24,8 @@ async function start(level: PlatformerLevel, after?: (placed: PlacedLevel) => vo
   const platform = recorder<PlatformProps>("platform").actor;
   const enemy = recorder<EnemyProps>("enemy").actor;
   const own = { hero: hero.actor, block: block.actor };
-  const cast = { ...own, platform, enemy, coin: plain("coin").actor };
+  const coin = plain("coin");
+  const cast = { ...own, platform, enemy, coin: coin.actor };
   const given: PlacedLevel[] = [];
   const go = await enterLevel(world, level, cast, {
     after: (placed) => {
@@ -35,7 +36,7 @@ async function start(level: PlatformerLevel, after?: (placed: PlacedLevel) => vo
   const [placed] = given;
   const [movement] = movements;
   if (placed === undefined || movement === undefined) throw new Error("the level did not start");
-  return { world, hold, movement, hero, placed, given, go };
+  return { world, hold, movement, hero, coin, placed, given, go };
 }
 
 describe("the settings of a level", () => {
@@ -129,6 +130,15 @@ describe("what usePlatformerLevel returns", () => {
     expect(error.docsUrl).toBe(
       "https://gwenjs.github.io/platformer-2d/api/errors#platformer-hero-not-ready",
     );
+  });
+
+  it("gives the coins, in the order of the level", async () => {
+    const coins = [
+      [300, 100],
+      [200, 100],
+    ];
+    const { coin, placed } = await start({ hero: standing, blocks: [floor], coins });
+    expect(coin.made).toMatchObject(coins.map((at, i) => ({ id: placed.coins[i], at })));
   });
 
   const hero = { at: [0, 0] };

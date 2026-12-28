@@ -19,17 +19,19 @@ test("the hero goes through the door, and arrives at its place in the second lev
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   await open(page);
-  // The hero, the floor and the door.
-  const cave = await until(page, ({ bodies }) => bodies === 3);
+  // The hero, the floor, the door and a coin on the way.
+  const cave = await until(page, ({ bodies }) => bodies === 4);
   expect(cave.x).toBe(0);
   expect(cave.y).toBeCloseTo(280, 0);
 
   const forest = await toForest(page);
   expect(forest.x).toBe(300);
   expect(forest.y).toBeCloseTo(480, 0);
-  // The hero and the floor: nothing of the cave is left.
+  // The coin of the cave still counts.
+  expect(forest.points).toBe(1);
+  // The hero, the floor and its own coin: nothing of the cave is left.
   const { bodies } = await until(page, ({ bodies }) => bodies > 1);
-  expect(bodies).toBe(2);
+  expect(bodies).toBe(3);
   expect(problems).toEqual([]);
 });
 
