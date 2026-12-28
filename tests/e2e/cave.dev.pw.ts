@@ -33,9 +33,12 @@ const script = (data: object) => `export const cave = ${JSON.stringify(data)};\n
 const there = (page: Page, group: "ground" | "hero", x: number, y: number) =>
   page.evaluate((at) => window.caveTools?.there(...at), [group, x, y] as const);
 const reloaded = ({ heard }: Cave) => heard.includes("reload");
-/** Runs one frame. */
+/**
+ * Runs two frames of 16 ms: the game makes one step or two. It makes 60 steps a second, so one frame
+ * in 25 only draws, and a scene says nothing before its first step.
+ */
 async function frame(page: Page): Promise<Cave> {
-  await page.clock.runFor(16);
+  await page.clock.runFor(32);
   return now(page);
 }
 
