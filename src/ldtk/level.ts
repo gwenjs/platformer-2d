@@ -52,10 +52,7 @@ export type LdtkLevel<
 > = Pick<WorldLevel, "hero" | "blocks"> &
   Required<Pick<WorldLevel, Lists>> & { readonly places: Readonly<Record<Places, Point>> };
 
-/**
- * The values of each role: `true` for one that can be a number too. The compiler refuses a role or
- * a value that is missing here.
- */
+/** The values of each role, `true` for one that can be a number too. The compiler asks for all. */
 const VALUES: { readonly [Name in Role]: Readonly<Record<keyof Roles[Name], boolean>> } = {
   hero: {
     run: true,
@@ -77,14 +74,18 @@ export function checkOptions(options: Partial<LdtkOptions>): GwenConfigIssue[] {
   const issues: GwenConfigIssue[] = [];
   const say = (path: string, expected: string, value: unknown): void =>
     void issues.push({ path, expected, received: formatReceived(value), owner: "platformer-2d" });
-  const { scale = 1, entities, solid: _solid, levels: _levels, ...others } = options;
+  const { scale = 1, entities, solid = [], levels = [], ...others } = options;
   for (const [key, value] of Object.entries(others))
     say(key, "one of: entities, solid, scale, levels", value);
   if (!(Number.isFinite(scale) && scale > 0)) say("scale", "a number above 0", scale);
-  if (entities === undefined) say("entities", "what each entity of LDtk is", entities);
+  if (!(Array.isArray(solid) && solid.every((one) => /string|number/.test(typeof one))))
+    say("solid", "a list of names or numbers", solid);
+  if (!(Array.isArray(levels) && levels.every((one) => typeof one === "string")))
+    say("levels", "a list of names", levels);
+  if (!entities) say("entities", "what each entity of LDtk is", entities);
   for (const [name, given] of Object.entries(entities ?? {})) {
     if (given === false) continue;
-    const { as, ...from } = typeof given === "string" ? { as: given } : given;
+    const { as, ...from } = given && typeof given === "object" ? given : { as: given };
     const values = new Map(Object.entries(Object.hasOwn(VALUES, as) ? VALUES[as] : {}));
     if (!Object.hasOwn(VALUES, as))
       say(`entities.${name}`, `false, or one of: ${Object.keys(VALUES).join(", ")}`, as);

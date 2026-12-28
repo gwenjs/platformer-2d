@@ -15,7 +15,7 @@ const levels = ldtk({
   entities: {
     Player: "hero",
     Coin: "coins",
-    Door: "places",
+    Door: "places", // Named by its field `name`, a `String`. With none: `Door`.
     Slime: { as: "enemies", path: "patrol", speed: 60 },
     Tree: false, // Left out.
   },
