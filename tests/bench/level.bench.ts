@@ -59,6 +59,6 @@ it("1,000 blocks with no name are entered in less than half the time of 1,000 ac
   process.stdout.write(
     `enter, median of ${ROUNDS}: ${result.merged.toFixed(2)} ms in one actor, ${result.apart.toFixed(2)} ms in ${COUNT} actors\n`,
   );
-  expect(result.merged).toBeLessThan(result.apart / 2);
   expect(made).toEqual([1, COUNT]);
+  expect(result.merged).toBeLessThan(result.apart / 2);
 });
