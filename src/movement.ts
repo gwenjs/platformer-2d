@@ -31,7 +31,7 @@ export interface PlatformerMovement extends Pick<
  *
  * @example
  * ```ts
- * const movement = usePlatformerMovement({ intent: myKeys, run: 300 });
+ * const movement = usePlatformerMovement({ intent: usePlayerIntent(), run: 300 });
  * useBoxCollider({ w: 20, h: 40, group: Groups.hero });
  * ```
  */

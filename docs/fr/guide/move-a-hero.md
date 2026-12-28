@@ -6,19 +6,21 @@ Une ligne donne un héros qui court et qui saute, sur le contrôleur de personna
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
-import { myKeys } from "../keys";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
 
 export const Hero = defineActor("hero", () => {
-  usePlatformerMovement({ intent: myKeys, run: 300 });
+  usePlatformerMovement({ intent: usePlayerIntent(), run: 300 });
   useBoxCollider({ w: 20, h: 40, group: Groups.hero });
 });
 ```
 
-`intent` dit ce qui déplace le héros. C'est la seule option à donner : sans elle, TypeScript vous arrête.
+`intent` dit ce qui déplace le héros. C'est la seule option à donner : sans elle, TypeScript vous arrête. `usePlayerIntent` lit les [commandes](./getting-started.md#commandes) du kit, pour le premier joueur ou pour celui dont vous donnez le numéro.
 
-## Ce qui déplace le héros
+Pour plusieurs joueurs, réglez `players` dans `input()`. Ils ont tous les mêmes touches au départ : `activateContext` et `deactivateContext` d'un joueur dans `@gwenjs/input` lui donnent les siennes. Ces autres touches sont un `defineInputContext` avec un nom de votre jeu, lié à `Move` et `Jump`, et ajouté lui aussi à `contexts`. Un deuxième `createPlatformerContext` ne marche pas : il a le même nom.
 
-`intent` est une fonction, lue une fois à chaque pas. Voici des touches écrites à la main, dans `src/keys.ts`. Une IA, une rediffusion ou une cinématique est aussi une fonction.
+## Vos propres touches, ou aucun joueur
+
+`intent` est une fonction, lue une fois à chaque pas. Une IA, une rediffusion ou une cinématique en est une aussi.
 
 ```ts
 import type { PlatformerIntent } from "@gwenjs/platformer-2d";

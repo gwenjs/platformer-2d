@@ -78,16 +78,16 @@ A game that reads its own keys does not import this entry, and does not install 
 
 ## Move a hero
 
-`usePlatformerMovement` makes an actor run and jump, on the character controller of `@gwenjs/physics2d`. `PlatformerMovementOptions` are its options, `PlatformerMovement` is what it gives. The one option it wants is `intent`: what moves the hero. Your keys, an AI or a replay: a function that gives a `PlatformerIntent`, read once for each step.
+`usePlatformerMovement` makes an actor run and jump, on the character controller of `@gwenjs/physics2d`. `PlatformerMovementOptions` are its options, `PlatformerMovement` is what it gives. The one option it wants is `intent`: what moves the hero. `usePlayerIntent` of `@gwenjs/platformer-2d/player` reads the keys of the kit; an AI or your own keys are a function too.
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
-import { myKeys } from "../keys"; // see the docs
+import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
 
 export const Hero = defineActor("hero", () => {
-  usePlatformerMovement({ intent: myKeys, run: 300 });
+  usePlatformerMovement({ intent: usePlayerIntent(), run: 300 });
   useBoxCollider({ w: 20, h: 40, group: Groups.hero });
 });
 ```

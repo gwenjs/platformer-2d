@@ -6,19 +6,21 @@ One line gives a hero that runs and jumps, on the character controller of `@gwen
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
-import { myKeys } from "../keys";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
 
 export const Hero = defineActor("hero", () => {
-  usePlatformerMovement({ intent: myKeys, run: 300 });
+  usePlatformerMovement({ intent: usePlayerIntent(), run: 300 });
   useBoxCollider({ w: 20, h: 40, group: Groups.hero });
 });
 ```
 
-`intent` says what moves the hero. It is the only option you must give: without it, TypeScript stops you.
+`intent` says what moves the hero. It is the only option you must give: without it, TypeScript stops you. `usePlayerIntent` reads the [controls](./getting-started.md#controls) of the kit, for the first player or for the one whose number you give.
 
-## What moves the hero
+For several players, set `players` in `input()`. They all start with the same keys: `activateContext` and `deactivateContext` of a player in `@gwenjs/input` give it its own. That second set is a `defineInputContext` with a name of your game, bound to `Move` and `Jump`, and listed in `contexts` too. A second `createPlatformerContext` does not work: it has the same name.
 
-`intent` is a function, read once for each step. Here are keys written by hand, in `src/keys.ts`. An AI, a replay or a cutscene is a function too.
+## Your own keys, or no player at all
+
+`intent` is a function, read once for each step. An AI, a replay or a cutscene is one too.
 
 ```ts
 import type { PlatformerIntent } from "@gwenjs/platformer-2d";
