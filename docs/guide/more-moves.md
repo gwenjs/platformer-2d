@@ -123,7 +123,7 @@ export const Ladder = defineActor("ladder", () => {
 - The hero is on the ladder when its **centre** is. A tilemap in `Groups.ladder` is a ladder too.
 - Up or down takes it, from the ground or in a fall, not in a rise. On a ladder, the up arrow climbs and does not jump.
 - With no key, the hero hangs there: the gravity stops.
-- **To leave it**: a jump, or left and right. The space bar jumps, even with the up arrow down. After a jump or a hit, which is any `launch`, the hero takes the ladder again at a new press.
+- **To leave it**: a jump, or left and right. The space bar jumps, even with the up arrow down. After a jump or a hit, which is any `launch` that gives a speed, the hero takes the ladder again at a new press.
 - At the top, the hero stops. To let it walk onto a platform, make the ladder one hero higher than the platform.
 - A ladder does not give back the double jump nor the dash: a landing does.
 

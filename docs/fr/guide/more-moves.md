@@ -123,7 +123,7 @@ export const Ladder = defineActor("ladder", () => {
 - Le héros est sur l'échelle quand son **centre** y est. Une grille de tuiles dans `Groups.ladder` est une échelle aussi.
 - Haut ou bas la prend, depuis le sol ou dans une chute, pas dans une montée. Sur une échelle, la flèche du haut grimpe et ne saute pas.
 - Sans touche, le héros y reste suspendu : la gravité s'arrête.
-- **Pour la quitter** : un saut, ou gauche et droite. La barre d'espace saute, même avec la flèche du haut enfoncée. Après un saut ou un coup, c'est-à-dire tout `launch`, le héros reprend l'échelle à un nouvel appui.
+- **Pour la quitter** : un saut, ou gauche et droite. La barre d'espace saute, même avec la flèche du haut enfoncée. Après un saut ou un coup, c'est-à-dire tout `launch` qui donne une vitesse, le héros reprend l'échelle à un nouvel appui.
 - En haut, le héros s'arrête. Pour qu'il marche sur une plateforme, faites l'échelle plus haute qu'elle d'un héros.
 - Une échelle ne rend ni le double saut ni la ruée : un contact avec le sol le fait.
 

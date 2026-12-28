@@ -65,7 +65,8 @@ export function useLadder(
       away = true;
     }
     if (y === 0) away = false;
-    if (y !== 0 && Math.abs(y) >= Math.abs(intent.x) && velocity.y >= 0 && !away) climbing = true;
+    if (y !== 0 && Math.abs(y) >= Math.abs(intent.x) && velocity.y >= 0 && !jump && !away)
+      climbing = true;
 
     physics.getPosition(id, place);
     if ((grounded && y >= 0) || !onLadder(place.y)) climbing = false;
