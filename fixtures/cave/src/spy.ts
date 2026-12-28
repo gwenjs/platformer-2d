@@ -1,6 +1,6 @@
 import { useEngine, useHook } from "@gwenjs/core";
 import { useScenes } from "@gwenjs/core/scene";
-import { defineSystem, onRender } from "@gwenjs/core/system";
+import { defineSystem, onRender, onUpdate } from "@gwenjs/core/system";
 import { usePhysics2D } from "@gwenjs/physics2d";
 import { Groups, useScore } from "@gwenjs/platformer-2d";
 import type { PlacedLevel } from "@gwenjs/platformer-2d";
@@ -14,6 +14,8 @@ declare global {
       heard: string[];
       points: number;
     };
+    /** The steps that the game made since the page was loaded. */
+    caveSteps?: number;
     caveTools?: {
       /** `true` where a block or a platform is, or a hero. */
       there(group: "ground" | "hero", x: number, y: number): boolean;
@@ -40,6 +42,9 @@ export const Spy = defineSystem("spy", (hero: PlacedLevel["hero"]) => {
     go: (scene) => void scenes.replace(scene),
     removeHero: () => engine.destroyEntity(hero.entityId),
   };
+  onUpdate(() => {
+    window.caveSteps = (window.caveSteps ?? 0) + 1;
+  });
   onRender(() => {
     if (!physics.hasBody(hero.entityId)) return;
     const at = physics.getPosition(hero.entityId);
