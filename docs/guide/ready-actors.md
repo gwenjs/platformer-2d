@@ -51,7 +51,7 @@ export const Level = defineScene("Level", () => {
 
 ## Change one
 
-An actor has no option for its size or its colour. Each one is the behaviours of [enemies and coins](./enemies-and-coins.md) with a collider, in less than 15 lines, so write your own instead. An enemy twice as wide:
+For a picture or another colour, [give it a look](./give-it-your-art.md). An actor has no option for its size. Each one is the behaviours of [enemies and coins](./enemies-and-coins.md) with a collider, in less than 15 lines, so write your own instead. An enemy twice as wide:
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";

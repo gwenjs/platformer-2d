@@ -117,7 +117,7 @@ async function shipped(code: string): Promise<Shipped> {
 }
 
 const CORE = ["@gwenjs/core", "@gwenjs/core/actor", "@gwenjs/core/system"];
-const READY = ["#gwen/visual", "@gwenjs/core/actor", "@gwenjs/physics2d"];
+const READY = ["#gwen/visual", "@gwenjs/core/actor", "@gwenjs/kit", "@gwenjs/physics2d"];
 const EVENTS = ["coin", "hurt", "jump", "land", "stomp"].map((name) => `platformer:${name}`);
 
 describe("the bundle of a game", () => {
@@ -166,44 +166,60 @@ describe("the bundle of a game", () => {
         "@gwenjs/kit",
       ],
     ],
-    ["Block", "/actors", ["actors/block.js", "groups.js"], ["platformer:block"], READY],
+    // The pictures and their load are for the game that asks for them.
+    [
+      "usePlatformerLooks",
+      "/looks",
+      ["looks.js", "scene-looks.js"],
+      [],
+      ["#gwen/visual", "@gwenjs/core/scene", "@gwenjs/kit"],
+    ],
+    [
+      "Block",
+      "/actors",
+      ["actors/block.js", "groups.js", "scene-looks.js"],
+      ["platformer:block"],
+      READY,
+    ],
     [
       "Hero",
       "/player",
       [
         "groups.js",
+        "hero-subject.js",
         "keys.js",
         "motion.js",
         "movement.js",
         "player-intent.js",
         "player/hero.js",
+        "scene-looks.js",
         "stomp.js",
       ],
       ["climb", "hero", "hurt", "jump", "land", "move", "stomp"].map(
         (name) => `platformer:${name}`,
       ),
-      [...CORE, "#gwen/visual", "@gwenjs/input", "@gwenjs/physics2d"],
+      [...CORE, "#gwen/visual", "@gwenjs/input", "@gwenjs/kit", "@gwenjs/physics2d"],
     ],
     [
       "Platform",
       "/actors",
-      ["actors/platform.js", "groups.js", "patrol.js"],
+      ["actors/platform.js", "groups.js", "patrol.js", "scene-looks.js"],
       ["platformer:platform"],
       [...READY, "@gwenjs/core/system"],
     ],
     [
       "Enemy",
       "/actors",
-      ["actors/enemy.js", "groups.js", "patrol.js", "stomp.js"],
+      ["actors/enemy.js", "groups.js", "patrol.js", "scene-looks.js", "stomp.js"],
       ["platformer:enemy", "platformer:stomp"],
-      [...CORE, "#gwen/visual", "@gwenjs/physics2d"],
+      [...CORE, "#gwen/visual", "@gwenjs/kit", "@gwenjs/physics2d"],
     ],
     [
       "Coin",
       "/actors",
-      ["actors/coin.js", "coin.js", "groups.js"],
+      ["actors/coin.js", "coin.js", "groups.js", "scene-looks.js"],
       ["platformer:coin"],
-      [...CORE, "#gwen/visual", "@gwenjs/physics2d"],
+      [...CORE, "#gwen/visual", "@gwenjs/kit", "@gwenjs/physics2d"],
     ],
     // A game with enemies and no hero of the kit, then the other way round.
     ["useStompable", "", ["stomp.js"], ["platformer:stomp"], CORE],
@@ -266,7 +282,7 @@ describe("the bundle of a game", () => {
   });
 
   it("that uses nothing of the kit holds nothing of the kit", async () => {
-    const code = ["", "/actors", "/controls", "/hud", "/player"].map(
+    const code = ["", "/actors", "/controls", "/hud", "/looks", "/player"].map(
       (entry) => `import "@gwenjs/platformer-2d${entry}";\n`,
     );
     expect(await shipped(`${code.join("")}console.log(1);\n`)).toEqual({
