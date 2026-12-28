@@ -1,0 +1,5 @@
+# @gwenjs/platformer-2d
+
+2D platformer kit for GWEN: the rules of the genre, on `@gwenjs/physics2d`.
+
+- [Getting started](./guide/getting-started.md)
