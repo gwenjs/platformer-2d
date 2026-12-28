@@ -49,6 +49,7 @@ export function myKeys(): PlatformerIntent {
 - Une plateforme avec un corps cinématique le porte.
 - **Il ne pousse pas une caisse.** Un corps dynamique l'arrête comme un mur, et ne bouge pas. Sautez dessus.
 - La gravité de `physics2d()` ne le tire pas : le personnage bouge avec sa propre vitesse. Réglez aussi `gravity` ici quand vous changez celle du monde.
+- D'une réserve d'acteurs, il revient sans vitesse. Il garde son dernier côté, et les réglages que vous avez changés.
 
 `usePlatformerMovement` donne un `PlatformerMovement`. `PlatformerMovementOptions` est le type de ses options.
 

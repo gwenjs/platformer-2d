@@ -107,6 +107,17 @@ describe("the run and the jump", () => {
     expect(await jumps(0.2)).toBe(false);
   });
 
+  it.each([30, 50, 144, 240])("jumps as high at %i frames per second", async (rate) => {
+    const { world, hero } = await stage();
+    hero.hold.jump = true;
+    let top = STANDING;
+    for (let i = 0; i < rate; i += 1) {
+      await world.advance(1, 1 / rate);
+      top = Math.min(top, world.at(hero.id).y);
+    }
+    expect(STANDING - top).toBeCloseTo(125, 0);
+  });
+
   it("the same tape of intents gives the same path twice", async () => {
     const play = async (): Promise<unknown[]> => {
       const { world, hero } = await stage({}, 300);
@@ -309,12 +320,13 @@ describe("a hero that is somewhere else", () => {
     expect(path.at(-1)?.grounded).toBe(true);
   });
 
-  it("from a pool, it comes back with no speed", async () => {
+  it("from a pool, it comes back with no speed, and keeps its settings and its side", async () => {
     const world = await openWorld();
     let movement: PlatformerMovement | undefined;
+    let x = -1;
     const Hero = defineActor("test:pooled-hero", () => {
       movement = usePlatformerMovement({
-        intent: () => ({ x: 1, jumpPressed: false, jumpHeld: false }),
+        intent: () => ({ x, jumpPressed: false, jumpHeld: false }),
       });
       useBoxCollider({ w: 20, h: 40, group: Groups.hero });
       return {};
@@ -326,11 +338,14 @@ describe("a hero that is somewhere else", () => {
     const id = pool.acquire({ at: [0, 0] });
     await world.advance(30);
     expect(movement?.velocity.y).toBeGreaterThan(600);
+    if (movement !== undefined) movement.settings.run = 120;
     if (id !== null) pool.release(id);
     await world.advance(1);
     expect(pool.acquire({ at: [0, 0] })).toBe(id);
     expect(movement?.velocity).toEqual({ x: 0, y: 0 });
+    expect(movement?.facing).toBe(-1);
+    x = 1;
     await world.advance(1);
-    expect(movement?.velocity).toEqual({ x: 240, y: 25 });
+    expect(movement?.velocity).toEqual({ x: 120, y: 25 });
   });
 });
