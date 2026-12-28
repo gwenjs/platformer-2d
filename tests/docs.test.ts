@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createPlatformerMotion, PlatformerHooks } from "../src/index.js";
+import { DOUBLE_JUMP } from "../src/moves.js";
 import { root } from "./support/repo.js";
 
 const docs = path.join(root, "docs");
@@ -58,4 +59,12 @@ describe("the docs", () => {
       );
     },
   );
+
+  it.each(["guide", "fr/guide"])("%s/more-moves.md gives the priority of each move", (dir) => {
+    const text = readFileSync(path.join(docs, dir, "more-moves.md"), "utf8");
+    const rows = [...text.matchAll(/^\| `(use\w+)` \| (-\d+) \|/gm)];
+    expect(rows.map(([, name, value]) => [name, Number(value)])).toEqual([
+      ["useDoubleJump", DOUBLE_JUMP],
+    ]);
+  });
 });

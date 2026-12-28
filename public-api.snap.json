@@ -4,12 +4,14 @@
       "Groups",
       "PlatformerHooks",
       "createPlatformerMotion",
+      "useDoubleJump",
       "usePlatformerMovement",
       "useStompable",
       "useStomper"
     ],
     "types": [
       "BlockProps",
+      "DoubleJumpSettings",
       "EnemyProps",
       "HeroProps",
       "PlatformProps",

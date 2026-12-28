@@ -99,7 +99,7 @@ The hero goes a little higher, by half a step of the first speed: 125 units here
 
 ## Your own moves
 
-A second `onUpdate` that writes the speed fights with the first one. Give your move to the movement: it runs at the right moment of the step.
+The kit has [ready moves](./more-moves.md): look there first. A second `onUpdate` that writes the speed fights with the first one. Give your move to the movement: it runs at the right moment of the step.
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
