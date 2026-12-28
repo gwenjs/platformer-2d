@@ -1,6 +1,6 @@
 # Ennemis et pièces
 
-Un comportement est une ligne dans la fabrique d'un acteur. Vous écrivez l'acteur, sa taille et son image ; le comportement lui donne son rôle dans le jeu. `useCoin` n'est pas encore là : d'ici là, une pièce de votre jeu envoie elle-même `platformer:coin`.
+Un comportement est une ligne dans la fabrique d'un acteur. Vous écrivez l'acteur, sa taille et son image ; le comportement lui donne son rôle dans le jeu.
 
 ## Ennemis
 
@@ -104,11 +104,52 @@ L'ascenseur porte le héros, vers le haut, le bas, la gauche ou la droite. Avec 
 
 Il donne le corps : `body.velocity.x` dit de quel côté regarde un ennemi qui marche.
 
+## Pièces
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useCoin } from "@gwenjs/platformer-2d";
+
+export const Coin = defineActor("coin", () => {
+  useCoin({ w: 30, h: 30 });
+});
+```
+
+Un héros qui touche la pièce la prend : `platformer:coin` est envoyé, et la pièce se termine, ou retourne dans son pool. `useCoin` crée la zone de `w` sur `h` unités autour de l'acteur : n'ajoutez pas votre propre collider.
+
+- **Un héros est tout acteur avec un collider dans `Groups.hero`**, déplacé par le kit ou par votre jeu. Une caisse, un ennemi ou un sol ne prend rien, même une caisse sans aucun groupe.
+- Une pièce est prise une fois dans sa vie. Si deux héros la touchent au même pas, un seul l'obtient.
+
+### Écrire la vôtre
+
+`onTake` remplace la fin de la pièce. `CoinOptions` est le type des options. Un cœur qui donne une vie, puis se termine :
+
+```ts
+import { defineActor, useSelf } from "@gwenjs/core/actor";
+import type { EntityId } from "@gwenjs/core";
+import { useCoin } from "@gwenjs/platformer-2d";
+
+export const Heart = defineActor("heart", (props: { heal: (hero: EntityId) => void }) => {
+  const self = useSelf();
+  useCoin({
+    w: 24,
+    h: 24,
+    onTake: (hero) => {
+      props.heal(hero);
+      self.release();
+    },
+  });
+});
+```
+
+Il envoie quand même `platformer:coin` : un compteur de pièces le compte.
+
 ## Événements
 
 | Événement | Arguments | Quand |
 |---|---|---|
 | `platformer:stomp` | `enemy`, `hero` | Le héros se pose sur un ennemi |
 | `platformer:hurt` | `hero`, `enemy` | Un ennemi touche le héros ailleurs |
+| `platformer:coin` | `coin`, `hero` | Le héros prend une pièce |
 
 Un événement peut être envoyé une fois de plus quand un replay refait le même pas.
