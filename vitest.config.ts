@@ -11,5 +11,11 @@ export default defineConfig({
     server: { deps: { inline: [/@gwenjs\//] } },
     include: ["tests/**/*.test.ts"],
     exclude: ["tests/**/*.wasm.test.ts"],
+    typecheck: {
+      enabled: true,
+      include: ["tests/types/**/*.test-d.ts"],
+      // The types of `dist`, as a game reads them: this program holds no file of `src`.
+      tsconfig: "tests/types/tsconfig.json",
+    },
   },
 });
