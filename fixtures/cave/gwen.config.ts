@@ -6,5 +6,9 @@ import { createPlatformerContext } from "@gwenjs/platformer-2d/player";
 
 export default defineConfig({
   mainScene: "Level",
-  modules: [physics2d(), camera2d(), input({ contexts: [createPlatformerContext()] })],
+  modules: [
+    physics2d(),
+    camera2d(),
+    input({ contexts: { "platformer:controls": createPlatformerContext() } }),
+  ],
 });
