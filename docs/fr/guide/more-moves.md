@@ -19,7 +19,7 @@ Chaque mouvement rend ses `settings` : écrivez dans l'un d'eux, et le pas suiva
 
 ## Double saut
 
-`useDoubleJump(movement)` donne un saut de plus en l'air, prêt à nouveau à chaque contact avec le sol. `platformer:jump` dit `"air"`.
+`useDoubleJump(movement)` donne un saut de plus en l'air, prêt à nouveau à chaque contact avec le sol. `platformer:jump` dit `"air"`. Un héros d'une réserve revient avec lui ; un `teleport` en l'air ne le rend pas.
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|

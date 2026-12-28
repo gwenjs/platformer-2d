@@ -123,6 +123,40 @@ describe("useDoubleJump", () => {
     }
   });
 
+  it("goes after a rule at -35 and before one at -45, whatever the order of the calls", async () => {
+    const world = await openWorld();
+    const motion = createPlatformerMotion();
+    const asked: number[] = [];
+    let gift = true;
+    motion.airJump(() => asked.push(-45) < 0, -45);
+    await world.spawn(0, 0, () => void useDoubleJump(motion));
+    motion.airJump(() => asked.push(-35) > 0 && gift, -35);
+    const press = (): number => {
+      motion.step(1 / 60, { x: 0, jumpPressed: true, jumpHeld: true }, false);
+      return motion.velocity.y;
+    };
+    // The gift does not spend the double jump. Then it jumps, and -45 is asked at the third press.
+    expect(press()).toBe(-600);
+    gift = false;
+    expect(press()).toBe(-600);
+    expect(asked).toEqual([-35, -35]);
+    expect(press()).toBe(-575);
+    expect(asked).toEqual([-35, -35, -35, -45]);
+  });
+
+  it("a teleport in the air does not give the jump back: a landing does", async () => {
+    const game = await stage((movement) => useDoubleJump(movement));
+    await press(game);
+    game.hero.movement.teleport(0, 0);
+    await press(game);
+    expect(game.jumps).toEqual(["air"]);
+    game.hero.movement.teleport(0, FLOOR - 21);
+    await untilGrounded(game);
+    await press(game);
+    await press(game);
+    expect(game.jumps).toEqual(["air", "ground", "air"]);
+  });
+
   it("works on the motion alone, in a game with its own collisions", async () => {
     const world = await openWorld();
     const motion = createPlatformerMotion();

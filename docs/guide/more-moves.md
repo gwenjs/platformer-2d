@@ -19,7 +19,7 @@ Each move gives back its `settings`: write to one, and the next step reads it.
 
 ## Double jump
 
-`useDoubleJump(movement)` gives one more jump in the air, ready again at each landing. `platformer:jump` says `"air"`.
+`useDoubleJump(movement)` gives one more jump in the air, ready again at each landing. `platformer:jump` says `"air"`. A hero of a pool comes back with it; a `teleport` in the air does not give it back.
 
 | Setting | By default | What it does |
 |---|---|---|
