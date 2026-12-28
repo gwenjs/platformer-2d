@@ -28,6 +28,8 @@ const castle = {
   blocks: [floor(700)],
 };
 export const levels = { cave, forest, castle } satisfies Record<string, WorldLevel>;
+/** The same names, and a level can be missing in a build. */
+export type Shipped = { [Name in keyof typeof levels]?: (typeof levels)[Name] | undefined };
 /** The hero of `cave` walks to it in half a second. */
 export const at = [100, 270];
 
@@ -50,7 +52,7 @@ export interface Game {
 
 /** A game with a scene `Level`, a scene `Boss` and a scene `Shop` with no level. */
 export async function play(
-  levelsOf: Levels<typeof levels>,
+  levelsOf: Levels<Shipped>,
   options: { level?: SceneOptions; boss?: SceneOptions; onBuild?: (level: string) => void } = {},
 ): Promise<Game> {
   const world = await openWorld();

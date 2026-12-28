@@ -8,6 +8,7 @@ import { defineWorld, useWorldLevel } from "../src/world.js";
 import type { DoorProps, WorldLevel } from "../src/world.js";
 import { levelActors, recorder } from "./support/level.js";
 import { at, floor, levels, names, play, settle } from "./support/levels.js";
+import type { Shipped } from "./support/levels.js";
 import { closeWorlds, openWorld } from "./support/world.js";
 
 afterEach(async () => {
@@ -124,6 +125,15 @@ describe("the level of a scene", () => {
     next = true;
     await engine.run(() => useScenes()).replace("Level");
     expect(shown).toEqual(["cave", "forest"]);
+  });
+
+  it("is the start of the world, when the world has no more the one it played", async () => {
+    const mine: Shipped = { ...levels };
+    const game = await play({ start: "cave", levels: mine, doors });
+    await game.walk();
+    mine.forest = undefined;
+    await game.scenes.replace("Level");
+    expect(game.now()).toEqual(["cave", 0, 280]);
   });
 
   it.each(["factory", "onEnter"])("comes back when the %s of the next one throws", async (when) => {

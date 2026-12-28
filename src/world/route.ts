@@ -25,8 +25,8 @@ interface Notes {
   asked: Note[];
   /** A move failed after its first scene was left: the next factory puts this scene back. */
   failed: boolean;
-  /** What each scene plays. */
-  readonly played: Map<GwenSceneName, Stop>;
+  /** What each scene plays, and the first level of its world for this scene. */
+  readonly played: Map<GwenSceneName, Stop & { readonly first: string }>;
 }
 const notes = /* @__PURE__ */ new WeakMap<object, Notes>();
 
@@ -76,8 +76,8 @@ export function useRoute(world: World): {
   if (asked) asked.read = true;
   // No door: the scene is made again, after a save, a move that failed or a `back()`.
   const again = scenes.history.includes(scene) ? known.played.get(scene) : undefined;
-  // Another world has other levels.
-  const here = asked ?? (again && levels[again.level] ? again : first);
+  // Another world starts at another level, or has other levels.
+  const here = asked ?? (again?.first === level && levels[again.level] ? again : first);
   const data = levels[here.level];
   if (data === undefined)
     throw wrong(
@@ -85,7 +85,7 @@ export function useRoute(world: World): {
       "Give it in `levels`, or write another name in `start` and in the `to` of the doors.",
     );
   // The move is over: what this scene plays is what comes back.
-  useHook("scene:enter", () => void known.played.set(scene, here));
+  useHook("scene:enter", () => void known.played.set(scene, { ...here, first: level }));
   return {
     here: { ...here, data },
     check(params) {
