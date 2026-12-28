@@ -51,7 +51,8 @@ export interface PlatformerMotion {
   stop(): void;
   /**
    * Gives a speed from outside: a spring, a hit, a wall jump. A release of the button does not cut
-   * it. With `x`, the hero is not steered before it lands or jumps; on the ground, `x` lasts one step.
+   * it. With `x`, the hero is not steered before it lands or jumps; on the ground, `x` with no
+   * upward `y` lasts one step.
    */
   launch(speed: { x?: number; y?: number }): void;
   /**
@@ -59,7 +60,10 @@ export interface PlatformerMotion {
    * the press. `true` jumps at `settings.jump`, or at the speed that the rule gave to `launch`.
    */
   airJump(rule: PlatformerRule): void;
-  /** Asked at each step, before the run and the gravity. After `true`, they do not run. */
+  /**
+   * Asked at each step, before the run and the gravity. After `true`, they do not run, and a launch
+   * made before this rule is lost.
+   */
   takeOver(rule: PlatformerRule): void;
   onJump(fn: (kind: "ground" | "air") => void): void;
   /** The hero touches the ground, the first time too. */
