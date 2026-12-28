@@ -120,11 +120,13 @@ import { onUpdate } from "@gwenjs/core/system";
 import { useAction } from "@gwenjs/input";
 import { Jump, Move } from "@gwenjs/platformer-2d/player";
 
-const move = useAction(Move);
-const jump = useAction(Jump);
 onUpdate(() => {
+  const move = useAction(Move);
+  const jump = useAction(Jump);
   console.log(move.value, jump.isPressed);
 });
 ```
+
+Call `useAction` inside `onUpdate`: it reads the current frame, and what you keep never changes.
 
 An action is known by its name: `defineAction("platformer:move", { type: "axis1d" })` in your game is the same action as `Move`. The same goes for `"platformer:jump"`.

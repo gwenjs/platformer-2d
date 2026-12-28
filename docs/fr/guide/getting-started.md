@@ -120,11 +120,13 @@ import { onUpdate } from "@gwenjs/core/system";
 import { useAction } from "@gwenjs/input";
 import { Jump, Move } from "@gwenjs/platformer-2d/player";
 
-const move = useAction(Move);
-const jump = useAction(Jump);
 onUpdate(() => {
+  const move = useAction(Move);
+  const jump = useAction(Jump);
   console.log(move.value, jump.isPressed);
 });
 ```
+
+Appelez `useAction` dans `onUpdate` : elle lit l'image en cours, et ce que vous gardez ne change jamais.
 
 Une action est connue par son nom : `defineAction("platformer:move", { type: "axis1d" })` dans votre jeu est la même action que `Move`. C'est pareil pour `"platformer:jump"`.
