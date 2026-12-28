@@ -88,7 +88,7 @@ A hero that falls out of its level falls for ever. With `useFallLimit`, it comes
 ```ts
 import { useFallLimit } from "@gwenjs/platformer-2d";
 
-useFallLimit(usePlatformerLevel(cave, { hero: Hero, block: Block, respawn: RespawnPoint }), 100);
+useFallLimit(usePlatformerLevel(cave, { hero: Hero, block: Block, respawn: RespawnPoint }), 400);
 ```
 
 Each return sends `platformer:respawn`, after `platformer:hurt` or `platformer:fall`. To take a life, listen to it:

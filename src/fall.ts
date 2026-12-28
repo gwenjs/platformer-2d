@@ -33,13 +33,12 @@ export function useFall(
   const place = { x: 0, y: 0, rotation: 0 };
   let under = false;
   onUpdate(() => {
-    if (leaves()) return;
     const id = hero.entityId;
     const was = under;
     // The game may have removed the hero.
     const there = physics.hasBody(id);
     if (there) physics.getPosition(id, place);
-    under = there && place.y > limit;
+    under = there && place.y > limit && !leaves();
     // Once for each fall: a hero that the kit does not move may stay there.
     if (!under || was) return;
     emit("platformer:fall", id);

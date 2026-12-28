@@ -88,7 +88,7 @@ Un héros qui tombe hors de son niveau tombe sans fin. Avec `useFallLimit`, il r
 ```ts
 import { useFallLimit } from "@gwenjs/platformer-2d";
 
-useFallLimit(usePlatformerLevel(cave, { hero: Hero, block: Block, respawn: RespawnPoint }), 100);
+useFallLimit(usePlatformerLevel(cave, { hero: Hero, block: Block, respawn: RespawnPoint }), 400);
 ```
 
 Chaque retour envoie `platformer:respawn`, après `platformer:hurt` ou `platformer:fall`. Pour enlever une vie, écoutez-le :
