@@ -95,6 +95,30 @@ it.each([
   expect(heard).toEqual([[coin, hero.id]]);
 });
 
+it("a hero that the game moves takes it too", async () => {
+  const { world, heard, coin: add } = await stage();
+  const coin = await add(0, LOW);
+  const ball = await world.spawn(0, 100, () => {
+    useDynamicBody();
+    useBoxCollider({ w: 20, h: 20, group: Groups.hero });
+  });
+  await world.advance(60);
+  expect(heard).toEqual([[coin, ball]]);
+});
+
+it.each([
+  ["with the group prop does not stop it", Groups.prop, 1],
+  ["with no group makes it a crate: it takes nothing", undefined, 0],
+])("a second collider of the hero, %s", async (_what, group, coins) => {
+  const { world, heard, coin: add } = await stage();
+  await add(0, LOW);
+  await spawnHero(world, 0, STANDING - 1, {}, () => {
+    useBoxCollider({ w: 60, h: 60, sensor: true, ...(group && { group }) });
+  });
+  await world.advance(30);
+  expect(heard).toHaveLength(coins);
+});
+
 it("two heroes on one coin: one of them takes it", async () => {
   const { world, heard, coin: add } = await stage();
   await add(0, LOW);
