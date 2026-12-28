@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 // What the ready actors ask the renderer to draw, and the ready hero with real keys.
+import { useActor } from "#gwen/actor";
+import { defineScene, onEnter } from "#gwen/scene";
+import { startScenes } from "@gwenjs/core/testing";
 import { InputPlugin, Keys } from "@gwenjs/input";
 import { afterEach, describe, expect, it } from "vitest";
 import { Block, Coin, Enemy, Platform } from "../src/actors.js";
@@ -101,6 +104,26 @@ describe("a level with no look", () => {
     await go("Level");
     await world.advance(1);
     expect(drawn().map(size)).toEqual(before);
+  });
+
+  it("the boxes of a block leave with it, and the ones of another block stay", async () => {
+    const world = await openWorld();
+    const box = { offsetX: 0, offsetY: 0, w: 10, h: 10 };
+    let leave = (): void => undefined;
+    const Level = defineScene("Level", () => {
+      const blocks = useActor(Block);
+      onEnter(() => {
+        const wall = blocks.spawn({ boxes: [box, { ...box, offsetX: 50 }] }, { at: [100, 0] });
+        blocks.spawn({ boxes: [box] }, { at: [300, 0] });
+        leave = () => blocks.despawn(wall);
+      });
+    });
+    await startScenes(world.engine, (registry) => registry.register(Level), "Level");
+    await world.advance(1);
+    expect(drawn().map(({ x }) => x)).toEqual([100, 150, 300]);
+    leave();
+    await world.advance(1);
+    expect(drawn().map(({ x }) => x)).toEqual([300]);
   });
 });
 
