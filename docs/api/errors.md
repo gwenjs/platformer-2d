@@ -65,9 +65,9 @@ A scene that calls `useWorldLevel` cannot play what it was asked for. When the g
 
 ### PLATFORMER:LDTK_INVALID {#platformer-ldtk-invalid}
 
-A project of the editor LDtk cannot be made into levels. The error comes when the game is built, or when you save in LDtk: a shipped game never reads the project.
+A project of the editor LDtk cannot be made into levels. The error comes when the game is built: a shipped game never reads the project.
 
-The error gives the first ten mistakes, each with its level, its entity, its field and its fix. The two numbers are the place that LDtk shows, in pixels.
+The error gives the first ten mistakes, each with its fix, its level, and its entity and field when there is one. The two numbers are the place that LDtk shows, in pixels.
 
 ```txt
 [ldtk()] world.ldtk cannot be read:
@@ -78,6 +78,6 @@ The error gives the first ten mistakes, each with its level, its entity, its fie
 |---|---|
 | An entity that the config does not say | Say what it is, or give `false` to leave it out |
 | A field that is not there, is empty, or has another type | Change it in LDtk, or name another field in the config |
-| A path that goes nowhere | Draw a point in another cell than the one of the entity |
+| A path that goes nowhere, or turns | Draw its points in the row or in the column of the entity, in another cell |
 | No hero and no place, two heroes, or two places of the same name | Keep one hero, and give each place its name |
-| A format that is not known | Save the project with a version of LDtk that the error gives |
+| A format that is not known | Before 1.0, save the project in a newer LDtk. After the last one of the error, ask for it |

@@ -92,8 +92,14 @@ function fieldOf(
 function numberOf(played: Played, key: string, optional = false): number | undefined {
   const given = played.from[key];
   if (typeof given === "number") return given;
-  const value = fieldOf(played, key, NUMBERS, optional)?.value;
-  return typeof value === "number" ? value : undefined;
+  const field = fieldOf(played, key, NUMBERS, optional);
+  if (typeof field?.value === "number") return field.value;
+  if (field)
+    played.say(
+      "its value is not a number. Open the project in LDtk and save it.",
+      String(given ?? key),
+    );
+  return undefined;
 }
 function textOf(played: Played, key: string): string | undefined {
   const value = fieldOf(played, key, TEXTS, true)?.value;
@@ -102,19 +108,22 @@ function textOf(played: Played, key: string): string | undefined {
 
 /** Its two ends: from where it is drawn, along the points of its field. In pixels. */
 function pathOf(played: Played): { from: number; to: number; speed: number; vertical?: true } {
-  const { entity, say } = played;
+  const { entity } = played;
+  const say = (mistake: string): void => played.say(mistake, String(played.from["path"] ?? "path"));
   const field = fieldOf(played, "path", POINTS);
-  const speed = numberOf(played, "speed") ?? 0;
+  // The points give the way: a sign is not one.
+  const speed = Math.abs(numberOf(played, "speed") ?? 0);
   if (field === undefined) return { from: 0, to: 0, speed };
   const cells = field.cells.map(([x, y]): Point => [x - entity.cell[0], y - entity.cell[1]]);
   // In cells from its own one: an entity is not in the middle of its cell.
-  const far = (axis: 0 | 1): number => Math.max(0, ...cells.map((cell) => Math.abs(cell[axis])));
-  const axis = far(1) > far(0) ? 1 : 0;
-  if (far(axis) === 0)
-    say("it goes nowhere. Draw a point in another cell.", String(played.from["path"] ?? "path"));
+  const [across, up] = [0, 1].map((axis) => cells.some((cell) => cell[axis] !== 0));
+  if (!across && !up) say("it goes nowhere. Draw a point in another cell.");
+  if (across && up)
+    say("it turns. Draw its points in one row or in one column, with the cell of the entity.");
+  const axis = up ? 1 : 0;
   const steps = [0, ...cells.map((cell) => cell[axis])];
   const end = (step: number): number => entity.centre[axis] + step * entity.grid;
-  const back = (cells[0]?.[axis] ?? 0) < 0;
+  const back = (steps.find((step) => step !== 0) ?? 0) < 0;
   return {
     from: end(Math.min(...steps)),
     to: end(Math.max(...steps)),
