@@ -1,12 +1,14 @@
-// The two profiles together run every check of the suite. `plugin` alone does not: a missing
-// `./module` stops the checks of the built package. Run `pnpm build` first.
+// The two profiles together run every check of the suite but `error-prefix`: the kit has no error
+// code. `plugin` alone runs less: a missing `./module` stops the checks of the built package.
+// Run `pnpm build` first.
 import { checkPluginPackage } from "@gwenjs/plugin-conformance";
 import { describe, expect, it } from "vitest";
 import { root } from "./support/repo.js";
 
 /**
  * What the profile `plugin` refuses because it does not know genre kits yet (gwenjs/gwen#2063).
- * The list is exact: a row that is not reported any more fails the test, as a new finding does.
+ * One row for each kind of finding, whatever the number of files: a kind that is not reported any
+ * more fails the test, as a new kind does.
  */
 const REFUSED_FOR_A_KIT = [
   // `./module` comes with #10.
