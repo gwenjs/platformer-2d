@@ -18,7 +18,8 @@
     "values": [
       "Jump",
       "Move",
-      "createPlatformerContext"
+      "createPlatformerContext",
+      "usePlayerIntent"
     ],
     "types": [
       "PlatformerControls"
