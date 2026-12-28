@@ -8,6 +8,7 @@ import { Groups, usePlatformerLevel, usePlatformerMovement } from "../../src/ind
 import type {
   BlockProps,
   HeroProps,
+  PlacedLevel,
   PlatformerLevel,
   PlatformerMovement,
 } from "../../src/index.js";
@@ -85,12 +86,12 @@ export async function enterLevel<Level extends PlatformerLevel>(
   world: World,
   level: Level,
   actors: Parameters<typeof usePlatformerLevel<Level>>[1],
-  beside: { before?: () => void; after?: () => void } = {},
+  beside: { before?: () => void; after?: (placed: PlacedLevel) => void } = {},
 ): Promise<(scene: "Level" | "Other") => Promise<unknown>> {
   const Level = defineScene("Level", () => {
     beside.before?.();
-    usePlatformerLevel(level, actors);
-    beside.after?.();
+    const placed = usePlatformerLevel(level, actors);
+    beside.after?.(placed);
   });
   const Other = defineScene("Other", () => undefined);
   await startScenes(

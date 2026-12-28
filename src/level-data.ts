@@ -1,4 +1,5 @@
 // What a level holds, and what it gives to each actor. Types only.
+import type { EntityId } from "@gwenjs/schema";
 import type { PlatformerMotionSettings } from "./motion.js";
 
 /** `[x, y]`, in world units. A list of numbers, as TypeScript reads one in a JSON file. */
@@ -73,4 +74,19 @@ export interface PlatformerLevel extends Readonly<Partial<PlatformerMotionSettin
   readonly enemies?: readonly (Placed & EnemyProps)[];
   /** The place of each coin. */
   readonly coins?: readonly Point[];
+}
+
+/** What a level gives to its scene. */
+export interface PlacedLevel {
+  readonly hero: {
+    /** There once the scene started: read it in an `onEnter`, after the call. */
+    readonly entityId: EntityId;
+  };
+  /** The box around the level, in world units: `x` and `y` are its top left. For a camera. */
+  readonly bounds: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  };
 }

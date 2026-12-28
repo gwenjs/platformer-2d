@@ -65,7 +65,10 @@ describe("the docs", () => {
   it.each(["api", "fr/api"])("%s/errors.md has the place that each error links to", (dir) => {
     const text = readFileSync(path.join(docs, dir, "errors.md"), "utf8");
     const codes = [...text.matchAll(/^### (PLATFORMER:\w+) \{#([\w-]+)\}$/gm)];
-    expect(codes.map(([, code]) => code)).toEqual(["PLATFORMER:LEVEL_INVALID"]);
+    expect(codes.map(([, code]) => code)).toEqual([
+      "PLATFORMER:LEVEL_INVALID",
+      "PLATFORMER:HERO_NOT_READY",
+    ]);
     for (const [, code = "", anchor = ""] of codes) expect(anchor).toBe(errorDocsAnchor(code));
   });
 
