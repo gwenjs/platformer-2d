@@ -52,7 +52,6 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
   if (__GWEN_DEV__) keepMotion(id, motion);
   const physics = usePhysics2D();
   const place = { x: 0, y: 0, rotation: 0 };
-  const back = useRespawn(id);
   const engine = useEngine();
   // The height before the last move, and what that move wanted to add to it. No move yet: a hero
   // that is made with a speed upward, after a hot reload, did not meet a ceiling.
@@ -80,6 +79,14 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
     // In a rule, the rest of the step starts from here.
     place.y = y;
   };
+  const respawn = (): void => {
+    const [x, y] = back.at ?? [];
+    if (x === undefined || y === undefined) return;
+    teleport(x, y);
+    // The game may call this from anywhere: a button, a timer.
+    engine.run(() => emit("platformer:respawn", id));
+  };
+  const back = useRespawn(id, respawn);
   return {
     body,
     settings: motion.settings,
@@ -95,12 +102,6 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
       return body.grounded;
     },
     teleport,
-    respawn() {
-      const [x, y] = back.at ?? [];
-      if (x === undefined || y === undefined) return;
-      teleport(x, y);
-      // The game may call this from anywhere: a button, a timer.
-      engine.run(() => emit("platformer:respawn", id));
-    },
+    respawn,
   };
 }

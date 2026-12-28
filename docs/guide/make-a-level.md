@@ -83,7 +83,15 @@ export const Level = defineScene("Level", () => {
 - Your own point is an actor that calls `useRespawnPoint`, with `{ w: 40, h: 60 }` for example. It makes the zone: do not add a collider. It works with no level too: the start is then the first place of the hero.
 - The centre of the hero goes to the centre of the point. Leave it room above the floor.
 
-Each return sends `platformer:respawn`. To take a life, listen to it:
+A hero that falls out of its level falls for ever. With `useFallLimit`, it comes back too, once it is 200 units under the level. The second argument is another distance:
+
+```ts
+import { useFallLimit } from "@gwenjs/platformer-2d";
+
+useFallLimit(usePlatformerLevel(cave, { hero: Hero, block: Block, respawn: RespawnPoint }), 100);
+```
+
+Each return sends `platformer:respawn`, after `platformer:hurt` or `platformer:fall`. To take a life, listen to it:
 
 ```ts
 import { useHook } from "@gwenjs/core";

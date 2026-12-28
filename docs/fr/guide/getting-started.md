@@ -77,6 +77,7 @@ Les parties du kit se parlent par des événements. `PlatformerHooks` les décla
 | `platformer:hurt` | `hero`, `enemy` | Un ennemi blesse le héros |
 | `platformer:coin` | `coin`, `hero` | Le héros prend une pièce |
 | `platformer:respawn-point` | `point`, `hero` | Le héros touche un [point de retour](./make-a-level.md#ou-le-heros-revient) |
+| `platformer:fall` | `hero` | Le héros est tombé hors de son niveau |
 | `platformer:respawn` | `hero` | Le héros y est revenu, ou à son départ |
 | `platformer:reload` | `hero` | En dev seulement : vous avez [enregistré le niveau](./make-a-level.md#enregistrer-pendant-que-le-jeu-tourne), et il est refait |
 

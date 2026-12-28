@@ -6,6 +6,8 @@ import type { EntityId } from "@gwenjs/schema";
 export interface Respawn {
   /** Its last respawn point, or the start of its level. Not there yet: its first place. */
   at?: readonly number[] | undefined;
+  /** Puts it there. */
+  readonly go: () => void;
 }
 const heroes = /* @__PURE__ */ new WeakMap<object, Map<EntityId, Respawn>>();
 
@@ -20,10 +22,10 @@ export function useRespawns(): Map<EntityId, Respawn> {
   return known;
 }
 
-/** The place where this hero comes back. Call it in the factory of the hero. */
-export function useRespawn(id: EntityId): Respawn {
+/** The place where this hero comes back, with `go` to put it there. Call it in its factory. */
+export function useRespawn(id: EntityId, go: () => void): Respawn {
   const known = useRespawns();
-  const respawn: Respawn = { at: __GWEN_DEV__ ? saved.get(known)?.get(id) : undefined };
+  const respawn: Respawn = { at: __GWEN_DEV__ ? saved.get(known)?.get(id) : undefined, go };
   known.set(id, respawn);
   onDisable(() => {
     respawn.at = undefined;

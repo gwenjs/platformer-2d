@@ -49,7 +49,7 @@ export const Level = defineScene("Level", () => {
 - The six work with any hero that has a collider in `Groups.hero`. To kill an enemy or be hurt by it, your hero needs `useStomper`.
 - **They need a renderer.** They draw with `#gwen/visual`, an entry that a renderer such as `@gwenjs/renderer-html` gives. With no renderer in `modules`, the build stops at this name. A game that does not import them needs none.
 - The [score on the screen](./enemies-and-coins.md#on-the-screen), `ScoreText`, is ready too. It is in `@gwenjs/platformer-2d/hud`, and it needs a renderer that gives `#gwen/hud`.
-- A hero that falls out of the level falls for ever: close the level with blocks.
+- A hero that falls out of the level falls for ever: close the level with blocks, or [bring it back](./make-a-level.md#where-the-hero-comes-back).
 
 ## Change one
 
