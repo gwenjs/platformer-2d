@@ -48,7 +48,7 @@ L'erreur donne les dix premières fautes, chacune avec son chemin et sa correcti
 | Faute | Correction |
 |---|---|
 | Une clé inconnue, ou une valeur d'un autre type | Prenez ce que l'erreur donne |
-| Un `start`, un `from`, un `to` ou une clé de `scenes` qui n'est pas un niveau | Prenez un nom de `levels`. Un niveau qui vaut `undefined` dans ce build n'est pas là |
+| Un `start`, un `from`, un `to` ou une clé de `scenes` qui n'est pas un niveau | Prenez un nom de `levels`. Un `start` ou un `to` ne peut pas être un niveau qui vaut `undefined` dans ce build |
 | Une `place` que le niveau de `to` n'a pas | Prenez un nom de ses `places`, ou retirez `place` : le héros arrive à son départ |
 
 Les noms sont lus quand toutes les valeurs sont justes. Le reste d'un niveau est lu quand il est joué : voir [`PLATFORMER:LEVEL_INVALID`](#platformer-level-invalid).

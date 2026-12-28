@@ -68,13 +68,13 @@ function distance(a: string, b: string): number {
   }
   return row[b.length] ?? 0;
 }
-/** The key that was meant: one letter in three may be wrong. */
+/** The key that was meant: one letter in three may be wrong. With two as near, nobody knows. */
 export function nearest(key: string, known: readonly string[]): string | undefined {
-  const [near] = known
+  const [near, other] = known
     .map((name) => ({ name, far: distance(key.toLowerCase(), name.toLowerCase()) }))
     .filter(({ far }) => far <= key.length / 3)
     .sort((a, b) => a.far - b.far);
-  return near?.name;
+  return near?.far === other?.far ? undefined : near?.name;
 }
 
 const finite = (value: unknown): value is number => Number.isFinite(value);

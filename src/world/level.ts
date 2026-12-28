@@ -3,6 +3,7 @@ import { useActor } from "#gwen/actor";
 import { useHook } from "#gwen/core";
 import { onEnter } from "#gwen/scene";
 import type { EntityId } from "@gwenjs/schema";
+import { checkLevel } from "../level-checks.js";
 import { levelBounds } from "../level-bounds.js";
 import type { PlacedLevel, PlatformerLevel } from "../level-data.js";
 import { usePlatformerLevel } from "../level.js";
@@ -59,6 +60,8 @@ export function useWorldLevel(
     if (way) go({ level: way.to, place: way.place });
   });
   const { places = {}, ...level } = here.data;
+  // The line under it reads the hero: a JSON file may have none.
+  if (__GWEN_DEV__) checkLevel(level, actors);
   const at = (here.place !== undefined && places[here.place]) || level.hero.at;
   // The lists have their actors: the type of `actors` asks for them, and the check of the level too.
   const played: Pick<PlatformerLevel, "hero" | "blocks"> = {

@@ -57,9 +57,12 @@ function* unknown({ start, levels, doors, scenes = {} }: World): Generator<strin
     return [`${path} is ${JSON.stringify(name)}. ${fix}`];
   };
   yield* known("world.start", start);
-  for (const name of Object.keys(scenes)) yield* known("A key of world.scenes", name);
+  // A level that is not in this build has no door and no scene to make: nothing reads them.
+  const all = Object.keys(levels);
+  for (const name of Object.keys(scenes))
+    if (!all.includes(name)) yield* known("A key of world.scenes", name);
   for (const [i, { from, to, place }] of doors.entries()) {
-    yield* known(`world.doors.${i}.from`, from);
+    if (!all.includes(from)) yield* known(`world.doors.${i}.from`, from);
     yield* known(`world.doors.${i}.to`, to);
     const places = Object.keys(levels[to]?.places ?? {});
     if (place !== undefined && there.includes(to))

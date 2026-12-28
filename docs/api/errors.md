@@ -48,7 +48,7 @@ The error gives the first ten mistakes, each with its path and its fix.
 | Mistake | Fix |
 |---|---|
 | A key that is not known, or a value of another type | Take what the error gives |
-| A `start`, a `from`, a `to` or a key of `scenes` that is not a level | Take a name of `levels`. A level that is `undefined` in this build is not there |
+| A `start`, a `from`, a `to` or a key of `scenes` that is not a level | Take a name of `levels`. A `start` or a `to` cannot be a level that is `undefined` in this build |
 | A `place` that the level of `to` does not have | Take a name of its `places`, or leave `place` out: the hero arrives at its start |
 
 The names are read once every value is right. The rest of a level is read when it is played: see [`PLATFORMER:LEVEL_INVALID`](#platformer-level-invalid).
