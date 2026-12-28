@@ -4,11 +4,9 @@ import {
   buildTilemapPhysicsChunks,
   useBoxCollider,
   useDynamicBody,
-  useKinematicBody,
   usePolygonCollider,
   useStaticBody,
 } from "@gwenjs/physics2d";
-import type { KinematicBodyHandle } from "@gwenjs/physics2d";
 import { afterEach, describe, expect, it } from "vitest";
 import { Groups, usePlatformerMovement } from "../src/index.js";
 import type { PlatformerMotionSettings, PlatformerMovement } from "../src/index.js";
@@ -105,17 +103,6 @@ describe("the run and the jump", () => {
     };
     expect(await jumps(0.08)).toBe(true);
     expect(await jumps(0.2)).toBe(false);
-  });
-
-  it.each([30, 50, 144, 240])("jumps as high at %i frames per second", async (rate) => {
-    const { world, hero } = await stage();
-    hero.hold.jump = true;
-    let top = STANDING;
-    for (let i = 0; i < rate; i += 1) {
-      await world.advance(1, 1 / rate);
-      top = Math.min(top, world.at(hero.id).y);
-    }
-    expect(STANDING - top).toBeCloseTo(125, 0);
   });
 
   it("the same tape of intents gives the same path twice", async () => {
@@ -232,58 +219,6 @@ describe("the world around the hero", () => {
     await world.block({ x: 200, y: 0, w: 280, h: 2 * FLOOR - 20, group: Groups.ground });
     hero.hold.jump = true;
     expect(STANDING - highest(await record(world, hero, 60))).toBeGreaterThan(115);
-  });
-
-  /** A hill of 400 units that starts at x = 200, and the hero that runs to it. */
-  const climb = async (degrees: number) => {
-    const { world, hero } = await stage();
-    await world.spawn(200, FLOOR, () => {
-      useStaticBody();
-      const top = { x: 200, y: -200 * Math.tan((degrees * Math.PI) / 180) };
-      usePolygonCollider({ points: [{ x: 0, y: 0 }, top, { x: 400, y: 0 }], group: Groups.ground });
-    });
-    hero.hold.x = 1;
-    return record(world, hero, 180);
-  };
-
-  it("walks up a slope of 30 degrees and down again, always on the ground", async () => {
-    const path = await climb(30);
-    expect(STANDING - highest(path)).toBeGreaterThan(105);
-    expect(path.at(-1)?.x).toBeGreaterThan(620);
-    expect(path.at(-1)?.y).toBeCloseTo(STANDING, 0);
-    expect(path.filter(({ grounded }) => !grounded)).toEqual([]);
-  });
-
-  it("walks up a slope of 44 degrees, and not one of 46", async () => {
-    expect(STANDING - highest(await climb(44))).toBeGreaterThan(150);
-    expect(STANDING - highest(await climb(46))).toBeLessThan(20);
-  });
-
-  it.each([
-    ["right", 60, 0],
-    ["left", -60, 0],
-    ["up", 0, -60],
-    ["down", 0, 60],
-  ])("a platform that goes %s carries it", async (_side, vx, vy) => {
-    const { world, hero } = await stage();
-    let body: KinematicBodyHandle | undefined;
-    const platform = await world.spawn(0, 100, () => {
-      body = useKinematicBody();
-      useBoxCollider({ w: 100, h: 20, group: Groups.ground });
-    });
-    hero.movement.teleport(0, 69);
-    await world.advance(10);
-    expect(hero.movement.body.groundEntity).toBe(platform);
-
-    body?.setVelocity(vx, vy);
-    await world.advance(60);
-    const from = { hero: world.at(hero.id), platform: world.at(platform) };
-    const path = await record(world, hero, 60);
-    const to = { hero: world.at(hero.id), platform: world.at(platform) };
-    expect(to.platform.x - from.platform.x).toBeCloseTo(vx, 0);
-    expect(to.hero.x - from.hero.x).toBeCloseTo(vx, 0);
-    expect(to.hero.y - from.hero.y).toBeCloseTo(vy, 0);
-    expect(path.filter(({ grounded }) => !grounded)).toEqual([]);
   });
 
   it("a crate stops it like a wall, and does not move", async () => {

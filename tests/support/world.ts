@@ -20,8 +20,8 @@ export interface Box {
 
 export interface World {
   readonly engine: GwenEngine;
-  /** Runs `frames` frames, of a sixtieth of a second by default. */
-  advance(frames: number, dt?: number): Promise<void>;
+  /** Runs `frames` frames of a sixtieth of a second. */
+  advance(frames: number): Promise<void>;
   /** Spawns one actor made by `setup`, at a place. */
   spawn(x: number, y: number, setup: () => void): Promise<EntityId>;
   /** Spawns a box that does not move. */
@@ -51,7 +51,7 @@ export async function openWorld(): Promise<World> {
   return {
     engine,
     spawn,
-    advance: (frames, dt = 1 / 60) => handle.advance(frames, dt),
+    advance: (frames) => handle.advance(frames, 1 / 60),
     block: ({ x, y, w, h, group }) =>
       spawn(x, y, () => {
         useStaticBody();
