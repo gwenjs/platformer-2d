@@ -49,12 +49,13 @@ jobs:
           repository: gwenjs/gwen
           run-id: ${{ steps.stack-run.outputs.run-id }}
           github-token: ${{ github.token }}
-      # The job builds @gwenjs/input from its sources, on the stack of the day: the same version, other
-      # bytes than in the lockfile, and pnpm refuses it. The checksums of all other packages stay.
-      - name: Forget the locked build of @gwenjs/input
+      # The registry of the job holds the @gwenjs packages of today only, built from their sources. The
+      # lockfile names the ones of an older stack: pnpm would look for them, or refuse their checksums.
+      # All other packages keep their locked version and checksum.
+      - name: Forget the locked @gwenjs packages
         run: |
-          sed -i -E -e "/^ +'@gwenjs\/input':$/,/version:/d" \
-            -e "/^  '@gwenjs\/input@/,/^$/d" pnpm-lock.yaml
+          sed -i -E -e "/^      '@gwenjs\/[^']+':$/,/version:/d" \
+            -e "/^  '@gwenjs\//,/^$/d" pnpm-lock.yaml
       - name: Install the stack, then run every check
         run: |
           # Not the checkout: a stale .npmrc in the working directory breaks npm publish.
