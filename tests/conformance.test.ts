@@ -13,6 +13,8 @@ import { root } from "./support/repo.js";
 const REFUSED_FOR_A_KIT = [
   // `./module` comes with #10.
   'CONFORMANCE:EXPORTS_INVALID subpath "./module" is required for profile plugin',
+  // The tests of `./ldtk` read a real `gwen.config`.
+  'CONFORMANCE:IMPORT_FORBIDDEN_ENTRY @gwenjs/app cannot be imported by a plugin ("@gwenjs/app/resolve")',
   // A kit is made of plugins: it imports them.
   'CONFORMANCE:IMPORT_FORBIDDEN_ENTRY @gwenjs/physics2d cannot be imported by a plugin ("@gwenjs/physics2d")',
   // The project of the WASM tests lists its module.

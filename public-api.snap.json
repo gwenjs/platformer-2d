@@ -83,6 +83,16 @@
     ],
     "types": []
   },
+  "./ldtk": {
+    "values": [
+      "default"
+    ],
+    "types": [
+      "LdtkEntity",
+      "LdtkLevel",
+      "LdtkOptions"
+    ]
+  },
   "./looks": {
     "values": [
       "usePlatformerLooks"

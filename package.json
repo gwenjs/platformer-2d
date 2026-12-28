@@ -32,6 +32,10 @@
       "types": "./dist/hud.d.ts",
       "import": "./dist/hud.js"
     },
+    "./ldtk": {
+      "types": "./dist/ldtk.d.ts",
+      "import": "./dist/ldtk.js"
+    },
     "./looks": {
       "types": "./dist/looks.d.ts",
       "import": "./dist/looks.js"

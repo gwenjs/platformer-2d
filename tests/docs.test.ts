@@ -23,7 +23,10 @@ const textOf = (dir: string): string =>
 const snapshot: Record<string, { values: string[]; types: string[] }> = JSON.parse(
   readFileSync(path.join(root, "public-api.snap.json"), "utf8"),
 );
-const names = Object.values(snapshot).flatMap(({ values, types }) => [...values, ...types]);
+const names = Object.values(snapshot).flatMap(({ values, types }) =>
+  // A default export has no name: the game gives one.
+  [...values, ...types].filter((name) => name !== "default"),
+);
 
 describe("the docs", () => {
   it("have the same pages in English and in French", () => {

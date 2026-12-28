@@ -1,0 +1,189 @@
+// The entry `./ldtk`: a game that imports a project of the editor LDtk. Run `pnpm build` first.
+import { afterEach, describe, expect, it } from "vitest";
+import type { LdtkOptions } from "../src/ldtk.js";
+import { LdtkGame, TYPES } from "./support/ldtk-game.js";
+import { changed, sample } from "./support/ldtk.js";
+
+const FILE = "platformer-1.5.3.ldtk";
+const WORLD = "src/levels/world.ldtk";
+const OPTIONS: LdtkOptions = {
+  solid: ["dirt", "stone"],
+  entities: {
+    Player: "hero",
+    Chest: "coins",
+    Door: { as: "places", name: "to" },
+    Mob: { as: "enemies", path: "patrol", speed: 60 },
+  },
+  levels: ["Cave", "class"],
+};
+/** The sample, with two levels to play: `Cave`, that has the hero, and `class`, that has a place. */
+const two = changed(FILE, ({ levels }) => {
+  const [cave, , bottom] = levels;
+  [cave.identifier, bottom.identifier] = ["Cave", "class"];
+  const things = [cave, bottom].map((level) => level.layerInstances[0].entityInstances);
+  const doors = things[0].filter((entity: any) => entity.__identifier === "Door");
+  ["left", "right"].forEach((name, i) => {
+    doors[i].fieldInstances = [{ __identifier: "to", __type: "String", __value: name }];
+  });
+  things[1].push({
+    ...doors[0],
+    fieldInstances: [{ __identifier: "to", __type: "String", __value: "gate" }],
+  });
+});
+
+const games: LdtkGame[] = [];
+afterEach(() => {
+  for (const game of games.splice(0)) game.dispose();
+});
+const gameWith = (files: Readonly<Record<string, string>>): LdtkGame => {
+  const game = new LdtkGame(files);
+  games.push(game);
+  return game;
+};
+
+describe("a game that imports a project of LDtk", () => {
+  it("gets each level under its name, also one that no variable can have", async () => {
+    const code = `export { Cave, class as second } from "./levels/world.ldtk";`;
+    const { made } = await gameWith({ [WORLD]: two, "src/game.js": code }).run(OPTIONS);
+    expect(made["Cave"]).toMatchObject({ hero: { at: [184, 196] }, coins: [[504, 276]] });
+    expect(made["second"]).toMatchObject({
+      hero: { at: [440, 272] },
+      places: { gate: [440, 272] },
+      enemies: [{ at: [312, 166], from: 184, to: 312, speed: -60 }],
+    });
+  });
+
+  it("gets all of them at once with `import * as levels`", async () => {
+    const code = `import * as levels from "./levels/world.ldtk"; export const names = Object.keys(levels);`;
+    const { made } = await gameWith({ [WORLD]: two, "src/game.js": code }).run(OPTIONS);
+    expect(made["names"]).toEqual(["Cave", "class"]);
+  });
+
+  it("holds the level it plays: no other one, and nothing of the importer", async () => {
+    const code = `export { Cave } from "./levels/world.ldtk";`;
+    const { code: built } = await gameWith({ [WORLD]: two, "src/game.js": code }).run(OPTIONS);
+    expect(built).toContain("728");
+    expect(built).not.toContain("gate");
+    expect(built).not.toMatch(/intGrid|__identifier|patrol|PLATFORMER:/);
+  });
+
+  it("reads a project with a file for each level", async () => {
+    const files = Object.fromEntries(
+      ["", ...[0, 1, 2].map((i) => `/World_Level_${i}`)].map((name) => {
+        const file = name === "" ? "SeparateLevelFiles.ldtk" : `SeparateLevelFiles${name}.ldtkl`;
+        return [`src/levels/${file}`, sample(file)];
+      }),
+    );
+    const code = `export { World_Level_1 as one } from "./levels/SeparateLevelFiles.ldtk";`;
+    const game = gameWith({ ...files, "src/game.js": code });
+    const error = await game.run({ entities: {}, solid: [1] }).catch((reason: unknown) => reason);
+    // The sample has no entity to start at: the error names the level that its own file holds.
+    expect(String(error)).toContain("World_Level_1: it has no hero");
+  });
+});
+
+describe("the types of an LDtk project", () => {
+  const PLAY = `import { defineWorld } from "@gwenjs/platformer-2d/world";
+import * as levels from "./levels/world.ldtk";
+import { Cave } from "./levels/world.ldtk";
+`;
+  const said = async (code: string): Promise<string> => {
+    const game = gameWith({ [WORLD]: two, "src/game.js": "", "src/game.ts": PLAY + code });
+    await game.run(OPTIONS);
+    return game.compile();
+  };
+
+  it("know the levels and their places, for a world with all of them and no cast", async () => {
+    const world = (start: string, to: string, place: string): string => `
+      defineWorld({ levels, start: "${start}",
+        doors: [{ from: "Cave", at: Cave.places.left, to: "${to}", place: "${place}" }] });`;
+    expect(await said(world("Cave", "class", "gate"))).toBe("");
+    expect(await said(world("Cav", "class", "gate"))).toContain(`Did you mean '"Cave"'?`);
+    expect(await said(world("Cave", "clas", "gate"))).toContain(`Did you mean '"class"'?`);
+    expect(await said(world("Cave", "class", "gat"))).toContain(`'"gate"'`);
+  });
+
+  it("ask for the actors that a level needs, and for no other one", async () => {
+    const play = (more: string): string => `
+      import { usePlatformerLevel } from "@gwenjs/platformer-2d";
+      import { Block, Coin, Enemy } from "@gwenjs/platformer-2d/actors";
+      import { Hero } from "@gwenjs/platformer-2d/player";
+      usePlatformerLevel(Cave, { hero: Hero, block: Block, coin: Coin, ${more} });`;
+    expect(await said(play("enemy: Enemy"))).toBe("");
+    expect(await said(play(""))).toContain("Property 'enemy' is missing");
+  });
+
+  it("are written by the setup alone, as `gwen prepare` does with no Vite", async () => {
+    const game = gameWith({ [WORLD]: two });
+    const before = process.cwd();
+    try {
+      process.chdir(game.folder);
+      await game.setup(OPTIONS);
+    } finally {
+      process.chdir(before);
+    }
+    expect(game.read(TYPES)).toContain('declare module "*/world.ldtk"');
+  });
+
+  it("leave the backups of LDtk out", async () => {
+    const backup = "src/levels/world/backups/2026-12-28/world.ldtk";
+    const game = gameWith({ [WORLD]: two, [backup]: "{", "src/game.js": "" });
+    await game.run(OPTIONS);
+    expect(game.read(TYPES).split("declare module")).toHaveLength(2);
+  });
+
+  it("refuse two projects of the same name", async () => {
+    const game = gameWith({ [WORLD]: two, "src/old/world.ldtk": two, "src/game.js": "" });
+    await expect(game.run(OPTIONS)).rejects.toThrow(
+      "src/levels/world.ldtk and src/old/world.ldtk have the same name: TypeScript cannot tell one from the other. Rename one.",
+    );
+  });
+});
+
+describe("a mistake in the config", () => {
+  const { entities } = OPTIONS;
+  it.each([
+    [
+      "a role",
+      { entities: { Mob: "enemys" } },
+      `"modules.0.entities.Mob" expected false, or one of: hero, blocks, platforms, enemies, coins, places, received "enemys"`,
+    ],
+    [
+      "a value of a role",
+      { entities: { Mob: { as: "enemies", way: "patrol" } } },
+      `"modules.0.entities.Mob.way" expected a value of "enemies": path, speed, received "patrol"`,
+    ],
+    [
+      "a value that a role does not take",
+      { entities: { Coin: { as: "coins", name: "a" } } },
+      `"modules.0.entities.Coin.name" expected a value of "coins": none, received "a"`,
+    ],
+    [
+      "a path that is a number",
+      { entities: { Mob: { as: "enemies", path: 4 } } },
+      `"modules.0.entities.Mob.path" expected the name of a field, received 4`,
+    ],
+    [
+      "a speed that is no number",
+      { entities: { Mob: { as: "enemies", speed: true } } },
+      `"modules.0.entities.Mob.speed" expected the name of a field, or a number, received true`,
+    ],
+    [
+      "a scale of 0",
+      { entities, scale: 0 },
+      `"modules.0.scale" expected a number above 0, received 0`,
+    ],
+    [
+      "no entities",
+      {},
+      `"modules.0.entities" expected what each entity of LDtk is, received undefined`,
+    ],
+    [
+      "an option",
+      { entities, solids: ["dirt"] },
+      `"modules.0.solids" expected one of: entities, solid, scale, levels`,
+    ],
+  ])("gives its path and its fix: %s", async (_name, options: any, message) => {
+    await expect(gameWith({}).setup(options)).rejects.toThrow(message);
+  });
+});
