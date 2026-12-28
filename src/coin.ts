@@ -43,10 +43,9 @@ export function useCoin(options: CoinOptions): void {
   onUpdate(() => {
     if (taken || zone.touching === 0) return;
     physics.getPosition(self.id, place);
-    // A collider with no group touches every group, and a query of any group sees it: such a crate
-    // is in the two lists. A hero is in the first one only.
-    const props = inside(Groups.prop);
-    const hero = inside(Groups.hero).find((id) => !props.includes(id));
+    // A query of any group sees a collider with no group: such a crate is in the list of each one.
+    const lists = Object.values(Groups).map(inside);
+    const hero = inside(Groups.hero).find((id) => !lists.every((list) => list.includes(id)));
     if (hero === undefined) return;
     taken = true;
     emit("platformer:coin", self.id, hero);

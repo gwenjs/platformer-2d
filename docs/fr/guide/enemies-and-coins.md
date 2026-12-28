@@ -118,6 +118,8 @@ export const Coin = defineActor("coin", () => {
 Un héros qui touche la pièce la prend : `platformer:coin` est envoyé, et la pièce se termine, ou retourne dans son pool. `useCoin` crée la zone de `w` sur `h` unités autour de l'acteur : n'ajoutez pas votre propre collider.
 
 - **Un héros est tout acteur avec un collider dans `Groups.hero`**, déplacé par le kit ou par votre jeu. Une caisse, un ennemi ou un sol ne prend rien, même une caisse sans aucun groupe.
+- **Donnez un groupe à chaque collider du héros.** Un héros qui en a un deuxième, comme la zone d'une attaque, ne prend rien quand celui-ci n'a pas de groupe : donnez-lui `Groups.prop`.
+- La zone ne tourne pas avec l'acteur.
 - Une pièce est prise une fois dans sa vie. Si deux héros la touchent au même pas, un seul l'obtient.
 
 ### Écrire la vôtre

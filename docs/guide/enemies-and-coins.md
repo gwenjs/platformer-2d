@@ -118,6 +118,8 @@ export const Coin = defineActor("coin", () => {
 A hero that touches the coin takes it: `platformer:coin` is sent, and the coin ends, or goes back to its pool. `useCoin` makes the zone of `w` by `h` units around the actor: do not add a collider of your own.
 
 - **A hero is any actor with a collider in `Groups.hero`**, moved by the kit or by your game. A crate, an enemy or a floor takes nothing, even a crate with no group at all.
+- **Give a group to each collider of the hero.** A hero with a second one, such as the zone of an attack, takes nothing when that one has no group: use `Groups.prop` for it.
+- The zone does not turn with the actor.
 - A coin is taken once in its life. If two heroes touch it in the same step, one of them has it.
 
 ### Write your own
