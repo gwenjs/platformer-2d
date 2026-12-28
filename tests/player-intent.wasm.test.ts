@@ -141,6 +141,13 @@ describe("the keys of the kit on a ladder", () => {
     return game;
   }
 
+  it("the up arrow pressed again climbs, and does not jump", async () => {
+    const { key, jumps } = await climbing();
+    expect(await key("keyup", Keys.ArrowUp)).toEqual({ x: 0, y: 0 });
+    expect(await key("keydown", Keys.ArrowUp)).toEqual({ x: 0, y: -120 });
+    expect(jumps).toEqual([]);
+  });
+
   it("the space bar alone jumps from it", async () => {
     const { key, jumps } = await climbing();
     expect(await key("keyup", Keys.ArrowUp)).toEqual({ x: 0, y: 0 });

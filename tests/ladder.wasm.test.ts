@@ -182,6 +182,15 @@ describe("useLadder", () => {
     expect(hero.movement.velocity.y).toBeGreaterThan(120);
   });
 
+  it("a launch of 0 is not a hit: the hero still climbs", async () => {
+    const { hero, move, world } = await hanging();
+    hero.hold.y = -1;
+    await world.advance(2);
+    hero.movement.launch({ x: 0, y: 0 });
+    await world.advance(1);
+    expect([move.active, hero.movement.velocity.y]).toEqual([true, -120]);
+  });
+
   it("the press that takes the ladder does not jump once the hero is off it", async () => {
     const { hero, world, jumps } = await climber({ speed: 1200 });
     Object.assign(hero.hold, { y: -1, jump: true });
@@ -364,3 +373,27 @@ it.each(["ladder first", "double jump first"])(
     expect(game.jumps).toEqual(["air", "air"]);
   },
 );
+
+it("a jump pressed at any step of a fall onto a ladder, with up held, is heard", async () => {
+  const heard: string[][] = [];
+  const held: boolean[] = [];
+  for (let steps = 1; steps <= 12; steps += 1) {
+    const { world, hero, move, jumps } = await stage(
+      (movement) => {
+        useDoubleJump(movement);
+        return useLadder(movement);
+      },
+      { y: TOP - 20 },
+    );
+    await ladder(world);
+    hero.hold.y = -1;
+    await world.advance(steps);
+    held.push(move.active);
+    hero.hold.jump = true;
+    await world.advance(1);
+    heard.push(jumps);
+  }
+  // The hero enters the ladder in this fall.
+  expect(new Set(held)).toEqual(new Set([false, true]));
+  expect(heard).toEqual(Array(12).fill(["air"]));
+});
