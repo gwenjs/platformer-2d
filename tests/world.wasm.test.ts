@@ -98,12 +98,29 @@ describe("the level of a scene", () => {
     expect(game.now()).toEqual(["forest", 400, 480]);
   });
 
-  it("is the start of the world after another scene took its place", async () => {
+  it("is the start of the world after a scene that clears the history", async () => {
     const game = await play(world);
     await game.walk();
-    await game.scenes.replace("Shop");
+    await game.scenes.push("Shop");
+    await game.scenes.replace("Shop", undefined, { clearHistory: true });
     await game.scenes.replace("Level");
     expect(game.now()).toEqual(["cave", 0, 280]);
+  });
+
+  it("is the start of the other world, when the scene plays another one", async () => {
+    const other = defineWorld({ start: "forest", levels: { forest: levels.forest }, doors: [] });
+    let next = false;
+    const { engine } = await openWorld();
+    const { hero, block } = levelActors();
+    const cast = { hero: hero.actor, block: block.actor, door: recorder<DoorProps>("door").actor };
+    const shown: string[] = [];
+    const Level = defineScene("Level", () => {
+      shown.push((next ? useWorldLevel(other, cast) : useWorldLevel(world, cast)).level);
+    });
+    await startScenes(engine, (registry) => registry.register(Level), "Level");
+    next = true;
+    await engine.run(() => useScenes()).replace("Level");
+    expect(shown).toEqual(["cave", "forest"]);
   });
 
   it.each(["factory", "onEnter"])("comes back when the %s of the next one throws", async (when) => {
@@ -325,6 +342,16 @@ describe("two moves at once", () => {
     expect(game.now()).toEqual(["cave", 0, 280]);
     const said = error.mock.calls.flat().join("\n");
     expect(said.match(/The way to castle failed/g)).toHaveLength(1);
+  });
+
+  it("a scene that fails over a level that sleeps is nothing for the next door", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const world = defineWorld({ start: "cave", levels, scenes, doors: [second] });
+    const game = await play(world, { level: { keepAlive: true }, onBuild: fails });
+    await game.world.advance(1);
+    await expect(game.scenes.push("Boss")).rejects.toThrow("the castle burns");
+    await game.walk();
+    expect(game.now()).toEqual(["forest", 400, 480]);
   });
 
   it("a level that does not load while a door waits: the door is right", async () => {
