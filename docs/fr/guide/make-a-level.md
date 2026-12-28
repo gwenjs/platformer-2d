@@ -1,8 +1,6 @@
 # Faire un niveau
 
-Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. `PlatformerLevel` est son type. TypeScript vous arrête sur une clé fausse dans un fichier `.ts`, mais pas dans un fichier JSON.
-
-L'appel qui met un niveau dans une scène n'est pas encore là : cette page dit ce que contient un niveau, et ce que vos acteurs en recevront.
+Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. `PlatformerLevel` est son type. Avec `satisfies PlatformerLevel`, comme ci-dessous, TypeScript vous arrête sur une clé fausse. Il n'en voit pas dans un fichier JSON.
 
 ```ts
 import type { PlatformerLevel } from "@gwenjs/platformer-2d";
@@ -36,6 +34,29 @@ Les places et les tailles sont en unités du monde, et +y va vers le bas. `at` e
 
 Un trajet, c'est `from`, `to` et `speed` : la chose va et vient entre deux x, ou entre deux y avec `vertical: true`. Ce sont des places de son centre, et `from` est plus petit que `to`. Si `at` est en dehors, elle y entre d'abord. Entre les deux, elle part vers la droite, ou vers le bas ; avec un `speed` sous 0, vers la gauche, ou vers le haut.
 
+## Le mettre dans une scène
+
+Appelez `usePlatformerLevel` dans votre propre scène, à côté du reste de votre code. Donnez-lui le niveau et les acteurs qui le jouent.
+
+```ts
+import { defineScene } from "@gwenjs/core/scene";
+import { usePlatformerLevel } from "@gwenjs/platformer-2d";
+import { Block } from "../actors/Block";
+import { Coin } from "../actors/Coin";
+import { Hero } from "../actors/Hero";
+import { Lift } from "../actors/Lift";
+import { Slime } from "../actors/Slime";
+import { cave } from "../levels/cave";
+
+export const Level = defineScene("Level", () => {
+  usePlatformerLevel(cave, { hero: Hero, block: Block, platform: Lift, enemy: Slime, coin: Coin });
+});
+```
+
+`PlatformerActors` est le type du second argument. `hero` et `block` sont toujours là. Les autres sont nécessaires quand le niveau a leur liste : avec `enemies` et sans `enemy`, TypeScript dit que `enemy` manque. Pour un niveau typé `const cave: PlatformerLevel`, il les faut tous : ce type ne dit pas quelles listes sont là, `satisfies` le dit. Un acteur que vous ne donnez pas n'est pas dans votre jeu. `score` est créé une fois avec le niveau : un texte à l'écran, par exemple.
+
+Le niveau est créé quand la scène commence, et il part avec elle. Un `onEnter` écrit après l'appel le trouve prêt.
+
 ## Ce que reçoivent vos acteurs
 
 Un acteur d'un niveau reçoit des props. Écrivez leur type, et votre acteur va dans le niveau.
@@ -46,7 +67,7 @@ Un acteur d'un niveau reçoit des props. Écrivez leur type, et votre acteur va 
 | Blocs | `BlockProps` | `boxes` : chacune a `w`, `h`, `offsetX` et `offsetY`. Et `name` |
 | Plateforme | `PlatformProps` | `w`, `h`, `from`, `to`, `speed`, `vertical` |
 | Ennemi | `EnemyProps` | `from`, `to`, `speed`, `vertical` |
-| Pièce | aucune | Sa place est celle de son acteur |
+| Pièce, score | aucune | La place d'une pièce est celle de son acteur |
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
@@ -65,4 +86,4 @@ export const Block = defineActor("block", ({ boxes }: BlockProps) => {
 });
 ```
 
-Un seul acteur tient tous les blocs sans nom : il se fait bien plus vite qu'un acteur par bloc. Un bloc avec un `name` est un acteur à lui seul, avec une seule boîte : il peut avoir son propre aspect, ou se casser, sans les autres. Ne nommez que les blocs qui en ont besoin : chaque nom coûte un acteur.
+Un seul acteur tient tous les blocs sans nom : il se crée plus vite qu'un acteur par bloc. Un bloc avec un `name` est un acteur à lui seul, avec une seule boîte : il peut avoir son propre aspect, ou se casser, sans les autres. Ne nommez que les blocs qui en ont besoin : chaque nom coûte un acteur.
