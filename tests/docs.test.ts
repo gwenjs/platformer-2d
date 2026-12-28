@@ -42,6 +42,18 @@ describe("the docs", () => {
     ).toEqual([]);
   });
 
+  it.each(["README.md", "docs"])("%s imports the entries that are there only", (from) => {
+    const text =
+      from === "docs"
+        ? `${textOf(".")}${textOf("fr")}`
+        : readFileSync(path.join(root, from), "utf8");
+    const named = [...text.matchAll(/"@gwenjs\/platformer-2d(\/[^"]+)?"/g)].map(
+      ([, entry = ""]) => `.${entry}`,
+    );
+    expect(named.length).toBeGreaterThan(5);
+    expect([...new Set(named)].filter((entry) => !(entry in snapshot))).toEqual([]);
+  });
+
   it.each([
     ["English", "guide/getting-started.md"],
     ["French", "fr/guide/getting-started.md"],
