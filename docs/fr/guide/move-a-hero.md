@@ -16,6 +16,8 @@ export const Hero = defineActor("hero", () => {
 
 `intent` dit ce qui déplace le héros. C'est la seule option à donner : sans elle, TypeScript vous arrête. `usePlayerIntent` lit les [commandes](./getting-started.md#commandes) du kit, pour le premier joueur ou pour celui dont vous donnez le numéro.
 
+Pour plusieurs joueurs, réglez `players` dans `input()`. Ils ont tous les mêmes touches au départ : `activateContext` et `deactivateContext` d'un joueur dans `@gwenjs/input` lui donnent les siennes.
+
 ## Vos propres touches, ou aucun joueur
 
 `intent` est une fonction, lue une fois à chaque pas. Une IA, une rediffusion ou une cinématique en est une aussi.

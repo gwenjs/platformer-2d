@@ -16,6 +16,8 @@ export const Hero = defineActor("hero", () => {
 
 `intent` says what moves the hero. It is the only option you must give: without it, TypeScript stops you. `usePlayerIntent` reads the [controls](./getting-started.md#controls) of the kit, for the first player or for the one whose number you give.
 
+For several players, set `players` in `input()`. They all start with the same keys: `activateContext` and `deactivateContext` of a player in `@gwenjs/input` give it its own.
+
 ## Your own keys, or no player at all
 
 `intent` is a function, read once for each step. An AI, a replay or a cutscene is one too.
