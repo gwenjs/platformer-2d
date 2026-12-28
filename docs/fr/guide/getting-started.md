@@ -26,7 +26,7 @@ Prenez les parties que vous voulez. Une partie que vous n'importez pas n'est pas
 
 | Import | Ce qu'il contient | Demande |
 |---|---|---|
-| `@gwenjs/platformer-2d` | Les règles : [groupes](#groupes), [événements](#evenements) et le [mouvement d'un héros](./move-a-hero.md) | `@gwenjs/physics2d` |
+| `@gwenjs/platformer-2d` | Les règles : [groupes](#groupes), [événements](#evenements), le [mouvement d'un héros](./move-a-hero.md) et les types d'un [niveau](./make-a-level.md) | `@gwenjs/physics2d` |
 | `@gwenjs/platformer-2d/player` | Les [commandes](#commandes) du héros, et `usePlayerIntent` pour [le déplacer](./move-a-hero.md) avec elles | `@gwenjs/input` |
 
 Les règles ne dessinent rien, ne lisent aucune touche et ne jouent aucun son : vous choisissez les paquets qui le font.
