@@ -7,8 +7,8 @@ import type {} from "@gwenjs/input/augment";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { afterEach, describe, expect, it } from "vitest";
 import { Groups, usePlatformerMovement } from "../src/index.js";
-import type { PlatformerMovement } from "../src/index.js";
-import { createPlatformerContext, Move, usePlayerIntent } from "../src/player.js";
+import type { PlatformerIntent, PlatformerMovement } from "../src/index.js";
+import { Climb, createPlatformerContext, Move, usePlayerIntent } from "../src/player.js";
 import { closeWorlds, openWorld } from "./support/world.js";
 
 afterEach(closeWorlds);
@@ -21,10 +21,14 @@ async function play(config: InputPluginConfig, player?: number) {
   const eventTarget = new EventTarget();
   await world.engine.use(InputPlugin({ ...config, eventTarget }));
   await world.block({ x: 0, y: 320, w: 2000, h: 40, group: Groups.ground });
+  // As a ladder: it holds the place of the hero, and no move of the hero reads it.
+  await world.block({ x: 0, y: 200, w: 100, h: 400, group: Groups.ladder });
   let movement: PlatformerMovement | undefined;
+  let last: PlatformerIntent | undefined;
   const jumps: string[] = [];
   await world.spawn(0, 279, () => {
-    movement = usePlatformerMovement({ intent: usePlayerIntent(player) });
+    const intent = usePlayerIntent(player);
+    movement = usePlatformerMovement({ intent: () => (last = intent()) });
     useBoxCollider({ w: 20, h: 40, group: Groups.hero });
     useHook("platformer:jump", (_hero, kind) => void jumps.push(kind));
   });
@@ -39,7 +43,13 @@ async function play(config: InputPluginConfig, player?: number) {
     await world.advance(1);
     return { ...velocity };
   };
-  return { key, jumps, advance: world.advance, input: world.engine.inject("input") };
+  return {
+    key,
+    jumps,
+    y: () => last?.y,
+    advance: world.advance,
+    input: world.engine.inject("input"),
+  };
 }
 
 describe("usePlayerIntent", () => {
@@ -49,6 +59,29 @@ describe("usePlayerIntent", () => {
     expect(await key("keydown", Keys.Space)).toEqual({ x: 240, y: -600 });
     expect(await key("keyup", Keys.ArrowRight)).toEqual({ x: 0, y: -575 });
     expect(await key("keyup", Keys.Space)).toEqual({ x: 0, y: -275 });
+  });
+
+  it("with no `useLadder`, a ladder and the up arrow change nothing: it jumps, down does nothing", async () => {
+    const { key, jumps, y } = await play({ contexts: KIT });
+    expect(await key("keydown", Keys.ArrowDown)).toEqual({ x: 0, y: 0 });
+    expect([jumps, y()]).toEqual([[], 1]);
+    await key("keyup", Keys.ArrowDown);
+    expect(await key("keydown", Keys.ArrowUp)).toEqual({ x: 0, y: -600 });
+    expect([jumps, y()]).toEqual([["ground"], -1]);
+    expect(await key("keyup", Keys.ArrowUp)).toEqual({ x: 0, y: -287.5 });
+  });
+
+  it("two keys for up do not climb twice as fast", async () => {
+    const two = defineInputContext("two", {
+      priority: 1,
+      bindings: [Keys.W, Keys.R].map((up) =>
+        bind(Climb, Composite({ negative: up, positive: Keys.S })),
+      ),
+    });
+    const { key, y } = await play({ contexts: { two } });
+    await key("keydown", Keys.W);
+    await key("keydown", Keys.R);
+    expect(y()).toBe(-1);
   });
 
   it("a button that stays down jumps once", async () => {

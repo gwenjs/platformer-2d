@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { createPlatformerContext, Jump, Move } from "../src/player.js";
+import { Climb, createPlatformerContext, Jump, Move } from "../src/player.js";
 import { root } from "./support/repo.js";
 
 const src = path.join(root, "src");
@@ -12,9 +12,10 @@ const text = readdirSync(src, { recursive: true, encoding: "utf8" })
 
 describe("the names that a game shares with the kit", () => {
   it("the actions and the input context begin with platformer:", () => {
-    expect([Move.name, Jump.name, createPlatformerContext().name]).toEqual([
+    expect([Move.name, Jump.name, Climb.name, createPlatformerContext().name]).toEqual([
       "platformer:move",
       "platformer:jump",
+      "platformer:climb",
       "platformer:controls",
     ]);
   });
