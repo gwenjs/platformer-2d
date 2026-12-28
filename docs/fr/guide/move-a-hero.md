@@ -16,7 +16,7 @@ export const Hero = defineActor("hero", () => {
 
 `intent` dit ce qui déplace le héros. C'est la seule option à donner : sans elle, TypeScript vous arrête. `usePlayerIntent` lit les [commandes](./getting-started.md#commandes) du kit, pour le premier joueur ou pour celui dont vous donnez le numéro.
 
-Pour plusieurs joueurs, réglez `players` dans `input()`. Ils ont tous les mêmes touches au départ : `activateContext` et `deactivateContext` d'un joueur dans `@gwenjs/input` lui donnent les siennes. Ces autres touches sont un `defineInputContext` avec un nom de votre jeu, lié à `Move` et `Jump`, et ajouté à `contexts` sous ce nom. Un deuxième `createPlatformerContext` ne marche pas : il a le même nom.
+Pour plusieurs joueurs, réglez `players` dans `input()`. Ils ont tous les mêmes touches au départ : `activateContext` et `deactivateContext` d'un joueur dans `@gwenjs/input` lui donnent les siennes. Ces autres touches sont un `defineInputContext` avec un nom de votre jeu, lié à `Move`, `Jump` et `Climb`, et ajouté à `contexts` sous ce nom. Un deuxième `createPlatformerContext` ne marche pas : il a le même nom.
 
 ## Vos propres touches, ou aucun joueur
 
@@ -43,6 +43,7 @@ export function myKeys(): PlatformerIntent {
 | `x` | De -1, gauche, à 1, droite |
 | `jumpPressed` | `true` au pas de l'appui seulement |
 | `jumpHeld` | `true` tant que le bouton est enfoncé |
+| `y` | De -1, en haut, à 1, en bas, comme dans le monde. Vous pouvez l'omettre : seule une échelle le lit |
 
 ## Dans le monde
 

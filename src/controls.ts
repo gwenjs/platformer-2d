@@ -27,7 +27,7 @@ export interface PlatformerControls {
 }
 
 /**
- * The input context `platformer:controls`: the keys of `Move` and `Jump`. Give it to
+ * The input context `platformer:controls`: the keys of `Move`, `Jump` and `Climb`. Give it to
  * `input({ contexts })` under this name.
  */
 export function createPlatformerContext(
@@ -36,12 +36,15 @@ export function createPlatformerContext(
   const {
     left = Keys.ArrowLeft,
     right = Keys.ArrowRight,
+    up = Keys.ArrowUp,
+    down = Keys.ArrowDown,
     jump = [Keys.Space, Keys.ArrowUp],
   } = controls;
   return defineInputContext("platformer:controls", {
     priority: 0,
     bindings: [
       bind(Move, Composite({ negative: left, positive: right })),
+      bind(Climb, Composite({ negative: up, positive: down })),
       ...jump.map((key) => bind(Jump, key)),
     ],
   });

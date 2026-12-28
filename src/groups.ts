@@ -14,5 +14,5 @@ export const Groups: Readonly<
   ground: [],
   pickup: [],
   prop: ["ground", "prop"],
-  ladder: ["hero"],
+  ladder: [],
 });
