@@ -63,7 +63,7 @@ Pour changer de niveau, prenez une porte. Jusqu'à [gwen#2103](https://github.co
 
 Après une blessure, le héros revient à son dernier [point de retour](./make-a-level.md#ou-le-heros-revient), ou là où il est entré. Le niveau continue : rien n'y est recréé. Pour le recommencer plutôt, là où le héros est entré, appelez le `restart` que renvoie `useWorldLevel` : `useHook("platformer:respawn", restart)`.
 
-Un héros qui tombe hors de son niveau revient de la même façon, dès qu'il est à 200 unités sous lui. `fall: 100` dans `defineWorld` est une autre distance, et `fall: false` le laisse tomber. Un niveau peut avoir son propre `fall` : il l'emporte. Le bas d'un niveau est celui de ses blocs, de ses places, de ses portes et du reste de ses données. Le kit ne voit pas un sol que votre jeu ajoute lui-même, comme une tilemap : donnez un `fall` plus grand, ou `false`.
+Un héros qui tombe hors de son niveau revient de la même façon, dès qu'il est à 200 unités sous lui. `fall: 100` dans `defineWorld` est une autre distance, et `fall: false` le laisse tomber. Un niveau peut avoir son propre `fall` : il l'emporte. Le bas d'un niveau est celui de ses blocs, de ses places, de ses portes et du reste de ses données. Le kit ne voit pas un sol que votre jeu ajoute lui-même, comme une tilemap : donnez un `fall` plus grand, ou `false`. Une porte au fond d'un puits profond doit garder sa hauteur de 60 : un héros qui tombe vite dépasse une porte fine entre deux pas.
 
 Avec `keep: { coins: false }` dans `defineWorld`, toutes les pièces sont là de nouveau à chaque début de niveau, après une porte ou un `restart`. Les points restent, donc une pièce prise deux fois compte deux fois : c'est ce que veut dire ce réglage.
 

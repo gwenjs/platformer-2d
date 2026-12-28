@@ -15,7 +15,16 @@ import { useRespawns } from "./respawn.js";
  * useFallLimit(usePlatformerLevel(cave, { hero: Hero, block: Block }));
  * ```
  */
-export function useFallLimit(level: Pick<PlacedLevel, "hero" | "bounds">, margin = 200): void {
+export function useFallLimit(level: Pick<PlacedLevel, "hero" | "bounds">, margin?: number): void {
+  useFall(level, margin);
+}
+
+/** The same, for a level that the hero may be leaving: it does not fall out of it then. */
+export function useFall(
+  level: Pick<PlacedLevel, "hero" | "bounds">,
+  margin = 200,
+  leaves: () => boolean = () => false,
+): void {
   const physics = usePhysics2D();
   const respawns = useRespawns();
   const check = __GWEN_DEV__ ? useFallChecks(margin) : undefined;
@@ -24,6 +33,7 @@ export function useFallLimit(level: Pick<PlacedLevel, "hero" | "bounds">, margin
   const place = { x: 0, y: 0, rotation: 0 };
   let under = false;
   onUpdate(() => {
+    if (leaves()) return;
     const id = hero.entityId;
     const was = under;
     // The game may have removed the hero.

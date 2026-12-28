@@ -3,7 +3,7 @@ import { useActor } from "#gwen/actor";
 import { useHook } from "#gwen/core";
 import { onEnter } from "#gwen/scene";
 import type { EntityId } from "@gwenjs/schema";
-import { useFallLimit } from "../fall.js";
+import { useFall } from "../fall.js";
 import { checkLevel } from "../level-checks.js";
 import { levelBounds } from "../level-bounds.js";
 import type { PlacedLevel, PlatformerLevel } from "../level-data.js";
@@ -49,7 +49,7 @@ export function useWorldLevel(
   world: World,
   { door: actor, ...actors }: PlatformerActors & Pick<WorldActors, "door">,
 ): PlacedLevel & PlayedLevel {
-  const { here, check, go } = useRoute(world);
+  const { here, check, go, leaves } = useRoute(world);
   const doors = new Map<EntityId, WorldDoor>();
   const ways = world.doors.filter(({ from }) => from === here.level);
   onEnter((params, { fresh }) => {
@@ -86,7 +86,7 @@ export function useWorldLevel(
   if (fall !== false) {
     // A door may be in a pit: the hero falls to it.
     const pits = levelBounds({ ...level, coins: [...coins, ...ways.map((way) => way.at)] });
-    useFallLimit({ hero: placed.hero, bounds: pits }, fall === true ? undefined : fall);
+    useFall({ hero: placed.hero, bounds: pits }, fall === true ? undefined : fall, leaves);
   }
   return {
     ...placed,

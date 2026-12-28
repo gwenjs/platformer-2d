@@ -83,7 +83,7 @@ export const Level = defineScene("Level", () => {
 - Your own point is an actor that calls `useRespawnPoint`, with `{ w: 40, h: 60 }` for example. It makes the zone: do not add a collider. It works with no level too: the start is then the first place of the hero.
 - The centre of the hero goes to the centre of the point. Leave it room above the floor.
 
-A hero that falls out of its level falls for ever. With `useFallLimit`, it comes back too, once it is 200 units under the level. The second argument is another distance:
+A hero that falls out of its level falls for ever. With `useFallLimit`, it comes back too, once it is 200 units under the `bounds` of the level. The kit does not see a ground that your game adds itself, such as a tilemap: with one under the level, give a larger distance. It is the second argument:
 
 ```ts
 import { useFallLimit } from "@gwenjs/platformer-2d";
