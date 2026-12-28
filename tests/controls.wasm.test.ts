@@ -2,7 +2,14 @@
 // The input plugin listens to nothing when there is no `window`.
 import { createRealEngine } from "@gwenjs/core/testing";
 import type { RealEngineHandle } from "@gwenjs/core/testing";
-import { bind, defineAction, defineInputContext, InputPlugin, Keys } from "@gwenjs/input";
+import {
+  bind,
+  Composite,
+  defineAction,
+  defineInputContext,
+  InputPlugin,
+  Keys,
+} from "@gwenjs/input";
 import type { InputPluginConfig } from "@gwenjs/input";
 import type {} from "@gwenjs/input/augment";
 import { afterEach, describe, expect, it } from "vitest";
@@ -66,8 +73,11 @@ describe("the actions of the kit", () => {
       jump: true,
     });
     // The kit reads what a context of the game moves.
-    const bindings = [bind(GameJump, Keys.Enter)];
+    const bindings = [
+      bind(GameJump, Keys.Enter),
+      bind(GameMove, Composite({ negative: Keys.Q, positive: Keys.E })),
+    ];
     const game = await play(defineInputContext("game", { priority: 0, bindings }));
-    expect(await game([Keys.Enter])).toEqual({ x: 0, jump: true });
+    expect(await game([Keys.Enter, Keys.E])).toEqual({ x: 1, jump: true });
   });
 });

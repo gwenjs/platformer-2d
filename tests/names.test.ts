@@ -21,7 +21,9 @@ describe("the names that a game shares with the kit", () => {
 
   it("every define call of the sources writes a name that begins with platformer:", () => {
     // `defineCollisions` and `defineHooks` take no name; `gwen-conformance` reads the hooks.
-    const calls = [...text.matchAll(/\bdefine(?!Collisions|Hooks)[A-Z]\w*\(\s*([^\s,)]+)/g)];
+    const calls = [
+      ...text.matchAll(/\bdefine(?!Collisions|Hooks)[A-Z]\w*(?:<[^()]*>)?\(\s*([^\s,)]+)/g),
+    ];
     const names = calls.map(([, first]) => first);
     expect(names).toContain('"platformer:move"');
     expect(names.filter((name) => !/^"platformer:[\w-]+"$/.test(name ?? ""))).toEqual([]);

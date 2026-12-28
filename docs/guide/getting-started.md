@@ -116,14 +116,16 @@ export default defineConfig({
 Two actions come out of it: `Move`, from -1 (left) to 1 (right), and `Jump`.
 
 ```ts
-import { onUpdate } from "@gwenjs/core/system";
+import { defineSystem, onUpdate } from "@gwenjs/core/system";
 import { useAction } from "@gwenjs/input";
 import { Jump, Move } from "@gwenjs/platformer-2d/player";
 
-onUpdate(() => {
-  const move = useAction(Move);
-  const jump = useAction(Jump);
-  console.log(move.value, jump.isPressed);
+export const ShowKeys = defineSystem("show-keys", () => {
+  onUpdate(() => {
+    const move = useAction(Move);
+    const jump = useAction(Jump);
+    console.log(move.value, jump.isPressed);
+  });
 });
 ```
 
