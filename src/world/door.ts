@@ -16,10 +16,13 @@ declare module "@gwenjs/schema" {
   interface GwenRuntimeHooks extends InferHooks<typeof WorldHooks> {}
 }
 
-/** What the ready `Door` gets: its size, in world units. */
+/** What the actor of a door gets: its size, in world units. */
 export interface DoorProps {
   readonly w: number;
   readonly h: number;
+  /** In a world, the level and the place it leads to: for a sign, or a look of its own. */
+  readonly to?: string;
+  readonly place?: string;
 }
 
 /** Options of {@link useDoor}. */
