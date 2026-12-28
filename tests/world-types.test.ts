@@ -76,6 +76,16 @@ it("a wrong name in what stays", () => {
   expect(said).toContain("'coin'");
 });
 
+it("the settings of a world: a number each, with their names", () => {
+  const world = (settings: string) =>
+    compile(
+      `${LEVELS}defineWorld({ start: "cave", levels: { cave, forest }, doors: [], ${settings} });`,
+    );
+  expect(world("gravity: 900, run: 200")).toBe("");
+  expect(world('gravity: "900"')).toContain("'string'");
+  expect(world("gravty: 900")).toContain("'gravty'");
+});
+
 it("how far a hero falls: a number, true or false, as in a JSON file", () => {
   const world = (fall: string) =>
     compile(`${LEVELS}const fall = ${fall};

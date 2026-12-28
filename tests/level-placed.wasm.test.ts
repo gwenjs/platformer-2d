@@ -94,7 +94,7 @@ describe("the settings of a level", () => {
     await go("Level");
     expect(hero.made).toHaveLength(4);
     expect(said()).toHaveLength(1);
-    expect(String(said()[0])).toContain("The gravity of a level is for its hero only");
+    expect(String(said()[0])).toContain("A gravity in a level or a world is for the hero only");
   });
 });
 

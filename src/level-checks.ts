@@ -88,7 +88,7 @@ export const text = must((value) => typeof value === "string", "Give a text.");
 export const flag = must((value) => typeof value === "boolean", "Give true or false.");
 
 const setting = optional(number);
-const settings: Rules<PlatformerMotionSettings> = {
+export const settings: Rules<PlatformerMotionSettings> = {
   run: setting,
   jump: setting,
   gravity: setting,
@@ -186,7 +186,7 @@ export function sayGravity(level: PlatformerLevel): void {
   if (level.gravity === undefined || told.has(engine)) return;
   told.add(engine);
   useLogger().warn(
-    "The gravity of a level is for its hero only. A crate, and any other dynamic body, keeps the one of physics2d: give the body a `gravityScale` to change it.",
+    "A gravity in a level or a world is for the hero only. A crate, and any other dynamic body, keeps the one of physics2d: give the body a `gravityScale` to change it.",
   );
 }
 

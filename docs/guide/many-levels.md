@@ -55,7 +55,33 @@ One scene, `"Level"`, is for all the levels. `scene: "Play"` gives another name.
 
 A wrong name is a type error, when TypeScript knows the names. It does not know them in a JSON file: take `start` from the file too, or TypeScript refuses the doors of the file. There, a wrong name is an error when the game starts, in dev: [`PLATFORMER:WORLD_INVALID`](../api/errors.md#platformer-world-invalid). Nor does it know them in a level written `const forest: WorldLevel`: write `satisfies`, as above.
 
+A [setting of the movement](./move-a-hero.md#the-settings) at the root of `defineWorld` is for the heroes of all the levels: `defineWorld({ gravity: 1200, … })`. A setting is read from the kit, then the world, then the level, then its `hero`: the last one wins. A gravity is for the heroes only: [a crate keeps the one of `physics2d()`](./make-a-level.md#the-settings-of-a-level).
+
 To change level, use a door. Until [gwen#2103](https://github.com/gwenjs/gwen/issues/2103), a move by hand to the scene of a level is [refused](../api/errors.md#platformer-world-move) when it asks for another level than the one there, the start too: go to a scene with no level first, such as a menu, with `scenes.replace("Menu", undefined, { clearHistory: true })`. The next `scenes.replace("Level")` is then the start.
+
+## Animate the way
+
+The way through a door is a transition of a GWEN scene. Write yours in the scene of the levels: GWEN waits for it before the level leaves, then once the next one is there.
+
+```ts
+import { useEngine } from "@gwenjs/core";
+import { onTransitionEnter, onTransitionExit } from "@gwenjs/core/scene";
+import { fadeIn, fadeOut } from "../fade";
+
+// In the factory of the scene, beside `useWorldLevel`.
+const { time } = useEngine();
+onTransitionExit(() => fadeOut(300));
+onTransitionEnter(async () => {
+  const release = time.holdSimulation();
+  try {
+    await fadeIn(300);
+  } finally {
+    release();
+  }
+});
+```
+
+On the way out, GWEN holds the game: the hero does not move, and nothing hurts it. On the way in, the level already plays: `holdSimulation` makes it wait for the end of the animation. Without it, the hero can move during `fadeIn`. After 5 seconds, GWEN no longer waits for an animation, but your `holdSimulation` stays until `fadeIn` ends. So write both with the real time, a CSS transition for example: `useTimer` and `useTween` stop with the game, and the animation would never end.
 
 ## What stays
 
