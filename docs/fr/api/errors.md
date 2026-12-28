@@ -22,7 +22,7 @@ L'erreur donne les dix premières fautes. Chaque ligne a le chemin de la valeur,
 | Une place, une vitesse ou un réglage qui n'est pas un nombre fini | Donnez un nombre. `at` et chaque pièce sont `[x, y]` |
 | Une largeur ou une hauteur de 0 ou moins | Donnez un nombre fini au-dessus de 0 |
 | `from` qui n'est pas plus petit que `to` | Échangez-les. Pour partir dans l'autre sens, donnez une `speed` sous 0 |
-| Le héros dans un bloc | Sortez `hero.at` du bloc : +y est vers le bas. Le kit lit le centre du héros, car sa taille est celle de votre acteur |
+| Le héros dans un bloc | Sortez `hero.at`, ou la place que l'erreur nomme, du bloc : +y est vers le bas. Le kit lit le centre du héros, car sa taille est celle de votre acteur |
 | Un héros, ou une liste, sans acteur pour le jouer | Donnez l'acteur dans le second argument de `usePlatformerLevel` |
 
 Les trois dernières sont lues quand toutes les valeurs sont justes.

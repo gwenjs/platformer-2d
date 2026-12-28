@@ -306,20 +306,23 @@ describe("a level of a JSON file with a mistake in its hero", () => {
   });
 });
 
-it("a door that leads into a block: the error names its place", async () => {
-  const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-  const forest = { ...levels.forest, places: { gate: [400, 510] } };
-  const doors = [{ from: "cave", at, to: "forest", place: "gate" }] as const;
-  const game = await play(defineWorld({ start: "cave", levels: { ...levels, forest }, doors }));
-  await game.walk();
-  expect(game.now()[0]).toBe("cave");
-  const message = expect.stringContaining(
-    "- level.places.gate is inside level.blocks.0. Move the hero out of it: +y is down.",
-  );
-  expect(error.mock.calls.flat()).toContainEqual(
-    expect.objectContaining({ error: expect.objectContaining({ message }) }),
-  );
-});
+it.each(["gate", ""])(
+  "a door that leads into a block: the error names its place, %o",
+  async (place) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const forest = { ...levels.forest, places: { [place]: [400, 510] } };
+    const doors = [{ from: "cave", at, to: "forest", place }];
+    const game = await play({ start: "cave", levels: { ...levels, forest }, doors });
+    await game.walk();
+    expect(game.now()[0]).toBe("cave");
+    const message = expect.stringContaining(
+      `- level.places.${place} is inside level.blocks.0. Move the hero out of it: +y is down.`,
+    );
+    expect(error.mock.calls.flat()).toContainEqual(
+      expect.objectContaining({ error: expect.objectContaining({ message }) }),
+    );
+  },
+);
 
 describe("two moves at once", () => {
   const first = { from: "cave", at: [80, 270], w: 20, to: "castle", place: "tower" } as const;
