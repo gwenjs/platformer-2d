@@ -2,6 +2,8 @@
 
 ## Install
 
+The kit is not published yet: this command works from the first release.
+
 ```sh
 pnpm add @gwenjs/platformer-2d @gwenjs/physics2d
 ```
