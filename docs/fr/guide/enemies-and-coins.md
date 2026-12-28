@@ -144,6 +144,32 @@ export const Heart = defineActor("heart", (props: { heal: (hero: EntityId) => vo
 
 Il envoie quand même `platformer:coin` : un compteur de pièces le compte.
 
+## Score
+
+```ts
+import { defineSystem, onUpdate } from "@gwenjs/core/system";
+import { useScore } from "@gwenjs/platformer-2d";
+
+export const ShowScore = defineSystem("show-score", () => {
+  const score = useScore({ coin: 10, stomp: 100 });
+  onUpdate(() => {
+    document.title = `Score ${score.points}`;
+  });
+});
+```
+
+`useScore` compte les points de la scène, et les donne. `ScoreOptions` dit ce que vaut chaque chose :
+
+| Option | Défaut | Points pour |
+|---|---|---|
+| `coin` | 1 | `platformer:coin` |
+| `stomp` | 0 | `platformer:stomp` |
+
+- Il écoute les événements, donc il n'a pas besoin de physique : une pièce à vous qui envoie `platformer:coin` compte aussi.
+- `Score` est le store qui garde les points. `useStore(Score)`, de `@gwenjs/core/store`, les lit et les écrit partout dans la scène, sans compter.
+- Chaque scène commence à 0. Pour un score de tout le jeu, écoutez les événements dans un store à vous.
+- Appelé deux fois dans une scène, il compte une fois : ce sont les options du premier appel qui comptent.
+
 ## Événements
 
 | Événement | Arguments | Quand |

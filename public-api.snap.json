@@ -3,11 +3,13 @@
     "values": [
       "Groups",
       "PlatformerHooks",
+      "Score",
       "createPlatformerMotion",
       "useCoin",
       "useDoubleJump",
       "usePatrol",
       "usePlatformerMovement",
+      "useScore",
       "useStompable",
       "useStomper"
     ],
@@ -27,6 +29,7 @@
       "PlatformerMovementOptions",
       "PlatformerRule",
       "PlatformerStep",
+      "ScoreOptions",
       "StomperOptions"
     ]
   },
