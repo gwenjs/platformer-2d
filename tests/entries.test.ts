@@ -199,6 +199,20 @@ describe("the bundle of a game", () => {
     expect(alone.code).toContain("useCharacterController");
   });
 
+  it("that gives two actors to its level holds these two only", async () => {
+    const { files } = await shipped(`import { usePlatformerLevel } from "@gwenjs/platformer-2d";
+      import { Block, Coin } from "@gwenjs/platformer-2d/actors";
+      const level = { hero: { at: [0, 0] }, blocks: [], coins: [[9, 9]] };
+      export const scene = (Hero) => usePlatformerLevel(level, { hero: Hero, block: Block, coin: Coin });
+      console.log(scene);`);
+    expect(files).toContain("level.js");
+    expect(files.filter((file) => file.startsWith("actors/"))).toEqual([
+      "actors/block.js",
+      "actors/coin.js",
+    ]);
+    expect(files.filter((file) => /patrol|stomp/.test(file))).toEqual([]);
+  });
+
   it("that uses nothing of the kit holds nothing of the kit", async () => {
     const code = ["", "/actors", "/player"].map(
       (entry) => `import "@gwenjs/platformer-2d${entry}";\n`,

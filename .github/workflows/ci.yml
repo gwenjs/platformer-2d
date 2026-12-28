@@ -63,6 +63,7 @@ jobs:
           node "$GITHUB_WORKSPACE/.gwen-stack/scripts/stack/registry.mjs" run \
             --out "$RUNNER_TEMP/stack" --satellite "$GITHUB_WORKSPACE" \
             --publish https://github.com/gwenjs/input \
+            --publish https://github.com/gwenjs/camera2d \
             --cmd "pnpm format:check" --cmd "pnpm lint" --cmd "pnpm build" --cmd "pnpm typecheck" \
             --cmd "pnpm test" --cmd "pnpm test:wasm" --cmd "pnpm test:bench" --cmd "pnpm docs:build" \
             --cmd "pnpm exec playwright install --with-deps chromium" --cmd "pnpm test:e2e"
