@@ -75,3 +75,15 @@ export default defineConfig({
 ```
 
 A game that reads its own keys does not import this entry, and does not install `@gwenjs/input`.
+
+## The motion of a hero
+
+`createPlatformerMotion` is the feel of a platformer hero: run, late jump (`coyoteTime`), early jump (`jumpBuffer`) and short jump (`shortJump`). It takes a `PlatformerIntent` at each step and gives a `PlatformerMotion`, whose `velocity` moves the hero. `PlatformerMotionSettings` are its settings. It imports nothing: a game with its own collisions uses it with no physics.
+
+```ts
+import { createPlatformerMotion } from "@gwenjs/platformer-2d";
+
+const motion = createPlatformerMotion({ run: 300 });
+motion.step(1 / 60, { x: 1, jumpPressed: false, jumpHeld: false }, true);
+console.log(motion.velocity.x); // 300
+```

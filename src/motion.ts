@@ -42,18 +42,72 @@ export interface PlatformerMotion {
   onLand(fn: () => void): void;
 }
 
+/** A time that ends on a step counts: five steps of 1/50 are not exactly 0.1. */
+const ROUNDING = 1e-6;
+/** A timer with no time left, whatever the step. */
+const SPENT = -1;
+
 /** The motion of a hero, with no physics: you say if it is on the ground, it says how fast it goes. */
 export function createPlatformerMotion(
   given: Partial<PlatformerMotionSettings> = {},
 ): PlatformerMotion {
+  const settings: PlatformerMotionSettings = {
+    run: 240,
+    jump: 600,
+    gravity: 1500,
+    coyoteTime: 0.1,
+    jumpBuffer: 0.1,
+    shortJump: 0.5,
+    ...given,
+  };
+  const velocity = { x: 0, y: 0 };
+  const jumps: ((kind: "ground" | "air") => void)[] = [];
+  const landings: (() => void)[] = [];
+  let facing: -1 | 1 = 1;
+  /** Time left to jump with no ground, then time left for the last press. */
+  let coyote = SPENT;
+  let buffer = SPENT;
+  /** It goes up by its own jump, not released yet. */
+  let cuttable = false;
+  let wasGrounded = false;
+
   return {
-    settings: { run: 0, jump: 0, gravity: 0, coyoteTime: 0, jumpBuffer: 0, shortJump: 0, ...given },
-    velocity: { x: 0, y: 0 },
-    facing: 1,
-    step: () => undefined,
-    bump: () => undefined,
-    stop: () => undefined,
-    onJump: () => undefined,
-    onLand: () => undefined,
+    settings,
+    velocity,
+    get facing() {
+      return facing;
+    },
+    step(dt, intent, onGround) {
+      // A pause: a jump decided now would be lost, the hero does not move.
+      if (dt === 0) return;
+      if (onGround && !wasGrounded) for (const fn of landings) fn();
+      wasGrounded = onGround;
+      coyote = onGround ? settings.coyoteTime : coyote - dt;
+      buffer = intent.jumpPressed ? settings.jumpBuffer : buffer - dt;
+      if (intent.x !== 0) facing = intent.x < 0 ? -1 : 1;
+
+      velocity.x = intent.x * settings.run;
+      velocity.y = onGround ? 0 : velocity.y + settings.gravity * dt;
+      if (buffer >= -ROUNDING && (onGround || coyote >= -ROUNDING)) {
+        velocity.y = -settings.jump;
+        coyote = buffer = SPENT;
+        cuttable = true;
+        for (const fn of jumps) fn("ground");
+      }
+      if (cuttable && !intent.jumpHeld && !intent.jumpPressed) {
+        if (velocity.y < 0) velocity.y *= settings.shortJump;
+        cuttable = false;
+      }
+    },
+    bump() {
+      if (velocity.y < 0) velocity.y = 0;
+    },
+    stop() {
+      velocity.x = velocity.y = 0;
+      coyote = buffer = SPENT;
+      cuttable = wasGrounded = false;
+    },
+    onJump: (fn) => void jumps.push(fn),
+    onLand: (fn) => void landings.push(fn),
   };
 }

@@ -2,9 +2,14 @@
   ".": {
     "values": [
       "Groups",
-      "PlatformerHooks"
+      "PlatformerHooks",
+      "createPlatformerMotion"
     ],
-    "types": []
+    "types": [
+      "PlatformerIntent",
+      "PlatformerMotion",
+      "PlatformerMotionSettings"
+    ]
   },
   "./player": {
     "values": [
