@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // The pictures of the ready actors, with the looks of `@gwenjs/sprite` and a renderer that records.
 import { InputPlugin, Keys } from "@gwenjs/input";
-import { defineScene, useScenes } from "#gwen/scene";
-import { onUpdate } from "#gwen/system";
+import { defineScene, useScenes, useSystem } from "#gwen/scene";
+import { defineSystem, onUpdate } from "#gwen/system";
 import { startScenes } from "@gwenjs/core/testing";
 import { defineSheet, image, sprite } from "@gwenjs/sprite";
 import { afterEach, describe, expect, it } from "vitest";
@@ -271,6 +271,17 @@ describe("the load of the pictures", () => {
     const call = (): void => usePlatformerLooks({});
     expect(() => world.engine.run(call)).toThrow(refused);
     await world.spawn(0, 0, () => expect(call).toThrow(refused));
+    expect.assertions(2);
+  });
+
+  it("a call in a system of the scene is refused: its looks would draw nothing", async () => {
+    const { engine } = await openWorld();
+    const Late = defineSystem("late", () => usePlatformerLooks({ coin: image("/system.png") }));
+    const Level = defineScene("Level", () => {
+      expect(() => useSystem(Late())).toThrow(refused);
+    });
+    await startScenes(engine, (registry) => registry.register(Level), "Level");
+    expect(loads.urls).toEqual([]);
     expect.assertions(2);
   });
 
