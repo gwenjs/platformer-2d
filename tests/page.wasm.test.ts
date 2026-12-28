@@ -44,6 +44,7 @@ it("stays when the game goes back to the scene before, until a click", async () 
   expect(scenes.current).toBe("Menu");
   document.querySelector<HTMLElement>("[role=alert]")?.click();
   expect(messages()).toEqual([]);
+  expect(document.body.childElementCount).toBe(0);
 });
 
 it("goes away when the game stops", async () => {
@@ -64,6 +65,14 @@ describe("a wrong world, with no game yet", () => {
     for (const start of ["sun", "moon"]) expect(() => worldOf(start)).toThrow("cannot start");
     expect(messages()).toEqual([said("moon")]);
     worldOf("cave");
+    expect(messages()).toEqual([]);
+    // Nothing of it is left on the page.
+    expect(document.body.childElementCount).toBe(0);
+  });
+
+  it("goes away when the good world is at another line of its file, out of its function", () => {
+    expect(() => worldOf("moon")).toThrow("cannot start");
+    defineWorld({ start: "cave", levels, doors: [] });
     expect(messages()).toEqual([]);
   });
 
