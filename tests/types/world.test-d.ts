@@ -45,6 +45,18 @@ describe("defineWorld", () => {
     // @ts-expect-error the level of a door, when `start` is any text
     defineWorld({ start, levels, doors: [{ from: "cav", at, to: "forest" }] });
     const one = Math.random() > 0.5 ? cave : forest;
+    const some = Math.random() > 0.5 ? { ...plain, places: { top: at } } : plain;
+    const top = [{ from: "cave", at, to: "some", place: "top" }] as const;
+    // @ts-expect-error a place of a level that has places sometimes
+    defineWorld({ start: "some", levels: { some, cave }, doors: top });
+    const same =
+      Math.random() > 0.5 ? { hero, blocks: [], places: { top: at } } : { hero, blocks: [] };
+    // @ts-expect-error the same, for TypeScript another type
+    defineWorld({ start: "some", levels: { some: same, cave }, doors: top });
+    const places = Math.random() > 0.5 ? cave.places : { ...cave.places, attic: at };
+    const attic = [{ from: "cave", at, to: "cave", place: "attic" }] as const;
+    // @ts-expect-error a place that is there sometimes
+    defineWorld({ start: "cave", levels: { cave: { ...plain, places } }, doors: attic });
     const through = [{ from: "one", at, to: "one", place: "top" }] as const;
     // @ts-expect-error a place that one of the two levels does not have
     defineWorld({ start: "one", levels: { one }, doors: through });
@@ -63,6 +75,11 @@ describe("defineWorld", () => {
     defineWorld({ start: "cave", levels, doors: [{ from: "cave", to: "forest" }] });
     // @ts-expect-error `doors`
     defineWorld({ start: "cave", levels });
+    // @ts-expect-error `doors`
+    defineWorld({ start: "cave", levels, doors: undefined });
+    const none = Math.random() > 0.5 ? undefined : [{ from: "zz", at, to: "yy" }];
+    // @ts-expect-error `doors`, and its names
+    defineWorld({ start: "cave", levels, doors: none });
     // @ts-expect-error `spawn`
     defineWorld({ start: "cave", levels, doors: [], spawn: "cave" });
   });

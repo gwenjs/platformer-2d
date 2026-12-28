@@ -70,6 +70,13 @@ it("a wrong level and its place: one error, the one of the level", () => {
   expect(said.match(/error/g)).toHaveLength(1);
 });
 
+it("a level that is there sometimes, in a game with no strict optional keys", () => {
+  const some = `const more = at.length > 1 ? { forest } : {};
+defineWorld({ start: "cave", levels: { cave, ...more },
+  doors: [{ from: "cave", at, to: "forest", place: "gate" }] });`;
+  expect(compile(LEVELS + some)).toBe("");
+});
+
 /** The names that an editor offers at the first empty text of this file. */
 function offered(code: string): string[] {
   const file = path.join(root, "tests/offered.ts");
