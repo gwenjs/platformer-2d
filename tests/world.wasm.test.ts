@@ -107,8 +107,11 @@ describe("the level of a scene", () => {
     expect(game.now()).toEqual(["cave", 0, 280]);
   });
 
-  it("is the start of the other world, when the scene plays another one", async () => {
-    const other = defineWorld({ start: "forest", levels: { forest: levels.forest }, doors: [] });
+  it.each([
+    ["other levels", { forest: levels.forest }],
+    ["the same levels", levels],
+  ])("is the start of the other world, when it has %s", async (_what, theirs) => {
+    const other = defineWorld({ start: "forest", levels: theirs, doors: [] });
     let next = false;
     const { engine } = await openWorld();
     const { hero, block } = levelActors();
