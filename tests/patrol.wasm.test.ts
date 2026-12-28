@@ -47,6 +47,29 @@ describe("usePatrol", () => {
     expect(sides.filter((side, i) => side * (sides[i - 1] ?? 0) < 0)).toHaveLength(4);
   });
 
+  it("goes on when the length of a step changes, and turns back once past an end", async () => {
+    const world = await openWorld(0);
+    const id = await platform(world, 0, 0, { from: -50, to: 50, speed: 130 });
+    const xs: number[] = [];
+    for (let i = 0; i < 600; i += 1) {
+      await world.engine.advance(i % 2 === 0 ? 1 / 120 : 1 / 30);
+      xs.push(world.at(id).x);
+    }
+    // 130 units per second for 12.5 s, on a path of 100 units: 16 turns. It loses a part of a step at each.
+    const sides = xs.map((x, i) => Math.sign(x - (xs[i - 1] ?? x))).filter((side) => side !== 0);
+    const turns = sides.filter((side, i) => side * (sides[i - 1] ?? side) < 0).length;
+    expect(turns).toBeGreaterThan(12);
+    expect(turns).toBeLessThan(33);
+    expect(Math.max(...xs.map(Math.abs))).toBeLessThan(50 + 130 / 30);
+  });
+
+  it("goes to its ends when it is slow too", async () => {
+    const world = await openWorld();
+    const id = await platform(world, 0, 0, { from: 0, to: 1, speed: 1.3 });
+    const places = await path(world, id, 60);
+    expect(Math.max(...places.map(([x]) => x))).toBeCloseTo(1, 2);
+  });
+
   it("goes at its speed, to the right first, and to the left with a speed below 0", async () => {
     const world = await openWorld();
     const right = await platform(world, 0, 0, { from: -500, to: 500, speed: 90 });

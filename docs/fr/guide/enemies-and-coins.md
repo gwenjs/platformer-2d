@@ -98,7 +98,7 @@ L'ascenseur porte le héros, vers le haut, le bas, la gauche ou la droite. Avec 
 
 | Option | Ce que c'est |
 |---|---|
-| `from`, `to` | Les deux bouts, en unités du monde : deux x, ou deux y avec `vertical`. Le centre de l'acteur s'arrête exactement là |
+| `from`, `to` | Les deux bouts, en unités du monde : deux x, ou deux y avec `vertical`. Le centre de l'acteur y fait demi-tour. Quand la durée d'un pas change, il peut dépasser d'une partie d'un pas |
 | `speed` | En unités du monde par seconde. Sous 0, il va d'abord vers `from` |
 | `vertical` | `true` : de haut en bas. Par défaut : de gauche à droite |
 

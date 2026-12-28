@@ -94,6 +94,15 @@ export const Hero = defineActor("hero", () => {
 
 A game adds its own moves with `launch`, `airJump` and `takeOver`: a spring, a double jump, a dash. A `PlatformerRule` gets the `PlatformerStep` and answers `true` when it takes it. The docs have the three.
 
+## Ready moves
+
+`useDoubleJump` is one line after `usePlatformerMovement`: one more jump in the air. `DoubleJumpSettings` are its settings. A move that is not imported adds nothing to the game.
+
+```ts
+const movement = usePlatformerMovement({ intent: usePlayerIntent() });
+useDoubleJump(movement);
+```
+
 ## Enemies and coins
 
 `useStomper(movement)` lets the hero bounce on an enemy and be hurt by any other touch. `StomperOptions` has the bounce and what a hurt does. `useStompable()` is for the enemy: a collider in `Groups.enemy` and this line are enough for an enemy of your own game.

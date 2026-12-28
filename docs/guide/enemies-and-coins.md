@@ -98,7 +98,7 @@ The lift carries the hero, up, down, left or right. With `oneWay`, the hero jump
 
 | Option | What it is |
 |---|---|
-| `from`, `to` | The two ends, in world units: two x, or two y with `vertical`. The centre of the actor stops right there |
+| `from`, `to` | The two ends, in world units: two x, or two y with `vertical`. The centre of the actor turns there. When the length of a step changes, it can go past by a part of a step |
 | `speed` | In world units per second. Below 0, it goes to `from` first |
 | `vertical` | `true`: up and down. Default: left and right |
 
