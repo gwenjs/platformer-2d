@@ -1,4 +1,4 @@
-import type { Levels, World, WorldOf } from "./data.js";
+import type { Checked, World, Written } from "./data.js";
 
 /**
  * Describes a game with many levels: where it starts, its levels and the doors between them. A name
@@ -13,9 +13,9 @@ import type { Levels, World, WorldOf } from "./data.js";
  * });
  * ```
  */
-export function defineWorld<const All extends Levels, const Start extends string>(
-  world: WorldOf<All, Start>,
-): World<All>;
-export function defineWorld(world: World): World {
+export function defineWorld<const Given extends Written>(
+  world: Checked<Given>,
+): World<Given["levels"]>;
+export function defineWorld(world: unknown): unknown {
   return world;
 }

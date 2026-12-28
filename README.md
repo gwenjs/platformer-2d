@@ -156,7 +156,7 @@ export const Level = defineScene("Level", () => {
 
 ## Many levels
 
-`defineWorld`, of `@gwenjs/platformer-2d/world`, makes a `World`: your levels, and the doors between them. A `WorldLevel` is a level with `places`, and a `WorldDoor` leads to one. A name that is not there is a type error.
+`defineWorld`, of `@gwenjs/platformer-2d/world`, makes a `World`: your levels, and the doors between them. A `WorldLevel` is a level with `places`, and a `WorldDoor` leads to one. Write your levels with `satisfies WorldLevel`: a wrong name is then a type error. The kit does not play a world yet.
 
 ```ts
 export const world = defineWorld({

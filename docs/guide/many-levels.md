@@ -4,6 +4,19 @@
 
 ## Two levels and a door
 
+A `WorldLevel` is a [level](./make-a-level.md) with `places`: a name, and where the centre of the hero arrives.
+
+```ts
+// src/levels/forest.ts
+import type { WorldLevel } from "@gwenjs/platformer-2d/world";
+
+export const forest = {
+  hero: { at: [0, 480] },
+  places: { gate: [300, 480] },
+  blocks: [{ at: [250, 520], w: 700, h: 40 }],
+} satisfies WorldLevel;
+```
+
 ```ts
 // src/world.ts
 import { defineWorld } from "@gwenjs/platformer-2d/world";
@@ -17,7 +30,7 @@ export const world = defineWorld({
 });
 ```
 
-`defineWorld` gives a `World`. A `WorldLevel` is a [level](./make-a-level.md) with `places`: `places: { gate: [300, 480] }` is where the centre of the hero arrives. A `WorldDoor` has:
+`defineWorld` gives a `World`. A `WorldDoor` has:
 
 | Key | What it says |
 |---|---|
@@ -25,9 +38,11 @@ export const world = defineWorld({
 | `to`, `place` | Where it leads. With no `place`: the start of the hero of that level |
 | `w`, `h` | Its size. Default 40 by 60 |
 
-A name that is not there is a type error. For a JSON file, TypeScript does not know the names: it takes any text.
+One scene, `"Level"`, is for all the levels. `scene: "Play"` gives another name. `scenes: { cave: "Boss" }` gives a level its own scene.
 
-The scene that plays a world is not in the kit yet.
+A wrong name is a type error, when TypeScript knows the names. It does not know them in a JSON file, nor in a level written `const forest: WorldLevel`: write `satisfies`, as above.
+
+The kit does not play a world yet: `usePlatformerLevel` refuses a level with `places`.
 
 ## A door with no world
 

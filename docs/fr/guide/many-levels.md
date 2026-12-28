@@ -4,6 +4,19 @@
 
 ## Deux niveaux et une porte
 
+Un `WorldLevel` est un [niveau](./make-a-level.md) avec des `places` : un nom, et l'endroit où arrive le centre du héros.
+
+```ts
+// src/levels/forest.ts
+import type { WorldLevel } from "@gwenjs/platformer-2d/world";
+
+export const forest = {
+  hero: { at: [0, 480] },
+  places: { gate: [300, 480] },
+  blocks: [{ at: [250, 520], w: 700, h: 40 }],
+} satisfies WorldLevel;
+```
+
 ```ts
 // src/world.ts
 import { defineWorld } from "@gwenjs/platformer-2d/world";
@@ -17,7 +30,7 @@ export const world = defineWorld({
 });
 ```
 
-`defineWorld` donne un `World`. Un `WorldLevel` est un [niveau](./make-a-level.md) avec des `places` : `places: { gate: [300, 480] }` est l'endroit où arrive le centre du héros. Une `WorldDoor` a :
+`defineWorld` donne un `World`. Une `WorldDoor` a :
 
 | Clé | Ce qu'elle dit |
 |---|---|
@@ -25,9 +38,11 @@ export const world = defineWorld({
 | `to`, `place` | Où elle mène. Sans `place` : le départ du héros de ce niveau |
 | `w`, `h` | Sa taille. Par défaut 40 sur 60 |
 
-Un nom qui n'existe pas est une erreur de type. Dans un fichier JSON, TypeScript ne connaît pas les noms : il accepte tout texte.
+Une seule scène, `"Level"`, est pour tous les niveaux. `scene: "Play"` donne un autre nom. `scenes: { cave: "Boss" }` donne à un niveau sa propre scène.
 
-La scène qui joue un monde n'est pas encore dans le kit.
+Un nom faux est une erreur de type, quand TypeScript connaît les noms. Il ne les connaît pas dans un fichier JSON, ni dans un niveau écrit `const forest: WorldLevel` : écrivez `satisfies`, comme plus haut.
+
+Le kit ne joue pas encore un monde : `usePlatformerLevel` refuse un niveau avec des `places`.
 
 ## Une porte sans monde
 

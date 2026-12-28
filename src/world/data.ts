@@ -9,11 +9,6 @@ export interface WorldLevel extends PlatformerLevel {
 }
 export type Levels = Readonly<Record<string, WorldLevel>>;
 
-export type Name<Things> = keyof Things & string;
-type PlaceOf<Level> = Level extends { readonly places?: infer Places }
-  ? Name<NonNullable<Places>>
-  : never;
-
 /** A door: where it is, and where it leads. */
 export interface WorldDoor {
   /** The level it is in. */
@@ -29,11 +24,6 @@ export interface WorldDoor {
   readonly place?: string;
 }
 
-/** A door between two levels that TypeScript knows: `place` is one of the level `to`. */
-type DoorOf<All extends Levels> = Omit<WorldDoor, "from" | "to" | "place"> & {
-  readonly from: Name<All>;
-} & { [To in Name<All>]: { readonly to: To; readonly place?: PlaceOf<All[To]> } }[Name<All>];
-
 /** The levels of a game, and the doors between them. */
 export interface World<All extends Levels = Levels> {
   /** The level where the game starts. */
@@ -46,12 +36,44 @@ export interface World<All extends Levels = Levels> {
   readonly scenes?: Readonly<Record<string, GwenSceneName | undefined>>;
 }
 
-/**
- * What `defineWorld` takes: a world whose names are the ones of its levels. In a JSON file, a name is
- * any text for TypeScript: `Start` is then `string`, and any name is taken.
- */
-export interface WorldOf<All extends Levels, Start extends string> extends World<All> {
-  readonly start: string extends Start ? Start : Name<All>;
-  readonly doors: readonly (string extends Start ? WorldDoor : DoorOf<All>)[];
-  readonly scenes?: { readonly [Level in Name<All>]?: GwenSceneName };
-}
+/** The names of these things, as text: `levels: { 1: cave }` has the name `"1"`. */
+export type Name<Things> = `${keyof Things & (string | number)}`;
+type LevelOf<All, To> = To extends string
+  ? { [Key in keyof All]: To extends Name<Pick<All, Key>> ? All[Key] : never }[keyof All]
+  : never;
+type NamesOf<Things> = Things extends object ? Name<Things> : never;
+type Places<Level> = Level extends { readonly places?: infer All } ? NamesOf<All> : never;
+type Lacks<Level, Place> = Level extends unknown ? Exclude<Place, Places<Level>> : never;
+/** The places of a level. When it can be one of two levels, the places that both have. */
+type PlaceOf<Level> = Exclude<Places<Level>, Lacks<Level, Places<Level>>>;
+
+/** One of these names. In a JSON file, a name is any text for TypeScript, and any text is taken. */
+type Known<Given, Names> = string extends Given ? string : Names;
+type DoorIn<All, Door> = Omit<WorldDoor, "from" | "to" | "place"> &
+  (Door extends { readonly from: infer From; readonly to: infer To; readonly place?: infer Place }
+    ? {
+        readonly from: Known<From, Name<All>>;
+        readonly to: Known<To, Name<All>>;
+        readonly place?: Known<To | Place, PlaceOf<LevelOf<All, To>>>;
+      }
+    : unknown);
+type DoorsIn<All, Doors> = { readonly [Index in keyof Doors]: DoorIn<All, Doors[Index]> };
+type ScenesIn<All, Scenes> = {
+  readonly [Level in Name<All>]?: Known<Scenes[Level & keyof Scenes], GwenSceneName>;
+};
+
+/** A world as it is written: TypeScript does not know the scenes of a JSON file. */
+export type Written = Omit<World, "scene" | "scenes"> & {
+  readonly scene?: string;
+  readonly scenes?: Readonly<Record<string, string | undefined>>;
+};
+/** What `defineWorld` takes: a world whose names are the ones of its levels. */
+export type Checked<Given extends Written> = [Given] extends [never]
+  ? Given
+  : {
+      readonly start: Known<Given["start"], Name<Given["levels"]>>;
+      readonly levels: Given["levels"];
+      readonly doors: DoorsIn<Given["levels"], Given["doors"]>;
+      readonly scene?: Known<Given["scene"], GwenSceneName>;
+      readonly scenes?: ScenesIn<Given["levels"], Given["scenes"]>;
+    };
