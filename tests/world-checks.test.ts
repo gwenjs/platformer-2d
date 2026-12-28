@@ -21,6 +21,9 @@ const [door] = json.doors;
 const { cave, forest } = json.levels;
 const doors = (change: object) => ({ doors: [{ ...door, ...change }] });
 const LEVELS = "The levels are: cave, forest.";
+/** Levels that all look like each other. */
+const numbered = (start: string) => ({ start, levels: { level1: cave, level2: cave }, doors: [] });
+const NUMBERED = "The levels are: level1, level2.";
 const POINT = "Give [x, y]: two finite numbers.";
 const ABOVE = "Give a finite number above 0.";
 
@@ -36,6 +39,7 @@ describe("a world in JSON", () => {
   it.each([
     ["the start", { start: "cav" }, 'world.start is "cav". Did you mean cave?'],
     ["a far name", { start: "moon" }, `world.start is "moon". ${LEVELS}`],
+    ["one of many near names", numbered("level3"), `world.start is "level3". ${NUMBERED}`],
     ["a name of any object", { start: "toString" }, `world.start is "toString". ${LEVELS}`],
     ["no start", { start: undefined }, "world.start is undefined. Give a text."],
     ["a scene", { scene: 3 }, "world.scene is 3. Give a text."],
@@ -95,11 +99,14 @@ describe("a world in JSON", () => {
   });
 });
 
-it("a level that is `undefined` is not in this build: its name is refused", () => {
+it("a level that is `undefined` is not in this build: only the way to it is refused", () => {
   const more: { attic?: WorldLevel | undefined } = { attic: undefined };
   const levels = { cave, ...more };
   const world = { start: "cave", levels, doors: [] };
   expect(defineWorld(world)).toBe(world);
+  // Nothing reads what it holds.
+  const holds = { doors: [{ from: "attic", at: [0, 0], to: "cave" }], scenes: { attic: "Boss" } };
+  expect(() => defineWorld({ ...world, ...holds })).not.toThrow();
   const doors = [{ from: "cave", at: [0, 0], to: "attic" }];
   expect(() => defineWorld({ ...world, doors })).toThrow(
     'world.doors.0.to is "attic". The levels are: cave.',

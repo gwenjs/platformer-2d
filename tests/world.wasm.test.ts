@@ -5,7 +5,7 @@ import { startScenes } from "@gwenjs/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Groups } from "../src/index.js";
 import { defineWorld, useWorldLevel } from "../src/world.js";
-import type { DoorProps } from "../src/world.js";
+import type { DoorProps, WorldLevel } from "../src/world.js";
 import { levelActors, recorder } from "./support/level.js";
 import { at, floor, levels, names, play, settle } from "./support/levels.js";
 import type { Shipped } from "./support/levels.js";
@@ -269,6 +269,44 @@ describe("a move that the world does not know", () => {
   });
 });
 
+describe("a level of a JSON file with a mistake in its hero", () => {
+  /** As a file that nobody typed. */
+  const wrong = (hero: unknown): Record<string, WorldLevel> => {
+    const { forest } = levels;
+    return { cave: levels.cave, forest: Object.assign({ ...forest }, { hero }) };
+  };
+
+  it.each([
+    ["no hero", undefined, "level.hero is undefined. Give an object."],
+    ["a list", [0, 280], "level.hero is [0, 280]. Give an object."],
+    ["a wrong start", { at: "x" }, 'level.hero.at is "x". Give [x, y]: two finite numbers.'],
+  ])("%s: the start says its path and its fix", async (_what, hero, line) => {
+    const world = defineWorld({ start: String("forest"), levels: wrong(hero), doors: [] });
+    await expect(play(world)).rejects.toMatchObject({
+      code: "PLATFORMER:LEVEL_INVALID",
+      message: expect.stringContaining(line),
+    });
+  });
+
+  it.each([
+    ["no hero", undefined, "level.hero is undefined. Give an object."],
+    ["a wrong start", { at: "x" }, 'level.hero.at is "x". Give [x, y]: two finite numbers.'],
+  ])("%s behind a door with a place: the hero stays, and it is said", async (_what, hero, line) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const game = await play({
+      start: "cave",
+      levels: wrong(hero),
+      doors: [{ from: "cave", at, to: "forest", place: "gate" }],
+    });
+    await game.walk();
+    expect(game.now()[0]).toBe("cave");
+    const message = expect.stringContaining(line);
+    expect(error.mock.calls.flat()).toContainEqual(
+      expect.objectContaining({ error: expect.objectContaining({ message }) }),
+    );
+  });
+});
+
 describe("two moves at once", () => {
   const first = { from: "cave", at: [80, 270], w: 20, to: "castle", place: "tower" } as const;
   const second = { from: "cave", at: [160, 270], w: 20, to: "forest", place: "gate" } as const;
@@ -421,7 +459,7 @@ describe("two moves at once", () => {
   });
 });
 
-// In dev, `defineWorld` says it first: here is a shipped game.
+// In dev, `defineWorld` says it first. Here it did not read the world, as in a shipped game.
 describe("a level that is not in this build", () => {
   it("as the start: the error names it", async () => {
     const game = play({ start: "attic", levels, doors: [] });
