@@ -4,9 +4,11 @@ import {
   buildTilemapPhysicsChunks,
   useBoxCollider,
   useDynamicBody,
+  useKinematicBody,
   usePolygonCollider,
   useStaticBody,
 } from "@gwenjs/physics2d";
+import type { KinematicBodyHandle } from "@gwenjs/physics2d";
 import { afterEach, describe, expect, it } from "vitest";
 import { Groups, usePlatformerMovement } from "../src/index.js";
 import type { PlatformerMotionSettings, PlatformerMovement } from "../src/index.js";
@@ -25,8 +27,9 @@ const STANDING = FLOOR - 20;
 async function stage(
   settings: Partial<PlatformerMotionSettings> = {},
   ledge = 1000,
+  physicsHz = 60,
 ): Promise<{ world: World; hero: TestHero }> {
-  const world = await openWorld();
+  const world = await openWorld(physicsHz);
   const w = ledge + 1000;
   await world.block({ x: ledge - w / 2, y: FLOOR + 20, w, h: 40, group: Groups.ground });
   const hero = await spawnHero(world, 0, STANDING - 1, settings);
@@ -113,6 +116,14 @@ describe("the run and the jump", () => {
     await world.advance(30);
     world.engine.timeScale = 1;
     expect(STANDING - highest(await record(world, hero, 60))).toBeCloseTo(125, -1);
+  });
+
+  it.each([30, 120])("jumps by the formula of the docs at %i steps per second", async (hz) => {
+    const { world, hero } = await stage({}, 1000, hz);
+    hero.hold.jump = true;
+    const height = STANDING - highest(await record(world, hero, hz));
+    // 600² / (2 × 1500), and half a step of the first speed.
+    expect(Math.abs(height - 120 - 300 / hz)).toBeLessThan(1);
   });
 
   it("the same tape of intents gives the same path twice", async () => {
@@ -229,6 +240,60 @@ describe("the world around the hero", () => {
     await world.block({ x: 200, y: 0, w: 280, h: 2 * FLOOR - 20, group: Groups.ground });
     hero.hold.jump = true;
     expect(STANDING - highest(await record(world, hero, 60))).toBeGreaterThan(115);
+  });
+
+  /** A hill of 400 units that starts at x = 200, and the hero that runs to it. */
+  const climb = async (degrees: number) => {
+    const { world, hero } = await stage();
+    await world.spawn(200, FLOOR, () => {
+      useStaticBody();
+      const top = { x: 200, y: -200 * Math.tan((degrees * Math.PI) / 180) };
+      usePolygonCollider({ points: [{ x: 0, y: 0 }, top, { x: 400, y: 0 }], group: Groups.ground });
+    });
+    hero.hold.x = 1;
+    return record(world, hero, 180);
+  };
+
+  it.each([
+    [30, 105],
+    [45, 189],
+  ])("walks up a slope of %i degrees and down again, always on the ground", async (degrees, up) => {
+    const path = await climb(degrees);
+    expect(STANDING - highest(path)).toBeGreaterThan(up);
+    expect(path.at(-1)?.x).toBeGreaterThan(620);
+    expect(path.at(-1)?.y).toBeCloseTo(STANDING, 0);
+    expect(path.filter(({ grounded }) => !grounded)).toEqual([]);
+  });
+
+  it("does not walk up a slope of 46 degrees", async () => {
+    expect(STANDING - highest(await climb(46))).toBeLessThan(20);
+  });
+
+  it.each([
+    ["right", 60, 0],
+    ["left", -60, 0],
+    ["up", 0, -60],
+    ["down", 0, 60],
+  ])("a platform that goes %s carries it", async (_side, vx, vy) => {
+    const { world, hero } = await stage();
+    let body: KinematicBodyHandle | undefined;
+    const platform = await world.spawn(0, 100, () => {
+      body = useKinematicBody();
+      useBoxCollider({ w: 100, h: 20, group: Groups.ground });
+    });
+    hero.movement.teleport(0, 69);
+    await world.advance(10);
+    expect(hero.movement.body.groundEntity).toBe(platform);
+
+    body?.setVelocity(vx, vy);
+    await world.advance(60);
+    const from = { hero: world.at(hero.id), platform: world.at(platform) };
+    const path = await record(world, hero, 60);
+    const to = { hero: world.at(hero.id), platform: world.at(platform) };
+    expect(to.platform.x - from.platform.x).toBeCloseTo(vx, 0);
+    expect(to.hero.x - from.hero.x).toBeCloseTo(vx, 0);
+    expect(to.hero.y - from.hero.y).toBeCloseTo(vy, 0);
+    expect(path.filter(({ grounded }) => !grounded)).toEqual([]);
   });
 
   it("a crate stops it like a wall, and does not move", async () => {

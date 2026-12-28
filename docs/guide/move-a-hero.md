@@ -45,6 +45,8 @@ export function myKeys(): PlatformerIntent {
 ## In the world
 
 - The hero stops at once under a ceiling, and stops at a wall. It does not climb a step, even a small one.
+- It walks up and down a slope up to 45 degrees. On a steep way down, a hero faster than the default can leave the ground for a moment when the game runs at 30 steps per second.
+- A platform with a kinematic body carries it.
 - **It does not push a crate.** A dynamic body stops it like a wall, and does not move. Jump on it.
 - The gravity of `physics2d()` does not pull it: the character moves by its own speed. Set `gravity` here too when you change the one of the world.
 - From an actor pool, it comes back with no speed. It keeps its last side, and the settings you changed.

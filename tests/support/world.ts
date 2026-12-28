@@ -20,7 +20,7 @@ export interface Box {
 
 export interface World {
   readonly engine: GwenEngine;
-  /** Runs `frames` frames of a sixtieth of a second. */
+  /** Runs `frames` frames, of one step each. */
   advance(frames: number): Promise<void>;
   /** Spawns one actor made by `setup`, at a place. */
   spawn(x: number, y: number, setup: () => void): Promise<EntityId>;
@@ -29,8 +29,8 @@ export interface World {
   at(id: EntityId): { readonly x: number; readonly y: number };
 }
 
-export async function openWorld(): Promise<World> {
-  const handle = await createRealEngine({ variant: "physics2d", maxEntities: 64, physicsHz: 60 });
+export async function openWorld(physicsHz = 60): Promise<World> {
+  const handle = await createRealEngine({ variant: "physics2d", maxEntities: 64, physicsHz });
   handles.push(handle);
   const { engine } = handle;
   await engine.use(Physics2DPlugin({ maxEntities: 64 }));
@@ -51,7 +51,7 @@ export async function openWorld(): Promise<World> {
   return {
     engine,
     spawn,
-    advance: (frames) => handle.advance(frames, 1 / 60),
+    advance: (frames) => handle.advance(frames, 1 / physicsHz),
     block: ({ x, y, w, h, group }) =>
       spawn(x, y, () => {
         useStaticBody();
