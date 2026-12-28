@@ -1,6 +1,7 @@
 import { defineActor, defineActorPool, useActorPool } from "#gwen/actor";
 import { useHook } from "#gwen/core";
 import {
+  buildTilemapPhysicsChunks,
   useBoxCollider,
   useDynamicBody,
   useKinematicBody,
@@ -129,20 +130,84 @@ describe("the run and the jump", () => {
 });
 
 describe("the world around the hero", () => {
-  it("a ceiling stops the rise at once", async () => {
-    const { world, hero } = await stage();
-    // Its underside is at 190: the head of the hero has 70 units to go up.
-    await world.block({ x: 0, y: 180, w: 200, h: 20, group: Groups.ground });
-    hero.hold.jump = true;
-    let steps = 0;
-    while (world.at(hero.id).y > 211 && steps < 60) {
+  /** The head of the hero that stands. A ceiling with `room` has its underside `room` higher. */
+  const HEAD = STANDING - 20;
+  const solid = (world: World, setup: () => void) =>
+    world.spawn(0, 0, () => {
+      useStaticBody();
+      setup();
+    });
+  const box = (x: number, y: number, w: number, h: number): void =>
+    void useBoxCollider({ w, h, offsetX: x, offsetY: y, group: Groups.ground });
+
+  /** The frames where the hero still wants to go up, and does not move. */
+  const hanging = async (world: World, hero: TestHero, frames: number): Promise<number> => {
+    let count = 0;
+    for (let i = 0; i < frames; i += 1) {
+      const { y } = world.at(hero.id);
       await world.advance(1);
-      steps += 1;
+      if (hero.movement.velocity.y < 0 && Math.abs(world.at(hero.id).y - y) < 0.01) count += 1;
     }
-    await world.advance(2);
-    expect(hero.movement.velocity.y).toBeGreaterThanOrEqual(0);
-    expect(world.at(hero.id).y).toBeGreaterThan(210);
-    expect(highest(await record(world, hero, 30))).toBeGreaterThan(210);
+    return count;
+  };
+
+  it.each<[string, (world: World) => unknown]>([
+    ["a block", (world) => solid(world, () => box(0, HEAD - 70, 200, 20))],
+    [
+      "a tilemap",
+      ({ engine }) => {
+        const map = { tiles: [1, 1, 1, 1], mapWidthTiles: 4, mapHeightTiles: 1, tileSizePx: 50 };
+        for (const chunk of buildTilemapPhysicsChunks(map).chunks)
+          engine.inject("physics2d").loadTilemapPhysicsChunk(chunk, -100, HEAD - 110);
+      },
+    ],
+    [
+      "one body with the wall that the hero touches",
+      (world) =>
+        solid(world, () => {
+          box(25, HEAD, 20, 200);
+          box(0, HEAD - 70, 200, 20);
+        }),
+    ],
+    ["a low tunnel, jump after jump", (world) => solid(world, () => box(0, HEAD - 13, 200, 20))],
+  ])("a ceiling stops the rise at once: %s", async (_name, build) => {
+    const { world, hero } = await stage();
+    await build(world);
+    hero.hold.x = 1;
+    await world.advance(5);
+    hero.hold.x = 0;
+    let jumps = 0;
+    await world.spawn(0, 0, () => useHook("platformer:jump", () => void (jumps += 1)));
+    for (let jump = 1; jump <= 3; jump += 1) {
+      hero.hold.jump = true;
+      expect(await hanging(world, hero, 60)).toBeLessThanOrEqual(1);
+      expect(jumps).toBe(jump);
+      expect(hero.movement.grounded).toBe(true);
+      hero.hold.jump = false;
+      await world.advance(5);
+    }
+  });
+
+  it("a ceiling that leans more than 45 degrees does not stop the rise", async () => {
+    /** The highest place of a jump under a ceiling that goes up to the right. */
+    const rise = async (degrees: number): Promise<number> => {
+      const { world, hero } = await stage();
+      const up = 200 * Math.tan((degrees * Math.PI) / 180);
+      await solid(world, () => {
+        // Its underside passes 30 units above the head, at x = 0.
+        const y = HEAD - 40;
+        const points = [
+          { x: -200, y: y + up },
+          { x: 200, y: y - up },
+          { x: -200, y: y - up },
+        ];
+        usePolygonCollider({ points, group: Groups.ground });
+      });
+      hero.hold.jump = true;
+      return STANDING - highest(await record(world, hero, 40));
+    };
+    expect(await rise(60)).toBeGreaterThan(80);
+    expect(await rise(30)).toBeLessThan(45);
   });
 
   it("a wall stops the run and not the rise, and a small one is not climbed", async () => {
@@ -263,6 +328,9 @@ describe("a hero that is somewhere else", () => {
     expect(movement?.velocity.y).toBeGreaterThan(600);
     if (id !== null) pool.release(id);
     await world.advance(1);
+    expect(pool.acquire({ at: [0, 0] })).toBe(id);
     expect(movement?.velocity).toEqual({ x: 0, y: 0 });
+    await world.advance(1);
+    expect(movement?.velocity).toEqual({ x: 240, y: 25 });
   });
 });
