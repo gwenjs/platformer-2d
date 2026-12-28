@@ -40,6 +40,10 @@
       "types": "./dist/player.d.ts",
       "import": "./dist/player.js"
     },
+    "./world": {
+      "types": "./dist/world.d.ts",
+      "import": "./dist/world.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

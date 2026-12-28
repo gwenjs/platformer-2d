@@ -12,6 +12,8 @@ export interface PlatformerLooks {
   /** It faces the way it goes. */
   readonly enemy?: Look<"walk">;
   readonly coin?: Look<"idle">;
+  /** The size is the one of each door. */
+  readonly door?: Look<"idle">;
 }
 
 /** The looks of each scene that has some, by its scope. */

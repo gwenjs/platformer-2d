@@ -217,13 +217,33 @@ describe("the bundle of a game", () => {
     [
       "Coin",
       "/actors",
-      ["actors/coin.js", "coin.js", "groups.js", "scene-looks.js"],
+      ["actors/coin.js", "coin.js", "groups.js", "hero-zone.js", "scene-looks.js"],
       ["platformer:coin"],
       [...CORE, "#gwen/visual", "@gwenjs/kit", "@gwenjs/physics2d"],
     ],
     // A game with enemies and no hero of the kit, then the other way round.
     ["useStompable", "", ["stomp.js"], ["platformer:stomp"], CORE],
-    ["useCoin", "", ["coin.js", "groups.js"], ["platformer:coin"], [...CORE, "@gwenjs/physics2d"]],
+    [
+      "useCoin",
+      "",
+      ["coin.js", "groups.js", "hero-zone.js"],
+      ["platformer:coin"],
+      [...CORE, "@gwenjs/physics2d"],
+    ],
+    [
+      "Door",
+      "/actors",
+      ["actors/door.js", "groups.js", "hero-zone.js", "scene-looks.js", "world/door.js"],
+      ["platformer:door"],
+      [...CORE, "#gwen/visual", "@gwenjs/kit", "@gwenjs/physics2d"],
+    ],
+    [
+      "useDoor",
+      "/world",
+      ["groups.js", "hero-zone.js", "world/door.js"],
+      ["platformer:door"],
+      [...CORE, "@gwenjs/physics2d"],
+    ],
     [
       "usePatrol",
       "",
@@ -282,7 +302,7 @@ describe("the bundle of a game", () => {
   });
 
   it("that uses nothing of the kit holds nothing of the kit", async () => {
-    const code = ["", "/actors", "/controls", "/hud", "/looks", "/player"].map(
+    const code = ["", "/actors", "/controls", "/hud", "/looks", "/player", "/world"].map(
       (entry) => `import "@gwenjs/platformer-2d${entry}";\n`,
     );
     expect(await shipped(`${code.join("")}console.log(1);\n`)).toEqual({

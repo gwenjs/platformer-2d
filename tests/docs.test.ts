@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createPlatformerMotion, PlatformerHooks } from "../src/index.js";
 import { DASH, DOUBLE_JUMP, LADDER, WALL_SLIDE } from "../src/moves.js";
 import { createPlatformerContext } from "../src/controls.js";
+import { WorldHooks } from "../src/world.js";
 import { root } from "./support/repo.js";
 
 const docs = path.join(root, "docs");
@@ -36,7 +37,7 @@ describe("the docs", () => {
   ])("name every public name, every entry and every event, in %s", (_language, dir) => {
     const text = textOf(dir);
     const entries = Object.keys(snapshot).map((entry) => `@gwenjs/platformer-2d${entry.slice(1)}`);
-    const events = Object.keys(PlatformerHooks);
+    const events = [...Object.keys(PlatformerHooks), ...Object.keys(WorldHooks)];
     expect(
       [...entries, ...names, ...events].filter((name) => !text.includes(`\`${name}\``)),
     ).toEqual([]);
