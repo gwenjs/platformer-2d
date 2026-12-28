@@ -53,6 +53,7 @@ export default defineConfig({
         actors: resolve(import.meta.dirname, "src/actors.ts"),
         controls: resolve(import.meta.dirname, "src/controls.ts"),
         hud: resolve(import.meta.dirname, "src/hud.ts"),
+        ldtk: resolve(import.meta.dirname, "src/ldtk.ts"),
         looks: resolve(import.meta.dirname, "src/looks.ts"),
         player: resolve(import.meta.dirname, "src/player.ts"),
         world: resolve(import.meta.dirname, "src/world.ts"),
@@ -62,7 +63,8 @@ export default defineConfig({
     },
     rollupOptions: {
       // The entries of a renderer: the build of the game links them. The alias above gives the ones of core.
-      external: [/^@gwenjs\//, /^#gwen\/(visual|hud)$/],
+      // `./ldtk` runs in Node.
+      external: [/^@gwenjs\//, /^#gwen\/(visual|hud)$/, /^node:/],
       // One file for each source: what the build of a game writes after an actor keeps its file only.
       output: { preserveModules: true, preserveModulesRoot: "src" },
     },

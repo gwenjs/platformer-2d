@@ -15,7 +15,7 @@
     "skipLibCheck": true,
     "rootDir": "src",
     "outDir": "dist",
-    "types": ["@gwenjs/vite/virtual"]
+    "types": ["node", "@gwenjs/vite/virtual"]
   },
   "include": ["src"]
 }

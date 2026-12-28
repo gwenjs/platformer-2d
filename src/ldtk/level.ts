@@ -1,4 +1,6 @@
 // Makes the levels of the kit from a project of LDtk. The other files here do not know the kit.
+import { formatReceived } from "@gwenjs/schema";
+import type { GwenConfigIssue } from "@gwenjs/schema";
 import { PlatformerError } from "../errors.js";
 import type { PlatformerLevel } from "../level-data.js";
 import type { PlatformerMotionSettings } from "../motion.js";
@@ -43,15 +45,63 @@ export interface LdtkOptions {
   readonly levels?: readonly string[];
 }
 
-/** The compiler refuses a setting that is missing here. */
-const SETTINGS: { readonly [Name in keyof PlatformerMotionSettings]: Name } = {
-  run: "run",
-  jump: "jump",
-  gravity: "gravity",
-  coyoteTime: "coyoteTime",
-  jumpBuffer: "jumpBuffer",
-  shortJump: "shortJump",
+/** A level of a project: the lists that hold something, and the names of its places. */
+export type LdtkLevel<
+  Lists extends "platforms" | "enemies" | "coins",
+  Places extends string,
+> = Pick<WorldLevel, "hero" | "blocks"> &
+  Required<Pick<WorldLevel, Lists>> & { readonly places: Readonly<Record<Places, Point>> };
+
+/** The values of each role, `true` for one that can be a number too. The compiler asks for all. */
+const VALUES: { readonly [Name in Role]: Readonly<Record<keyof Roles[Name], boolean>> } = {
+  hero: {
+    run: true,
+    jump: true,
+    gravity: true,
+    coyoteTime: true,
+    jumpBuffer: true,
+    shortJump: true,
+  },
+  blocks: { name: false },
+  platforms: { path: false, speed: true },
+  enemies: { path: false, speed: true },
+  coins: {},
+  places: { name: false },
 };
+
+/** What is wrong in `gwen.config.ts`: nothing checks its types when the game is built. */
+export function checkOptions(options: Partial<LdtkOptions>): GwenConfigIssue[] {
+  const issues: GwenConfigIssue[] = [];
+  const say = (path: string, expected: string, value: unknown): void =>
+    void issues.push({ path, expected, received: formatReceived(value), owner: "platformer-2d" });
+  const { scale = 1, entities, solid = [], levels = [], ...others } = options;
+  for (const [key, value] of Object.entries(others))
+    say(key, "one of: entities, solid, scale, levels", value);
+  if (!(Number.isFinite(scale) && scale > 0)) say("scale", "a number above 0", scale);
+  if (!(Array.isArray(solid) && solid.every((one) => /string|number/.test(typeof one))))
+    say("solid", "a list of names or numbers", solid);
+  if (!(Array.isArray(levels) && levels.every((one) => typeof one === "string")))
+    say("levels", "a list of names", levels);
+  if (!entities || typeof entities !== "object")
+    say("entities", "what each entity of LDtk is", entities);
+  for (const [name, given] of Object.entries(entities ?? {})) {
+    if (given === false) continue;
+    const { as, ...from } = given && typeof given === "object" ? given : { as: given };
+    const values = new Map(Object.entries(Object.hasOwn(VALUES, as) ? VALUES[as] : {}));
+    if (!Object.hasOwn(VALUES, as))
+      say(`entities.${name}`, `false, or one of: ${Object.keys(VALUES).join(", ")}`, as);
+    else
+      for (const [key, value] of Object.entries(from)) {
+        const path = `entities.${name}.${key}`;
+        const number = values.get(key);
+        if (number === undefined)
+          say(path, `a value of "${as}": ${[...values.keys()].join(", ") || "none"}`, value);
+        else if (typeof value !== "string" && !(number && Number.isFinite(value)))
+          say(path, `the name of a field${number ? ", or a number" : ""}`, value);
+      }
+  }
+  return issues;
+}
 
 type Say = (mistake: string) => void;
 /** One entity, with where its values come from. */
@@ -191,12 +241,11 @@ function levelOf(drawn: Drawn, options: LdtkOptions, sayAll: Say): WorldLevel | 
   }
   const [first, second] = heroes;
   if (second) second.say(`the hero is ${where(first?.entity ?? second.entity)} too. Keep one.`);
-  const settings: Partial<PlatformerMotionSettings> = {};
-  if (first)
-    for (const name of Object.values(SETTINGS)) {
-      const value = numberOf(first, name, true);
-      if (value !== undefined) settings[name] = value;
-    }
+  const settings: Record<string, number> = {};
+  for (const name of Object.keys(VALUES.hero)) {
+    const value = first && numberOf(first, name, true);
+    if (value !== undefined) settings[name] = value;
+  }
   // Sorted: the order of the file changes when the author moves a layer.
   const sorted = [...places].sort(([a], [b]) => (a < b ? -1 : 1));
   const start = first?.entity ?? sorted[0]?.[1].entity;
@@ -215,6 +264,8 @@ function levelOf(drawn: Drawn, options: LdtkOptions, sayAll: Say): WorldLevel | 
 }
 
 const MOST = 10;
+export const invalid = (message: string, cause?: unknown): PlatformerError =>
+  new PlatformerError("PLATFORMER:LDTK_INVALID", message, { composable: "ldtk", cause });
 
 /**
  * The levels of a project, by their name in LDtk: the same data as levels written by hand. `file` is
@@ -226,13 +277,11 @@ export function readLevels(
   open: (path: string) => string,
   options: LdtkOptions,
 ): ReadonlyMap<string, WorldLevel> {
-  const refuse = (message: string, cause?: unknown): PlatformerError =>
-    new PlatformerError("PLATFORMER:LDTK_INVALID", message, { composable: "ldtk", cause });
   let project: Project;
   try {
     project = readProject(file, text, open);
   } catch (cause) {
-    if (cause instanceof ProjectError) throw refuse(cause.message, cause);
+    if (cause instanceof ProjectError) throw invalid(cause.message, cause);
     throw cause;
   }
   const mistakes: string[] = [];
@@ -251,5 +300,5 @@ export function readLevels(
   if (mistakes.length === 0) return levels;
   const lines = mistakes.slice(0, MOST);
   if (mistakes.length > MOST) lines.push(`and ${mistakes.length - MOST} more.`);
-  throw refuse(`${file} cannot be read:\n${lines.map((line) => `- ${line}`).join("\n")}`);
+  throw invalid(`${file} cannot be read:\n${lines.map((line) => `- ${line}`).join("\n")}`);
 }

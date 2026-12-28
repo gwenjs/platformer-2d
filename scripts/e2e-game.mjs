@@ -24,6 +24,8 @@ const read = (file) => JSON.parse(readFileSync(file, "utf8"));
 cpSync(path.join(root, "fixtures", game), folder, { recursive: true });
 if (existsSync(path.join(root, ".npmrc")))
   copyFileSync(path.join(root, ".npmrc"), path.join(folder, ".npmrc"));
+// The levels of a game that are drawn, not written.
+if (existsSync(path.join(folder, "draw.mjs"))) run("node", ["draw.mjs", root], folder);
 run("pnpm", ["pack", "--pack-destination", folder], root);
 const tarball = readdirSync(folder).find((file) => file.endsWith(".tgz"));
 

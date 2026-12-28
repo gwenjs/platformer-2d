@@ -30,6 +30,7 @@ Prenez les parties que vous voulez. Une partie que vous n'importez pas n'est pas
 | `@gwenjs/platformer-2d/controls` | Les [commandes](#commandes) du héros, et `usePlayerIntent` pour [le déplacer](./move-a-hero.md) avec elles | `@gwenjs/input` |
 | `@gwenjs/platformer-2d/actors` | Cinq [acteurs prêts](./ready-actors.md) : un bloc, une plateforme, un ennemi, une pièce et une porte | `@gwenjs/physics2d` et un renderer |
 | `@gwenjs/platformer-2d/hud` | Le [score à l'écran](./enemies-and-coins.md#a-l-ecran) | Un renderer |
+| `@gwenjs/platformer-2d/ldtk` | Les niveaux [dessinés dans LDtk](./draw-levels-with-ldtk.md), pour `gwen.config.ts` | Rien |
 | `@gwenjs/platformer-2d/looks` | Les [images](./give-it-your-art.md) des acteurs prêts | Un renderer qui dessine des images |
 | `@gwenjs/platformer-2d/player` | Le [héros prêt](./ready-actors.md) | `@gwenjs/physics2d`, `@gwenjs/input` et un renderer |
 | `@gwenjs/platformer-2d/world` | Les portes d'un jeu à [plusieurs niveaux](./many-levels.md) | `@gwenjs/physics2d` |
