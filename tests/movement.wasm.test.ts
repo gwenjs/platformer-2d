@@ -105,6 +105,16 @@ describe("the run and the jump", () => {
     expect(await jumps(0.2)).toBe(false);
   });
 
+  it.each([1, 5])("a pause at step %i of a jump takes nothing from it", async (step) => {
+    const { world, hero } = await stage();
+    hero.hold.jump = true;
+    await world.advance(step);
+    world.engine.timeScale = 0;
+    await world.advance(30);
+    world.engine.timeScale = 1;
+    expect(STANDING - highest(await record(world, hero, 60))).toBeCloseTo(125, -1);
+  });
+
   it("the same tape of intents gives the same path twice", async () => {
     const play = async (): Promise<unknown[]> => {
       const { world, hero } = await stage({}, 300);
