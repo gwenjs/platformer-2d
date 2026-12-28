@@ -134,7 +134,7 @@ describe("the bundle of a game", () => {
     ],
     // The state of a hero for its look, with no renderer.
     ["useHeroSubject", "", ["hero-subject.js"], [], READY.concat("@gwenjs/core/system")],
-    ["Move", "/player", ["controls.js"], ["platformer:move"], ["@gwenjs/input"]],
+    ["Move", "/controls", ["keys.js"], ["platformer:move"], ["@gwenjs/input"]],
     // A game with no physics: the score does not ask for it.
     [
       "useScore",
@@ -226,7 +226,7 @@ describe("the bundle of a game", () => {
   });
 
   it("that uses nothing of the kit holds nothing of the kit", async () => {
-    const code = ["", "/actors", "/player"].map(
+    const code = ["", "/actors", "/controls"].map(
       (entry) => `import "@gwenjs/platformer-2d${entry}";\n`,
     );
     expect(await shipped(`${code.join("")}console.log(1);\n`)).toEqual({
@@ -286,16 +286,18 @@ describe("the built kit in a build that says nothing of dev", () => {
   });
 });
 
-describe("the entry ./player", () => {
+describe("the entry ./controls", () => {
   it("loads in Node alone, as `gwen.config.ts` loads it", () => {
-    expect(existsSync(path.join(dist, "player.js"))).toBe(true);
-    const code = `import { createPlatformerContext } from "@gwenjs/platformer-2d/player";
+    expect(existsSync(path.join(dist, "controls.js"))).toBe(true);
+    const code = `import { createPlatformerContext } from "@gwenjs/platformer-2d/controls";
       console.log(JSON.stringify(createPlatformerContext({ jump: ["KeyW"] })));`;
     const node = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
       cwd: root,
       encoding: "utf8",
     });
     expect(node.stderr).toBe("");
+    // The kit itself imports nothing else here: Node does not know `#gwen/visual`.
+    expect([...new Set(reached("controls.js"))]).toEqual(["@gwenjs/input"]);
     expect(JSON.parse(node.stdout)).toMatchObject({ name: "platformer:controls", priority: 0 });
   });
 });

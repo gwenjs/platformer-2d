@@ -49,7 +49,16 @@
       "WallSlideSettings"
     ]
   },
-  "./player": {
+  "./actors": {
+    "values": [
+      "Block",
+      "Coin",
+      "Enemy",
+      "Platform"
+    ],
+    "types": []
+  },
+  "./controls": {
     "values": [
       "Climb",
       "Jump",
@@ -60,14 +69,5 @@
     "types": [
       "PlatformerControls"
     ]
-  },
-  "./actors": {
-    "values": [
-      "Block",
-      "Coin",
-      "Enemy",
-      "Platform"
-    ],
-    "types": []
   }
 }

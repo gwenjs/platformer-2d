@@ -6,7 +6,7 @@ One line gives a hero that runs and jumps, on the character controller of `@gwen
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
-import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 
 export const Hero = defineActor("hero", () => {
   usePlatformerMovement({ intent: usePlayerIntent(), run: 300 });
@@ -106,7 +106,7 @@ The kit has [ready moves](./more-moves.md): look there first. A second `onUpdate
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
-import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 import { dashPressed } from "../keys";
 
 export const Hero = defineActor("hero", () => {

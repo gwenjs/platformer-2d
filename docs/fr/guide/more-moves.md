@@ -6,7 +6,7 @@ Un mouvement est une ligne dans le héros, après `usePlatformerMovement`. Ceux 
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, useDoubleJump, usePlatformerMovement, useWallSlide } from "@gwenjs/platformer-2d";
-import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 
 export const Hero = defineActor("hero", () => {
   const movement = usePlatformerMovement({ intent: usePlayerIntent() });

@@ -27,7 +27,7 @@ Take the parts you want. A part you do not import is not in your game.
 | Import | What it holds | Needs |
 |---|---|---|
 | `@gwenjs/platformer-2d` | The rules: [groups](#groups), [events](#events), the [movement of a hero](./move-a-hero.md) and a [level](./make-a-level.md) made from data | `@gwenjs/physics2d` |
-| `@gwenjs/platformer-2d/player` | The [controls](#controls) of the hero, and `usePlayerIntent` to [move it](./move-a-hero.md) with them | `@gwenjs/input` |
+| `@gwenjs/platformer-2d/controls` | The [controls](#controls) of the hero, and `usePlayerIntent` to [move it](./move-a-hero.md) with them | `@gwenjs/input` |
 | `@gwenjs/platformer-2d/actors` | Four [ready actors](./ready-actors.md): a block, a platform, an enemy and a coin | `@gwenjs/physics2d` |
 
 The rules draw nothing, read no key and play no sound: you choose the packages that do.
@@ -89,7 +89,7 @@ An object of your own game sends the same events with `emit`: a coin that you wr
 
 ## Controls
 
-The entry `@gwenjs/platformer-2d/player` holds the keys of the hero. It is the only entry that needs `@gwenjs/input`: a game that reads its own keys does not install it.
+The entry `@gwenjs/platformer-2d/controls` holds the keys of the hero. It is the only entry that needs `@gwenjs/input`: a game that reads its own keys does not install it.
 
 ```sh
 pnpm add @gwenjs/input
@@ -103,7 +103,7 @@ import { defineConfig } from "@gwenjs/app";
 import { Keys } from "@gwenjs/input";
 import input from "@gwenjs/input/module";
 import physics2d from "@gwenjs/physics2d/module";
-import { createPlatformerContext } from "@gwenjs/platformer-2d/player";
+import { createPlatformerContext } from "@gwenjs/platformer-2d/controls";
 
 export default defineConfig({
   modules: [
@@ -128,7 +128,7 @@ Three actions come out of it: `Move`, from -1 (left) to 1 (right), `Climb`, from
 ```ts
 import { defineSystem, onUpdate } from "@gwenjs/core/system";
 import { useAction } from "@gwenjs/input";
-import { Jump, Move } from "@gwenjs/platformer-2d/player";
+import { Jump, Move } from "@gwenjs/platformer-2d/controls";
 
 export const ShowKeys = defineSystem("show-keys", () => {
   onUpdate(() => {

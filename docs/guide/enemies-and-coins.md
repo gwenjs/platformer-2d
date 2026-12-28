@@ -8,7 +8,7 @@ A behaviour is one line in the factory of an actor. You write the actor, its siz
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider, useKinematicBody } from "@gwenjs/physics2d";
 import { Groups, usePlatformerMovement, useStompable, useStomper } from "@gwenjs/platformer-2d";
-import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 
 export const Hero = defineActor("hero", () => {
   const movement = usePlatformerMovement({ intent: usePlayerIntent() });

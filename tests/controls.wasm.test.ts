@@ -13,7 +13,7 @@ import {
 import type { InputContextDef } from "@gwenjs/input";
 import type {} from "@gwenjs/input/augment";
 import { afterEach, describe, expect, it } from "vitest";
-import { Climb, createPlatformerContext, Jump, Move } from "../src/player.js";
+import { Climb, createPlatformerContext, Jump, Move } from "../src/controls.js";
 
 const opened: RealEngineHandle[] = [];
 afterEach(async () => {

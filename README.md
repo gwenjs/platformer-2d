@@ -55,7 +55,7 @@ export const CoinCounter = defineSystem("coin-counter", () => {
 
 ## Controls
 
-`@gwenjs/platformer-2d/player` holds the keys of the hero, and needs `@gwenjs/input`. `createPlatformerContext` makes the input context `platformer:controls` from `PlatformerControls`: the keys `left`, `right`, `up`, `down` and `jump`. It feeds three actions: `Move`, `Jump`, and `Climb` for a ladder.
+`@gwenjs/platformer-2d/controls` holds the keys of the hero, and needs `@gwenjs/input`. `createPlatformerContext` makes the input context `platformer:controls` from `PlatformerControls`: the keys `left`, `right`, `up`, `down` and `jump`. It feeds three actions: `Move`, `Jump`, and `Climb` for a ladder.
 
 ```ts
 // gwen.config.ts
@@ -63,7 +63,7 @@ import { defineConfig } from "@gwenjs/app";
 import { Keys } from "@gwenjs/input";
 import input from "@gwenjs/input/module";
 import physics2d from "@gwenjs/physics2d/module";
-import { createPlatformerContext } from "@gwenjs/platformer-2d/player";
+import { createPlatformerContext } from "@gwenjs/platformer-2d/controls";
 
 export default defineConfig({
   modules: [
@@ -87,13 +87,13 @@ A game that reads its own keys does not import this entry, and does not install 
 
 ## Move a hero
 
-`usePlatformerMovement` makes an actor run and jump, on the character controller of `@gwenjs/physics2d`. `PlatformerMovementOptions` are its options, `PlatformerMovement` is what it gives. The one option it wants is `intent`: what moves the hero. `usePlayerIntent` of `@gwenjs/platformer-2d/player` reads the keys of the kit; an AI or your own keys are a function too.
+`usePlatformerMovement` makes an actor run and jump, on the character controller of `@gwenjs/physics2d`. `PlatformerMovementOptions` are its options, `PlatformerMovement` is what it gives. The one option it wants is `intent`: what moves the hero. `usePlayerIntent` of `@gwenjs/platformer-2d/controls` reads the keys of the kit; an AI or your own keys are a function too.
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
-import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 
 export const Hero = defineActor("hero", () => {
   usePlatformerMovement({ intent: usePlayerIntent(), run: 300 });
