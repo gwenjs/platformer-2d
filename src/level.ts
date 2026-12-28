@@ -17,6 +17,7 @@ import type {
   RespawnPointProps,
 } from "./level-data.js";
 import type { PlatformerMotionSettings } from "./motion.js";
+import { useRespawns } from "./respawn.js";
 
 /**
  * An actor that takes these props, whatever it returns. The second part refuses an actor that wants
@@ -141,19 +142,25 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
     // What is made last is drawn in front: the hero is in front of its level.
     spawnBlocks(level.blocks, block.spawn);
     for (const { at, ...props } of level.platforms ?? []) platform?.spawn(props, place(at));
+    for (const { at, w = 40, h = 60 } of level.respawns ?? []) respawn?.spawn({ w, h }, place(at));
     if (coin) for (const at of level.coins ?? []) coins.push(coin.spawn(place(at)));
     for (const { at, ...props } of level.enemies ?? []) enemy?.spawn(props, place(at));
     const at = __GWEN_DEV__ && hot ? hot.start() : level.hero.at;
     entityId = hero.spawn(heroProps(level), place(at));
+    // After a save, the hero is not made at its start.
+    const back = backs.get(entityId);
+    if (back) back.at = level.hero.at;
     score?.spawn();
     if (__GWEN_DEV__) hot?.entered(entityId);
   });
   const hot = __GWEN_DEV__ ? useHotLevel(level) : undefined;
+  const backs = useRespawns();
   const hero = useActor(actors.hero);
   const block = useActor(actors.block);
   const platform = actors.platform && useActor(actors.platform);
   const enemy = actors.enemy && useActor(actors.enemy);
   const coin = actors.coin && useActor(actors.coin);
+  const respawn = actors.respawn && useActor(actors.respawn);
   const score = actors.score && useActor(actors.score);
   if (__GWEN_DEV__) sayGravity(level);
   return {

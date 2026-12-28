@@ -120,7 +120,10 @@ function* between(
   start = "level.hero.at",
 ): Generator<string> {
   const { blocks, platforms = [], enemies = [], coins = [], respawns = [] } = level;
-  const starts = [[start, level.hero.at]] as const;
+  const starts = [
+    [start, level.hero.at],
+    ...respawns.map((point, i) => [`level.respawns.${i}.at`, point.at] as const),
+  ] as const;
   for (const [path, [x = 0, y = 0]] of starts)
     for (const [i, { at: centre, w, h }] of blocks.entries()) {
       const [blockX = 0, blockY = 0] = centre;
@@ -138,6 +141,7 @@ function* between(
     ["platforms", platforms, "platform"],
     ["enemies", enemies, "enemy"],
     ["coins", coins, "coin"],
+    ["respawns", respawns, "respawn"],
   ] as const;
   for (const [name, things, player] of players)
     if (things.length > 0 && !actors[player])

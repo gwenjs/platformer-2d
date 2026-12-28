@@ -67,7 +67,7 @@ A world has one table of groups. With the kit, use `Groups` for every collider o
 
 ## Events
 
-The parts of the kit speak through events. `PlatformerHooks` declares them, and your game listens with `useHook`, for a sound, a score or an effect. Each argument has its type, with no cast: `hero`, `enemy` and `coin` are the ids of entities. TypeScript knows these events once one file of the game imports `@gwenjs/platformer-2d`, for `Groups` or for anything else. The event of a door is in `WorldHooks`: see [Many levels](./many-levels.md).
+The parts of the kit speak through events. `PlatformerHooks` declares them, and your game listens with `useHook`, for a sound, a score or an effect. Each argument has its type, with no cast: `hero`, `enemy`, `coin` and `point` are the ids of entities. TypeScript knows these events once one file of the game imports `@gwenjs/platformer-2d`, for `Groups` or for anything else. The event of a door is in `WorldHooks`: see [Many levels](./many-levels.md).
 
 | Event | Arguments | When |
 |---|---|---|
@@ -76,6 +76,8 @@ The parts of the kit speak through events. `PlatformerHooks` declares them, and 
 | `platformer:stomp` | `enemy`, `hero` | The hero lands on an enemy |
 | `platformer:hurt` | `hero`, `enemy` | An enemy hurts the hero |
 | `platformer:coin` | `coin`, `hero` | The hero takes a coin |
+| `platformer:respawn-point` | `point`, `hero` | The hero touches a [respawn point](./make-a-level.md#where-the-hero-comes-back) |
+| `platformer:respawn` | `hero` | The hero is back there, or at its start |
 | `platformer:reload` | `hero` | In dev only: you [saved the level](./make-a-level.md#save-while-the-game-runs), and it is made again |
 
 ```ts

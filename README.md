@@ -30,7 +30,7 @@ export const Crate = defineActor("crate", () => {
 
 ## Events
 
-The parts of the kit speak through events. `PlatformerHooks` declares them, and your game listens with `useHook`, for a sound, a score or an effect. Each argument has its type, with no cast: `hero`, `enemy` and `coin` are the ids of entities. TypeScript knows these events once one file of the game imports `@gwenjs/platformer-2d`. The event of a door is in `WorldHooks`: see [Many levels](#many-levels).
+The parts of the kit speak through events. `PlatformerHooks` declares them, and your game listens with `useHook`, for a sound, a score or an effect. Each argument has its type, with no cast: `hero`, `enemy`, `coin` and `point` are the ids of entities. TypeScript knows these events once one file of the game imports `@gwenjs/platformer-2d`. The event of a door is in `WorldHooks`: see [Many levels](#many-levels).
 
 | Event | Arguments | When |
 |---|---|---|
@@ -39,6 +39,8 @@ The parts of the kit speak through events. `PlatformerHooks` declares them, and 
 | `platformer:stomp` | `enemy`, `hero` | The hero lands on an enemy |
 | `platformer:hurt` | `hero`, `enemy` | An enemy hurts the hero |
 | `platformer:coin` | `coin`, `hero` | The hero takes a coin |
+| `platformer:respawn-point` | `point`, `hero` | The hero touches a respawn point |
+| `platformer:respawn` | `hero` | The hero is back there, or at its start |
 | `platformer:reload` | `hero` | In dev only: you [saved the level](docs/guide/make-a-level.md#save-while-the-game-runs), and it is made again |
 
 ```ts
@@ -141,7 +143,7 @@ export const Slime = defineActor("slime", () => {
 
 ## A level
 
-`PlatformerLevel` is the type of a level: plain data, a JSON file too. `usePlatformerLevel` puts it in your scene, with the actors that you give it (`PlatformerActors`). They get props: `HeroProps`, `BlockProps`, `PlatformProps` or `EnemyProps`. It returns the hero and the bounds of the level, for a camera (`PlacedLevel`).
+`PlatformerLevel` is the type of a level: plain data, a JSON file too. `usePlatformerLevel` puts it in your scene, with the actors that you give it (`PlatformerActors`). They get props: `HeroProps`, `BlockProps`, `PlatformProps`, `EnemyProps` or `RespawnPointProps`. It returns the hero and the bounds of the level, for a camera (`PlacedLevel`).
 
 ```ts
 import { defineScene } from "@gwenjs/core/scene";
@@ -154,6 +156,8 @@ export const Level = defineScene("Level", () => {
   usePlatformerLevel(cave, { hero: Hero, block: Block });
 });
 ```
+
+After a hurt, `movement.respawn()` puts the hero back at the last of the `respawns` of the level that it touched, or at its start. `useRespawnPoint` makes such a point of your own actor.
 
 ## Many levels
 
@@ -183,7 +187,7 @@ import { Cave } from "./levels/world.ldtk";
 
 ## Ready actors
 
-`@gwenjs/platformer-2d/actors` has five actors: `Block`, `Platform`, `Enemy` and `Coin` play a level, and `Door` is for many levels. `@gwenjs/platformer-2d/player` has the `Hero`. Each one is drawn as a box of its size, with `#gwen/visual`: they need a renderer, such as `@gwenjs/renderer-html`.
+`@gwenjs/platformer-2d/actors` has six actors: `Block`, `Platform`, `Enemy`, `Coin` and `RespawnPoint` play a level, and `Door` is for many levels. `@gwenjs/platformer-2d/player` has the `Hero`. Each one is drawn as a box of its size, with `#gwen/visual`: they need a renderer, such as `@gwenjs/renderer-html`.
 
 ```ts
 import { Block, Coin, Enemy, Platform } from "@gwenjs/platformer-2d/actors";

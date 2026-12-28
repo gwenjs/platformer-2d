@@ -61,6 +61,7 @@ export function myKeys(): PlatformerIntent {
 | `settings` | The [settings](#the-settings). Write to one: the next step reads it |
 | `velocity`, `facing`, `grounded` | The speed, the last side (-1 or 1), and if it stands on the ground |
 | `teleport(x, y)` | Puts the hero at a place, with no speed |
+| `respawn()` | Puts the hero back at the last [respawn point](./make-a-level.md#where-the-hero-comes-back) it touched, or at its start, with no speed |
 | `launch`, `airJump`, `takeOver`, `onLand` | [Your own moves](#your-own-moves) |
 | `body` | The character of `@gwenjs/physics2d`: `body.groundEntity`, `body.onMeet`. To move it, use the `teleport` above |
 

@@ -61,6 +61,7 @@ export function myKeys(): PlatformerIntent {
 | `settings` | Les [réglages](#les-reglages). Écrivez dans l'un d'eux : le pas suivant le lit |
 | `velocity`, `facing`, `grounded` | La vitesse, le dernier côté (-1 ou 1), et s'il est debout sur le sol |
 | `teleport(x, y)` | Met le héros à un endroit, sans vitesse |
+| `respawn()` | Remet le héros au dernier [point de retour](./make-a-level.md#ou-le-heros-revient) qu'il a touché, ou à son départ, sans vitesse |
 | `launch`, `airJump`, `takeOver`, `onLand` | [Vos propres mouvements](#vos-propres-mouvements) |
 | `body` | Le personnage de `@gwenjs/physics2d` : `body.groundEntity`, `body.onMeet`. Pour le déplacer, prenez le `teleport` ci-dessus |
 

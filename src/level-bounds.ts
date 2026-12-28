@@ -2,7 +2,7 @@ import type { PlacedLevel, PlatformerLevel } from "./level-data.js";
 
 /** The box around all that a level holds, the ways of its platforms and its enemies too. */
 export function levelBounds(level: PlatformerLevel): PlacedLevel["bounds"] {
-  const { hero, blocks, platforms = [], enemies = [], coins = [] } = level;
+  const { hero, blocks, platforms = [], enemies = [], coins = [], respawns = [] } = level;
   let [left = 0, top = 0] = hero.at;
   let [right, bottom] = [left, top];
   const add = ([x = 0, y = 0]: readonly number[], w = 0, h = 0): void => {
@@ -12,7 +12,7 @@ export function levelBounds(level: PlatformerLevel): PlacedLevel["bounds"] {
     bottom = Math.max(bottom, y + h / 2);
   };
   for (const { at, w, h } of blocks) add(at, w, h);
-  for (const at of coins) add(at);
+  for (const at of [...coins, ...respawns.map((point) => point.at)]) add(at);
   // A level does not know the size of an enemy: this reads its centre.
   const movers = [...platforms, ...enemies.map((enemy) => ({ ...enemy, w: 0, h: 0 }))];
   for (const { at, w, h, from, to, vertical } of movers) {
