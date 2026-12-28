@@ -18,18 +18,24 @@ export type { PlatformerLooks } from "./scene-looks.js";
  */
 export function usePlatformerLooks(looks: PlatformerLooks): void {
   const scene = getCurrentScope();
-  if (scene?.meta.type !== "scene")
-    throw new GwenContextError(GwenContextErrorCodes.OUTSIDE_SCENE_CONTEXT, "usePlatformerLooks");
-  const before = LOOKS.get(scene);
-  LOOKS.set(scene, { ...before, ...looks });
-  if (before) return;
-  // One load for all the calls: a look that another one replaces is not drawn.
-  onPreload(async () => {
+  const before = scene && LOOKS.get(scene);
+  const load = async (): Promise<void> => {
+    // One load for all the calls: a look that another one replaces is not drawn.
+    if (before || !scene) return;
     const all: PlatformerLooks[keyof PlatformerLooks][] = Object.values(LOOKS.get(scene) ?? {});
     // Two looks may share a picture.
     const images = new Map(
       all.flatMap((look) => look?.images ?? []).map((ref) => [ref.key, ref] as const),
     );
     await Promise.all([...images.values()].map((ref) => preloadImage(ref)));
-  });
+  };
+  try {
+    // At each call: it refuses one that comes too late.
+    onPreload(load);
+  } catch (cause) {
+    if (!(cause instanceof GwenContextError)) throw cause;
+    const { OUTSIDE_SCENE_CONTEXT } = GwenContextErrorCodes;
+    throw new GwenContextError(OUTSIDE_SCENE_CONTEXT, "usePlatformerLooks", { cause });
+  }
+  if (scene) LOOKS.set(scene, { ...before, ...looks });
 }
