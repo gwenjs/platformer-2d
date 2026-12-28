@@ -10,7 +10,7 @@ import {
   useWallSlide,
 } from "../src/index.js";
 import type { DashSettings, PlatformerMove, PlatformerMovement } from "../src/index.js";
-import { HERO } from "./support/hero.js";
+import { HERO, spawnHero } from "./support/hero.js";
 import { AT_WALL, FLOOR, stage, untilGrounded, WALL } from "./support/stage.js";
 import type { Stage } from "./support/stage.js";
 import { closeWorlds, openWorld } from "./support/world.js";
@@ -145,6 +145,38 @@ describe("useDash", () => {
     expect(game.world.at(game.hero.id).x - from).toBeCloseTo(108, 1);
   });
 
+  it.each([
+    [-1, -108],
+    [0.5, 108],
+    [0, 108],
+  ])("with a `side` of %f, goes %i to the side", async (side, far) => {
+    const { push, pressed } = button();
+    const game = await stage((movement) => useDash(movement, { pressed, side: () => side }));
+    expect((await dash({ ...game, push })).x).toBeCloseTo(far, 1);
+  });
+
+  it("with a `time` of 0, there is no dash", async () => {
+    const { world, move, hero, push } = await dasher({ time: 0 });
+    push();
+    await world.advance(1);
+    expect([move.active, { ...hero.movement.velocity }]).toEqual([false, { x: 0, y: 25 }]);
+  });
+
+  it("two heroes: the dash of one does not move the other", async () => {
+    const { world, hero, push } = await dasher();
+    const other = button();
+    const moves: PlatformerMove<DashSettings>[] = [];
+    const second = await spawnHero(world, 0, 200, {}, (movement) =>
+      moves.push(useDash(movement, { pressed: other.pressed })),
+    );
+    push();
+    await world.advance(3);
+    expect([hero.movement.velocity.x, second.movement.velocity.x]).toEqual([720, 0]);
+    other.push();
+    await world.advance(8);
+    expect([hero.movement.velocity.x, second.movement.velocity.x]).toEqual([0, 720]);
+  });
+
   it("reads its settings at each dash", async () => {
     const game = await dasher({ cooldown: 0 }, { y: FLOOR - 21 });
     await untilGrounded(game);
@@ -264,4 +296,29 @@ describe("the dash, the double jump and the wall slide on one hero", () => {
       expect([jumps, hero.movement.velocity.x]).toEqual([["air"], -300]);
     },
   );
+
+  it.each([
+    ["into the wall, as the hero faces it", false, 0],
+    ["away from it, with a `side`", true, -108],
+  ])("a dash in a slide goes %s", async (_way, away, far) => {
+    const { push, pressed } = button();
+    const game = await stage(
+      (movement) => {
+        const slide = useWallSlide(movement);
+        const side = (): number => (slide.active ? -movement.facing : movement.facing);
+        useDash(movement, away ? { pressed, side } : { pressed });
+        return slide;
+      },
+      { x: AT_WALL - 5 },
+    );
+    const { hero, world, move } = game;
+    await world.block({ x: WALL + 20, y: 0, w: 40, h: 2000, group: Groups.ground });
+    hero.hold.x = 1;
+    await world.advance(20);
+    expect(move.active).toBe(true);
+    const from = world.at(hero.id).x;
+    push();
+    await world.advance(10);
+    expect(world.at(hero.id).x - from).toBeCloseTo(far, 1);
+  });
 });

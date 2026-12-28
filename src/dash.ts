@@ -16,8 +16,13 @@ export interface DashSettings {
 
 /** Options of {@link useDash}. */
 export interface DashOptions extends Partial<DashSettings> {
-  /** `true` at the step of the press only. Read once for each step. */
+  /**
+   * `true` at the step of the press only. Read once at most for each step: not in a pause, nor when
+   * another rule has the step.
+   */
   pressed: () => boolean;
+  /** The way of the dash, read at its start: under 0 to the left, over 0 to the right. Default, and for 0: `facing`. */
+  side?: () => number;
 }
 
 /** A time that ends on a step counts, as in the motion. */
