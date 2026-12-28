@@ -1,6 +1,7 @@
 // A level in a scene of the game, on the real WASM of physics2d. The actors are the ones of the test.
 import { defineSystem, onUpdate } from "#gwen/system";
-import { onEnter } from "#gwen/scene";
+import { defineScene, onEnter } from "#gwen/scene";
+import { startScenes } from "@gwenjs/core/testing";
 import { GwenError } from "@gwenjs/schema";
 import { afterEach, describe, expect, it } from "vitest";
 import type { EnemyProps, PlatformerLevel, PlatformProps } from "../src/index.js";
@@ -158,6 +159,37 @@ describe("usePlatformerLevel", () => {
     expect(alive()).toEqual([false, false, false]);
     await go("Level");
     expect(alive()).toEqual([false, false, false, true, true, true]);
+  });
+
+  it("in a scene that sleeps, wakes with the hero it had, at its place", async () => {
+    const world = await openWorld();
+    const { hold, hero, block } = levelActors();
+    const level = { hero: { at: [0, 0] }, blocks: [{ at: [0, 40], w: 4000, h: 40 }] };
+    const Level = defineScene(
+      "Level",
+      () => void usePlatformerLevel(level, { hero: hero.actor, block: block.actor }),
+      { keepAlive: true },
+    );
+    const Other = defineScene("Other", () => undefined);
+    await startScenes(
+      world.engine,
+      (registry) => [Level, Other].forEach((scene) => registry.register(scene)),
+      "Level",
+    );
+    const { id } = only(hero.made);
+    hold.x = 1;
+    await world.advance(30);
+    hold.x = 0;
+    await world.advance(2);
+    const { x } = world.at(id);
+    expect(x).toBeGreaterThan(50);
+    const scenes = world.engine.inject("scenes");
+    expect(await scenes.push("Other")).toMatchObject({ ok: true });
+    await world.advance(30);
+    expect(await scenes.back()).toMatchObject({ ok: true });
+    await world.advance(2);
+    expect([hero.made.length, block.made.length]).toEqual([1, 1]);
+    expect(world.at(id).x).toBe(x);
   });
 
   it("outside a scene, names itself in the error", async () => {

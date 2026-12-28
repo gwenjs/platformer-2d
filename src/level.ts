@@ -100,10 +100,15 @@ function spawnBlocks(
     spawn({ name, boxes: [{ w, h, offsetX: 0, offsetY: 0 }] }, place(at));
 }
 
-/** Runs `enter` when the scene starts. Outside a scene, the error names the call of the kit. */
+/**
+ * Runs `enter` when the scene starts, and not when a scene with `keepAlive` wakes: its actors slept
+ * with it. Outside a scene, the error names the call of the kit.
+ */
 function whenEntered(enter: () => void): void {
   try {
-    onEnter(enter);
+    onEnter((_params, { fresh }) => {
+      if (fresh) enter();
+    });
   } catch (cause) {
     const { OUTSIDE_SCENE_CONTEXT } = GwenContextErrorCodes;
     throw new GwenContextError(OUTSIDE_SCENE_CONTEXT, "usePlatformerLevel", { cause });

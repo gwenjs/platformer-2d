@@ -55,7 +55,7 @@ export const Level = defineScene("Level", () => {
 
 `PlatformerActors` est le type du second argument. `hero` et `block` sont toujours là. Les autres sont nécessaires quand le niveau a leur liste : avec `enemies` et sans `enemy`, TypeScript dit que `enemy` manque. Pour un niveau typé `const cave: PlatformerLevel`, il les faut tous : ce type ne dit pas quelles listes sont là, `satisfies` le dit. Un acteur que vous ne donnez pas n'est pas dans votre jeu. `score` est créé une fois avec le niveau : un texte à l'écran, par exemple.
 
-Le niveau est créé quand la scène commence, et il part avec elle. Un `onEnter` écrit après l'appel le trouve prêt.
+Le niveau est créé quand la scène commence, et il part avec elle. Un `onEnter` écrit après l'appel le trouve prêt. Dans une scène avec `keepAlive`, le niveau dort et se réveille tel qu'il était, et votre `onEnter` s'exécute de nouveau.
 
 ## Suivre le héros avec une caméra
 
