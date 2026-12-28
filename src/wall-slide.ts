@@ -85,7 +85,8 @@ export function useWallSlide(
     pushed = -wall * settings.push;
     left = settings.pushTime;
     rise = -movement.settings.jump;
-    movement.launch({ x: pushed, y: rise });
+    // With an `x`, 0 too, the player does not steer.
+    movement.launch(pushed === 0 ? { y: rise } : { x: pushed, y: rise });
     return true;
   }, WALL_SLIDE);
 
