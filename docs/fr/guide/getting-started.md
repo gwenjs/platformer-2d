@@ -28,10 +28,11 @@ Prenez les parties que vous voulez. Une partie que vous n'importez pas n'est pas
 |---|---|---|
 | `@gwenjs/platformer-2d` | Les règles : [groupes](#groupes), [événements](#evenements), le [mouvement d'un héros](./move-a-hero.md) et un [niveau](./make-a-level.md) fait de données | `@gwenjs/physics2d` |
 | `@gwenjs/platformer-2d/controls` | Les [commandes](#commandes) du héros, et `usePlayerIntent` pour [le déplacer](./move-a-hero.md) avec elles | `@gwenjs/input` |
-| `@gwenjs/platformer-2d/actors` | Quatre [acteurs prêts](./ready-actors.md) : un bloc, une plateforme, un ennemi et une pièce | `@gwenjs/physics2d` et un renderer |
+| `@gwenjs/platformer-2d/actors` | Cinq [acteurs prêts](./ready-actors.md) : un bloc, une plateforme, un ennemi, une pièce et une porte | `@gwenjs/physics2d` et un renderer |
 | `@gwenjs/platformer-2d/hud` | Le [score à l'écran](./enemies-and-coins.md#a-l-ecran) | Un renderer |
 | `@gwenjs/platformer-2d/looks` | Les [images](./give-it-your-art.md) des acteurs prêts | Un renderer qui dessine des images |
 | `@gwenjs/platformer-2d/player` | Le [héros prêt](./ready-actors.md) | `@gwenjs/physics2d`, `@gwenjs/input` et un renderer |
+| `@gwenjs/platformer-2d/world` | Les portes d'un jeu à [plusieurs niveaux](./many-levels.md) | `@gwenjs/physics2d` |
 
 Les règles ne dessinent rien, ne lisent aucune touche et ne jouent aucun son : vous choisissez les paquets qui le font. Pour voir un niveau tout de suite, commencez par les [acteurs prêts](./ready-actors.md) : ils sont dessinés comme des boîtes.
 

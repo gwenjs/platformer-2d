@@ -1,5 +1,8 @@
-import { defineHooks } from "#gwen/core";
+import { onDisable, useSelf } from "#gwen/actor";
+import { defineHooks, emit } from "#gwen/core";
+import { onUpdate } from "#gwen/system";
 import type { EntityId, InferHooks } from "@gwenjs/schema";
+import { useHeroZone } from "../hero-zone.js";
 
 /** What happens between levels: listen to it to change scene, or for a sound. */
 export const WorldHooks = /* @__PURE__ */ defineHooks({
@@ -35,4 +38,20 @@ export interface DoorOptions {
  * useDoor({ w: 40, h: 60, when: () => keys.gold > 0 });
  * ```
  */
-export function useDoor(_options: DoorOptions): void {}
+export function useDoor(options: DoorOptions): void {
+  const { w, h, when = () => true } = options;
+  const { id } = useSelf();
+  const touched = useHeroZone(w, h);
+  let through = false;
+  onDisable(() => {
+    through = false;
+  });
+  onUpdate(() => {
+    const hero = touched();
+    if (hero === undefined) through = false;
+    else if (!through && when(hero)) {
+      through = true;
+      emit("platformer:door", id, hero);
+    }
+  });
+}

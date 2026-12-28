@@ -50,6 +50,7 @@ export const Level = defineScene("Level", () => {
 | `enemy` | `"walk"`. Il regarde du côté où il va, et à droite quand il monte et descend | 40 sur 40 |
 | `coin` | `"idle"` | 30 sur 30 |
 | `platform` | `"idle"` | Celle du niveau |
+| `door` | `"idle"` | Celle que vous lui donnez |
 | `block` | `"idle"`. Chaque bloc est dessiné à part, à sa taille | Celle du niveau |
 
 - Un acteur sans look reste une boîte. Un acteur à vous ne lit pas ces looks.
