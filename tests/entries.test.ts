@@ -132,6 +132,8 @@ describe("the bundle of a game", () => {
       [],
       ["@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit", "@gwenjs/schema"],
     ],
+    // The state of a hero for its look, with no renderer.
+    ["useHeroSubject", "", ["hero-subject.js"], [], READY.concat("@gwenjs/core/system")],
     ["Move", "/player", ["controls.js"], ["platformer:move"], ["@gwenjs/input"]],
     // A game with no physics: the score does not ask for it.
     [

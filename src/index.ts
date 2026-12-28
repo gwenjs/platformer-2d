@@ -20,6 +20,8 @@ export type {
 } from "./motion.js";
 export { usePlatformerMovement } from "./movement.js";
 export type { PlatformerMovement, PlatformerMovementOptions } from "./movement.js";
+export { useHeroSubject } from "./hero-subject.js";
+export type { HeroState, HeroSubjectOptions } from "./hero-subject.js";
 export { useCoin } from "./coin.js";
 export type { CoinOptions } from "./coin.js";
 export { Score, useScore } from "./score.js";
