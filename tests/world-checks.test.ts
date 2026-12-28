@@ -7,7 +7,12 @@ import json from "./fixtures/world.json";
 type Json = typeof json;
 /** The lines of the error, for the world of the file with some keys changed. */
 function mistakes(
-  change: Partial<Record<keyof Json | "scene" | "scenes" | "keep" | "fall" | "door", unknown>>,
+  change: Partial<
+    Record<
+      keyof Json | "scene" | "scenes" | "keep" | "fall" | "door" | "gravity" | "gravty",
+      unknown
+    >
+  >,
 ) {
   const world: Json = Object.assign({}, json, change);
   try {
@@ -37,6 +42,7 @@ describe("a world in JSON", () => {
     expect(mistakes({ levels: { cave: { ...cave, places: undefined }, forest } })).toEqual([]);
     expect(mistakes(doors({ place: undefined, w: 0.5, h: 1 }))).toEqual([]);
     expect(mistakes({ keep: {} })).toEqual([]);
+    expect(mistakes({ gravity: 400 })).toEqual([]);
     expect(mistakes({ keep: { coins: false } })).toEqual([]);
     for (const fall of [0, 50, true, false, undefined])
       expect(mistakes({ fall, levels: { cave: { ...cave, fall }, forest } })).toEqual([]);
@@ -66,6 +72,8 @@ describe("a world in JSON", () => {
       { levels: { cave: { ...cave, fall: "no" }, forest } },
       `world.levels.cave.fall is "no". ${FALL}`,
     ],
+    ["a setting", { gravity: "400" }, 'world.gravity is "400". Give a finite number.'],
+    ["its name", { gravty: 400 }, "world.gravty is not known. Did you mean gravity?"],
     ["a key", { door: [] }, "world.door is not known. Did you mean doors?"],
     [
       "the level of a door",

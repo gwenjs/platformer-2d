@@ -1,6 +1,7 @@
 // What a world holds, and the names that TypeScript knows in it. Types only.
 import type { GwenSceneName } from "@gwenjs/schema";
 import type { PlatformerLevel } from "../level-data.js";
+import type { PlatformerMotionSettings } from "../motion.js";
 
 /**
  * A level of a world: a level, and the places where a door can lead. Write it with
@@ -17,6 +18,8 @@ type Fall = number | boolean;
 /** `undefined` is for a level that is there sometimes: `{ cave, ...(DEV ? { test } : {}) }`. */
 export type Levels = Readonly<Record<string, WorldLevel | undefined>>;
 
+type Settings = Readonly<Partial<PlatformerMotionSettings>>;
+
 /** A door: where it is, and where it leads. */
 export interface WorldDoor {
   /** The level it is in. */
@@ -32,8 +35,11 @@ export interface WorldDoor {
   readonly place?: string;
 }
 
-/** The levels of a game, and the doors between them. */
-export interface World<All extends Levels = Levels> {
+/**
+ * The levels of a game, and the doors between them. The settings of the movement at its root are for
+ * the hero of each level. The ones of a level win over them.
+ */
+export interface World<All extends Levels = Levels> extends Settings {
   /** The level where the game starts. */
   readonly start: string;
   readonly levels: All;
@@ -99,7 +105,7 @@ type ScenesIn<All, Start, Scenes> = {
 };
 
 /** A world while it is written: with less than this, an editor could not offer the names. */
-export interface Written {
+export interface Written extends Settings {
   readonly start?: string;
   readonly levels: Levels;
   readonly doors?: readonly Partial<WorldDoor>[];
@@ -111,7 +117,7 @@ export interface Written {
 /** What `defineWorld` takes: a world whose names are the ones of its levels. */
 export type Checked<Given extends Written> = [Given] extends [never]
   ? Given
-  : {
+  : Settings & {
       readonly start: Known<Given["start"], Name<Given["levels"]>>;
       readonly levels: Given["levels"];
       readonly doors: DoorsIn<Given["levels"], Given["start"], Exclude<Given["doors"], undefined>>;
