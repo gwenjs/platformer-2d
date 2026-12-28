@@ -2,115 +2,18 @@
 import { defineScene, deny, onEnter, useScenes } from "#gwen/scene";
 import type { SceneOptions } from "#gwen/scene";
 import { startScenes } from "@gwenjs/core/testing";
-import type { GwenSceneNavigator } from "@gwenjs/schema";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Groups } from "../src/index.js";
-import type { HeroProps, PlacedLevel } from "../src/index.js";
-import { defineWorld, useDoor, useWorldLevel } from "../src/world.js";
-import type { DoorProps, World as Levels, WorldLevel } from "../src/world.js";
-import { HERO } from "./support/hero.js";
+import { defineWorld, useWorldLevel } from "../src/world.js";
+import type { DoorProps, WorldLevel } from "../src/world.js";
 import { levelActors, recorder } from "./support/level.js";
-import type { Made } from "./support/level.js";
+import { at, floor, levels, names, play, settle } from "./support/levels.js";
 import { closeWorlds, openWorld } from "./support/world.js";
-import type { World } from "./support/world.js";
 
 afterEach(async () => {
   vi.restoreAllMocks();
   await closeWorlds();
 });
-
-/** The floor of a level: its top is at `y`, so a hero stands at `y - 20`. */
-const floor = (y: number) => ({ at: [300, y + 20], w: 800, h: 40 });
-const stand = (y: number) => y - HERO.h / 2;
-const cave = { hero: { at: [0, stand(300)], run: 200 }, blocks: [floor(300)] };
-const forest = {
-  hero: { at: [0, stand(500)] },
-  places: { gate: [400, stand(500)] },
-  blocks: [floor(500)],
-};
-const castle = {
-  hero: { at: [0, stand(700)] },
-  places: { tower: [250, stand(700)] },
-  blocks: [floor(700)],
-};
-const levels = { cave, forest, castle } satisfies Record<string, WorldLevel>;
-/** The hero of `cave` walks to it in half a second. */
-const at = [100, 270];
-
-interface Shown extends PlacedLevel {
-  readonly level: string;
-}
-interface Game {
-  readonly world: World;
-  readonly scenes: GwenSceneNavigator;
-  readonly hold: { x: number; jump: boolean };
-  readonly doors: readonly Made<DoorProps>[];
-  readonly heroes: readonly Made<HeroProps>[];
-  /** The levels that the factories made, in their order. */
-  readonly shown: readonly Shown[];
-  /** The level on the screen: its name, and where its hero is. */
-  now(): readonly [level: string, x: number, y: number];
-  /** Holds right until the hero went through a door, and lets the move end. */
-  walk(): Promise<void>;
-}
-
-/** A game with a scene `Level`, a scene `Boss` and a scene `Shop` with no level. */
-async function play(
-  levelsOf: Levels<typeof levels>,
-  options: { level?: SceneOptions; boss?: SceneOptions; onBuild?: (level: string) => void } = {},
-): Promise<Game> {
-  const world = await openWorld();
-  const { hold, hero, block } = levelActors();
-  const door = recorder<DoorProps>("door", (props) => useDoor(props));
-  const shown: Shown[] = [];
-  const factory = () => {
-    const placed = useWorldLevel(levelsOf, {
-      hero: hero.actor,
-      block: block.actor,
-      door: door.actor,
-    });
-    shown.push(placed);
-    options.onBuild?.(placed.level);
-  };
-  await startScenes(
-    world.engine,
-    (registry) => {
-      registry.register(defineScene("Level", factory, options.level));
-      registry.register(defineScene("Boss", factory, options.boss));
-      registry.register(defineScene("Shop", () => undefined));
-    },
-    "Level",
-  );
-  const now = () => {
-    const last = shown.at(-1);
-    if (last === undefined) throw new Error("no level");
-    const { x, y } = world.at(last.hero.entityId);
-    return [last.level, Math.round(x), Math.round(y)] as const;
-  };
-  return {
-    world,
-    scenes: world.engine.run(() => useScenes()),
-    hold,
-    doors: door.made,
-    heroes: hero.made,
-    shown,
-    now,
-    async walk() {
-      let through = 0;
-      const stop = world.engine.hooks.hook("platformer:door", () => void (through += 1));
-      hold.x = 1;
-      for (let i = 0; i < 120 && through === 0; i += 1) await world.advance(1);
-      hold.x = 0;
-      stop();
-      expect(through).toBe(1);
-      await settle(world);
-    },
-  };
-}
-/** Lets the navigator end what was asked, and the physics make a step of it. */
-async function settle(world: World): Promise<void> {
-  for (let i = 0; i < 10; i += 1) await world.advance(1);
-}
 
 describe("a door", () => {
   it("leads to the place it names, in the level it names", async () => {
@@ -307,26 +210,18 @@ describe("a move that the world does not know", () => {
     expect(game.now()).toEqual(["castle", 0, 680]);
   });
 
+  it("by hand, with empty params, is the start", async () => {
+    const game = await play(world);
+    await game.scenes.replace("Level", {});
+    expect(names(game)).toEqual(["cave", "cave"]);
+  });
+
   it("by hand, to another place of the level that is there, is refused", async () => {
     const game = await play(world);
     await expect(
       game.scenes.replace("Level", { level: "cave", place: "well" }),
     ).rejects.toMatchObject({ code: "PLATFORMER:WORLD_MOVE" });
     expect(game.now()).toEqual(["cave", 0, 280]);
-  });
-
-  it("a door is nothing for a move that was asked before it, to another scene", async () => {
-    let wait: Promise<true> | true = true;
-    let answer: (value: true) => void = () => undefined;
-    const game = await play(world, { level: { canEnter: () => wait } });
-    wait = new Promise((resolve) => (answer = resolve));
-    const byHand = game.scenes.replace("Level");
-    await game.walk();
-    answer(true);
-    expect(await byHand).toMatchObject({ ok: true });
-    await settle(game.world);
-    expect(game.shown.map(({ level }) => level)).toEqual(["cave", "cave", "castle"]);
-    expect(game.now()).toEqual(["castle", 250, 680]);
   });
 
   it("a door of one engine is nothing for another one", async () => {
@@ -341,6 +236,148 @@ describe("a move that the world does not know", () => {
     answer(true);
     await settle(one.world);
     expect(one.now()).toEqual(["castle", 250, 680]);
+  });
+});
+
+describe("two moves at once", () => {
+  const first = { from: "cave", at: [80, 270], w: 20, to: "castle", place: "tower" } as const;
+  const second = { from: "cave", at: [160, 270], w: 20, to: "forest", place: "gate" } as const;
+  const scenes = { castle: "Boss" };
+  /** A guard that says yes at once, then waits for `answer` once `wait` was called. */
+  const slow = () => {
+    let verdict: Promise<true> | true = true;
+    let answer: (value: true) => void = () => undefined;
+    const wait = () => (verdict = new Promise((resolve) => (answer = resolve)));
+    return { canEnter: () => verdict, wait, answer: () => answer(true) };
+  };
+  const fails = (level: string) => {
+    if (level === "castle") {
+      onEnter(() => {
+        throw new Error("the castle burns");
+      });
+    }
+  };
+
+  it.each([
+    ["one scene for all the levels", undefined],
+    ["a scene for the first one", scenes],
+  ])("two doors, %s: one after the other, each at its place", async (_what, scenes) => {
+    const guard = slow();
+    const doors = [first, second] as const;
+    const world = defineWorld({ start: "cave", levels, doors, ...(scenes && { scenes }) });
+    const { canEnter } = guard;
+    const game = await play(world, { level: { canEnter }, boss: { canEnter } });
+    guard.wait();
+    await game.walk(2);
+    guard.answer();
+    await settle(game.world);
+    await settle(game.world);
+    expect(names(game)).toEqual(["cave", "castle", "forest"]);
+    expect(game.heroes.map(({ at }) => at)).toEqual([
+      [0, 280],
+      [250, 680],
+      [400, 480],
+    ]);
+  });
+
+  it("two doors touched in the same step: the last one asked is the one", async () => {
+    const both = [first, { ...second, at: first.at }] as const;
+    const game = await play(defineWorld({ start: "cave", levels, scenes, doors: both }));
+    await game.walk(2);
+    expect(game.now()).toEqual(["forest", 400, 480]);
+    expect(names(game)).toEqual(["cave", "forest"]);
+  });
+
+  it.each([
+    ["a door", [first, second], 2],
+    ["a move by hand", [second], 1],
+  ] as const)(
+    "%s fails while a door waits: the old level is back, then the door is right",
+    async (what, doors, count) => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const guard = slow();
+      const world = defineWorld({ start: "cave", levels, scenes, doors });
+      const game = await play(world, { boss: { canEnter: guard.canEnter }, onBuild: fails });
+      guard.wait();
+      const byHand = what === "a move by hand" ? game.scenes.replace("Boss") : Promise.reject();
+      const failed = expect(byHand).rejects.toThrow();
+      await game.walk(count);
+      guard.answer();
+      await settle(game.world);
+      await settle(game.world);
+      await failed;
+      expect(names(game)).toEqual(["cave", "castle", "cave", "forest"]);
+      expect(game.now()).toEqual(["forest", 400, 480]);
+    },
+  );
+
+  it("a door whose level does not load: the old level is back, and one error is said", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    let broken = false;
+    const preload = () => (broken ? Promise.reject(new Error("no picture")) : undefined);
+    // Two doors at one place, as two heroes in one door.
+    const world = defineWorld({ start: "cave", levels, doors: [first, first] });
+    const game = await play(world, { level: { preload } });
+    broken = true;
+    await game.walk(2);
+    broken = false;
+    expect(names(game)).toEqual(["cave", "castle", "cave"]);
+    expect(game.now()).toEqual(["cave", 0, 280]);
+    const said = error.mock.calls.flat().join("\n");
+    expect(said.match(/The way to castle failed/g)).toHaveLength(1);
+  });
+
+  it("a level that does not load while a door waits: the door is right", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const guard = slow();
+    let load: () => Promise<void> | undefined = () => undefined;
+    let fail: (error: Error) => void = () => undefined;
+    const world = defineWorld({ start: "cave", levels, doors: [first, second] });
+    const level = { canEnter: guard.canEnter, preload: () => load() };
+    const game = await play(world, { level });
+    guard.wait();
+    load = () => new Promise((_resolve, reject) => (fail = reject));
+    await game.walk(2);
+    guard.answer();
+    await settle(game.world);
+    load = () => undefined;
+    fail(new Error("no picture"));
+    await settle(game.world);
+    await settle(game.world);
+    expect(names(game)).toEqual(["cave", "castle", "cave", "forest"]);
+    expect(game.now()).toEqual(["forest", 400, 480]);
+  });
+
+  it("a menu that fails to open while a door waits is nothing for the door", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const game = await play(defineWorld({ start: "cave", levels, doors: [second] }));
+    let open: () => void = () => undefined;
+    game.world.engine.hooks.hook("scene:preload", ({ to }) =>
+      to === "Menu" ? new Promise<void>((resolve) => (open = resolve)) : undefined,
+    );
+    const menu = expect(game.scenes.push("Menu")).rejects.toThrow("no menu");
+    await game.walk();
+    open();
+    await menu;
+    await settle(game.world);
+    expect(names(game)).toEqual(["cave", "forest"]);
+  });
+
+  it("a move by hand that takes the scene of a door that waits: it is refused, and the door is right", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const guard = slow();
+    const world = defineWorld({ start: "cave", levels, doors: [second] });
+    const game = await play(world, { level: { canEnter: guard.canEnter } });
+    guard.wait();
+    const byHand = expect(game.scenes.replace("Level")).rejects.toMatchObject({
+      code: "PLATFORMER:WORLD_MOVE",
+    });
+    await game.walk();
+    guard.answer();
+    await byHand;
+    await settle(game.world);
+    await settle(game.world);
+    expect(game.now()).toEqual(["forest", 400, 480]);
   });
 });
 
@@ -386,7 +423,9 @@ describe("useWorldLevel", () => {
       code: "PLATFORMER:WORLD_MOVE",
       message: expect.stringContaining('No level of the world is for the scene "Main".'),
     });
-    await expect(enter("Main")).rejects.toThrow('Write `scene: "Main"` in `defineWorld`.');
+    await expect(enter("Main")).rejects.toThrow(
+      'Write `scene: "Main"` in `defineWorld`, or `scenes` for one level only.',
+    );
   });
 
   it("outside a scene, names itself", async () => {

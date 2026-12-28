@@ -54,7 +54,8 @@ test("the hero goes through the door, and arrives at its place in the second lev
   expect(cave.y).toBeCloseTo(280, 0);
 
   await page.keyboard.down("ArrowRight");
-  await until(page, ({ x }) => x > 150);
+  // The door begins at 180, and the hero is 20 wide.
+  await until(page, ({ x }) => x > 172);
   await page.keyboard.up("ArrowRight");
   const forest = await until(page, ({ level }) => level === "forest");
   expect(forest.x).toBe(300);
