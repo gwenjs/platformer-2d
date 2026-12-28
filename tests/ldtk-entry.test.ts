@@ -1,4 +1,6 @@
 // The entry `./ldtk`: a game that imports a project of the editor LDtk. Run `pnpm build` first.
+import { rmSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { LdtkOptions } from "../src/ldtk.js";
 import { LdtkGame, TYPES } from "./support/ldtk-game.js";
@@ -256,6 +258,14 @@ describe("a project that is saved while the game runs", () => {
     expect(await save(other, two)).toEqual(["full-reload"]);
     expect(await load()).toContain('"hero":{"at":[200,196]}');
     // Then a good save of the other project is nothing for the page.
+    expect(await save(other, further)).toEqual([]);
+  });
+
+  it("is nothing for a page whose own project was deleted", async () => {
+    const other = "src/levels/other.ldtk";
+    const game = gameWith({ [WORLD]: two, [other]: two });
+    const { save } = await playing(game, OPTIONS);
+    rmSync(path.join(game.folder, WORLD));
     expect(await save(other, further)).toEqual([]);
   });
 
