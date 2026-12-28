@@ -1,6 +1,6 @@
 # Faire un niveau
 
-Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. `PlatformerLevel` est son type.
+Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. `PlatformerLevel` est son type. TypeScript vous arrête sur une clé fausse dans un fichier `.ts`, mais pas dans un fichier JSON.
 
 L'appel qui met un niveau dans une scène n'est pas encore là : cette page dit ce que contient un niveau, et ce que vos acteurs en recevront.
 
@@ -34,7 +34,7 @@ Les places et les tailles sont en unités du monde, et +y va vers le bas. `at` e
 | `coins` | La place de chaque pièce |
 | `run`, `jump`, `gravity`… | Un [réglage du mouvement](./move-a-hero.md#les-reglages) pour ce niveau. Celui de `hero` l'emporte |
 
-Un trajet, c'est `from`, `to` et `speed` : la chose va et vient entre deux x, ou entre deux y avec `vertical: true`. `from` est plus petit que `to`. Avec un `speed` sous 0, elle part vers la gauche, ou vers le haut.
+Un trajet, c'est `from`, `to` et `speed` : la chose va et vient entre deux x, ou entre deux y avec `vertical: true`. Ce sont des places de son centre, et `from` est plus petit que `to`. Si `at` est en dehors, elle y entre d'abord. Avec un `speed` sous 0, elle part vers la gauche, ou vers le haut.
 
 ## Ce que reçoivent vos acteurs
 
@@ -65,4 +65,4 @@ export const Block = defineActor("block", ({ boxes }: BlockProps) => {
 });
 ```
 
-Un seul acteur tient tous les blocs sans nom : il se fait bien plus vite qu'un acteur par bloc. Un bloc avec un `name` est un acteur à lui seul, avec une seule boîte : il peut avoir son propre aspect, ou se casser, sans les autres.
+Un seul acteur tient tous les blocs sans nom : il se fait bien plus vite qu'un acteur par bloc. Un bloc avec un `name` est un acteur à lui seul, avec une seule boîte : il peut avoir son propre aspect, ou se casser, sans les autres. Ne nommez que les blocs qui en ont besoin : chaque nom coûte un acteur.

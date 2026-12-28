@@ -1,6 +1,6 @@
 # Make a level
 
-A level is plain data: a hero, blocks, platforms, enemies and coins. It holds no function and no actor, so a JSON file is a level too. `PlatformerLevel` is its type.
+A level is plain data: a hero, blocks, platforms, enemies and coins. It holds no function and no actor, so a JSON file is a level too. `PlatformerLevel` is its type. TypeScript stops you at a wrong key in a `.ts` file, but not in a JSON file.
 
 The call that puts a level in a scene is not here yet: this page says what a level holds, and what your actors will get from it.
 
@@ -34,7 +34,7 @@ Places and sizes are in world units, and +y is down. `at` is the centre of a thi
 | `coins` | The place of each coin |
 | `run`, `jump`, `gravity`… | A [setting of the movement](./move-a-hero.md#the-settings) for this level. The one of `hero` wins over it |
 
-A path is `from`, `to` and `speed`: the thing goes back and forth between two x, or between two y with `vertical: true`. `from` is less than `to`. With a `speed` below 0, it starts to the left, or up.
+A path is `from`, `to` and `speed`: the thing goes back and forth between two x, or between two y with `vertical: true`. They are places of its centre, and `from` is less than `to`. If `at` is outside of them, it comes in first. With a `speed` below 0, it starts to the left, or up.
 
 ## What your actors get
 
@@ -65,4 +65,4 @@ export const Block = defineActor("block", ({ boxes }: BlockProps) => {
 });
 ```
 
-One actor holds all the blocks that have no name: it is much faster to make than one actor for each block. A block with a `name` is an actor of its own, with one box: it can have its own look, or break, without the others.
+One actor holds all the blocks that have no name: it is much faster to make than one actor for each block. A block with a `name` is an actor of its own, with one box: it can have its own look, or break, without the others. Name the blocks that need it only: each name costs an actor.

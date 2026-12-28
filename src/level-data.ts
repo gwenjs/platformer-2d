@@ -5,14 +5,15 @@ import type { PlatformerMotionSettings } from "./motion.js";
 type Point = readonly number[];
 
 /** What the hero gets: its start, and the settings of the level, then its own. */
-export interface HeroProps extends Partial<PlatformerMotionSettings> {
+export interface HeroProps extends Readonly<Partial<PlatformerMotionSettings>> {
   /** Where it starts, in world units. */
   readonly at: readonly [x: number, y: number];
 }
 
 /**
  * What the actor of the blocks gets. One actor holds all the blocks with no name: one body is much
- * faster to make than a thousand. A block with a name is an actor of its own, with one box.
+ * faster to make than a thousand. A block with a name is an actor of its own, with one box: name
+ * the ones that need it only.
  */
 export interface BlockProps {
   /** The name in the level, if it has one: for a look of its own, or a block that breaks. */
@@ -28,7 +29,10 @@ export interface BlockProps {
 
 /** What an enemy gets: it goes back and forth between two places. */
 export interface EnemyProps {
-  /** The two ends, in world units: two x, or two y with `vertical`. `from` is less than `to`. */
+  /**
+   * The two ends of its centre, in world units: two x, or two y with `vertical`. `from` is less than
+   * `to`. An enemy that starts outside of them comes in first.
+   */
   readonly from: number;
   readonly to: number;
   /** In world units per second. Below 0, it starts to the left, or up with `vertical`. */
