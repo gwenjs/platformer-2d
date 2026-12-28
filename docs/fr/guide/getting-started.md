@@ -66,7 +66,7 @@ Un monde a une seule table de groupes. Avec le kit, prenez `Groups` pour chaque 
 
 ## Événements
 
-Les parties du kit se parlent par des événements. `PlatformerHooks` les déclare, et votre jeu les écoute avec `useHook`, pour un son, un score ou un effet. Chaque argument a son type, sans cast : `hero`, `enemy` et `coin` sont des identifiants d'entités. TypeScript connaît ces événements dès qu'un fichier du jeu importe `@gwenjs/platformer-2d`, pour `Groups` ou pour autre chose.
+Les parties du kit se parlent par des événements. `PlatformerHooks` les déclare, et votre jeu les écoute avec `useHook`, pour un son, un score ou un effet. Chaque argument a son type, sans cast : `hero`, `enemy` et `coin` sont des identifiants d'entités. TypeScript connaît ces événements dès qu'un fichier du jeu importe `@gwenjs/platformer-2d`, pour `Groups` ou pour autre chose. L'événement d'une porte est dans `WorldHooks` : voir [Plusieurs niveaux](./many-levels.md).
 
 | Événement | Arguments | Quand |
 |---|---|---|

@@ -30,7 +30,7 @@ export const Crate = defineActor("crate", () => {
 
 ## Events
 
-The parts of the kit speak through events. `PlatformerHooks` declares them, and your game listens with `useHook`, for a sound, a score or an effect. Each argument has its type, with no cast: `hero`, `enemy` and `coin` are the ids of entities. TypeScript knows these events once one file of the game imports `@gwenjs/platformer-2d`.
+The parts of the kit speak through events. `PlatformerHooks` declares them, and your game listens with `useHook`, for a sound, a score or an effect. Each argument has its type, with no cast: `hero`, `enemy` and `coin` are the ids of entities. TypeScript knows these events once one file of the game imports `@gwenjs/platformer-2d`. The event of a door is in `WorldHooks`: see [Many levels](#many-levels).
 
 | Event | Arguments | When |
 |---|---|---|
