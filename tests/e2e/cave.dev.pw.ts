@@ -201,7 +201,10 @@ test("a hero on a floor of the game, under its level, keeps its place", async ({
   const { hero } = await frame(page);
   await save(page, ATTIC, SAVED_ATTIC.replace("w: 1000", "w: 990"), "Attic");
   await frame(page);
-  expect(await frame(page)).toMatchObject({ hero, heard: ["reload"] });
+  const after = await frame(page);
+  expect(after.hero).toEqual(hero);
+  // One event for the hero of each of the two levels.
+  expect([...after.heard].sort()).toEqual(["other", "reload"]);
 });
 
 test("a scene with two levels keeps the hero of each one at its place", async ({ page }) => {
