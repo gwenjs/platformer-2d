@@ -104,11 +104,15 @@ describe("usePlatformerLevel", () => {
     >();
     // @ts-expect-error `enemy` is missing
     usePlatformerLevel(cave, { hero: Hero, block: Block, platform: Platform, coin: Coin });
+    const annotated: PlatformerLevel = cave;
+    // @ts-expect-error the type `PlatformerLevel` does not say which lists it has: all are needed
+    usePlatformerLevel(annotated, { hero: Hero, block: Block });
+    usePlatformerLevel(annotated, all);
     // @ts-expect-error `coin` is missing
     usePlatformerLevel({ hero, blocks: [], coins: [[1, 2]] }, { hero: Hero, block: Block });
   });
 
-  it("refuses an actor that would lose what the level gives it", () => {
+  it("refuses a hero with no props, and an actor that wants more than the level gives", () => {
     // @ts-expect-error a hero with no props does not get the settings of the level
     usePlatformerLevel({ hero, blocks: [] }, { hero: Coin, block: Block });
     // @ts-expect-error an enemy has no size

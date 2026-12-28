@@ -49,14 +49,22 @@ describe("usePlatformerLevel", () => {
       [700, 300],
       [1000, 200],
     ]);
-    expect(platform.made.map(({ props }) => props)).toEqual(cave.platforms);
+    expect(platform.made.map(({ props }) => props)).toEqual([
+      { w: 120, h: 20, from: 600, to: 900, speed: 80 },
+      { w: 120, h: 20, from: 100, to: 300, speed: -80, vertical: true },
+    ]);
     expect(places(enemy.made)).toEqual([[200, 280]]);
-    expect(enemy.made.map(({ props }) => props)).toEqual(cave.enemies);
+    expect(only(enemy.made).props).toEqual({ from: 100, to: 260, speed: 60 });
     expect(places(coin.made)).toEqual([
       [100, 250],
       [150, 250],
     ]);
     expect(score.made).toHaveLength(1);
+    // What is made last is in front.
+    const turns = [block, platform, coin, enemy, hero].map(({ made }) =>
+      made.map(({ turn }) => turn),
+    );
+    expect(turns.flat()).toEqual(turns.flat().sort((a, b) => a - b));
   });
 
   it("gives all the blocks with no name to one actor, and one actor to each name", async () => {
@@ -135,34 +143,50 @@ describe("usePlatformerLevel", () => {
     expect(seen).toEqual([0, 1]);
   });
 
-  it("leaves nothing behind when the scene ends", async () => {
+  it("leaves with its scene, and comes back with it", async () => {
     const world = await openWorld();
     const { hero, block } = levelActors();
     const level = {
       hero: { at: [0, 0] },
       blocks: [...tiles(2), { ...only(cave.blocks), name: "a" }],
     };
-    await enterLevel(world, level, { hero: hero.actor, block: block.actor });
-    const ids = [...hero.made, ...block.made].map(({ id }) => id);
-    expect(ids.map((id) => world.engine.isAlive(id))).toEqual([true, true, true]);
-    await world.engine.stop();
-    expect(ids.map((id) => world.engine.isAlive(id))).toEqual([false, false, false]);
+    const go = await enterLevel(world, level, { hero: hero.actor, block: block.actor });
+    const alive = () =>
+      [...hero.made, ...block.made].map(({ id }) => world.engine.isAlive(id)).sort();
+    expect(alive()).toEqual([true, true, true]);
+    await go("Other");
+    expect(alive()).toEqual([false, false, false]);
+    await go("Level");
+    expect(alive()).toEqual([false, false, false, true, true, true]);
   });
 
   it("outside a scene, names itself in the error", async () => {
     const world = await openWorld();
     const { hero, block } = levelActors();
-    const level = { hero: { at: [0, 0] }, blocks: [] };
+    const call = () =>
+      usePlatformerLevel(
+        { hero: { at: [0, 0] }, blocks: [] },
+        { hero: hero.actor, block: block.actor },
+      );
     const System = defineSystem("not-a-scene", () => {
-      usePlatformerLevel(level, { hero: hero.actor, block: block.actor });
+      call();
       onUpdate(() => undefined);
     });
-    const failure: unknown = await world.engine.use(System()).then(
+    const inSystem: unknown = await world.engine.use(System()).then(
       () => undefined,
       (error: unknown) => error,
     );
-    expect(failure).toBeInstanceOf(GwenError);
-    expect(failure).toMatchObject({ code: "CORE:OUTSIDE_SCENE_CONTEXT" });
-    expect(String(failure)).toContain("usePlatformerLevel()");
+    const nowhere = (() => {
+      try {
+        return call();
+      } catch (error) {
+        return error;
+      }
+    })();
+    for (const failure of [inSystem, nowhere]) {
+      expect(failure).toBeInstanceOf(GwenError);
+      expect(failure).toMatchObject({ code: "CORE:OUTSIDE_SCENE_CONTEXT" });
+      expect(String(failure)).toContain("usePlatformerLevel()");
+    }
   });
 });

@@ -1,6 +1,6 @@
 import type { ActorDefinition } from "#gwen/actor";
 import { defineActor, useEntityId, useTransform } from "#gwen/actor";
-import { defineScene } from "#gwen/scene";
+import { defineScene, useScenes } from "#gwen/scene";
 import { startScenes } from "@gwenjs/core/testing";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import type { EntityId } from "@gwenjs/schema";
@@ -8,7 +8,6 @@ import { Groups, usePlatformerLevel, usePlatformerMovement } from "../../src/ind
 import type {
   BlockProps,
   HeroProps,
-  PlatformerActors,
   PlatformerLevel,
   PlatformerMovement,
 } from "../../src/index.js";
@@ -20,7 +19,10 @@ export interface Made<Props> {
   readonly id: EntityId;
   readonly at: readonly [x: number, y: number];
   readonly props: Props;
+  /** Its turn among all the actors of the test file. */
+  readonly turn: number;
 }
+let turns = 0;
 
 /** An actor that does nothing but keep what it gets. */
 export function recorder<Props>(
@@ -30,7 +32,7 @@ export function recorder<Props>(
   const made: Made<Props>[] = [];
   const actor = defineActor(`test:${name}`, (props: Props) => {
     const { x, y } = useTransform().worldRaw;
-    made.push({ id: useEntityId(), at: [x, y], props });
+    made.push({ id: useEntityId(), at: [x, y], props, turn: (turns += 1) });
     setup(props);
     return {};
   });
@@ -45,7 +47,7 @@ export function plain(name: string): {
   const made: Made<undefined>[] = [];
   const actor = defineActor(`test:${name}`, () => {
     const { x, y } = useTransform().worldRaw;
-    made.push({ id: useEntityId(), at: [x, y], props: undefined });
+    made.push({ id: useEntityId(), at: [x, y], props: undefined, turn: (turns += 1) });
     return {};
   });
   return { actor, made };
@@ -75,17 +77,30 @@ export function levelActors() {
   return { hold, movements, hero, block };
 }
 
-/** Enters a scene that holds a level. `beside` is the rest of its factory. */
-export async function enterLevel(
+/**
+ * Enters the scene `Level` that holds a level, beside an empty scene `Other`. `beside` is the rest
+ * of its factory. Gives the call that changes scene.
+ */
+export async function enterLevel<Level extends PlatformerLevel>(
   world: World,
-  level: PlatformerLevel,
-  actors: PlatformerActors,
+  level: Level,
+  actors: Parameters<typeof usePlatformerLevel<Level>>[1],
   beside: { before?: () => void; after?: () => void } = {},
-): Promise<void> {
+): Promise<(scene: "Level" | "Other") => Promise<unknown>> {
   const Level = defineScene("Level", () => {
     beside.before?.();
     usePlatformerLevel(level, actors);
     beside.after?.();
   });
-  await startScenes(world.engine, (registry) => registry.register(Level), "Level");
+  const Other = defineScene("Other", () => undefined);
+  await startScenes(
+    world.engine,
+    (registry) => {
+      registry.register(Level);
+      registry.register(Other);
+    },
+    "Level",
+  );
+  const scenes = world.engine.run(() => useScenes());
+  return (scene) => scenes.replace(scene);
 }
