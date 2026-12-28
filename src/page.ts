@@ -11,6 +11,10 @@ function keyOf(file: string): object {
 const shown = /* @__PURE__ */ new WeakMap<object, Element>();
 /** Holds the messages, one under the other. */
 let list: HTMLElement | undefined;
+function close(box?: Element): void {
+  box?.remove();
+  if (list?.childElementCount === 0) list.remove();
+}
 
 /**
  * Shows a message over the game, in place of the last one. With no message, takes it away. GWEN says
@@ -22,7 +26,7 @@ export function sayOnPage(message?: string, file = ""): void {
   if (typeof document === "undefined" || document.body === null) return;
   const engine = tryUseEngine();
   const key = engine ?? keyOf(file);
-  shown.get(key)?.remove();
+  close(shown.get(key));
   if (message === undefined) return;
   const box = document.createElement("pre");
   box.setAttribute("role", "alert");
@@ -34,7 +38,7 @@ export function sayOnPage(message?: string, file = ""): void {
     ? message
     : `${message}\n\nIf this message stays after the fix, load the page again.`;
   // The game may go on in a scene that has no level.
-  box.addEventListener("click", () => box.remove());
+  box.addEventListener("click", () => close(box));
   // The game may have emptied its page.
   if (!list?.isConnected) {
     list = document.createElement("div");
@@ -42,6 +46,6 @@ export function sayOnPage(message?: string, file = ""): void {
     document.body.append(list);
   }
   list.append(box);
-  if (!shown.has(key)) engine?.hooks.hook("engine:stop", () => shown.get(key)?.remove());
+  if (!shown.has(key)) engine?.hooks.hook("engine:stop", () => close(shown.get(key)));
   shown.set(key, box);
 }

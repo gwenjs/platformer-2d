@@ -95,12 +95,16 @@ function* unknown({ start, levels, doors, scenes = {} }: World): Generator<strin
   }
 }
 
-/** The file that calls `defineWorld`. A save gives it another address: `world.ts?t=123`. */
+/**
+ * The file that calls `defineWorld`. A save gives it another address: `world.ts?t=123`. The files that
+ * call it through one helper have one name, the one of the helper.
+ */
 function callerFile(): string {
   const lines = (new Error().stack ?? "").split("\n");
   // This function, `checkWorld`, `defineWorld`, then the file. Chrome puts a title before them.
   const [, , , call = ""] = lines.filter((line) => /:\d+:\d+\)?$/.test(line));
-  return call.replace(/(\?[^:]*)?:\d+:\d+\)?$/, "");
+  // `at world (http://…/world.ts:1:2)` in Chrome, `world@http://…/world.ts:1:2` in the others.
+  return call.replace(/(\?[^:]*)?:\d+:\d+\)?$/, "").replace(/^.*[\s(@]/, "");
 }
 
 /** Throws one error with the mistakes of a world, each with its path and its fix. The page shows it. */
