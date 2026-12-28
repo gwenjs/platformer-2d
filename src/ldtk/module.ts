@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from "node:path";
 import { defineGwenModule } from "@gwenjs/kit/module";
 import type { WorldLevel } from "../world/data.js";
-import { checkOptions, invalid, readLevels } from "./level.js";
+import { checkOptions, invalid, openProject, readLevels } from "./level.js";
 import type { LdtkOptions } from "./level.js";
 import { codeOf, typesOf } from "./write.js";
 
@@ -18,7 +18,8 @@ function levelsOf(
     opened(other);
     return readFileSync(other, "utf8");
   };
-  return readLevels(path.relative(root, file), readFileSync(file, "utf8"), open, options);
+  const name = path.relative(root, file);
+  return readLevels(name, openProject(name, readFileSync(file, "utf8"), open), options);
 }
 
 /** Writes the names of the levels and of their places, for TypeScript. */

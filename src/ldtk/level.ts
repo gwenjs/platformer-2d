@@ -267,23 +267,25 @@ const MOST = 10;
 export const invalid = (message: string, cause?: unknown): PlatformerError =>
   new PlatformerError("PLATFORMER:LDTK_INVALID", message, { composable: "ldtk", cause });
 
-/**
- * The levels of a project, by their name in LDtk: the same data as levels written by hand. `file` is
- * the name to say in an error. `open` gives the text of another file of the project.
- */
-export function readLevels(
-  file: string,
-  text: string,
-  open: (path: string) => string,
-  options: LdtkOptions,
-): ReadonlyMap<string, WorldLevel> {
-  let project: Project;
+/** `readProject`, with the error of the kit. */
+export function openProject(...given: Parameters<typeof readProject>): Project {
   try {
-    project = readProject(file, text, open);
+    return readProject(...given);
   } catch (cause) {
     if (cause instanceof ProjectError) throw invalid(cause.message, cause);
     throw cause;
   }
+}
+
+/**
+ * The levels of a project, by their name in LDtk: the same data as levels written by hand. `file` is
+ * the name to say in an error.
+ */
+export function readLevels(
+  file: string,
+  project: Project,
+  options: LdtkOptions,
+): ReadonlyMap<string, WorldLevel> {
   const mistakes: string[] = [];
   const unknown = project.entities.filter((name) => !Object.hasOwn(options.entities, name));
   if (unknown.length > 0)
