@@ -168,6 +168,12 @@ usePlatformerLevel(cave, { hero: Hero, block: Block, platform: Platform, enemy: 
 
 ## The art
 
+`usePlatformerLooks`, of `@gwenjs/platformer-2d/looks`, gives a picture to the ready actors of a scene, and loads it before the scene starts. `PlatformerLooks` has one line for each actor. An actor with no look stays a box. A sheet that misses a clip is a type error.
+
+```ts
+usePlatformerLooks({ hero: sprite(knight), enemy: image(slime), coin: sprite(gold) }); // from "@gwenjs/sprite"
+```
+
 `useHeroSubject` says what your own hero does, for the code that draws it: a `LookSubject`, whose `state` is a `HeroState` (`"idle"`, `"run"`, `"jump"`, `"fall"`) or a name of `moves`, in `HeroSubjectOptions`. It comes from how the hero moves, not from the keys: a hero pushed against a wall does not run. A `Look` is the function that draws it. See `docs/guide/give-it-your-art.md`.
 
 ```ts

@@ -1,6 +1,69 @@
 # Mettez vos images
 
-Les [acteurs prêts](./ready-actors.md) sont des boîtes. Pour dessiner votre propre héros, écrivez son acteur. Il dit **ce qu'il fait** et **de quel côté il regarde**, et votre code le dessine.
+Les [acteurs prêts](./ready-actors.md) sont des boîtes. Donnez une image à chacun, en une ligne.
+
+## Des images pour les acteurs prêts
+
+Les images viennent de `@gwenjs/sprite` : une image, ou une planche avec un clip pour chaque état.
+
+```ts
+import { defineScene } from "@gwenjs/core/scene";
+import { usePlatformerLevel } from "@gwenjs/platformer-2d";
+import { Block, Coin, Enemy } from "@gwenjs/platformer-2d/actors";
+import { usePlatformerLooks } from "@gwenjs/platformer-2d/looks";
+import { Hero } from "@gwenjs/platformer-2d/player";
+import { defineSheet, image, sprite } from "@gwenjs/sprite";
+import brick from "../art/brick.png";
+import hero from "../art/hero.png";
+import slime from "../art/slime.png";
+import { cave } from "../levels/cave";
+
+const knight = defineSheet({
+  image: hero,
+  frame: [20, 20],
+  columns: 4,
+  w: 40,
+  h: 40,
+  clips: {
+    idle: { frames: [0, 1], fps: 2 },
+    run: { frames: [2, 3, 4, 5], fps: 12 },
+    jump: { frames: [6] },
+    fall: { frames: [7] },
+  },
+});
+
+export const Level = defineScene("Level", () => {
+  usePlatformerLooks({
+    hero: sprite(knight),
+    enemy: image(slime),
+    block: image(brick, { repeat: [20, 20] }),
+  });
+  usePlatformerLevel(cave, { hero: Hero, block: Block, enemy: Enemy, coin: Coin });
+});
+```
+
+`usePlatformerLooks` vaut pour la scène qui l'appelle, avant ou après le niveau. `PlatformerLooks` est le type de ce qu'elle prend :
+
+| Look | Ses états | Taille qu'il reçoit |
+|---|---|---|
+| `hero` | `"idle"`, `"run"`, `"jump"`, `"fall"` | 20 sur 40 |
+| `enemy` | `"walk"`. Il regarde du côté où il va, et à droite quand il monte et descend | 40 sur 40 |
+| `coin` | `"idle"` | 30 sur 30 |
+| `platform` | `"idle"` | Celle du niveau |
+| `block` | `"idle"`. Chaque bloc est dessiné à part, à sa taille | Celle du niveau |
+
+- Un acteur sans look reste une boîte. Un acteur à vous ne lit pas ces looks.
+- **Un clip qui manque est une erreur de type.** Donnez un autre clip à l'état : `sprite(slimes, { walk: "run" })`.
+- **Un niveau commence quand ses images sont là**, et celles des autres niveaux ne sont pas chargées. Une image qui ne se charge pas arrête le niveau, avec l'erreur `CORE:SCENE_PRELOAD_FAILED`.
+- Avec `repeat`, une brique a la même taille dans un mur de n'importe quelle taille.
+- Un second appel ajoute ses looks au premier : un appel pour ce que vos niveaux partagent, un pour ce niveau.
+- Il faut un renderer qui dessine des images. `@gwenjs/renderer-html` ne le fait pas encore : un jeu avec ces looks ne se construit pas avec lui aujourd'hui. Un jeu qui n'importe pas `@gwenjs/platformer-2d/looks` n'en charge aucune.
+
+Un look peut être une fonction à vous : voir [Un look](#un-look).
+
+## Votre propre héros
+
+Pour dessiner votre propre héros, écrivez son acteur. Il dit **ce qu'il fait** et **de quel côté il regarde**, et votre code le dessine.
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
@@ -64,3 +127,5 @@ import type { Look } from "@gwenjs/platformer-2d";
 declare const knight: Look<"idle" | "run" | "jump">;
 knight(subject); // Erreur : ce look ne connaît pas "fall".
 ```
+
+Il tourne une fois, dans la factory de l'acteur : il peut appeler `useBox`, `onUpdate` ou ce qui n'existe que dans un renderer. `usePlatformerLooks({ hero: monLook })` le donne au héros prêt.
