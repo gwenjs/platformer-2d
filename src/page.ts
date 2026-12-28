@@ -23,5 +23,6 @@ export function sayOnPage(message?: string): void {
   // The game may go on in a scene that has no level.
   box.addEventListener("click", () => box.remove());
   document.body.append(box);
+  if (!shown.has(engine)) engine.hooks.hook("engine:stop", () => shown.get(engine)?.remove());
   shown.set(engine, box);
 }
