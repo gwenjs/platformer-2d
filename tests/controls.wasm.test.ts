@@ -64,13 +64,14 @@ describe("createPlatformerContext", () => {
         right: Keys.D,
         up: Keys.W,
         down: Keys.S,
-        jump: [Keys.Space],
+        jump: [Keys.J],
       }),
     );
     expect(await press([Keys.A, Keys.S])).toEqual({ x: -1, y: 1, jump: false });
     expect(await press([Keys.D, Keys.W])).toEqual({ x: 1, y: -1, jump: false });
     expect(await press([Keys.ArrowRight, Keys.ArrowUp])).toEqual({ x: 0, y: 0, jump: false });
-    expect(await press([Keys.Space])).toEqual({ x: 0, y: 0, jump: true });
+    expect(await press([Keys.Space])).toEqual({ x: 0, y: 0, jump: false });
+    expect(await press([Keys.J])).toEqual({ x: 0, y: 0, jump: true });
   });
 });
 

@@ -21,12 +21,12 @@ async function play(config: InputPluginConfig, player?: number) {
   const eventTarget = new EventTarget();
   await world.engine.use(InputPlugin({ ...config, eventTarget }));
   await world.block({ x: 0, y: 320, w: 2000, h: 40, group: Groups.ground });
-  // As a ladder: it holds the place of the hero, and no move of the hero reads it.
-  await world.block({ x: 0, y: 200, w: 100, h: 400, group: Groups.ladder });
+  // Two ladders: the hero starts on one, and the other is on its way to the right.
+  for (const x of [0, 150]) await world.block({ x, y: 200, w: 60, h: 400, group: Groups.ladder });
   let movement: PlatformerMovement | undefined;
   let last: PlatformerIntent | undefined;
   const jumps: string[] = [];
-  await world.spawn(0, 279, () => {
+  const hero = await world.spawn(0, 279, () => {
     const intent = usePlayerIntent(player);
     movement = usePlatformerMovement({ intent: () => (last = intent()) });
     useBoxCollider({ w: 20, h: 40, group: Groups.hero });
@@ -47,6 +47,7 @@ async function play(config: InputPluginConfig, player?: number) {
     key,
     jumps,
     y: () => last?.y,
+    x: () => world.at(hero).x,
     advance: world.advance,
     input: world.engine.inject("input"),
   };
@@ -69,6 +70,13 @@ describe("usePlayerIntent", () => {
     expect(await key("keydown", Keys.ArrowUp)).toEqual({ x: 0, y: -600 });
     expect([jumps, y()]).toEqual([["ground"], -1]);
     expect(await key("keyup", Keys.ArrowUp)).toEqual({ x: 0, y: -287.5 });
+  });
+
+  it("runs through a ladder as if it was not there", async () => {
+    const { key, x, advance } = await play({ contexts: KIT });
+    await key("keydown", Keys.ArrowRight);
+    await advance(60);
+    expect(x()).toBeCloseTo(240, 0);
   });
 
   it("two keys for up do not climb twice as fast", async () => {
