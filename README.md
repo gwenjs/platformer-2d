@@ -164,6 +164,15 @@ import { Block, Coin, Enemy, Platform } from "@gwenjs/platformer-2d/actors";
 usePlatformerLevel(cave, { hero: Hero, block: Block, platform: Platform, enemy: Enemy, coin: Coin });
 ```
 
+## The art
+
+The kit does not draw. `useHeroSubject` says what the hero does, for the code that draws it: a `LookSubject`, whose `state` is a `HeroState` (`"idle"`, `"run"`, `"jump"`, `"fall"`) or a name of `moves`, in `HeroSubjectOptions`. It comes from how the hero moves, not from the keys: a hero pushed against a wall does not run. A `Look` is the function that draws it. See `docs/guide/give-it-your-art.md`.
+
+```ts
+const climb = useLadder(movement);
+const subject = useHeroSubject(movement, { w: 20, h: 40, moves: { climb } });
+```
+
 ## The motion alone
 
 `createPlatformerMotion` is the feel of a platformer hero: run, late jump (`coyoteTime`), early jump (`jumpBuffer`) and short jump (`shortJump`). It takes a `PlatformerIntent` at each step and gives a `PlatformerMotion`, whose `velocity` moves the hero. `PlatformerMotionSettings` are its settings. It imports nothing: a game with its own collisions uses it with no physics.

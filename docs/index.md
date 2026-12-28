@@ -8,4 +8,5 @@
 - [Enemies and coins](./guide/enemies-and-coins.md)
 - [Make a level](./guide/make-a-level.md)
 - [Ready actors](./guide/ready-actors.md)
+- [Give it your art](./guide/give-it-your-art.md)
 - [Errors](./api/errors.md)
