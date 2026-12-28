@@ -75,6 +75,16 @@ const input = usePlayer(); // de "@gwenjs/input"
 useDash(movement, { pressed: () => input.action(Dash).isJustTriggered });
 ```
 
+Avec une glissade, la ruée peut quitter le mur :
+
+```ts
+const slide = useWallSlide(movement);
+useDash(movement, {
+  pressed: () => input.action(Dash).isJustTriggered,
+  side: () => (slide.active ? -movement.facing : movement.facing),
+});
+```
+
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
 | `speed` | 720 | Vitesse de la ruée |
@@ -85,6 +95,7 @@ useDash(movement, { pressed: () => input.action(Dash).isJustTriggered });
 
 - **Elle ne traverse aucun mur**, même mince, même à 30 pas par seconde.
 - En l'air elle part une fois, puis à nouveau après avoir touché le sol.
+- Elle va où le héros regarde. Dans une glissade, c'est dans le mur. Donnez `side` pour le quitter : sous 0 à gauche, au-dessus de 0 à droite.
 - Ce qui donne une autre vitesse au héros l'arrête : un coup, un ressort, un `teleport`.
 - Un saut demandé pendant la ruée part à sa fin, si `jumpBuffer` le garde encore.
 
@@ -94,7 +105,7 @@ useDash(movement, { pressed: () => input.action(Dash).isJustTriggered });
 
 | Mouvement | Priorité | Pourquoi là |
 |---|---|---|
-| `useDash` | -10 | Elle quitte un mur. La glissade prend chaque pas : une ruée qui l'attend ne part jamais |
+| `useDash` | -10 | La glissade prend chaque pas : une ruée qui l'attend ne part pas |
 | `useWallSlide` | -30 | La glissade prend chaque pas : ce que le joueur demande passe avant elle |
 | `useDoubleJump` | -40 | Dernier : un saut depuis un mur ne le dépense pas |
 

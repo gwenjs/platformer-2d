@@ -43,13 +43,13 @@ export function useDash(
   movement: Pick<PlatformerMotion, "takeOver" | "facing">,
   options: DashOptions,
 ): PlatformerMove<DashSettings> {
-  const { pressed, speed = 720, time = 0.15, cooldown = 0.4 } = options;
+  const { pressed, side: way, speed = 720, time = 0.15, cooldown = 0.4 } = options;
   const settings = { speed, time, cooldown };
   let ready = true;
   /** Time left in this dash, then before the next one. */
   let left = 0;
   let wait = 0;
-  let side: -1 | 1 = 1;
+  let side = 1;
   /** The speed that the last step wrote. */
   let wrote = 0;
   let took = false;
@@ -63,12 +63,12 @@ export function useDash(
       ready = false;
       left = settings.time;
       wait = settings.cooldown;
-      side = movement.facing;
+      side = way?.() || movement.facing;
     }
     if (left <= ROUNDING) return false;
     took = true;
     // The last step can be a part of one: a dash is as long at each frame rate.
-    wrote = side * settings.speed * Math.min(1, left / dt);
+    wrote = Math.sign(side) * settings.speed * Math.min(1, left / dt);
     left -= dt;
     velocity.x = wrote;
     velocity.y = 0;

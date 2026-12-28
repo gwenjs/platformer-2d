@@ -75,6 +75,16 @@ const input = usePlayer(); // from "@gwenjs/input"
 useDash(movement, { pressed: () => input.action(Dash).isJustTriggered });
 ```
 
+With a wall slide, the dash can leave the wall:
+
+```ts
+const slide = useWallSlide(movement);
+useDash(movement, {
+  pressed: () => input.action(Dash).isJustTriggered,
+  side: () => (slide.active ? -movement.facing : movement.facing),
+});
+```
+
 | Setting | By default | What it does |
 |---|---|---|
 | `speed` | 720 | Speed of the dash |
@@ -85,6 +95,7 @@ useDash(movement, { pressed: () => input.action(Dash).isJustTriggered });
 
 - **It passes no wall**, thin or not, at 30 steps per second too.
 - In the air it goes once, and again after a landing.
+- It goes where the hero faces. In a slide, that is into the wall. Give `side` to leave it: under 0 is left, over 0 is right.
 - What gives the hero another speed ends it: a hit, a spring, a `teleport`.
 - A jump pressed in the dash starts at its end, if `jumpBuffer` still keeps it.
 
@@ -94,7 +105,7 @@ useDash(movement, { pressed: () => input.action(Dash).isJustTriggered });
 
 | Move | Priority | Why there |
 |---|---|---|
-| `useDash` | -10 | It leaves a wall. The slide takes each step: a dash that waits for it never starts |
+| `useDash` | -10 | The slide takes each step: a dash that waits for it does not start |
 | `useWallSlide` | -30 | The slide takes each step: what the player asks for goes before it |
 | `useDoubleJump` | -40 | Last: a jump from a wall does not spend it |
 
