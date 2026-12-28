@@ -31,9 +31,16 @@ const { devDependencies } = read(path.join(root, "package.json"));
 const names = ["app", "core", "kit", "physics2d", "schema", "vite"].map(
   (name) => `@gwenjs/${name}`,
 );
+const own = read(path.join(folder, "package.json"));
 const manifest = {
-  ...read(path.join(folder, "package.json")),
+  ...own,
   dependencies: {
+    ...Object.fromEntries(
+      Object.entries(own.dependencies ?? {}).map(([name, range]) => [
+        name,
+        devDependencies[name] ?? range,
+      ]),
+    ),
     "@gwenjs/platformer-2d": `file:./${tarball}`,
     ...Object.fromEntries(
       [...names, "typescript", "vite"].map((name) => [name, devDependencies[name]]),

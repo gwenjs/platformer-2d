@@ -17,7 +17,7 @@ const frames = async (page: Page, count: number): Promise<void> => {
 const hero = (page: Page) => page.evaluate(() => window.hero);
 
 test("the game has the kit and the physics on its disk, and no @gwenjs/input", () => {
-  const store = path.join(process.env["E2E_GAME"] ?? "", "node_modules/.pnpm");
+  const store = path.join(process.env["E2E_GAMES"] ?? "", "own-keys/node_modules/.pnpm");
   const packages = readdirSync(store).map((name) => name.split("@")[1]);
   expect(packages).toContain("gwenjs+platformer-2d");
   expect(packages).toContain("gwenjs+physics2d");

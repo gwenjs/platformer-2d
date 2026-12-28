@@ -1,0 +1,20 @@
+import { defineScene, onEnter, useSystem } from "@gwenjs/core/scene";
+import { use2DCamera } from "@gwenjs/camera2d";
+import { usePlatformerLevel } from "@gwenjs/platformer-2d";
+import { Block, Coin, Enemy, Platform } from "@gwenjs/platformer-2d/actors";
+import { Hero } from "../actors/Hero";
+import { cave } from "../levels/cave";
+import { Spy } from "../spy";
+
+export const Level = defineScene("Level", () => {
+  const { hero, bounds } = usePlatformerLevel(cave, {
+    hero: Hero,
+    block: Block,
+    platform: Platform,
+    enemy: Enemy,
+    coin: Coin,
+  });
+  const camera = use2DCamera({ bounds });
+  useSystem(Spy(hero));
+  onEnter(() => camera.follow(hero.entityId, { lerp: 1 }));
+});

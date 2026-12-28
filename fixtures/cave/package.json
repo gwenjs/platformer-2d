@@ -1,0 +1,15 @@
+{
+  "name": "cave",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gwenjs/camera-core": "integration",
+    "@gwenjs/camera2d": "integration",
+    "@gwenjs/input": "*",
+    "@gwenjs/renderer-core": "integration"
+  }
+}
