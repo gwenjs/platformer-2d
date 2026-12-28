@@ -173,6 +173,14 @@ With no world, `useDoor` makes a door of an actor: it emits `platformer:door` wh
 useHook("platformer:door", () => void scenes.replace("Forest")); // from "@gwenjs/core"
 ```
 
+## Levels drawn in LDtk
+
+`ldtk`, of `@gwenjs/platformer-2d/ldtk`, goes in the `modules` of `gwen.config.ts`. A project of the editor LDtk is then a file that the game imports, and each `LdtkLevel` in it is typed. `LdtkOptions` says what each `LdtkEntity` of the project is.
+
+```ts
+import { Cave } from "./levels/world.ldtk";
+```
+
 ## Ready actors
 
 `@gwenjs/platformer-2d/actors` has five actors: `Block`, `Platform`, `Enemy` and `Coin` play a level, and `Door` is for many levels. `@gwenjs/platformer-2d/player` has the `Hero`. Each one is drawn as a box of its size, with `#gwen/visual`: they need a renderer, such as `@gwenjs/renderer-html`.

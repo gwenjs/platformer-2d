@@ -8,6 +8,7 @@
 - [Enemies and coins](./guide/enemies-and-coins.md)
 - [Make a level](./guide/make-a-level.md)
 - [Many levels](./guide/many-levels.md)
+- [Draw levels with LDtk](./guide/draw-levels-with-ldtk.md)
 - [Ready actors](./guide/ready-actors.md)
 - [Give it your art](./guide/give-it-your-art.md)
 - [Errors](./api/errors.md)
