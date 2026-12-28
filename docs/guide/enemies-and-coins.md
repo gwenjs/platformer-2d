@@ -1,6 +1,6 @@
 # Enemies and coins
 
-A behaviour is one line in the factory of an actor. You write the actor, its size and its picture; the behaviour gives it its part in the game. `useCoin` is not there yet: until then, a coin of your game sends `platformer:coin` itself.
+A behaviour is one line in the factory of an actor. You write the actor, its size and its picture; the behaviour gives it its part in the game.
 
 ## Enemies
 
@@ -104,11 +104,54 @@ The lift carries the hero, up, down, left or right. With `oneWay`, the hero jump
 
 It gives the body: `body.velocity.x` says which side a walker looks at.
 
+## Coins
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useCoin } from "@gwenjs/platformer-2d";
+
+export const Coin = defineActor("coin", () => {
+  useCoin({ w: 30, h: 30 });
+});
+```
+
+A hero that touches the coin takes it: `platformer:coin` is sent, and the coin ends, or goes back to its pool. `useCoin` makes the zone of `w` by `h` units around the actor: do not add a collider of your own.
+
+- **A hero is any actor with a collider in `Groups.hero`**, moved by the kit or by your game. A crate, an enemy or a floor takes nothing, even a crate with no group at all.
+- **Give a group to each collider of the hero.** A hero with a second one, such as the zone of an attack, takes nothing when that one has no group: use `Groups.prop` for it.
+- The zone does not turn with the actor.
+- A coin is taken once in its life. If two heroes touch it in the same step, one of them has it.
+
+### Write your own
+
+`onTake` replaces the end of the coin. `CoinOptions` is the type of the options. A heart that gives a life, then ends:
+
+```ts
+import { defineActor, useSelf } from "@gwenjs/core/actor";
+import type { EntityId } from "@gwenjs/core";
+import { useCoin } from "@gwenjs/platformer-2d";
+
+export const Heart = defineActor("heart", (props: { heal: (hero: EntityId) => void }) => {
+  const self = useSelf();
+  useCoin({
+    w: 24,
+    h: 24,
+    onTake: (hero) => {
+      props.heal(hero);
+      self.release();
+    },
+  });
+});
+```
+
+It still sends `platformer:coin`, so a counter of coins counts it.
+
 ## Events
 
 | Event | Arguments | When |
 |---|---|---|
 | `platformer:stomp` | `enemy`, `hero` | The hero lands on an enemy |
 | `platformer:hurt` | `hero`, `enemy` | An enemy touches the hero elsewhere |
+| `platformer:coin` | `coin`, `hero` | The hero takes a coin |
 
 An event can be sent once more when a replay runs the same step again.

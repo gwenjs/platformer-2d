@@ -109,7 +109,7 @@ const movement = usePlatformerMovement({ intent: usePlayerIntent() });
 useDoubleJump(movement);
 ```
 
-## Enemies
+## Enemies and coins
 
 `useStomper(movement)` lets the hero bounce on an enemy and be hurt by any other touch. `StomperOptions` has the bounce and what a hurt does. `useStompable()` is for the enemy: a collider in `Groups.enemy` and this line are enough for an enemy of your own game.
 
@@ -126,6 +126,8 @@ export const Slime = defineActor("slime", () => {
 ```
 
 `usePatrol` goes back and forth between two places, for an enemy or for a platform that carries the hero. `PatrolOptions` are its options.
+
+`useCoin({ w: 30, h: 30 })` makes a coin of an actor: a hero takes it once, and nothing else does. `CoinOptions` has `onTake`, for a key or a heart.
 
 ## A level
 
