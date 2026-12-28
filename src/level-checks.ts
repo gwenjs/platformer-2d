@@ -1,6 +1,6 @@
 // What is wrong in a level, said to the author of the game. Dev only: a shipped game has none of it.
 import { GwenError } from "@gwenjs/schema";
-import type { EnemyProps, PlatformerLevel } from "./level-data.js";
+import type { PlatformerLevel } from "./level-data.js";
 import type { PlatformerActors } from "./level.js";
 import type { PlatformerMotionSettings } from "./motion.js";
 
@@ -12,6 +12,9 @@ class PlatformerError extends GwenError {
 type Rule = (value: unknown, path: string, say: (mistake: string) => void) => void;
 /** One rule for each key of `Thing`: the compiler refuses a list that misses one. */
 type Rules<Thing> = { readonly [Key in keyof Required<Thing>]: Rule };
+type Item<List extends "blocks" | "platforms" | "enemies"> = NonNullable<
+  PlatformerLevel[List]
+>[number];
 
 function show(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(show).join(", ")}]`;
@@ -77,7 +80,7 @@ function nearest(key: string, known: readonly string[]): string | undefined {
 
 const finite = (value: unknown): value is number => Number.isFinite(value);
 const number = must(finite, "Give a finite number.");
-const size = must((value) => finite(value) && value > 0, "Give a number above 0.");
+const size = must((value) => finite(value) && value > 0, "Give a finite number above 0.");
 const at = must(
   (value) => Array.isArray(value) && value.length === 2 && value.every(finite),
   "Give [x, y]: two finite numbers.",
@@ -94,24 +97,26 @@ const settings: Rules<PlatformerMotionSettings> = {
   jumpBuffer: setting,
   shortJump: setting,
 };
-const path: Rules<EnemyProps> = {
-  from: number,
-  to: number,
-  speed: number,
-  vertical: optional(flag),
-};
+const path = { from: number, to: number, speed: number, vertical: optional(flag) };
+const hero: Rules<PlatformerLevel["hero"]> = { at, ...settings };
+const block: Rules<Item<"blocks">> = { at, w: size, h: size, name: optional(text) };
+const platform: Rules<Item<"platforms">> = { at, w: size, h: size, ...path };
+const enemy: Rules<Item<"enemies">> = { at, ...path };
 const rules: Rules<PlatformerLevel> = {
-  hero: keys({ at, ...settings }),
-  blocks: list(keys({ at, w: size, h: size, name: optional(text) })),
-  platforms: optional(list(keys({ at, w: size, h: size, ...path }))),
-  enemies: optional(list(keys({ at, ...path }))),
+  hero: keys(hero),
+  blocks: list(keys(block)),
+  platforms: optional(list(keys(platform))),
+  enemies: optional(list(keys(enemy))),
   coins: optional(list(at)),
   ...settings,
 };
 const readLevel = keys(rules);
 
 /** What each value alone does not say. Read once all of them are right. */
-function* between(level: PlatformerLevel, actors: PlatformerActors): Generator<string> {
+function* between(
+  level: PlatformerLevel,
+  actors: Partial<PlatformerActors> = {},
+): Generator<string> {
   const { blocks, platforms = [], enemies = [], coins = [] } = level;
   const [x = 0, y = 0] = level.hero.at;
   for (const [i, { at: centre, w, h }] of blocks.entries()) {
@@ -125,6 +130,8 @@ function* between(level: PlatformerLevel, actors: PlatformerActors): Generator<s
         yield `level.${name}.${i}.from is ${from} and its to is ${to}. Give a from that is less than to. To start the other way, give a speed below 0.`;
   // TypeScript says it first, in a game that has it.
   const players = [
+    ["hero", [level.hero], "hero"],
+    ["blocks", blocks, "block"],
     ["platforms", platforms, "platform"],
     ["enemies", enemies, "enemy"],
     ["coins", coins, "coin"],
@@ -137,7 +144,7 @@ function* between(level: PlatformerLevel, actors: PlatformerActors): Generator<s
 const MOST = 10;
 
 /** Throws one error with the mistakes of a level, each with its path and its fix. */
-export function checkLevel(level: PlatformerLevel, actors: PlatformerActors): void {
+export function checkLevel(level: PlatformerLevel, actors?: Partial<PlatformerActors>): void {
   const mistakes: string[] = [];
   readLevel(level, "level", (mistake) => mistakes.push(mistake));
   if (mistakes.length === 0) mistakes.push(...between(level, actors));
