@@ -1,4 +1,4 @@
-/** The four moves of the kit with the keyboard, in one level that asks for each, in real Chromium. */
+/** The four moves of the kit with the keyboard, in one level with a part for each, in real Chromium. */
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
@@ -50,7 +50,7 @@ const stands =
 const on = (move: string, part: readonly Moves[]) =>
   part.filter(({ active }) => active.includes(move));
 
-test("a level that asks for the four moves is played with the keyboard", async ({ page }) => {
+test("the four moves are played with the keyboard, in one level", async ({ page }) => {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   await page.setViewportSize(VIEW);
@@ -120,8 +120,12 @@ test("a level that asks for the four moves is played with the keyboard", async (
   for (let i = 0; i < 15; i += 1) await frame();
   expect(seen.at(-1)).toMatchObject({ y: hung?.y, active: ["ladder"] });
   await keyboard.down("ArrowUp");
-  // The top: the last block is under the feet of the hero.
-  await until(({ y }, before) => y < -300 && y === before.y);
+  await until(({ y }) => y < -300);
+  // The key is still down: the hero goes up 20 units more, and stops over the last block.
+  for (let i = 0; i < 15; i += 1) await frame();
+  const top = seen.at(-1);
+  for (let i = 0; i < 15; i += 1) await frame();
+  expect(seen.at(-1)).toMatchObject({ y: top?.y, active: ["ladder"] });
   await keyboard.up("ArrowUp");
   await keyboard.down("ArrowRight");
   await until(stands(-300));

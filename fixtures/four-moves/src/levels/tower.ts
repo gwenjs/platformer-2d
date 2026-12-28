@@ -1,6 +1,6 @@
 import type { PlatformerLevel } from "@gwenjs/platformer-2d";
 
-/** Each part asks for one move: a high ledge, a wide gap, a wall, then a ladder. */
+/** A part to play with each move: a high ledge, a wide gap, a wall, then a ladder. */
 export const tower = {
   hero: { at: [0, 280] },
   blocks: [

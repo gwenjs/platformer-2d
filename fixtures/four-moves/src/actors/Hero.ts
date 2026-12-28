@@ -1,6 +1,7 @@
 import { useHook } from "@gwenjs/core";
 import { defineActor, useTransform } from "@gwenjs/core/actor";
 import { onRender } from "@gwenjs/core/system";
+import { useBox } from "#gwen/visual";
 import { usePlayer } from "@gwenjs/input";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import {
@@ -14,7 +15,6 @@ import {
 import type { HeroProps } from "@gwenjs/platformer-2d";
 import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 import { useCameraManager } from "@gwenjs/renderer-core";
-import { useBox } from "@gwenjs/renderer-html/visual";
 import { Dash } from "../controls";
 
 declare global {
