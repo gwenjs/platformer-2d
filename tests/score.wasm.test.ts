@@ -4,7 +4,7 @@ import { createEntityId, emit, useHook } from "#gwen/core";
 import { defineScene, onEnter, useSystem } from "#gwen/scene";
 import type { SceneFactory } from "#gwen/scene";
 import { useStore } from "#gwen/store";
-import { defineSystem, onUpdate } from "#gwen/system";
+import { defineSystem } from "#gwen/system";
 import { createRealEngine, startScenes } from "@gwenjs/core/testing";
 import type { RealEngineHandle } from "@gwenjs/core/testing";
 import { afterEach, expect, it } from "vitest";
@@ -176,7 +176,7 @@ it("the first caller ends on the coin: the coin counts once", async () => {
   expect(score.points).toBe(2);
 });
 
-it("when nobody counts any more, a coin is worth nothing, until a next caller", async () => {
+it("counts until the scene ends, even when its caller ends", async () => {
   let score = { points: -1 };
   let end = (): void => undefined;
   const Counter = defineActor("test:counter", () => {
@@ -184,22 +184,30 @@ it("when nobody counts any more, a coin is worth nothing, until a next caller", 
     const self = useSelf();
     end = () => self.release();
   });
-  // One caller for each frame.
-  const Spawner = defineSystem("spawner", () => {
-    const counters = useActor(Counter);
-    onUpdate(() => void counters.spawn());
-  });
   const game = await play(
     defineScene("Level", () => {
-      useSystem(Spawner());
+      const counters = useActor(Counter);
+      onEnter(() => void counters.spawn());
     }),
   );
-  await game.engine.advance(1 / 60);
-  game.coin();
   end();
+  await game.engine.advance(1 / 60);
   game.coin();
   expect(score.points).toBe(1);
-  await game.engine.advance(1 / 60);
+});
+
+it("a scene that sleeps does not count the coins of another one", async () => {
+  let town = { points: -1 };
+  let house = { points: -1 };
+  const game = await play(
+    defineScene("Town", () => void (town = useScore()), { keepAlive: true }),
+    defineScene("House", () => void (house = useScore())),
+  );
   game.coin();
-  expect(score.points).toBe(2);
+  await game.engine.inject("scenes").push("House");
+  game.coin();
+  expect([town.points, house.points]).toEqual([1, 1]);
+  await game.engine.inject("scenes").back();
+  game.coin();
+  expect(town.points).toBe(2);
 });
