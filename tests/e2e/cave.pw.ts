@@ -76,9 +76,10 @@ test("with no picture, each ready actor is a box of its size", async ({ page }) 
   await page.setViewportSize({ width: 1900, height: 600 });
   const problems = await open(page);
   const { hero } = await now(page);
+  // The left of the first coin is free. The second one touches it.
   const boxes = {
     hero: [hero.x, hero.y, 20, 40, "#2a9d8f"],
-    coin: [70, 270, 30, 30, "#ffd166"],
+    coin: [40, 270, 30, 30, "#ffd166"],
     block: [250, 320, 700, 40, "#5c4033"],
     enemy: [320, 280, 40, 40, "#c1121f"],
     platform: [750, 310, 300, 20, "#e76f51"],
@@ -97,7 +98,7 @@ test("with no picture, each ready actor is a box of its size", async ({ page }) 
     expect([name, ...seen.slice(3).filter((other) => other === color)]).toEqual([name]);
   }
   // A coin is round: its corner is not drawn.
-  expect(await colors(page, [[70 - 13, 270 - 13]])).toEqual(["#ffffff"]);
+  expect(await colors(page, [[40 - 13, 270 - 13]])).toEqual(["#ffffff"]);
   expect(problems).toEqual([]);
 });
 
