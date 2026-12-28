@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+// The input plugin listens to nothing when there is no `window`.
 import { createRealEngine } from "@gwenjs/core/testing";
 import type { RealEngineHandle } from "@gwenjs/core/testing";
 import { bind, defineAction, defineInputContext, InputPlugin, Keys } from "@gwenjs/input";
@@ -23,7 +25,7 @@ async function play(context: Context) {
   await engine.use(InputPlugin({ contexts: [context], defaultActiveContexts, eventTarget }));
   const player = engine.inject("input").player(0);
   const send = (type: "keydown" | "keyup", code: string): boolean =>
-    eventTarget.dispatchEvent(Object.assign(new Event(type), { code, repeat: false }));
+    eventTarget.dispatchEvent(new KeyboardEvent(type, { code }));
   return async (keys: readonly string[], move = Move, jump = Jump) => {
     for (const code of keys) send("keydown", code);
     await handle.advance(1, 1 / 60);

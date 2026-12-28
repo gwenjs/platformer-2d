@@ -27,6 +27,7 @@ Prenez les parties que vous voulez. Une partie que vous n'importez pas n'est pas
 | Import | Ce qu'il contient | Demande |
 |---|---|---|
 | `@gwenjs/platformer-2d` | Les règles : [groupes](#groupes) et [événements](#evenements) | `@gwenjs/physics2d` |
+| `@gwenjs/platformer-2d/player` | Les [commandes](#commandes) du héros | `@gwenjs/input` |
 
 Les règles ne dessinent rien, ne lisent aucune touche et ne jouent aucun son : vous choisissez les paquets qui le font.
 
@@ -83,3 +84,47 @@ export const CoinCounter = defineSystem("coin-counter", () => {
 ```
 
 Un objet de votre jeu envoie les mêmes événements avec `emit` : une pièce écrite par vous appelle `emit("platformer:coin", coin, hero)`, et le compteur ci-dessus la compte.
+
+## Commandes
+
+L'entrée `@gwenjs/platformer-2d/player` contient les touches du héros. C'est la seule entrée qui demande `@gwenjs/input` : un jeu qui lit ses propres touches ne l'installe pas.
+
+```sh
+pnpm add @gwenjs/input
+```
+
+`createPlatformerContext` crée le contexte d'entrée `platformer:controls`. `PlatformerControls` est son option : les touches `left`, `right` et `jump`. Sans option, ce sont les flèches gauche et droite, et la barre d'espace ou la flèche du haut.
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import { Keys } from "@gwenjs/input";
+import input from "@gwenjs/input/module";
+import physics2d from "@gwenjs/physics2d/module";
+import { createPlatformerContext } from "@gwenjs/platformer-2d/player";
+
+export default defineConfig({
+  modules: [
+    physics2d(),
+    input({
+      contexts: [createPlatformerContext({ left: Keys.A, right: Keys.D, jump: [Keys.Space, Keys.W] })],
+    }),
+  ],
+});
+```
+
+Deux actions en sortent : `Move`, de -1 (gauche) à 1 (droite), et `Jump`.
+
+```ts
+import { onUpdate } from "@gwenjs/core/system";
+import { useAction } from "@gwenjs/input";
+import { Jump, Move } from "@gwenjs/platformer-2d/player";
+
+const move = useAction(Move);
+const jump = useAction(Jump);
+onUpdate(() => {
+  console.log(move.value, jump.isPressed);
+});
+```
+
+Une action est connue par son nom : `defineAction("platformer:move", { type: "axis1d" })` dans votre jeu est la même action que `Move`. C'est pareil pour `"platformer:jump"`.

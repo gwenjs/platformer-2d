@@ -47,14 +47,25 @@ afterEach(() => {
   for (const dir of folders.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-/** The files of the kit in the bundle of a game that holds this code. */
-async function shipped(code: string): Promise<string[]> {
+interface Shipped {
+  /** The files of the kit. */
+  readonly files: string[];
+  /** The shared names, `platformer:…`. */
+  readonly names: string[];
+  /** The other packages that the bundle imports. */
+  readonly packages: string[];
+}
+
+/** What the bundle of a game that holds this code has of the kit. */
+async function shipped(code: string): Promise<Shipped> {
   const game = mkdtempSync(path.join(tmpdir(), "platformer-2d-"));
   folders.push(game);
   mkdirSync(path.join(game, "node_modules/@gwenjs"), { recursive: true });
   symlinkSync(root, path.join(game, "node_modules/@gwenjs/platformer-2d"), "dir");
   writeFileSync(path.join(game, "game.js"), code);
   const files: string[] = [];
+  const names = new Set<string>();
+  const packages: string[] = [];
   await build({
     root: game,
     configFile: false,
@@ -69,6 +80,8 @@ async function shipped(code: string): Promise<string[]> {
         generateBundle(_options, bundle) {
           for (const chunk of Object.values(bundle)) {
             if (chunk.type !== "chunk") continue;
+            for (const [name] of chunk.code.matchAll(/platformer:[a-z]+/g)) names.add(name);
+            packages.push(...chunk.imports);
             for (const [id, { renderedLength }] of Object.entries(chunk.modules))
               if (id.startsWith(`${dist}/`) && renderedLength > 0) files.push(path.basename(id));
           }
@@ -76,22 +89,28 @@ async function shipped(code: string): Promise<string[]> {
       },
     ],
   });
-  return files.sort();
+  return { files: files.sort(), names: [...names].sort(), packages: packages.sort() };
 }
+
+const EVENTS = ["coin", "hurt", "jump", "land", "stomp"].map((name) => `platformer:${name}`);
 
 describe("the bundle of a game", () => {
   it.each([
-    ["Groups", "", ["groups.js"]],
-    ["PlatformerHooks", "", ["events.js"]],
-    ["Move", "/player", ["controls.js"]],
-  ])("that uses %s only holds the file of that part only", async (name, entry, files) => {
+    ["Groups", "", "groups.js", [], "@gwenjs/physics2d"],
+    ["PlatformerHooks", "", "events.js", EVENTS, "@gwenjs/core"],
+    ["Move", "/player", "controls.js", ["platformer:move"], "@gwenjs/input"],
+  ])("that uses %s only holds that part only", async (name, entry, file, names, uses) => {
     const code = `import { ${name} } from "@gwenjs/platformer-2d${entry}";\nconsole.log(${name});\n`;
-    expect(await shipped(code)).toEqual(files);
+    expect(await shipped(code)).toEqual({ files: [file], names, packages: [uses] });
   });
 
   it("that uses nothing of the kit holds nothing of the kit", async () => {
     const code = ["", "/player"].map((entry) => `import "@gwenjs/platformer-2d${entry}";\n`);
-    expect(await shipped(`${code.join("")}console.log(1);\n`)).toEqual([]);
+    expect(await shipped(`${code.join("")}console.log(1);\n`)).toEqual({
+      files: [],
+      names: [],
+      packages: [],
+    });
   });
 });
 
