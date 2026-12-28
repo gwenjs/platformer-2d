@@ -8,12 +8,13 @@ import { closeWorlds, openWorld } from "./support/world.js";
 afterEach(closeWorlds);
 
 describe("the events of the kit", () => {
-  it("are jump, land, stomp, hurt and coin", () => {
+  it("are jump, land, stomp, hurt, coin and reload", () => {
     expect(Object.keys(PlatformerHooks).sort()).toEqual([
       "platformer:coin",
       "platformer:hurt",
       "platformer:jump",
       "platformer:land",
+      "platformer:reload",
       "platformer:stomp",
     ]);
   });

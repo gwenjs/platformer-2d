@@ -92,6 +92,31 @@ La gravité d'un niveau est pour son héros seulement. Une caisse, comme tout co
 
 En dev, une faute dans le niveau arrête la scène, dans un fichier JSON aussi. L'erreur donne le chemin de chaque faute et sa correction : `level.blocks.2.h is 0. Give a finite number above 0.` Elle trouve une taille de 0, un nombre qui n'est pas fini, un `from` qui n'est pas plus petit que son `to`, un héros dans un bloc, une clé inconnue et une liste sans acteur. Les [erreurs](../api/errors.md#platformer-level-invalid) en disent plus. Un jeu livré ne contient pas ces contrôles.
 
+## Enregistrer pendant que le jeu tourne
+
+En dev, enregistrez un niveau, en TypeScript ou en JSON, et voyez-le aussitôt : le héros garde sa place et sa vitesse. Si un bloc est maintenant sur lui, il va à la place libre la plus proche, ou à son départ si celui-ci est plus près, et la console le dit. Un fichier avec une faute attend votre prochain enregistrement correct.
+
+Ce que le kit compte revient à 0 avec toutes les pièces et les ennemis : rien n'est compté deux fois. Ce que votre jeu compte est à vous : remettez-le en place sur `platformer:reload`.
+
+```ts
+import { useHook } from "@gwenjs/core";
+import { defineScene } from "@gwenjs/core/scene";
+import { usePlatformerLevel } from "@gwenjs/platformer-2d";
+import { Block } from "../actors/Block";
+import { Hero } from "../actors/Hero";
+import { hills } from "../levels/hills";
+import { run } from "../run";
+
+export const Hills = defineScene("Hills", () => {
+  usePlatformerLevel(hills, { hero: Hero, block: Block });
+  useHook("platformer:reload", () => {
+    run.keys = 0;
+  });
+});
+```
+
+La vitesse est celle de `usePlatformerMovement` : un héros qui bouge autrement garde sa place seulement. Un jeu livré ne contient rien de tout cela.
+
 ## Ce que reçoivent vos acteurs
 
 Un acteur d'un niveau reçoit des props. Écrivez leur type, et votre acteur va dans le niveau.

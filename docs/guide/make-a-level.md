@@ -92,6 +92,31 @@ The gravity of a level is for its hero only. A crate, and any other dynamic body
 
 In dev, a mistake in the level stops the scene, in a JSON file too. The error gives the path of each mistake and its fix: `level.blocks.2.h is 0. Give a finite number above 0.` It finds a size of 0, a number that is not finite, a `from` that is not less than its `to`, a hero inside a block, a key that is not known and a list with no actor. The [errors](../api/errors.md#platformer-level-invalid) say more. A shipped game does not hold these checks.
 
+## Save while the game runs
+
+In dev, save a level, in TypeScript or in JSON, and see it at once: the hero keeps its place and its speed. If a block is now over it, it goes to the nearest free place, or to its start when that is nearer, and the console says so. A file with a mistake waits for your next good save.
+
+What the kit counts goes back to 0 with all the coins and the enemies, so nothing is counted twice. What your game counts is yours: put it back on `platformer:reload`.
+
+```ts
+import { useHook } from "@gwenjs/core";
+import { defineScene } from "@gwenjs/core/scene";
+import { usePlatformerLevel } from "@gwenjs/platformer-2d";
+import { Block } from "../actors/Block";
+import { Hero } from "../actors/Hero";
+import { hills } from "../levels/hills";
+import { run } from "../run";
+
+export const Hills = defineScene("Hills", () => {
+  usePlatformerLevel(hills, { hero: Hero, block: Block });
+  useHook("platformer:reload", () => {
+    run.keys = 0;
+  });
+});
+```
+
+The speed is the one of `usePlatformerMovement`: a hero that moves in another way keeps its place only. A shipped game holds none of this.
+
 ## What your actors get
 
 An actor of a level gets props. Write their type, and your actor fits the level.
