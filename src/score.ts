@@ -1,6 +1,7 @@
 import { defineStore, useStore } from "#gwen/store";
 import type { StoreDefinition } from "#gwen/store";
 import { getCurrentScope } from "@gwenjs/kit";
+import type { IGwenScope } from "@gwenjs/schema";
 
 /** Options of {@link useScore}: what each thing is worth. */
 export interface ScoreOptions {
@@ -17,8 +18,11 @@ export const Score: StoreDefinition<{ points: number }> = /* @__PURE__ */ define
   { scope: "scene" },
 );
 
-/** The scenes that count. */
-const counting = /* @__PURE__ */ new WeakSet<object>();
+/** For each scene that counts, its first caller and what each thing is worth. */
+const counting = /* @__PURE__ */ new WeakMap<
+  IGwenScope,
+  { caller: IGwenScope; coin: number; stomp: number }
+>();
 
 /**
  * Counts the points of the scene, from `platformer:coin` and `platformer:stomp`. It needs no physics:
@@ -35,12 +39,18 @@ export function useScore(options: ScoreOptions = {}): { points: number } {
   const score = useStore(Score);
   // The scene listens, and not the caller: a caller that is paused, or asleep in a pool, hears
   // nothing, and the other callers would lose the points. A scene that sleeps does not count.
-  const scope = getCurrentScope();
-  const scene = scope?.meta.type === "scene" ? scope : scope?.owner;
-  if (scene && !counting.has(scene)) {
-    counting.add(scene);
-    scene.hook("platformer:coin", () => void (score.points += coin));
-    scene.hook("platformer:stomp", () => void (score.points += stomp));
+  const caller = getCurrentScope();
+  const scene = caller?.meta.type === "scene" ? caller : caller?.owner;
+  if (!caller || !scene) return score;
+  const known = counting.get(scene);
+  if (known === undefined) {
+    const worth = { caller, coin, stomp };
+    counting.set(scene, worth);
+    scene.hook("platformer:coin", () => void (score.points += worth.coin));
+    scene.hook("platformer:stomp", () => void (score.points += worth.stomp));
+  } else if (caller !== known.caller && caller.meta.id === known.caller.meta.id) {
+    // A hot edit of the first caller: a new scope with the same id.
+    Object.assign(known, { caller, coin, stomp });
   }
   return score;
 }
