@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { mark, samePage, save, warm } from "./support/save.js";
+import { mark, samePage, save, warm, write } from "./support/save.js";
 import { open, toForest, until } from "./support/two-levels.js";
 
 const src = path.join(process.env["E2E_GAMES"] ?? "", "two-levels.dev/src");
@@ -91,4 +91,29 @@ test("a save has the points of the start at once: in `onEnter`, and under a paus
   // The level does not run, and the player may leave it for a menu.
   await page.clock.runFor(160);
   expect(await page.evaluate(() => window.game?.points())).toBe(1);
+});
+
+test("a wrong world shows its message on the page, and the game goes on after the fix", async ({
+  page,
+}) => {
+  const wrong = WORLD.text.replace('to: "forest"', 'to: "forst"');
+  const message = page.getByRole("alert");
+  const said = 'The world cannot start:\n- world.doors.0.to is "forst". Did you mean forest?';
+  // The first page of a game: there is no engine to say it.
+  await write(WORLD.at, wrong);
+  await page.goto("/");
+  await expect(message).toHaveText(said);
+
+  await write(WORLD.at, WORLD.text);
+  await open(page);
+  await expect(message).toHaveCount(0);
+  await mark(page);
+  // When the first save of a page has a mistake, Vite loads the page again at the next good one.
+  await save(page, WORLD.at, WORLD.text);
+  await write(WORLD.at, wrong);
+  await expect(message).toHaveText(said);
+  await save(page, WORLD.at, WORLD.text);
+  await expect(message).toHaveCount(0);
+  expect((await toForest(page)).x).toBe(300);
+  expect(await samePage(page)).toBe(true);
 });

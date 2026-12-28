@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-// The message of a wrong level, on the page of the game. After a save: `e2e/cave.dev.pw.ts`.
+// The message of a wrong level, or of a wrong world, on the page of the game. After a save:
+// `e2e/cave.dev.pw.ts` and `e2e/two-levels.dev.pw.ts`.
 import { defineScene } from "#gwen/scene";
 import { startScenes } from "@gwenjs/core/testing";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { usePlatformerLevel } from "../src/index.js";
+import { defineWorld } from "../src/world.js";
 import { levelActors } from "./support/level.js";
 import { closeWorlds, openWorld } from "./support/world.js";
 
@@ -47,4 +49,26 @@ it("goes away when the game stops", async () => {
   await refused();
   await closeWorlds();
   expect(messages()).toEqual([]);
+});
+
+describe("a wrong world, with no game yet", () => {
+  const levels = { cave: { hero: { at: [0, 0] }, blocks: [] } };
+  /** As a JSON file gives it: TypeScript does not know the names. */
+  const world = (start: string) => defineWorld({ start, levels, doors: [] });
+
+  it("shows its message, one at a time, until the next good save", () => {
+    expect(() => world("cav")).toThrow("The world cannot start");
+    expect(() => world("moon")).toThrow("The world cannot start");
+    expect(messages()).toEqual([
+      'The world cannot start:\n- world.start is "moon". The levels are: cave.',
+    ]);
+    world("cave");
+    expect(messages()).toEqual([]);
+  });
+
+  it("is beside the one of a level: the two are not mixed", async () => {
+    await refused();
+    world("cave");
+    expect(messages()).toHaveLength(1);
+  });
 });
