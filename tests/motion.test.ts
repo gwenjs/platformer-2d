@@ -18,8 +18,9 @@ interface Run {
   readonly motion: PlatformerMotion;
   /** One row per step: the place after it. */
   readonly path: { x: number; y: number }[];
-  /** The steps of the jumps and of the landings. */
+  /** The steps of the jumps, their kinds, and the steps of the landings. */
   readonly jumps: number[];
+  readonly kinds: string[];
   readonly landings: number[];
 }
 
@@ -29,9 +30,12 @@ function play(
   { steps = 120, y = 0, ledge = Infinity, dt = DT } = {},
 ): Run {
   const motion = createPlatformerMotion(settings);
-  const run: Run = { motion, path: [], jumps: [], landings: [] };
+  const run: Run = { motion, path: [], jumps: [], kinds: [], landings: [] };
   let step = 0;
-  motion.onJump(() => run.jumps.push(step));
+  motion.onJump((kind) => {
+    run.jumps.push(step);
+    run.kinds.push(kind);
+  });
   motion.onLand(() => run.landings.push(step));
   const at = { x: 0, y };
   for (; step < steps; step += 1) {
@@ -44,6 +48,18 @@ function play(
   return run;
 }
 const top = ({ path }: Run): number => -Math.min(...path.map(({ y }) => y));
+
+/** The step where a hero that falls from 60 units touches the floor. */
+const LANDING = play({}, () => IDLE, { y: -60 }).landings[0] ?? 0;
+
+describe("the settings", () => {
+  it("keep their default when the game gives `undefined`", () => {
+    // What a game without `exactOptionalPropertyTypes` may write.
+    const given: Partial<PlatformerMotionSettings> = { jump: 500 };
+    Reflect.set(given, "run", undefined);
+    expect(createPlatformerMotion(given).settings).toMatchObject({ run: 240, jump: 500 });
+  });
+});
 
 describe("the run", () => {
   it("goes at `run` units per second, by the amount of x, and faces the last side", () => {
@@ -66,9 +82,16 @@ describe("the jump", () => {
   });
 
   it("starts once for each press, even when the button stays down", () => {
-    const { jumps, landings } = play({}, press(5, 200), { steps: 200 });
-    expect(jumps).toEqual([5]);
+    const { jumps, kinds, landings } = play({}, press(5, 200), { steps: 200 });
+    expect([jumps, kinds]).toEqual([[5], ["ground"]]);
     expect(landings).toEqual([0, 54]);
+  });
+
+  it("rises when the game still says `onGround` a step later", () => {
+    const { motion, landings } = play({}, press(0, 60), { steps: 1 });
+    motion.step(DT, { x: 0, jumpPressed: false, jumpHeld: true }, true);
+    expect(motion.velocity.y).toBeCloseTo(-600 + 1500 * DT);
+    expect(landings).toEqual([0]);
   });
 
   it("does not start again in the air inside coyoteTime", () => {
@@ -115,8 +138,6 @@ describe("coyoteTime", () => {
 });
 
 describe("jumpBuffer", () => {
-  // Falls from 60 units above the floor.
-  const LANDING = play({}, () => IDLE, { y: -60 }).landings[0] ?? 0;
   const early = (steps: number, jumpBuffer?: number): number[] =>
     play(jumpBuffer === undefined ? {} : { jumpBuffer }, press(LANDING - steps, 20), {
       y: -60,
@@ -142,6 +163,14 @@ describe("shortJump", () => {
     expect(top(play({}, press(0, 3)))).toBeLessThan(full / 2);
     expect(top(play({}, press(0, 12)))).toBeLessThan(full);
     expect(top(play({}, press(0, 12)))).toBeGreaterThan(top(play({}, press(0, 3))));
+  });
+
+  it("cuts from the step after the jump: a press released before it is a tap like another", () => {
+    const tap = top(play({}, press(0, 1)));
+    expect(top(play({}, (step) => ({ ...IDLE, jumpPressed: step === 0 })))).toBe(tap);
+    const { path, jumps } = play({}, press(LANDING - 3, 1), { y: -60, steps: 60 });
+    expect(jumps).toEqual([LANDING]);
+    expect(-Math.min(...path.slice(LANDING).map(({ y }) => y))).toBe(tap);
   });
 
   it("at 1, every jump is full", () => {
