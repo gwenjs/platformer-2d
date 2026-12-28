@@ -53,7 +53,7 @@ export const Level = defineScene("Level", () => {
 });
 ```
 
-`PlatformerActors` is the type of the second argument. `hero` and `block` are always there. The others are needed when the level has their list: with `enemies` and no `enemy`, TypeScript says that `enemy` is missing. For a level typed `const cave: PlatformerLevel`, all of them are needed: that type does not say which lists are there, `satisfies` does. An actor that you do not give is not in your game. `score` is made once with the level: a text on the screen, for example.
+`PlatformerActors` is the type of the second argument. `hero` and `block` are always there. The others are needed when the level has their list: with `enemies` and no `enemy`, TypeScript says that `enemy` is missing. For a level typed `const cave: PlatformerLevel`, all of them are needed: that type does not say which lists are there, `satisfies` does. An actor that you do not give is not in your game. `score` is made once with the level: the [score on the screen](./enemies-and-coins.md#on-the-screen), for example.
 
 The level is made when the scene starts, and it leaves with the scene. An `onEnter` written after the call finds it ready. In a scene with `keepAlive`, the level sleeps and wakes as it was, and your `onEnter` runs again.
 

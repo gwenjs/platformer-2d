@@ -154,6 +154,20 @@ describe("the bundle of a game", () => {
       ["platformer:coin", "platformer:score", "platformer:stomp"],
       ["@gwenjs/core/store", "@gwenjs/kit"],
     ],
+    // Nor does its text.
+    [
+      "ScoreText",
+      "/hud",
+      ["hud/score-text.js", "score.js"],
+      ["platformer:coin", "platformer:score", "platformer:stomp"],
+      [
+        "#gwen/hud",
+        "@gwenjs/core/actor",
+        "@gwenjs/core/store",
+        "@gwenjs/core/system",
+        "@gwenjs/kit",
+      ],
+    ],
     ["Block", "/actors", ["actors/block.js", "groups.js"], ["platformer:block"], READY],
     [
       "Hero",
@@ -254,7 +268,7 @@ describe("the bundle of a game", () => {
   });
 
   it("that uses nothing of the kit holds nothing of the kit", async () => {
-    const code = ["", "/actors", "/controls", "/player"].map(
+    const code = ["", "/actors", "/controls", "/hud", "/player"].map(
       (entry) => `import "@gwenjs/platformer-2d${entry}";\n`,
     );
     expect(await shipped(`${code.join("")}console.log(1);\n`)).toEqual({
@@ -265,10 +279,14 @@ describe("the bundle of a game", () => {
   });
 });
 
-describe("the entry ./actors", () => {
-  const dir = path.join(root, "src/actors");
-  it.each(readdirSync(dir))("%s: the ready actor has less than 15 lines", (file) => {
-    const [, actor = ""] = readFileSync(path.join(dir, file), "utf8").split(/^(?=export const )/m);
+describe("the entries ./actors and ./hud", () => {
+  const files = ["src/actors", "src/hud"].flatMap((dir) =>
+    readdirSync(path.join(root, dir)).map((file) => ({ dir, file })),
+  );
+  it.each(files)("$file: the ready actor has less than 15 lines", ({ dir, file }) => {
+    const [, actor = ""] = readFileSync(path.join(root, dir, file), "utf8").split(
+      /^(?=export const )/m,
+    );
     expect(actor).toMatch(/^export const \w+ = [^(]*defineActor\(/);
     expect(actor.trimEnd().split("\n").length).toBeLessThan(15);
   });

@@ -173,6 +173,50 @@ export const ShowScore = defineSystem("show-score", () => {
 - Appelé deux fois dans une scène, il compte une fois : ce sont les options du premier appel qui comptent. Il compte jusqu'à la fin de la scène, même quand un appelant est en pause ou se termine.
 - Un replay qui refait un pas peut renvoyer ses événements : les points de ce pas comptent alors deux fois.
 
+### À l'écran
+
+`ScoreText` montre les points en haut à gauche de l'écran : `SCORE 0`. Donnez-le à votre niveau :
+
+```ts
+import { defineScene } from "@gwenjs/core/scene";
+import { usePlatformerLevel, useScore } from "@gwenjs/platformer-2d";
+import { ScoreText } from "@gwenjs/platformer-2d/hud";
+import { Block } from "../actors/Block";
+import { Hero } from "../actors/Hero";
+import { cave } from "../levels/cave";
+
+export const Level = defineScene("Level", () => {
+  useScore({ coin: 10, stomp: 100 });
+  usePlatformerLevel(cave, { hero: Hero, block: Block, score: ScoreText });
+});
+```
+
+- Il compte tout seul : sans la ligne `useScore`, une pièce vaut 1 et un ennemi 0.
+- Il n'a besoin ni de physique ni de niveau : `useActor(ScoreText).spawn()` marche dans toute scène.
+- Il écrit avec `#gwen/hud`, une entrée que donne un renderer comme `@gwenjs/renderer-html`. Sans renderer dans `modules`, le build s'arrête sur ce nom. Un jeu qui n'importe pas `@gwenjs/platformer-2d/hud` ne la demande jamais.
+- Pour une autre couleur ou une autre police, écrivez du CSS. Avec `@gwenjs/renderer-html`, le texte a l'attribut `data-gwen-hud` :
+
+```css
+[data-gwen-hud="score"] {
+  color: gold;
+}
+```
+
+- Pour d'autres mots ou un autre coin, écrivez votre acteur :
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { onRender } from "@gwenjs/core/system";
+import { useScore } from "@gwenjs/platformer-2d";
+import { useHudText } from "@gwenjs/renderer-html/hud";
+
+export const Coins = defineActor("coins", () => {
+  const score = useScore();
+  const text = useHudText("coins", "top-right");
+  onRender(() => text.set(`${score.points} pièces`));
+});
+```
+
 ## Événements
 
 | Événement | Arguments | Quand |
