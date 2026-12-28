@@ -20,6 +20,8 @@ const REFUSED_FOR_A_KIT = [
   // The entry `./controls`, and its test.
   'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/input" is another plugin package',
   'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/input/augment" is another plugin package',
+  // The looks of the tests. The kit takes any `Look`: it does not depend on this package.
+  'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/sprite" is another plugin package',
   'CONFORMANCE:MANIFEST gwen.type must be "plugin"',
 ];
 

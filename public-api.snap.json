@@ -81,5 +81,13 @@
       "ScoreText"
     ],
     "types": []
+  },
+  "./looks": {
+    "values": [
+      "usePlatformerLooks"
+    ],
+    "types": [
+      "PlatformerLooks"
+    ]
   }
 }
