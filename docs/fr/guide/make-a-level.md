@@ -94,30 +94,9 @@ En dev, une faute dans le niveau arrête la scène, dans un fichier JSON aussi. 
 
 ## Enregistrer pendant que le jeu tourne
 
-En dev, enregistrez un niveau, en TypeScript ou en JSON, et voyez-le aussitôt : le héros garde sa place et sa vitesse. Si un bloc est maintenant sur lui, il va à la place libre la plus proche, ou à son départ si celui-ci est plus près, et la console le dit. Un fichier avec une faute attend votre prochain enregistrement correct.
+En dev, enregistrez un niveau, en TypeScript ou en JSON, et voyez-le aussitôt : le héros garde sa place, et sa vitesse avec `usePlatformerMovement`. Le score du kit revient à 0 avec toutes les pièces, donc rien n'est compté deux fois : remettez en place ce que compte votre jeu dans `useHook("platformer:reload", …)`. Un héros qui est maintenant dans un bloc va à la place libre la plus proche, ou à son départ. Un héros sous le niveau revient à son départ. La console le dit.
 
-Le héros ne peut pas garder sa place dans deux cas. Si le premier enregistrement après l'ouverture de la page a une erreur de syntaxe, le prochain enregistrement correct recharge la page. Si le jeu est cassé à l'ouverture de la page, rechargez vous-même la page une fois la faute corrigée.
-
-Ce que le kit compte revient à 0 avec toutes les pièces et les ennemis : rien n'est compté deux fois. Ce que votre jeu compte est à vous : remettez-le en place sur `platformer:reload`.
-
-```ts
-import { useHook } from "@gwenjs/core";
-import { defineScene } from "@gwenjs/core/scene";
-import { usePlatformerLevel } from "@gwenjs/platformer-2d";
-import { Block } from "../actors/Block";
-import { Hero } from "../actors/Hero";
-import { hills } from "../levels/hills";
-import { run } from "../run";
-
-export const Hills = defineScene("Hills", () => {
-  usePlatformerLevel(hills, { hero: Hero, block: Block });
-  useHook("platformer:reload", () => {
-    run.keys = 0;
-  });
-});
-```
-
-La vitesse est celle de `usePlatformerMovement` : un héros qui bouge autrement garde sa place seulement. Un jeu livré ne contient rien de tout cela.
+Un fichier avec une faute attend votre prochain enregistrement correct. Quand le premier enregistrement d'une page a une erreur de syntaxe, le prochain enregistrement correct recharge la page. Quand le jeu est cassé à l'ouverture de la page, rechargez-la vous-même après la correction.
 
 ## Ce que reçoivent vos acteurs
 

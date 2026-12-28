@@ -5,7 +5,7 @@ import { emit, useEngine } from "#gwen/core";
 import { onExit } from "#gwen/scene";
 import { defineStore, useStore } from "#gwen/store";
 import { onBeforeUpdate } from "#gwen/system";
-import { useLogger } from "@gwenjs/kit";
+import { getCurrentScope, useLogger } from "@gwenjs/kit";
 import type { Physics2DAPI } from "@gwenjs/physics2d";
 import type { EntityId } from "@gwenjs/schema";
 import { freePlace } from "./free-place.js";
@@ -28,10 +28,13 @@ interface KeptHero {
  */
 const Left = /* @__PURE__ */ defineStore(
   "platformer:left",
-  (): { scenes: number; heroes: KeptHero[] } => ({ scenes: 0, heroes: [] }),
+  // One hero for each level of the scene, in the order of the calls.
+  (): { saved: boolean; heroes: (KeptHero | null)[] } => ({ saved: false, heroes: [] }),
   { scope: "scene" },
 );
 
+/** How many levels each scene has now. */
+const calls = /* @__PURE__ */ new WeakMap<object, number>();
 const motions = /* @__PURE__ */ new WeakMap<object, Map<EntityId, PlatformerMotion>>();
 const motionsOf = (engine: object): Map<EntityId, PlatformerMotion> => {
   const known = motions.get(engine) ?? new Map<EntityId, PlatformerMotion>();
@@ -82,8 +85,11 @@ export function useHotLevel(level: PlatformerLevel): {
   const left = useStore(Left);
   const score = useStore(Score);
   const physics = engine.tryInject("physics2d");
-  const saved = left.scenes > 0;
-  const [kept] = left.heroes;
+  const scene = getCurrentScope() ?? engine;
+  const nth = calls.get(scene) ?? 0;
+  calls.set(scene, nth + 1);
+  const { saved } = left;
+  const kept = left.heroes[nth] ?? undefined;
   let hero: EntityId | undefined;
   let still = kept !== undefined;
   let told = !saved;
@@ -94,26 +100,27 @@ export function useHotLevel(level: PlatformerLevel): {
     emit("platformer:reload", hero);
   });
   onExit(() => {
-    left.scenes += 1;
-    left.heroes = [];
+    left.saved = true;
+    left.heroes[nth] = null;
     // A hero that is hurt may be gone.
     if (hero === undefined || !physics?.hasBody(hero)) return;
     const pose = physics.getPosition(hero);
     if (pose === null) return;
     const at = [pose.x, pose.y];
     const velocity = { x: 0, y: 0, ...motionsOf(engine).get(hero)?.velocity };
-    left.heroes = [{ at, velocity, reach: reachOf(physics, hero, at) }];
+    left.heroes[nth] = { at, velocity, reach: reachOf(physics, hero, at) };
   });
   return {
     start() {
       if (kept === undefined) return level.hero.at;
-      const { at, block } = freePlace(level, kept);
-      if (block === undefined) return at;
+      const { at, block, fell } = freePlace(level, kept);
+      if (block === undefined && !fell) return at;
       still = false;
+      const was = fell
+        ? "The hero was under the level"
+        : `The save put the hero inside level.blocks.${block}`;
       const where = at === level.hero.at ? "back at its start" : "at the nearest free place";
-      logger.warn(
-        `The save put the hero inside level.blocks.${block}. It is now ${where}: [${at.join(", ")}].`,
-      );
+      logger.warn(`${was}. It is now ${where}: [${at.join(", ")}].`);
       return at;
     },
     entered(id) {

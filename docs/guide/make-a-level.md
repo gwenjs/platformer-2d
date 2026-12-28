@@ -94,30 +94,9 @@ In dev, a mistake in the level stops the scene, in a JSON file too. The error gi
 
 ## Save while the game runs
 
-In dev, save a level, in TypeScript or in JSON, and see it at once: the hero keeps its place and its speed. If a block is now over it, it goes to the nearest free place, or to its start when that is nearer, and the console says so. A file with a mistake waits for your next good save.
+In dev, save a level, in TypeScript or in JSON, and see it at once: the hero keeps its place, and its speed with `usePlatformerMovement`. The score of the kit goes back to 0 with all the coins, so nothing is counted twice: put back what your game counts in `useHook("platformer:reload", …)`. A hero that is now inside a block goes to the nearest free place, or to its start. A hero under the level goes to its start. The console says so.
 
-The hero cannot keep its place in two cases. If the first save after the page opens has a syntax error, the next good save loads the page again. If the game is broken when the page opens, reload the page yourself once it is fixed.
-
-What the kit counts goes back to 0 with all the coins and the enemies, so nothing is counted twice. What your game counts is yours: put it back on `platformer:reload`.
-
-```ts
-import { useHook } from "@gwenjs/core";
-import { defineScene } from "@gwenjs/core/scene";
-import { usePlatformerLevel } from "@gwenjs/platformer-2d";
-import { Block } from "../actors/Block";
-import { Hero } from "../actors/Hero";
-import { hills } from "../levels/hills";
-import { run } from "../run";
-
-export const Hills = defineScene("Hills", () => {
-  usePlatformerLevel(hills, { hero: Hero, block: Block });
-  useHook("platformer:reload", () => {
-    run.keys = 0;
-  });
-});
-```
-
-The speed is the one of `usePlatformerMovement`: a hero that moves in another way keeps its place only. A shipped game holds none of this.
+A file with a mistake waits for your next good save. When the first save of a page has a syntax error, the next good one loads the page again. When the game is broken as the page opens, reload it yourself after the fix.
 
 ## What your actors get
 

@@ -1,4 +1,4 @@
-// Where to put a hero that is inside a block. No import of an engine: numbers only.
+// Where to put a hero that is inside a block, or under its level. No import of an engine: numbers only.
 import { levelBounds } from "./level-bounds.js";
 import type { PlatformerLevel } from "./level-data.js";
 
@@ -15,12 +15,13 @@ export interface Reach {
 
 /**
  * Where a hero of this size is free: at its place, or at the nearest one beside a block, or at its
- * start when that is nearer. `block` is the one that it was in.
+ * start when that is nearer. `block` is the one that it was in. Under the level it falls for ever:
+ * it goes back to its start, and `fell` is true.
  */
 export function freePlace(
   level: PlatformerLevel,
   { at, reach }: { readonly at: Place; readonly reach: Reach },
-): { readonly at: Place; readonly block?: number } {
+): { readonly at: Place; readonly block?: number; readonly fell?: boolean } {
   const { left, right, up, down } = reach;
   // A hero that touches a block is not inside: one part in a hundred is for the rounding.
   const [slackX, slackY] = [(left + right) / 100, (up + down) / 100];
@@ -34,10 +35,11 @@ export function freePlace(
         dy - up + slackY < h / 2
       );
     });
-  const block = inside(at);
-  if (block < 0) return { at };
   const [x = 0, y = 0] = at;
   const bounds = levelBounds(level);
+  if (y - up > bounds.y + bounds.height) return { at: level.hero.at, fell: true };
+  const block = inside(at);
+  if (block < 0) return { at };
   const far = ([toX = 0, toY = 0]: Place): number => Math.hypot(toX - x, toY - y);
   const beside = level.blocks
     .flatMap(({ at: [blockX = 0, blockY = 0], w, h }): Place[] => [
