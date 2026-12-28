@@ -298,9 +298,10 @@ describe("the dash, the double jump and the wall slide on one hero", () => {
   );
 
   it.each([
-    ["into the wall, as the hero faces it", false, 0],
-    ["away from it, with a `side`", true, -108],
-  ])("a dash in a slide goes %s", async (_way, away, far) => {
+    ["into the wall, as the hero faces it", false, 1, 0],
+    ["away from it, with a `side`", true, 1, -108],
+    ["away from it, with a `side` and a player who turns away at the press", true, -1, -108],
+  ])("a dash in a slide goes %s", async (_way, away, stick, far) => {
     const { push, pressed } = button();
     const game = await stage(
       (movement) => {
@@ -317,8 +318,11 @@ describe("the dash, the double jump and the wall slide on one hero", () => {
     await world.advance(20);
     expect(move.active).toBe(true);
     const from = world.at(hero.id).x;
+    hero.hold.x = stick;
     push();
-    await world.advance(10);
+    await world.advance(9);
+    hero.hold.x = 0;
+    await world.advance(1);
     expect(world.at(hero.id).x - from).toBeCloseTo(far, 1);
   });
 });
