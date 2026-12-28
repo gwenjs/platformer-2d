@@ -55,7 +55,7 @@ Une seule scène, `"Level"`, est pour tous les niveaux. `scene: "Play"` donne un
 
 Un nom faux est une erreur de type, quand TypeScript connaît les noms. Il ne les connaît pas dans un fichier JSON : prenez aussi `start` dans ce fichier, sinon TypeScript refuse les portes du fichier. Il ne les connaît pas non plus dans un niveau écrit `const forest: WorldLevel` : écrivez `satisfies`, comme plus haut.
 
-Pour changer de niveau, prenez une porte. Jusqu'à [gwen#2103](https://github.com/gwenjs/gwen/issues/2103), un déplacement écrit à la main vers la scène d'un niveau est [refusé](../api/errors.md#platformer-world-move) quand il demande un autre niveau que celui qui est là, même le départ : passez d'abord par une scène sans niveau, comme un menu, et son `scenes.replace("Level")` suivant est le départ.
+Pour changer de niveau, prenez une porte. Jusqu'à [gwen#2103](https://github.com/gwenjs/gwen/issues/2103), un déplacement écrit à la main vers la scène d'un niveau est [refusé](../api/errors.md#platformer-world-move) quand il demande un autre niveau que celui qui est là, même le départ : passez d'abord par une scène sans niveau, comme un menu, avec `scenes.replace("Menu", undefined, { clearHistory: true })`. Le `scenes.replace("Level")` suivant est alors le départ.
 
 ## Une porte sans monde
 

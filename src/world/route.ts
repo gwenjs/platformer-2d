@@ -37,6 +37,7 @@ function notesOf(engine: ReturnType<typeof useEngine>, scenes: GwenSceneNavigato
   notes.set(engine, made);
   // On the engine: when a move fails, the scene it left is gone, and its hooks too.
   engine.hooks.hook("scene:error", () => void (made.failed = scenes.stack.length === 0));
+  engine.hooks.hook("scene:enter", () => void (made.failed = false));
   return made;
 }
 
@@ -69,14 +70,14 @@ export function useRoute(world: World): {
   // A move that failed puts back the scene it left: the note of a door that waits is not for it.
   const undone =
     scenes.stack.length === 0 && (known.failed || known.asked.some(({ read }) => read));
-  known.failed = false;
   const asked = undone
     ? undefined
     : known.asked.find(({ scene: to, read }) => to === scene && !read);
   if (asked) asked.read = true;
   // No door: the scene is made again, after a save, a move that failed or a `back()`.
   const again = scenes.history.includes(scene) ? known.played.get(scene) : undefined;
-  const here = asked ?? again ?? first;
+  // Another world has other levels.
+  const here = asked ?? (again && levels[again.level] ? again : first);
   const data = levels[here.level];
   if (data === undefined)
     throw wrong(
