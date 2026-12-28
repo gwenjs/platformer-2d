@@ -121,4 +121,4 @@ export const Block = defineActor("block", ({ boxes }: BlockProps) => {
 });
 ```
 
-One actor holds all the blocks that have no name: it is faster to make than one actor for each. A block with a `name` is an actor of its own, with one box: it can have its own look, or break, without the others. Name the blocks that need it only: each name costs an actor.
+One actor holds all the blocks that have no name: 1,000 blocks are made much faster than 1,000 actors. A block with a `name` is an actor of its own, with one box: it can have its own look, or break, without the others. Name the blocks that need it only: each name costs an actor.
