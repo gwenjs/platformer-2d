@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createPlatformerMotion, PlatformerHooks } from "../src/index.js";
+import { createPlatformerContext } from "../src/player.js";
 import { touching } from "./support/groups.js";
 import { root } from "./support/repo.js";
 
@@ -60,6 +61,15 @@ describe("the docs", () => {
         .map((line) => line.split("|").slice(1, -1))
         .map((row) => [cells(row[0])[0], cells(row.at(-1))]);
       expect(Object.fromEntries(rows)).toEqual(touching());
+    },
+  );
+
+  it.each(["README.md", "docs/guide/getting-started.md", "docs/fr/guide/getting-started.md"])(
+    "%s gives the context of the kit under its name",
+    (page) => {
+      const text = readFileSync(path.join(root, page), "utf8");
+      const { name } = createPlatformerContext();
+      expect(text).toMatch(new RegExp(`contexts: \\{\\s*"${name}": createPlatformerContext\\(`));
     },
   );
 
