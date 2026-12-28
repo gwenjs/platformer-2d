@@ -62,3 +62,22 @@ A scene that calls `useWorldLevel` cannot play what it was asked for. When the g
 | The scene was asked for a level, and it made another one | Change level with a door of the world |
 | The world has no level of this name | Give it in `levels`, or change the name in `start` or in the `to` of a door |
 | No level of the world is for this scene | In `defineWorld`, write `scene` for all the levels, or `scenes` for one |
+
+### PLATFORMER:LDTK_INVALID {#platformer-ldtk-invalid}
+
+A project of the editor LDtk cannot be made into levels. The error comes when the game is built, or when you save in LDtk: a shipped game never reads the project.
+
+The error gives the first ten mistakes, each with its level, its entity, its field and its fix. The two numbers are the place that LDtk shows, in pixels.
+
+```txt
+[ldtk()] world.ldtk cannot be read:
+- Cave, Mob at [328, 160], field "speed": it is not there. Add it in LDtk, of type Int or Float, or name another one: speed: "…".
+```
+
+| Mistake | Fix |
+|---|---|
+| An entity that the config does not say | Say what it is, or give `false` to leave it out |
+| A field that is not there, is empty, or has another type | Change it in LDtk, or name another field in the config |
+| A path that goes nowhere | Draw a point in another cell than the one of the entity |
+| No hero and no place, two heroes, or two places of the same name | Keep one hero, and give each place its name |
+| A format that is not known | Save the project with a version of LDtk that the error gives |
