@@ -41,12 +41,10 @@ export function useWallSlide(
   // The place before the last move, and what that move wanted to add to it.
   let from = 0;
   let wanted = 0;
-  /** The two speeds that a step can leave with no other rule: the run, and the one it had. */
+  /** The speed that the player asks for. */
   let steered = 0;
-  let kept = 0;
-  let asked = false;
-  /** The speed after the last step. */
-  const seen = { x: 0, y: 0 };
+  /** The speed to the side after the last step. */
+  let seen = 0;
   /** The side of the wall at this step, then at the last one. 0: none. */
   let wall = 0;
   let before = 0;
@@ -64,15 +62,13 @@ export function useWallSlide(
     const { coyoteTime, gravity, run } = movement.settings;
     physics.getPosition(id, place);
     steered = intent.x * run;
-    kept = velocity.x;
-    asked = true;
-    // A hit or a teleport since the last step: the wall may be far.
-    const moved = velocity.x !== seen.x || velocity.y !== seen.y;
+    // A hit since the last step, or a teleport, which stops the hero: the wall may be far.
+    const moved = velocity.x !== seen || (velocity.x === 0 && velocity.y === 0);
     if (grounded || moved) near = SPENT;
     // As a ceiling for the movement: a wall takes half of a move.
     const to = Math.sign(intent.x);
     const stopped = (place.x - from) * to < Math.abs(wanted) / 2;
-    if (!grounded && !moved && to !== 0 && to === Math.sign(wanted) && stopped) {
+    if (!grounded && !moved && to === Math.sign(wanted) && stopped) {
       wall = side = to;
       near = coyoteTime;
     }
@@ -111,22 +107,21 @@ export function useWallSlide(
   // After the step of the movement. A rule that is not asked at a step sees no wall there.
   onUpdate((dt) => {
     if (dt === 0) return;
-    const { x, y } = movement.velocity;
+    const { x } = movement.velocity;
     physics.getPosition(id, place);
     from = place.x;
-    // Another speed came from a launch after the move: the hero did not move with it yet.
-    wanted = !asked || x === steered || x === kept ? x * dt : 0;
-    seen.x = x;
-    seen.y = y;
-    near -= dt;
+    // A new speed that the player did not ask for: a launch, maybe after the move of this step.
+    const thrown = x !== steered && x !== seen;
+    wanted = thrown ? 0 : x * dt;
+    near = thrown ? SPENT : near - dt;
+    seen = x;
     before = wall;
     wall = 0;
     active = took;
-    asked = took = false;
+    took = false;
   });
   onDisable(() => {
     active = false;
-    near = SPENT;
   });
   return {
     settings,

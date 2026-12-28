@@ -49,7 +49,7 @@ With `useWallSlide(movement)`, a hero that the player pushes against a wall fall
 
 - **A wall is what stops the hero**: a block, a tilemap, a crate too.
 - The hero knows a wall one step after it pushes against it.
-- The jump still works for the `coyoteTime` of the movement after the hero leaves the wall: a player who turns away and then jumps gets it. One wall gives one jump.
+- The jump still works for the `coyoteTime` of the movement after the hero leaves the wall: a player who turns away and then jumps gets it. Each contact with a wall gives one jump.
 - A jump from a wall is a full one: a release of the button does not cut it.
 
 ## Who goes first
