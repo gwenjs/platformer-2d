@@ -214,9 +214,11 @@ describe("bump, stop and a step of 0 s", () => {
     expect(landings).toEqual([0, 3]);
   });
 
-  it("a step of 0 s changes nothing: the press waits for no one", () => {
+  it("a step of 0 s changes nothing, and a press there is lost", () => {
     const { motion, jumps } = play({}, () => IDLE, { steps: 2 });
     motion.step(0, { x: 1, jumpPressed: true, jumpHeld: true }, true);
     expect([motion.velocity, jumps]).toEqual([{ x: 0, y: 0 }, []]);
+    motion.step(DT, { ...IDLE, jumpHeld: true }, true);
+    expect(jumps).toEqual([]);
   });
 });
