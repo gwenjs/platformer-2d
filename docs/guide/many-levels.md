@@ -67,7 +67,7 @@ With `keep: { coins: false }` in `defineWorld`, all the coins are there again ea
 
 For the rest, such as lives or keys, use a store of your own, made with `defineStore`: GWEN keeps it from one scene to the other.
 
-`Progress` is the store of the kit: `points`, and `coins`, the coins taken in each level. `useScore` gives the same points. When you save a level in dev, it is again as the hero found it: no coin counts twice. A new game clears `Progress`:
+`Progress` is the store of the kit: `points`, and `coins`, the coins taken in each level. `useScore` gives the same points. When you save a level in dev, it is again as the hero found it: no coin counts twice. With `keepAlive`, that is as it was the first time the hero came in. A new game clears `Progress`:
 
 ```ts
 import { defineStore } from "@gwenjs/core/store";

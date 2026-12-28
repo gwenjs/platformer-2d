@@ -67,7 +67,7 @@ Avec `keep: { coins: false }` dans `defineWorld`, toutes les pièces sont là de
 
 Pour le reste, comme les vies ou les clés, prenez un store à vous, fait avec `defineStore` : GWEN le garde d'une scène à l'autre.
 
-`Progress` est le store du kit : `points`, et `coins`, les pièces prises dans chaque niveau. `useScore` donne les mêmes points. Quand vous enregistrez un niveau en dev, il est de nouveau comme le héros l'a trouvé : aucune pièce ne compte deux fois. Une nouvelle partie vide `Progress` :
+`Progress` est le store du kit : `points`, et `coins`, les pièces prises dans chaque niveau. `useScore` donne les mêmes points. Quand vous enregistrez un niveau en dev, il est de nouveau comme le héros l'a trouvé : aucune pièce ne compte deux fois. Avec `keepAlive`, c'est comme à la première entrée du héros. Une nouvelle partie vide `Progress` :
 
 ```ts
 import { defineStore } from "@gwenjs/core/store";

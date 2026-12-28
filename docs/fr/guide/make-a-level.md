@@ -76,7 +76,7 @@ export const Hills = defineScene("Hills", () => {
 });
 ```
 
-Lisez `hero.entityId` dans un `onEnter` écrit après l'appel : le héros est créé quand la scène commence. Avant, la lecture lance [`PLATFORMER:HERO_NOT_READY`](../api/errors.md#platformer-hero-not-ready). `coins` contient l'identifiant de chaque pièce, dans l'ordre du niveau : il est vide avant le début de la scène. Dans un [monde](./many-levels.md#ce-qui-reste), les pièces prises avant n'y sont pas.
+Lisez `hero.entityId` dans un `onEnter` écrit après l'appel : le héros est créé quand la scène commence. Avant, la lecture lance [`PLATFORMER:HERO_NOT_READY`](../api/errors.md#platformer-hero-not-ready). `coins` contient l'identifiant de chaque pièce, dans l'ordre du niveau : il est vide avant le début de la scène. Dans un [monde](./many-levels.md#ce-qui-reste), les pièces prises avant n'y sont pas, sauf si `keep.coins` vaut `false`.
 
 `bounds` est `{ x, y, width, height }`, et `x`, `y` est son coin en haut à gauche. Il contient le départ du héros, les blocs, les pièces, et les plateformes et les ennemis avec leurs trajets. Un niveau ne connaît pas la taille d'un héros, d'une pièce ou d'un ennemi : `bounds` lit leur centre.
 
