@@ -1,6 +1,6 @@
 // The score, on an engine with no physics.
-import { defineActor, useActor } from "#gwen/actor";
-import { createEntityId, emit } from "#gwen/core";
+import { defineActor, defineActorPool, useActor, useActorPool, useSelf } from "#gwen/actor";
+import { createEntityId, emit, useHook } from "#gwen/core";
 import { defineScene, onEnter, useSystem } from "#gwen/scene";
 import type { SceneFactory } from "#gwen/scene";
 import { useStore } from "#gwen/store";
@@ -105,4 +105,92 @@ it("called twice in a scene, it counts once, and goes on when the first caller e
   endFirst();
   game.coin();
   expect(scores.map(({ points }) => points)).toEqual([20, 20]);
+});
+
+it("the first caller sleeps: the score goes on, and does not count twice when it wakes", async () => {
+  let score = { points: -1 };
+  let hud: { pause(): void; resume(): void } | undefined;
+  const Hud = defineSystem("hud", () => void useScore({ coin: 10 }));
+  const game = await play(
+    defineScene("Level", () => {
+      hud = useSystem(Hud());
+      score = useScore();
+    }),
+  );
+  hud?.pause();
+  game.coin();
+  expect(score.points).toBe(10);
+  hud?.resume();
+  game.coin();
+  expect(score.points).toBe(20);
+});
+
+it("the first caller goes back to its pool: the score goes on", async () => {
+  let score = { points: -1 };
+  let release = (): void => undefined;
+  const Counters = defineActorPool(
+    defineActor("test:pooled-counter", () => {
+      useScore();
+      return {};
+    }),
+    { size: 1 },
+  );
+  const Counter = defineActor("test:counter", () => void (score = useScore()));
+  const game = await play(
+    defineScene("Level", () => {
+      const pool = useActorPool(Counters);
+      const counters = useActor(Counter);
+      onEnter(() => {
+        const first = pool.acquire();
+        if (first !== null) release = () => pool.release(first);
+        counters.spawn();
+      });
+    }),
+  );
+  release();
+  game.coin();
+  expect(score.points).toBe(1);
+});
+
+it("the first caller ends on the coin: the coin counts once", async () => {
+  let score = { points: -1 };
+  const Once = defineActor("test:once", () => {
+    score = useScore();
+    const self = useSelf();
+    useHook("platformer:coin", () => self.release());
+  });
+  const Counter = defineActor("test:counter", () => void useScore());
+  const game = await play(
+    defineScene("Level", () => {
+      const [once, counter] = [useActor(Once), useActor(Counter)];
+      onEnter(() => {
+        once.spawn();
+        counter.spawn();
+      });
+    }),
+  );
+  game.coin();
+  expect(score.points).toBe(1);
+  game.coin();
+  expect(score.points).toBe(2);
+});
+
+it("when nobody counts any more, a coin is worth nothing", async () => {
+  let score = { points: -1 };
+  let end = (): void => undefined;
+  const Counter = defineActor("test:counter", () => {
+    score = useScore();
+    const self = useSelf();
+    end = () => self.release();
+  });
+  const game = await play(
+    defineScene("Level", () => {
+      const counters = useActor(Counter);
+      onEnter(() => void counters.spawn());
+    }),
+  );
+  game.coin();
+  end();
+  game.coin();
+  expect(score.points).toBe(1);
 });
