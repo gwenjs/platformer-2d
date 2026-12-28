@@ -36,6 +36,7 @@ export const at = [100, 270];
 
 interface Shown extends PlacedLevel {
   readonly level: string;
+  restart(): void;
 }
 export interface Game {
   readonly world: World;

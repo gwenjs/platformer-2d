@@ -145,11 +145,30 @@ describe("in a world", () => {
     expect(now().slice(0, 2)).toEqual(["cave", -200]);
   });
 
-  it("falls to a door that is in a pit, and goes through it", async () => {
-    const pit = { from: "cave", at: [-200, 700], w: 200, to: "forest" } as const;
-    const { world: engine, now } = await playWorld({ ...world({ fall: 0 }), doors: [pit] });
-    expect((await fall(engine, () => now()[2], 100)).heard).toEqual([]);
-    expect(now()[0]).toBe("forest");
+  it.each([
+    // The hero goes past the middle of the last ones in the step where they open.
+    [700, 60],
+    [1373, 60],
+    [2000, 60],
+    [1000, 10],
+  ])("falls to a door in a pit, %i deep and %i high, and goes through it", async (y, h) => {
+    const pit = { from: "cave", at: [-200, y], h, to: "forest", place: "gate" } as const;
+    const game = await playWorld({ ...world({ fall: 0 }), doors: [pit] });
+    // As the guide writes it.
+    game.world.engine.hooks.hook("platformer:respawn", () => game.shown.at(-1)?.restart());
+    expect((await fall(game.world, () => game.now()[2], 150)).heard).toEqual([]);
+    expect(game.now()).toEqual(["forest", 400, 480]);
+  });
+
+  it("the hero that went through a door comes back from a fall in the next level too", async () => {
+    const forest = { ...levels.forest, places: { ...levels.forest.places, edge: [-300, 480] } };
+    const door = { from: "cave", at: [-200, 400], to: "forest", place: "edge" } as const;
+    const given = { ...world({ fall: 50 }), levels: { ...levels, cave, forest }, doors: [door] };
+    const { world: engine, now } = await playWorld(given);
+    const { heard, low } = await fall(engine, () => now()[2]);
+    expect(heard).toEqual(["fall", "respawn"]);
+    expect([low, near(590, low)]).toEqual([low, true]);
+    expect(now().slice(0, 2)).toEqual(["forest", -300]);
   });
 
   it.each([
