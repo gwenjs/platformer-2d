@@ -3,3 +3,5 @@ export { Groups } from "./groups.js";
 export { PlatformerHooks } from "./events.js";
 export { createPlatformerMotion } from "./motion.js";
 export type { PlatformerIntent, PlatformerMotion, PlatformerMotionSettings } from "./motion.js";
+export { usePlatformerMovement } from "./movement.js";
+export type { PlatformerMovement, PlatformerMovementOptions } from "./movement.js";
