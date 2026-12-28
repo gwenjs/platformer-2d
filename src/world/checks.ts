@@ -1,0 +1,80 @@
+// What is wrong in a world, said to the author of the game. Dev only: a shipped game has none of it.
+import { PlatformerError } from "../errors.js";
+import { at, keys, linesOf, list, must, nearest, optional, size, text } from "../level-checks.js";
+import type { Rule, Rules } from "../level-checks.js";
+import type { World, WorldDoor } from "./data.js";
+
+const isObject = (value: unknown): value is object =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const object = must(isObject, "Give an object.");
+/** An object whose keys are names. A level that is not in this build is `undefined`. */
+const named =
+  (rule: Rule): Rule =>
+  (value, path, say) => {
+    object(value, path, say);
+    if (!isObject(value)) return;
+    for (const [name, item] of Object.entries(value))
+      if (item !== undefined) rule(item, `${path}.${name}`, say);
+  };
+/** `usePlatformerLevel` reads the rest of a level, when it is played. */
+const level: Rule = (value, path, say) => {
+  object(value, path, say);
+  if (isObject(value) && "places" in value)
+    optional(named(at))(value.places, `${path}.places`, say);
+};
+const door: Rules<WorldDoor> = {
+  from: text,
+  at,
+  w: optional(size),
+  h: optional(size),
+  to: text,
+  place: optional(text),
+};
+const rules: Rules<World> = {
+  start: text,
+  levels: named(level),
+  doors: list(keys(door)),
+  scene: optional(text),
+  scenes: optional(named(text)),
+};
+const readWorld = keys(rules);
+function isWorld(value: unknown, say: (mistake: string) => void): value is World {
+  let right = true;
+  readWorld(value, "world", (mistake) => {
+    right = false;
+    say(mistake);
+  });
+  return right;
+}
+
+/** The names that are not there. Read once each value is right. */
+function* unknown({ start, levels, doors, scenes = {} }: World): Generator<string> {
+  const there = Object.keys(levels).filter((name) => levels[name] !== undefined);
+  const known = (path: string, name: string, names = there, what = "levels"): string[] => {
+    if (names.includes(name)) return [];
+    const near = nearest(name, names);
+    const fix = near ? `Did you mean ${near}?` : `The ${what} are: ${names.join(", ") || "none"}.`;
+    return [`${path} is ${JSON.stringify(name)}. ${fix}`];
+  };
+  yield* known("world.start", start);
+  for (const name of Object.keys(scenes)) yield* known("A key of world.scenes", name);
+  for (const [i, { from, to, place }] of doors.entries()) {
+    yield* known(`world.doors.${i}.from`, from);
+    yield* known(`world.doors.${i}.to`, to);
+    const places = Object.keys(levels[to]?.places ?? {});
+    if (place !== undefined && there.includes(to))
+      yield* known(`world.doors.${i}.place`, place, places, `places of ${to}`);
+  }
+}
+
+/** Throws one error with the mistakes of a world, each with its path and its fix. */
+export function checkWorld(world: unknown): void {
+  const mistakes: string[] = [];
+  if (isWorld(world, (mistake) => mistakes.push(mistake))) mistakes.push(...unknown(world));
+  if (mistakes.length === 0) return;
+  throw new PlatformerError(
+    "PLATFORMER:WORLD_INVALID",
+    `The world cannot start:\n${linesOf(mistakes)}`,
+    { composable: "defineWorld" },
+  );
+}

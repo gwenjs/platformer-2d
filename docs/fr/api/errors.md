@@ -33,6 +33,26 @@ Le jeu a lu `hero.entityId`, dans ce que renvoie `usePlatformerLevel`, avant la 
 
 Lisez-le dans un `onEnter` écrit après l'appel : `onEnter(() => camera.follow(hero.entityId))`.
 
+### PLATFORMER:WORLD_INVALID {#platformer-world-invalid}
+
+`defineWorld` a reçu un monde avec une erreur. TypeScript en montre la plupart pendant la frappe : cette erreur est là pour un monde qui vient d'un fichier JSON. En dev seulement : un jeu livré ne relit pas son monde.
+
+L'erreur donne les dix premières fautes, chacune avec son chemin et sa correction.
+
+```txt
+[defineWorld()] The world cannot start:
+- world.doors.0.to is "forst". Did you mean forest?
+- world.doors.1.place is "gate". The places of cave are: none.
+```
+
+| Faute | Correction |
+|---|---|
+| Une clé inconnue, ou une valeur d'un autre type | Prenez ce que l'erreur donne |
+| Un `start`, un `from`, un `to` ou une clé de `scenes` qui n'est pas un niveau | Prenez un nom de `levels`. Un niveau qui vaut `undefined` dans ce build n'est pas là |
+| Une `place` que le niveau de `to` n'a pas | Prenez un nom de ses `places`, ou retirez `place` : le héros arrive à son départ |
+
+Les noms sont lus quand toutes les valeurs sont justes. Le reste d'un niveau est lu quand il est joué : voir [`PLATFORMER:LEVEL_INVALID`](#platformer-level-invalid).
+
 ### PLATFORMER:WORLD_MOVE {#platformer-world-move}
 
 Une scène qui appelle `useWorldLevel` ne peut pas jouer ce qui lui est demandé. Quand le jeu change de niveau, il reste sur le niveau où il était.

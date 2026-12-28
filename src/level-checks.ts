@@ -8,9 +8,9 @@ import type { PlatformerMotionSettings } from "./motion.js";
 import { sayOnPage } from "./page.js";
 
 /** Reads one value, and says each mistake with its path. A JSON file is not typed: it reads all. */
-type Rule = (value: unknown, path: string, say: (mistake: string) => void) => void;
+export type Rule = (value: unknown, path: string, say: (mistake: string) => void) => void;
 /** One rule for each key of `Thing`: the compiler refuses a list that misses one. */
-type Rules<Thing> = { readonly [Key in keyof Required<Thing>]: Rule };
+export type Rules<Thing> = { readonly [Key in keyof Required<Thing>]: Rule };
 type Item<List extends "blocks" | "platforms" | "enemies"> = NonNullable<
   PlatformerLevel[List]
 >[number];
@@ -21,23 +21,23 @@ function show(value: unknown): string {
   return typeof value === "object" && value !== null ? "an object" : String(value);
 }
 
-const must =
+export const must =
   (right: (value: unknown) => boolean, fix: string): Rule =>
   (value, path, say) => {
     if (!right(value)) say(`${path} is ${show(value)}. ${fix}`);
   };
-const optional =
+export const optional =
   (rule: Rule): Rule =>
   (value, path, say) => {
     if (value !== undefined) rule(value, path, say);
   };
-const list =
+export const list =
   (rule: Rule): Rule =>
   (value, path, say) => {
     if (Array.isArray(value)) value.forEach((item, i) => rule(item, `${path}.${i}`, say));
     else say(`${path} is ${show(value)}. Give a list.`);
   };
-const keys =
+export const keys =
   (rules: Readonly<Record<string, Rule>>): Rule =>
   (value, path, say) => {
     if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -69,7 +69,7 @@ function distance(a: string, b: string): number {
   return row[b.length] ?? 0;
 }
 /** The key that was meant: one letter in three may be wrong. */
-function nearest(key: string, known: readonly string[]): string | undefined {
+export function nearest(key: string, known: readonly string[]): string | undefined {
   const [near] = known
     .map((name) => ({ name, far: distance(key.toLowerCase(), name.toLowerCase()) }))
     .filter(({ far }) => far <= key.length / 3)
@@ -79,12 +79,12 @@ function nearest(key: string, known: readonly string[]): string | undefined {
 
 const finite = (value: unknown): value is number => Number.isFinite(value);
 const number = must(finite, "Give a finite number.");
-const size = must((value) => finite(value) && value > 0, "Give a finite number above 0.");
-const at = must(
+export const size = must((value) => finite(value) && value > 0, "Give a finite number above 0.");
+export const at = must(
   (value) => Array.isArray(value) && value.length === 2 && value.every(finite),
   "Give [x, y]: two finite numbers.",
 );
-const text = must((value) => typeof value === "string", "Give a text.");
+export const text = must((value) => typeof value === "string", "Give a text.");
 const flag = must((value) => typeof value === "boolean", "Give true or false.");
 
 const setting = optional(number);
@@ -141,6 +141,12 @@ function* between(
 }
 
 const MOST = 10;
+/** The first mistakes, one on each line, and how many more there are. */
+export function linesOf(mistakes: readonly string[]): string {
+  const lines = mistakes.slice(0, MOST);
+  if (mistakes.length > MOST) lines.push(`and ${mistakes.length - MOST} more.`);
+  return lines.map((line) => `- ${line}`).join("\n");
+}
 
 /** Throws one error with the mistakes of a level, each with its path and its fix. The page shows it. */
 export function checkLevel(level: PlatformerLevel, actors?: Partial<PlatformerActors>): void {
@@ -149,9 +155,8 @@ export function checkLevel(level: PlatformerLevel, actors?: Partial<PlatformerAc
   readLevel(level, "level", (mistake) => mistakes.push(mistake));
   if (mistakes.length === 0) mistakes.push(...between(level, actors));
   if (mistakes.length === 0) return;
-  const lines = mistakes.slice(0, MOST);
-  if (mistakes.length > MOST) lines.push(`and ${mistakes.length - MOST} more.`);
-  const message = `The level cannot start:\n${lines.map((line) => `- ${line}`).join("\n")}`;
+  const message = `The level cannot start:
+${linesOf(mistakes)}`;
   sayOnPage(message);
   throw new PlatformerError("PLATFORMER:LEVEL_INVALID", message, {
     composable: "usePlatformerLevel",
