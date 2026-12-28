@@ -1,6 +1,7 @@
 // The ready moves of the kit, each one alone on a hero, on the real WASM of physics2d.
 import { defineActor, defineActorPool, useActorPool } from "#gwen/actor";
 import { useHook } from "#gwen/core";
+import { onUpdate } from "#gwen/system";
 import { buildTilemapPhysicsChunks, useBoxCollider, useDynamicBody } from "@gwenjs/physics2d";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -10,7 +11,7 @@ import {
   usePlatformerMovement,
   useWallSlide,
 } from "../src/index.js";
-import type { PlatformerMovement } from "../src/index.js";
+import type { PlatformerMove, PlatformerMovement, WallSlideSettings } from "../src/index.js";
 import { HERO, spawnHero } from "./support/hero.js";
 import type { TestHero } from "./support/hero.js";
 import { closeWorlds, openWorld } from "./support/world.js";
@@ -350,6 +351,78 @@ describe("useWallSlide", () => {
     hero.hold.x = 1;
     await press();
     expect(jumps).toEqual([]);
+  });
+
+  it.each([
+    [0.1, 6, ["air"]],
+    [0.1, 7, []],
+    [0, 1, []],
+  ])(
+    "with a `coyoteTime` of %f, a jump %i steps after the player leaves the wall: %j",
+    async (coyoteTime, steps, heard) => {
+      const { hero, world, jumps } = await sliding();
+      hero.movement.settings.coyoteTime = coyoteTime;
+      await world.advance(1);
+      hero.hold.x = -1;
+      await world.advance(steps - 1);
+      hero.hold.jump = true;
+      await world.advance(1);
+      expect(jumps).toEqual(heard);
+      expect(hero.movement.velocity.x).toBe(heard.length === 0 ? -240 : -300);
+      // One wall gives one jump.
+      hero.hold.jump = false;
+      await world.advance(1);
+      hero.hold.jump = true;
+      await world.advance(1);
+      expect(jumps).toEqual(heard);
+    },
+  );
+
+  it("a launch just after the step of the movement is not a wall", async () => {
+    let wind = 0;
+    const { hero, world, jumps } = await stage((movement) => {
+      onUpdate(() => {
+        if (wind > 0) movement.launch({ x: wind, y: 0 });
+        wind = 0;
+      });
+      return useWallSlide(movement);
+    });
+    hero.hold.x = 1;
+    await world.advance(10);
+    wind = 700;
+    await world.advance(1);
+    hero.hold.jump = true;
+    await world.advance(1);
+    expect(jumps).toEqual([]);
+    expect(hero.movement.velocity.x).toBe(700);
+  });
+
+  it("from a pool, the hero comes back with no wall, and `active` says so while it sleeps", async () => {
+    const world = await openWorld();
+    const wants = { x: 1, jumpPressed: false, jumpHeld: false };
+    const made: [PlatformerMovement, PlatformerMove<WallSlideSettings>][] = [];
+    const Hero = defineActor("test:pooled-slider", () => {
+      const movement = usePlatformerMovement({ intent: () => wants });
+      made.push([movement, useWallSlide(movement)]);
+      useBoxCollider({ ...HERO, group: Groups.hero });
+      return {};
+    });
+    await world.block({ x: WALL + 20, y: 0, w: 40, h: 2000, group: Groups.ground });
+    await world.engine.use(Hero.plugin);
+    const Heroes = defineActorPool(Hero, { size: 1 });
+    await world.engine.use(Heroes.plugin);
+    const pool = world.engine.run(() => useActorPool(Heroes));
+    const id = pool.acquire({ at: [AT_WALL - 5, 0] });
+    const [[movement, move] = []] = made;
+    await world.advance(20);
+    expect(move?.active).toBe(true);
+    if (id !== null) pool.release(id);
+    await world.advance(1);
+    expect(move?.active).toBe(false);
+    pool.acquire({ at: [-500, 0] });
+    wants.jumpPressed = true;
+    await world.advance(1);
+    expect(movement?.velocity).toEqual({ x: 240, y: 25 });
   });
 
   it("in a pause, the hero still slides", async () => {
