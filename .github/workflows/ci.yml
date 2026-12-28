@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main, integration/hooks]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  GWEN_REF: v1-alpha
+
+jobs:
+  # The steps of gwenjs/gwen plugin-conformance.yml. That workflow is not called: its check wants
+  # gwen.type "plugin". tests/conformance.test.ts runs the same check and names what a kit may break.
+  kit:
+    name: Format, lint, types, build, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
+        with:
+          version: "10"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+      # A dot directory: the scans of the sources do not read it.
+      - name: Fetch the stack scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: gwenjs/gwen
+          ref: ${{ env.GWEN_REF }}
+          path: .gwen-stack
+          sparse-checkout: scripts/stack
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Find the latest green stack run
+        id: stack-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .gwen-stack/scripts/stack/latest-run.mjs --branch "$GWEN_REF" >> "$GITHUB_OUTPUT"
+      - name: Download stack-tarballs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: stack-tarballs
+          path: ${{ runner.temp }}/stack
+          repository: gwenjs/gwen
+          run-id: ${{ steps.stack-run.outputs.run-id }}
+          github-token: ${{ github.token }}
+      - name: Install the stack, then run every check
+        run: |
+          # Not the checkout: a stale .npmrc in the working directory breaks npm publish.
+          cd "$RUNNER_TEMP"
+          node "$GITHUB_WORKSPACE/.gwen-stack/scripts/stack/registry.mjs" run \
+            --out "$RUNNER_TEMP/stack" --satellite "$GITHUB_WORKSPACE" \
+            --cmd "pnpm format:check" --cmd "pnpm lint" --cmd "pnpm build" --cmd "pnpm typecheck" \
+            --cmd "pnpm test" --cmd "pnpm test:wasm"

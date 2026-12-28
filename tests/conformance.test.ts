@@ -1,0 +1,55 @@
+// The two profiles together run every check of the suite. `plugin` alone does not: a missing
+// `./module` stops the checks of the built package. Run `pnpm build` first.
+import { checkPluginPackage } from "@gwenjs/plugin-conformance";
+import { describe, expect, it } from "vitest";
+import { root } from "./support/repo.js";
+
+/**
+ * What the profile `plugin` refuses because it does not know genre kits yet (gwenjs/gwen#2063).
+ * The list is exact: a row that is not reported any more fails the test, as a new finding does.
+ */
+const REFUSED_FOR_A_KIT = [
+  // `./module` comes with #10.
+  'CONFORMANCE:EXPORTS_INVALID subpath "./module" is required for profile plugin',
+  // A kit is made of plugins: it imports them.
+  'CONFORMANCE:IMPORT_FORBIDDEN_ENTRY @gwenjs/physics2d cannot be imported by a plugin ("@gwenjs/physics2d")',
+  'CONFORMANCE:MANIFEST gwen.type must be "plugin"',
+];
+
+const run = async (profile: "package" | "plugin") => {
+  const { checks, findings } = await checkPluginPackage({ root, profile, lockfileBase: "HEAD" });
+  return { checks, findings: findings.map(({ code, message }) => `${code} ${message}`) };
+};
+
+describe("gwen-conformance", () => {
+  it("profile package: nothing to say on what the package ships", async () => {
+    expect(await run("package")).toEqual({
+      checks: [
+        "exports",
+        "snapshot-values",
+        "snapshot-types",
+        "publint",
+        "attw",
+        "readme",
+        "manifest",
+        "lockfile",
+      ],
+      findings: [],
+    });
+  });
+
+  it("profile plugin: refuses only what makes this package a kit", async () => {
+    const { checks, findings } = await run("plugin");
+    expect(checks).toEqual([
+      "exports",
+      "imports",
+      "augment",
+      "hooks",
+      "test-mocks",
+      "peers",
+      "manifest",
+      "lockfile",
+    ]);
+    expect([...new Set(findings)].sort()).toEqual([...REFUSED_FOR_A_KIT].sort());
+  });
+});
