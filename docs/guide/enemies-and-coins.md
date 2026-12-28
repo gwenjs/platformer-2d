@@ -1,6 +1,6 @@
 # Enemies and coins
 
-A behaviour is one line in the factory of an actor. You write the actor, its size and its picture; the behaviour gives it its part in the game.
+A behaviour is one line in the factory of an actor. You write the actor, its size and its picture; the behaviour gives it its part in the game. `useCoin` is not there yet: until then, a coin of your game sends `platformer:coin` itself.
 
 ## Enemies
 
@@ -44,7 +44,7 @@ useStomper(movement, {
 
 - An enemy that stays against the hero hurts it once. It hurts it again after the two part.
 - Two enemies touched in the same step both count: two events.
-- On a slope, the hero lands on a side flatter than 45 degrees.
+- On a slope, a side of 45 degrees or less counts as the top. A steeper one hurts.
 
 ### Write your own
 

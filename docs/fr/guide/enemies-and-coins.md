@@ -1,6 +1,6 @@
 # Ennemis et pièces
 
-Un comportement est une ligne dans la fabrique d'un acteur. Vous écrivez l'acteur, sa taille et son image ; le comportement lui donne son rôle dans le jeu.
+Un comportement est une ligne dans la fabrique d'un acteur. Vous écrivez l'acteur, sa taille et son image ; le comportement lui donne son rôle dans le jeu. `useCoin` n'est pas encore là : d'ici là, une pièce de votre jeu envoie elle-même `platformer:coin`.
 
 ## Ennemis
 
@@ -44,7 +44,7 @@ useStomper(movement, {
 
 - Un ennemi qui reste contre le héros le blesse une fois. Il le blesse à nouveau après que les deux se sont séparés.
 - Deux ennemis touchés au même pas comptent tous les deux : deux événements.
-- Sur une pente, le héros se pose sur un côté incliné à moins de 45 degrés.
+- Sur une pente, un côté de 45 degrés ou moins compte comme le dessus. Un côté plus raide blesse.
 
 ### Écrire le vôtre
 

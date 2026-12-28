@@ -17,7 +17,7 @@ export interface StomperOptions {
   onHurt?: (enemy: EntityId, contact: Contact2D) => void;
 }
 
-/** The normal of a slope of 45 degrees: on a flatter one, the hero lands. */
+/** Just under the normal of a side of 45 degrees: up to there, the hero lands on it. */
 const ON_TOP = -0.7;
 
 /**
