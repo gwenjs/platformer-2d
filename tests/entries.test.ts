@@ -96,12 +96,14 @@ const EVENTS = ["coin", "hurt", "jump", "land", "stomp"].map((name) => `platform
 
 describe("the bundle of a game", () => {
   it.each([
-    ["Groups", "", "groups.js", [], "@gwenjs/physics2d"],
-    ["PlatformerHooks", "", "events.js", EVENTS, "@gwenjs/core"],
-    ["Move", "/player", "controls.js", ["platformer:move"], "@gwenjs/input"],
-  ])("that uses %s only holds that part only", async (name, entry, file, names, uses) => {
+    ["Groups", "", "groups.js", [], ["@gwenjs/physics2d"]],
+    ["PlatformerHooks", "", "events.js", EVENTS, ["@gwenjs/core"]],
+    // The motion alone: a game with its own collisions ships no physics.
+    ["createPlatformerMotion", "", "motion.js", [], []],
+    ["Move", "/player", "controls.js", ["platformer:move"], ["@gwenjs/input"]],
+  ])("that uses %s only holds that part only", async (name, entry, file, names, packages) => {
     const code = `import { ${name} } from "@gwenjs/platformer-2d${entry}";\nconsole.log(${name});\n`;
-    expect(await shipped(code)).toEqual({ files: [file], names, packages: [uses] });
+    expect(await shipped(code)).toEqual({ files: [file], names, packages });
   });
 
   it("that uses nothing of the kit holds nothing of the kit", async () => {

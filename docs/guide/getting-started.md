@@ -26,7 +26,7 @@ Take the parts you want. A part you do not import is not in your game.
 
 | Import | What it holds | Needs |
 |---|---|---|
-| `@gwenjs/platformer-2d` | The rules: [groups](#groups) and [events](#events) | `@gwenjs/physics2d` |
+| `@gwenjs/platformer-2d` | The rules: [groups](#groups), [events](#events) and the [motion of a hero](./move-a-hero.md) | `@gwenjs/physics2d` |
 | `@gwenjs/platformer-2d/player` | The [controls](#controls) of the hero | `@gwenjs/input` |
 
 The rules draw nothing, read no key and play no sound: you choose the packages that do.

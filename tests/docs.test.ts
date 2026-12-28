@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { PlatformerHooks } from "../src/index.js";
+import { createPlatformerMotion, PlatformerHooks } from "../src/index.js";
 import { touching } from "./support/groups.js";
 import { root } from "./support/repo.js";
 
@@ -60,6 +60,17 @@ describe("the docs", () => {
         .map((line) => line.split("|").slice(1, -1))
         .map((row) => [cells(row[0])[0], cells(row.at(-1))]);
       expect(Object.fromEntries(rows)).toEqual(touching());
+    },
+  );
+
+  it.each(["guide", "fr/guide"])(
+    "%s/move-a-hero.md gives the settings and their defaults",
+    (dir) => {
+      const text = readFileSync(path.join(docs, dir, "move-a-hero.md"), "utf8");
+      const rows = [...text.matchAll(/^\| `(\w+)` \| ([\d.]+) \|/gm)];
+      expect(Object.fromEntries(rows.map(([, name, value]) => [name, Number(value)]))).toEqual(
+        createPlatformerMotion().settings,
+      );
     },
   );
 });
