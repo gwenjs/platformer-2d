@@ -129,6 +129,8 @@ export const Slime = defineActor("slime", () => {
 
 `useCoin({ w: 30, h: 30 })` makes a coin of an actor: a hero takes it once, and nothing else does. `CoinOptions` has `onTake`, for a key or a heart.
 
+`useScore()` counts the points of a scene from the events, with no physics. `ScoreOptions` says what a coin and an enemy are worth, and the store `Score` holds the points.
+
 ## A level
 
 `PlatformerLevel` is the type of a level: plain data, a JSON file too. `usePlatformerLevel` puts it in your scene, with the actors that you give it (`PlatformerActors`). They get props: `HeroProps`, `BlockProps`, `PlatformProps` or `EnemyProps`.
@@ -143,6 +145,16 @@ import cave from "../levels/cave.json";
 export const Level = defineScene("Level", () => {
   usePlatformerLevel(cave, { hero: Hero, block: Block });
 });
+```
+
+## Ready actors
+
+`@gwenjs/platformer-2d/actors` has four actors that play a level: `Block`, `Platform`, `Enemy` and `Coin`. You write the hero. They are thin, and have no picture.
+
+```ts
+import { Block, Coin, Enemy, Platform } from "@gwenjs/platformer-2d/actors";
+
+usePlatformerLevel(cave, { hero: Hero, block: Block, platform: Platform, enemy: Enemy, coin: Coin });
 ```
 
 ## The motion alone
