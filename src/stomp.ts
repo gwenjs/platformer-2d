@@ -35,7 +35,7 @@ export function useStomper(movement: PlatformerMovement, options: StomperOptions
   const id = useEntityId("useStomper");
   const { bounce = 400, onHurt } = options;
   movement.body.onMeet((other, contact) => {
-    if (contact.otherGroup?.membership !== Groups.enemy.membership) return;
+    if (contact.otherGroup !== Groups.enemy) return;
     if (contact.normalY < ON_TOP) {
       movement.launch({ y: -bounce });
       emit("platformer:stomp", other, id);
