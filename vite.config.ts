@@ -52,6 +52,7 @@ export default defineConfig({
         index: resolve(import.meta.dirname, "src/index.ts"),
         actors: resolve(import.meta.dirname, "src/actors.ts"),
         controls: resolve(import.meta.dirname, "src/controls.ts"),
+        hud: resolve(import.meta.dirname, "src/hud.ts"),
         player: resolve(import.meta.dirname, "src/player.ts"),
       },
       formats: ["es"],
