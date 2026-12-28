@@ -244,6 +244,7 @@ describe("the bundle of a game", () => {
       ["platformer:door"],
       [...CORE, "@gwenjs/physics2d"],
     ],
+    ["defineWorld", "/world", ["world/define.js"], [], []],
     [
       "usePatrol",
       "",

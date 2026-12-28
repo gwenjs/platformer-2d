@@ -1,8 +1,50 @@
 # Many levels
 
-`@gwenjs/platformer-2d/world` holds the doors between levels. A game with one level does not import it, and carries none of it.
+`@gwenjs/platformer-2d/world` holds a world: levels, and the doors between them. A game with one level does not import it, and carries none of it.
 
-## A door
+## Two levels and a door
+
+A `WorldLevel` is a [level](./make-a-level.md) with `places`: a name, and where the centre of the hero arrives.
+
+```ts
+// src/levels/forest.ts
+import type { WorldLevel } from "@gwenjs/platformer-2d/world";
+
+export const forest = {
+  hero: { at: [0, 480] },
+  places: { gate: [300, 480] },
+  blocks: [{ at: [250, 520], w: 700, h: 40 }],
+} satisfies WorldLevel;
+```
+
+```ts
+// src/world.ts
+import { defineWorld } from "@gwenjs/platformer-2d/world";
+import { cave } from "./levels/cave";
+import { forest } from "./levels/forest";
+
+export const world = defineWorld({
+  start: "cave",
+  levels: { cave, forest },
+  doors: [{ from: "cave", at: [600, 270], to: "forest", place: "gate" }],
+});
+```
+
+`defineWorld` gives a `World`. A `WorldDoor` has:
+
+| Key | What it says |
+|---|---|
+| `from`, `at` | Its level, and its centre there |
+| `to`, `place` | Where it leads. With no `place`: the start of the hero of that level |
+| `w`, `h` | Its size. Default 40 by 60 |
+
+One scene, `"Level"`, is for all the levels. `scene: "Play"` gives another name. `scenes: { cave: "Boss" }` gives a level its own scene.
+
+A wrong name is a type error, when TypeScript knows the names. It does not know them in a JSON file: take `start` from the file too, or TypeScript refuses the doors of the file. Nor does it know them in a level written `const forest: WorldLevel`: write `satisfies`, as above.
+
+The kit does not play a world yet: `usePlatformerLevel` refuses a level with `places`.
+
+## A door with no world
 
 `useDoor` makes a door of an actor. When a hero touches it, it emits `platformer:door`: your scene then goes where you want, with the navigator of GWEN.
 

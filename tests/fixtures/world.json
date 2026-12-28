@@ -1,0 +1,12 @@
+{
+  "start": "cave",
+  "levels": {
+    "cave": { "hero": { "at": [0, 280] }, "blocks": [{ "at": [0, 320], "w": 900, "h": 40 }] },
+    "forest": {
+      "hero": { "at": [0, 480] },
+      "places": { "gate": [300, 480] },
+      "blocks": [{ "at": [0, 520], "w": 900, "h": 40 }]
+    }
+  },
+  "doors": [{ "from": "cave", "at": [100, 270], "to": "forest", "place": "gate" }]
+}

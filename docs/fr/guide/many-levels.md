@@ -1,8 +1,50 @@
 # Plusieurs niveaux
 
-`@gwenjs/platformer-2d/world` contient les portes entre les niveaux. Un jeu à un seul niveau ne l'importe pas, et n'en porte rien.
+`@gwenjs/platformer-2d/world` contient un monde : des niveaux, et les portes entre eux. Un jeu à un seul niveau ne l'importe pas, et n'en porte rien.
 
-## Une porte
+## Deux niveaux et une porte
+
+Un `WorldLevel` est un [niveau](./make-a-level.md) avec des `places` : un nom, et l'endroit où arrive le centre du héros.
+
+```ts
+// src/levels/forest.ts
+import type { WorldLevel } from "@gwenjs/platformer-2d/world";
+
+export const forest = {
+  hero: { at: [0, 480] },
+  places: { gate: [300, 480] },
+  blocks: [{ at: [250, 520], w: 700, h: 40 }],
+} satisfies WorldLevel;
+```
+
+```ts
+// src/world.ts
+import { defineWorld } from "@gwenjs/platformer-2d/world";
+import { cave } from "./levels/cave";
+import { forest } from "./levels/forest";
+
+export const world = defineWorld({
+  start: "cave",
+  levels: { cave, forest },
+  doors: [{ from: "cave", at: [600, 270], to: "forest", place: "gate" }],
+});
+```
+
+`defineWorld` donne un `World`. Une `WorldDoor` a :
+
+| Clé | Ce qu'elle dit |
+|---|---|
+| `from`, `at` | Son niveau, et son centre dans ce niveau |
+| `to`, `place` | Où elle mène. Sans `place` : le départ du héros de ce niveau |
+| `w`, `h` | Sa taille. Par défaut 40 sur 60 |
+
+Une seule scène, `"Level"`, est pour tous les niveaux. `scene: "Play"` donne un autre nom. `scenes: { cave: "Boss" }` donne à un niveau sa propre scène.
+
+Un nom faux est une erreur de type, quand TypeScript connaît les noms. Il ne les connaît pas dans un fichier JSON : prenez aussi `start` dans ce fichier, sinon TypeScript refuse les portes du fichier. Il ne les connaît pas non plus dans un niveau écrit `const forest: WorldLevel` : écrivez `satisfies`, comme plus haut.
+
+Le kit ne joue pas encore un monde : `usePlatformerLevel` refuse un niveau avec des `places`.
+
+## Une porte sans monde
 
 `useDoor` fait d'un acteur une porte. Quand un héros la touche, elle émet `platformer:door` : votre scène va alors où vous voulez, avec le navigateur de GWEN.
 
