@@ -7,7 +7,7 @@ import { defineActor } from "@gwenjs/core/actor";
 import { onUpdate } from "@gwenjs/core/system";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, useHeroSubject, usePlatformerMovement } from "@gwenjs/platformer-2d";
-import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 import { useBox } from "@gwenjs/renderer-html/visual";
 
 export const Hero = defineActor("hero", () => {
@@ -37,13 +37,13 @@ Ils viennent de la façon dont le héros **bouge**, pas des touches.
 
 - Un héros que le joueur pousse contre un mur est `idle` : il ne court pas.
 - `jump` est toute montée : un saut, un ressort, le rebond sur un ennemi. `fall` est toute descente.
-- Aucun état ne clignote : chacun dure 0,05 s ou plus, dans un saut sous un plafond bas aussi. Un héros qui perd le sol, ou qui est arrêté, pendant moins que cela garde son état.
+- Aucun état ne clignote : chacun dure 0,05 s ou plus, dans un saut sous un plafond bas aussi. Un héros qui perd le sol, ou qui est arrêté, pendant moins que cela garde son état. Un état se montre donc jusqu'à 0,05 s en retard quand un autre vient de commencer, et un mouvement plus court peut ne pas se montrer.
 - `facing` est le côté où va le héros, et reste quand il s'arrête. Dans un saut depuis un mur, il regarde à l'opposé du mur, même avec la touche encore vers le mur. `movement.facing` est le côté que le joueur demande.
 - Une plateforme qui ramène le héros en arrière aussi vite qu'il court le rend `idle` : il reste sur place.
 
 ## Un état pour un mouvement
 
-Donnez chaque [mouvement](./more-moves.md) qui a une image, sous le nom que vous voulez. C'est l'état tant que le mouvement est actif :
+Donnez chaque [mouvement](./more-moves.md) qui a une image, sous le nom que vous voulez. C'est l'état tant que le mouvement est actif, [0,05 s en retard au plus](#ce-que-disent-les-etats) :
 
 ```ts
 const slide = useWallSlide(movement);

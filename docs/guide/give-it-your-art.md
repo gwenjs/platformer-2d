@@ -7,7 +7,7 @@ import { defineActor } from "@gwenjs/core/actor";
 import { onUpdate } from "@gwenjs/core/system";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, useHeroSubject, usePlatformerMovement } from "@gwenjs/platformer-2d";
-import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 import { useBox } from "@gwenjs/renderer-html/visual";
 
 export const Hero = defineActor("hero", () => {
@@ -37,13 +37,13 @@ They come from how the hero **moves**, not from the keys.
 
 - A hero that the player pushes against a wall is `idle`: it does not run.
 - `jump` is any way up: a jump, a spring, the bounce on an enemy. `fall` is any way down.
-- No state blinks: each one lasts 0.05 s or more, in a jump under a low ceiling too. A hero that loses the ground, or is stopped, for less than that keeps its state.
+- No state blinks: each one lasts 0.05 s or more, in a jump under a low ceiling too. A hero that loses the ground, or is stopped, for less than that keeps its state. So a state shows up to 0.05 s late when another one has just begun, and a move shorter than that may not show.
 - `facing` is the way the hero goes, and stays when it stops. In a jump from a wall, it looks away from the wall, even with the key still to the wall. `movement.facing` is the side that the player asks for.
 - A platform that carries the hero back as fast as it runs makes it `idle`: it stays in place.
 
 ## A state for a move
 
-Give each [move](./more-moves.md) that has a picture, under the name you want. It is the state while the move is active:
+Give each [move](./more-moves.md) that has a picture, under the name you want. It is the state while the move is active, [0.05 s late at most](#what-the-states-mean):
 
 ```ts
 const slide = useWallSlide(movement);
