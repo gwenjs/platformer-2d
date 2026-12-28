@@ -128,9 +128,9 @@ describe("the bundle of a game", () => {
     [
       "usePlatformerLevel",
       "",
-      ["level.js"],
+      ["errors.js", "level-bounds.js", "level.js"],
       [],
-      ["@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit"],
+      ["@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit", "@gwenjs/schema"],
     ],
     ["Move", "/player", ["controls.js"], ["platformer:move"], ["@gwenjs/input"]],
     ["Block", "/actors", ["actors/block.js", "groups.js"], ["platformer:block"], READY],

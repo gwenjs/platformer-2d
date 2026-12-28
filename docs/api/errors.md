@@ -26,3 +26,9 @@ The error gives the first ten mistakes. Each line has the path of the value, the
 | A hero, or a list, with no actor to play it | Give the actor in the second argument of `usePlatformerLevel` |
 
 The last three are read once every value is right.
+
+### PLATFORMER:HERO_NOT_READY {#platformer-hero-not-ready}
+
+The game read `hero.entityId`, of what `usePlatformerLevel` returns, before the hero was made. The hero is made when the scene starts, not in the factory of the scene.
+
+Read it in an `onEnter` written after the call: `onEnter(() => camera.follow(hero.entityId))`.

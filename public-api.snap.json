@@ -19,6 +19,7 @@
       "EnemyProps",
       "HeroProps",
       "PatrolOptions",
+      "PlacedLevel",
       "PlatformProps",
       "PlatformerActors",
       "PlatformerIntent",
