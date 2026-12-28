@@ -17,8 +17,9 @@ afterEach(closeWorlds);
 
 /** Each level has a coin on the way to its door, and one that nobody can reach. */
 const FAR = [50, -500];
+const NEAR = [50, stand(300)];
 const levels = {
-  cave: { hero: { at: [0, stand(300)] }, coins: [FAR, [50, stand(300)]], blocks: [floor(300)] },
+  cave: { hero: { at: [0, stand(300)] }, coins: [FAR, NEAR], blocks: [floor(300)] },
   forest: { hero: { at: [0, stand(500)] }, coins: [[50, stand(500)], FAR], blocks: [floor(500)] },
 };
 const doors = [
@@ -129,8 +130,9 @@ describe("through a door", () => {
     expect(now()).toEqual(["cave", 1, 2]);
     await walk();
     expect(now()).toEqual(["forest", 1, 2]);
-    // Their turn in the list of their level: what `useSave` writes.
-    expect(progress).toEqual({ points: 2, coins: { cave: [1], forest: [0] } });
+    // Their places, as the levels write them: what `useSave` writes.
+    const coins = { cave: [NEAR], forest: [[50, stand(500)]] };
+    expect(progress).toEqual({ points: 2, coins });
   });
 
   it("with `keep: { coins: false }`, the coins are there again, and they count", async () => {
@@ -223,41 +225,40 @@ it("after a hurt with no `restart`, nothing is made again", async () => {
   expect(now()).toEqual(["cave", 2, 1]);
 });
 
-it("a level that starts again knows each coin by its turn in the whole list", async () => {
-  const coins = [
-    [50, stand(300)],
-    [110, stand(300)],
-  ];
-  const cave = { ...levels.cave, coins };
-  const { game, runTo, now, last, progress } = await play({
-    ...round,
-    levels: { ...levels, cave },
-    doors: [],
-  });
+it("a level that starts again knows each coin by its place", async () => {
+  const last = [110, stand(300)];
+  const cave = { ...levels.cave, coins: [NEAR, last] };
+  const played = await play({ ...round, levels: { ...levels, cave }, doors: [] });
+  const { game, runTo, now, progress } = played;
   const seen: unknown[] = [];
   for (const x of [60, 120]) {
     await runTo(x);
-    last().restart();
+    played.last().restart();
     await settle(game);
     seen.push([now(), [...(progress.coins["cave"] ?? [])]]);
   }
   expect(seen).toEqual([
-    [["cave", 1, 1], [0]],
+    [["cave", 1, 1], [NEAR]],
     [
       ["cave", 0, 2],
-      [0, 1],
+      [NEAR, last],
     ],
   ]);
 });
 
-it("a game that is loaded in a level, then `restart`: a coin that was taken does not count again", async () => {
-  const { game, runTo, last, progress, now, inGame } = await play(round);
+/** Where a game is saved, for the next one too. */
+function storage() {
   let slot: string | undefined;
-  game.engine.provide("saveStorage", {
+  return {
     read: () => Promise.resolve(slot),
     write: (_key: string, text: string) => Promise.resolve(void (slot = text)),
     remove: () => Promise.resolve(void (slot = undefined)),
-  });
+  };
+}
+
+it("a game that is loaded in a level, then `restart`: a coin that was taken does not count again", async () => {
+  const { game, runTo, last, progress, now, inGame } = await play(round);
+  game.engine.provide("saveStorage", storage());
   const save = inGame(() => useSave({ slot: "main", version: 1, stores: [Progress] }));
   await runTo(70);
   await save.write();
@@ -270,25 +271,62 @@ it("a game that is loaded in a level, then `restart`: a coin that was taken does
   await settle(game);
   await runTo(70);
   expect(now()).toEqual(["cave", 1, 1]);
-  expect(progress.coins).toEqual({ cave: [1] });
-  // The list of an update is not the one of the save: the line of the guide.
-  const updated = inGame(() =>
-    useSave({
-      slot: "main",
-      version: 2,
-      stores: [Progress],
-      migrate: (_version, { "platformer:progress": _old, ...rest }) => rest,
-    }),
-  );
-  expect(await updated.load()).toEqual({ ok: true });
-  expect(progress).toEqual({ points: 0, coins: {} });
+  expect(progress.coins).toEqual({ cave: [NEAR] });
+});
+
+describe("a saved game, after an update of its level", () => {
+  /** The hero takes `NEAR`, and the game is saved. The next version of the game has these coins. */
+  async function update(coins: number[][]) {
+    const slot = storage();
+    const saveOf = ({ game, inGame }: Awaited<ReturnType<typeof play>>) => {
+      game.engine.provide("saveStorage", slot);
+      return inGame(() => useSave({ slot: "main", version: 1, stores: [Progress] }));
+    };
+    const before = await play(round);
+    await before.runTo(70);
+    await saveOf(before).write();
+
+    const cave = { ...levels.cave, coins };
+    const after = await play({ ...round, levels: { ...levels, cave } });
+    expect(await saveOf(after).load()).toEqual({ ok: true });
+    after.last().restart();
+    await settle(after.game);
+    const [, left] = after.now();
+    await after.runTo(70);
+    return { left, points: after.now()[2] };
+  }
+
+  it("with one more coin at the start of the list, keeps the coin that was taken", async () => {
+    expect(await update([[50, -900], FAR, NEAR])).toEqual({ left: 2, points: 1 });
+  });
+
+  it("with the same coins in another order, keeps the coin that was taken", async () => {
+    expect(await update([NEAR, FAR])).toEqual({ left: 1, points: 1 });
+  });
+
+  it("a coin that was moved is a new coin", async () => {
+    expect(await update([FAR, [55, stand(300)]])).toEqual({ left: 2, points: 2 });
+  });
+});
+
+it("two coins at one place give two points, and are written once", async () => {
+  const cave = { ...levels.cave, coins: [NEAR, NEAR, FAR] };
+  const { game, runTo, last, now, progress } = await play({
+    ...round,
+    levels: { ...levels, cave },
+  });
+  await runTo(70);
+  expect(progress).toEqual({ points: 2, coins: { cave: [NEAR] } });
+  last().restart();
+  await settle(game);
+  expect(now()).toEqual(["cave", 1, 2]);
 });
 
 it("a coin that is taken twice is written once, for a game loaded with no `restart`", async () => {
   const { runTo, progress } = await play(round);
-  progress.coins["cave"] = [1];
+  progress.coins = { cave: [[...NEAR]] };
   await runTo(70);
-  expect(progress.coins).toEqual({ cave: [1] });
+  expect(progress).toEqual({ points: 1, coins: { cave: [NEAR] } });
 });
 
 describe("the points", () => {
