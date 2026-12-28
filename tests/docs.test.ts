@@ -70,6 +70,8 @@ describe("the docs", () => {
       const text = readFileSync(path.join(root, page), "utf8");
       const { name } = createPlatformerContext();
       expect(text).toMatch(new RegExp(`contexts: \\{\\s*"${name}": createPlatformerContext\\(`));
+      // `input()` refuses a list.
+      expect(text).not.toMatch(/contexts: \[/);
     },
   );
 
