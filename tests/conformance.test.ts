@@ -16,6 +16,8 @@ const REFUSED_FOR_A_KIT = [
   // A kit is made of plugins: it imports them.
   'CONFORMANCE:IMPORT_FORBIDDEN_ENTRY @gwenjs/physics2d cannot be imported by a plugin ("@gwenjs/physics2d")',
   'CONFORMANCE:MANIFEST gwen.type must be "plugin"',
+  // `./module` of #10 is what needs the kit package. #1 wants the peer from the start.
+  'CONFORMANCE:PEER_UNUSED peer "@gwenjs/kit" is declared but src never uses it',
 ];
 
 const run = async (profile: "package" | "plugin") => {

@@ -26,7 +26,7 @@ Prenez les parties que vous voulez. Une partie que vous n'importez pas n'est pas
 
 | Import | Ce qu'il contient | Demande |
 |---|---|---|
-| `@gwenjs/platformer-2d` | Les règles : [groupes](#groupes) | `@gwenjs/physics2d` |
+| `@gwenjs/platformer-2d` | Les règles : [groupes](#groupes) et [événements](#evenements) | `@gwenjs/physics2d` |
 
 Les règles ne dessinent rien, ne lisent aucune touche et ne jouent aucun son : vous choisissez les paquets qui le font.
 
@@ -56,3 +56,30 @@ export const Crate = defineActor("crate", () => {
 ```
 
 Un monde a une seule table de groupes. Avec le kit, prenez `Groups` pour chaque collider du jeu, et pas une table à vous à côté.
+
+## Événements
+
+Les parties du kit se parlent par des événements. `PlatformerHooks` les déclare, et votre jeu les écoute avec `useHook`, pour un son, un score ou un effet. Chaque argument a son type, sans cast : `hero`, `enemy` et `coin` sont des identifiants d'entités. TypeScript connaît ces événements dès qu'un fichier du jeu importe `@gwenjs/platformer-2d`, pour `Groups` ou pour autre chose.
+
+| Événement | Arguments | Quand |
+|---|---|---|
+| `platformer:jump` | `hero`, `"ground"` ou `"air"` | Le héros saute |
+| `platformer:land` | `hero` | Le héros touche de nouveau le sol |
+| `platformer:stomp` | `enemy`, `hero` | Le héros retombe sur un ennemi |
+| `platformer:hurt` | `hero`, `enemy` | Un ennemi blesse le héros |
+| `platformer:coin` | `coin`, `hero` | Le héros prend une pièce |
+
+```ts
+import { useHook } from "@gwenjs/core";
+import { defineSystem } from "@gwenjs/core/system";
+
+export const CoinCounter = defineSystem("coin-counter", () => {
+  let coins = 0;
+  useHook("platformer:coin", (_coin, hero) => {
+    coins += 1;
+    console.log(`${hero} has ${coins} coins`);
+  });
+});
+```
+
+Un objet de votre jeu envoie les mêmes événements avec `emit` : une pièce écrite par vous appelle `emit("platformer:coin", coin, hero)`, et le compteur ci-dessus la compte.
