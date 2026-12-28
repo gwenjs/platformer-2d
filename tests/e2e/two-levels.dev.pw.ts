@@ -70,3 +70,25 @@ test("a save puts the level back as the hero found it: no coin counts twice", as
   expect((await until(page, ({ x }) => x < 300)).points).toBe(2);
   await page.keyboard.up("ArrowLeft");
 });
+
+test("a save has the points of the start at once: in `onEnter`, and under a pause", async ({
+  page,
+}) => {
+  await open(page);
+  expect((await toForest(page)).points).toBe(1);
+  await page.keyboard.down("ArrowRight");
+  expect((await until(page, ({ x }) => x > 420)).points).toBe(2);
+  await page.keyboard.up("ArrowRight");
+  await save(page, FOREST.at, more(FOREST.text));
+  expect((await until(page, ({ bodies }) => bodies === 4)).entered).toBe(1);
+
+  await page.keyboard.down("ArrowLeft");
+  expect((await until(page, ({ x }) => x < 300)).points).toBe(2);
+  await page.keyboard.up("ArrowLeft");
+  await page.evaluate(() => void window.game?.pause());
+  await page.clock.runFor(160);
+  await save(page, FOREST.at, FOREST.text);
+  // The level does not run, and the player may leave it for a menu.
+  await page.clock.runFor(160);
+  expect(await page.evaluate(() => window.game?.points())).toBe(1);
+});

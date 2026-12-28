@@ -8,10 +8,13 @@ export interface Seen {
   readonly y: number;
   readonly bodies: number;
   readonly points: number;
+  /** The points that the first `onEnter` of the scene read. */
+  readonly entered: number;
 }
 declare global {
   interface Window {
     seen?: Seen;
+    game?: { pause(): Promise<unknown>; points(): number };
   }
 }
 /** Runs the game frame by frame until `there`. */

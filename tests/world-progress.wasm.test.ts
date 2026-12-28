@@ -3,7 +3,7 @@ import { defineActor } from "#gwen/actor";
 import { emit } from "#gwen/core";
 import { defineScene, onEnter, useScenes } from "#gwen/scene";
 import type { SceneOptions } from "#gwen/scene";
-import { defineStore, useStore } from "#gwen/store";
+import { defineStore, useSave, useStore } from "#gwen/store";
 import { startScenes } from "@gwenjs/core/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { useCoin, useScore } from "../src/index.js";
@@ -86,6 +86,15 @@ async function play(world: World<typeof levels>, options: SceneOptions = {}) {
     now() {
       const { level, coins, score } = last();
       return [level, coins, score.points];
+    },
+    /** The hero runs to the right until this x. */
+    async runTo(x: number) {
+      hold.x = 1;
+      const id = hero.made.at(-1)?.id;
+      if (id === undefined) throw new Error("no hero");
+      for (let i = 0; i < 120 && game.at(id).x < x; i += 1) await game.advance(1);
+      hold.x = 0;
+      await game.advance(1);
     },
     async walk() {
       let through = false;
@@ -200,6 +209,86 @@ describe("a level that starts again after a hurt", () => {
     await game.advance(30);
     expect(now()).toEqual(["forest", 2, 3]);
   });
+});
+
+it("after a hurt with no `restart`, nothing is made again", async () => {
+  const { game, runTo, heroes, inGame, now } = await play(round);
+  await runTo(70);
+  expect(now()).toEqual(["cave", 2, 1]);
+  const [hero] = heroes;
+  if (hero === undefined) throw new Error("no hero");
+  inGame(() => emit("platformer:hurt", hero.id, hero.id));
+  await settle(game);
+  expect(heroes).toHaveLength(1);
+  expect(now()).toEqual(["cave", 2, 1]);
+});
+
+it("a level that starts again knows each coin by its turn in the whole list", async () => {
+  const coins = [
+    [50, stand(300)],
+    [110, stand(300)],
+  ];
+  const cave = { ...levels.cave, coins };
+  const { game, runTo, now, last, progress } = await play({
+    ...round,
+    levels: { ...levels, cave },
+    doors: [],
+  });
+  const seen: unknown[] = [];
+  for (const x of [60, 120]) {
+    await runTo(x);
+    last().restart();
+    await settle(game);
+    seen.push([now(), [...(progress.coins["cave"] ?? [])]]);
+  }
+  expect(seen).toEqual([
+    [["cave", 1, 1], [0]],
+    [
+      ["cave", 0, 2],
+      [0, 1],
+    ],
+  ]);
+});
+
+it("a game that is loaded in a level, then `restart`: a coin that was taken does not count again", async () => {
+  const { game, runTo, last, progress, now, inGame } = await play(round);
+  let slot: string | undefined;
+  game.engine.provide("saveStorage", {
+    read: () => Promise.resolve(slot),
+    write: (_key: string, text: string) => Promise.resolve(void (slot = text)),
+    remove: () => Promise.resolve(void (slot = undefined)),
+  });
+  const save = inGame(() => useSave({ slot: "main", version: 1, stores: [Progress] }));
+  await runTo(70);
+  await save.write();
+  inGame(() => Progress.reset());
+  last().restart();
+  await settle(game);
+  expect(now()).toEqual(["cave", 2, 0]);
+  expect(await save.load()).toEqual({ ok: true });
+  last().restart();
+  await settle(game);
+  await runTo(70);
+  expect(now()).toEqual(["cave", 1, 1]);
+  expect(progress.coins).toEqual({ cave: [1] });
+  // The list of an update is not the one of the save: the line of the guide.
+  const updated = inGame(() =>
+    useSave({
+      slot: "main",
+      version: 2,
+      stores: [Progress],
+      migrate: (_version, { "platformer:progress": _old, ...rest }) => rest,
+    }),
+  );
+  expect(await updated.load()).toEqual({ ok: true });
+  expect(progress).toEqual({ points: 0, coins: {} });
+});
+
+it("a coin that is taken twice is written once, for a game loaded with no `restart`", async () => {
+  const { runTo, progress } = await play(round);
+  progress.coins["cave"] = [1];
+  await runTo(70);
+  expect(progress.coins).toEqual({ cave: [1] });
 });
 
 describe("the points", () => {
