@@ -118,6 +118,14 @@ describe("the bundle of a game", () => {
     // The motion alone: a game with its own collisions ships no physics.
     ["createPlatformerMotion", "", ["motion.js"], [], []],
     ["Move", "/player", ["controls.js"], ["platformer:move"], ["@gwenjs/input"]],
+    // A game with no physics: the score needs core only.
+    [
+      "useScore",
+      "",
+      ["score.js"],
+      ["platformer:coin", "platformer:score", "platformer:stomp"],
+      ["@gwenjs/core", "@gwenjs/core/store"],
+    ],
     // A game with enemies and no hero of the kit, then the other way round.
     ["useStompable", "", ["stomp.js"], ["platformer:stomp"], CORE],
     ["useCoin", "", ["coin.js", "groups.js"], ["platformer:coin"], [...CORE, "@gwenjs/physics2d"]],

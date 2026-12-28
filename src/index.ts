@@ -15,6 +15,8 @@ export { usePlatformerMovement } from "./movement.js";
 export type { PlatformerMovement, PlatformerMovementOptions } from "./movement.js";
 export { useCoin } from "./coin.js";
 export type { CoinOptions } from "./coin.js";
+export { Score, useScore } from "./score.js";
+export type { ScoreOptions } from "./score.js";
 export { useStompable, useStomper } from "./stomp.js";
 export type { StomperOptions } from "./stomp.js";
 export type {

@@ -1,0 +1,108 @@
+// The score, on an engine with no physics.
+import { defineActor, useActor } from "#gwen/actor";
+import { createEntityId, emit } from "#gwen/core";
+import { defineScene, onEnter, useSystem } from "#gwen/scene";
+import type { SceneFactory } from "#gwen/scene";
+import { useStore } from "#gwen/store";
+import { defineSystem } from "#gwen/system";
+import { createRealEngine, startScenes } from "@gwenjs/core/testing";
+import type { RealEngineHandle } from "@gwenjs/core/testing";
+import { afterEach, expect, it } from "vitest";
+import { Score, useScore } from "../src/index.js";
+
+const opened: RealEngineHandle[] = [];
+afterEach(async () => {
+  for (const handle of opened.splice(0)) await handle.dispose();
+});
+
+const HERO = createEntityId(1, 0);
+const OTHER = createEntityId(2, 0);
+
+/** Starts the first scene of a game that has no physics. */
+async function play(...scenes: SceneFactory[]) {
+  const handle = await createRealEngine({ variant: "light", maxEntities: 8 });
+  opened.push(handle);
+  const { engine } = handle;
+  await startScenes(
+    engine,
+    (registry) => scenes.forEach((scene) => registry.register(scene)),
+    scenes[0]?.sceneName,
+  );
+  return {
+    engine,
+    go: (name: string) => engine.inject("scenes").replace(name),
+    coin: () => engine.run(() => emit("platformer:coin", OTHER, HERO)),
+    stomp: () => engine.run(() => emit("platformer:stomp", OTHER, HERO)),
+  };
+}
+
+it("a coin is one point and an enemy none, in a game with no physics", async () => {
+  let score = { points: -1 };
+  const game = await play(defineScene("Level", () => void (score = useScore())));
+  expect(game.engine.tryInject("physics2d")).toBeUndefined();
+  expect(score.points).toBe(0);
+  game.coin();
+  game.coin();
+  game.stomp();
+  expect(score.points).toBe(2);
+});
+
+it("the game says what a coin and an enemy are worth", async () => {
+  let score = { points: -1 };
+  const game = await play(
+    defineScene("Level", () => void (score = useScore({ coin: 10, stomp: 100 }))),
+  );
+  game.coin();
+  game.stomp();
+  expect(score.points).toBe(110);
+});
+
+it("each level starts at 0", async () => {
+  const seen: { points: number }[] = [];
+  const level = (name: string): SceneFactory => defineScene(name, () => void seen.push(useScore()));
+  const game = await play(level("One"), level("Two"));
+  game.coin();
+  await game.go("Two");
+  expect(seen.map(({ points }) => points)).toEqual([1, 0]);
+  game.coin();
+  expect(seen.map(({ points }) => points)).toEqual([1, 1]);
+});
+
+it("useStore(Score) reads it from anywhere in the scene, and writes to it", async () => {
+  const states: { points: number }[] = [];
+  const Hud = defineSystem("hud", () => void states.push(useStore(Score)));
+  const game = await play(
+    defineScene("Level", () => {
+      states.push(useScore());
+      Object.assign(useStore(Score), { points: 5 });
+      useSystem(Hud());
+    }),
+  );
+  game.coin();
+  expect(states.map(({ points }) => points)).toEqual([6, 6]);
+});
+
+it("called twice in a scene, it counts once, and goes on when the first caller ends", async () => {
+  const scores: { points: number }[] = [];
+  const Counter = defineActor("test:counter", (worth: { coin: number }) => {
+    scores.push(useScore(worth));
+  });
+  let endFirst = (): void => undefined;
+  const game = await play(
+    defineScene("Level", () => {
+      const counters = useActor(Counter);
+      onEnter(() => {
+        // One object for the two: they are still two callers.
+        const worth = { coin: 10 };
+        const first = counters.spawn(worth);
+        counters.spawn(worth);
+        endFirst = () => counters.despawn(first);
+      });
+    }),
+  );
+  game.coin();
+  expect(scores.map(({ points }) => points)).toEqual([10, 10]);
+  endFirst();
+  game.coin();
+  expect(scores.map(({ points }) => points)).toEqual([20, 20]);
+});
