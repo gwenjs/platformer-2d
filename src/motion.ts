@@ -26,6 +26,18 @@ export interface PlatformerMotionSettings {
   shortJump: number;
 }
 
+/** One step, as a rule sees it. */
+export interface PlatformerStep {
+  readonly dt: number;
+  readonly intent: Readonly<PlatformerIntent>;
+  /** The speed of the hero. A rule of `takeOver` that answers `true` writes it. */
+  readonly velocity: { x: number; y: number };
+  readonly grounded: boolean;
+}
+
+/** A move of the game: `true` when it takes the step. */
+export type PlatformerRule = (step: PlatformerStep) => boolean;
+
 /** The motion of one hero. Made by {@link createPlatformerMotion}. */
 export interface PlatformerMotion {
   readonly settings: PlatformerMotionSettings;
@@ -37,6 +49,18 @@ export interface PlatformerMotion {
   bump(): void;
   /** The hero is somewhere else: no speed, and no jump under way. */
   stop(): void;
+  /**
+   * Gives a speed from outside: a spring, a hit, a wall jump. A release of the button does not cut
+   * it. With `x`, the hero is not steered before it lands or jumps; on the ground, `x` lasts one step.
+   */
+  launch(speed: { x?: number; y?: number }): void;
+  /**
+   * Asked when a jump is wanted with no ground, and again at each step as long as `jumpBuffer` keeps
+   * the press. `true` jumps at `settings.jump`, or at the speed that the rule gave to `launch`.
+   */
+  airJump(rule: PlatformerRule): void;
+  /** Asked at each step, before the run and the gravity. After `true`, they do not run. */
+  takeOver(rule: PlatformerRule): void;
   onJump(fn: (kind: "ground" | "air") => void): void;
   /** The hero touches the ground, the first time too. */
   onLand(fn: () => void): void;
@@ -111,6 +135,9 @@ export function createPlatformerMotion(
       coyote = buffer = SPENT;
       cuttable = wasGrounded = false;
     },
+    launch: () => {},
+    airJump: () => {},
+    takeOver: () => {},
     onJump: (fn) => void jumpListeners.push(fn),
     onLand: (fn) => void landListeners.push(fn),
   };

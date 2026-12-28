@@ -15,7 +15,7 @@ export interface PlatformerMovementOptions extends Partial<PlatformerMotionSetti
 /** The movement of one hero. */
 export interface PlatformerMovement extends Pick<
   PlatformerMotion,
-  "settings" | "velocity" | "facing"
+  "settings" | "velocity" | "facing" | "launch" | "airJump" | "takeOver" | "onLand"
 > {
   /** The character of physics2d, to read. To move it, use `teleport` of the movement. */
   readonly body: UseCharacterControllerHandle;
@@ -66,6 +66,10 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
     body,
     settings: motion.settings,
     velocity: motion.velocity,
+    launch: motion.launch,
+    airJump: motion.airJump,
+    takeOver: motion.takeOver,
+    onLand: motion.onLand,
     get facing() {
       return motion.facing;
     },
