@@ -63,7 +63,7 @@ test("a level of 20 lines plays, and a camera follows its hero", async ({ page }
   expect(Math.min(...jump.map(({ camera }) => camera.y))).toBe(270);
 
   // The platform: it carries a hero that holds no key.
-  await until(page, (state) => standing(state) && state.hero.x > 440);
+  await until(page, (state) => standing(state) && state.hero.x > 540);
   await page.keyboard.down("Space");
   await until(page, ({ hero }) => hero.y < 200);
   await until(page, standing);
@@ -76,11 +76,11 @@ test("a level of 20 lines plays, and a camera follows its hero", async ({ page }
 
   // The end of the level, on its last block.
   await page.keyboard.down("ArrowRight");
-  await until(page, ({ hero }) => hero.x > 760);
+  await until(page, ({ hero }) => hero.x > 860);
   await page.keyboard.down("Space");
   await until(page, ({ hero }) => hero.y < 200);
   const end = (await until(page, standing)).at(-1);
-  expect(end?.hero.x).toBeGreaterThan(900);
+  expect(end?.hero.x).toBeGreaterThan(1000);
   expect(end?.heard).toEqual(["coin", "coin", "stomp"]);
   expect(problems).toEqual([]);
 });
