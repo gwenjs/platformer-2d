@@ -1,4 +1,4 @@
-import { onCleanup, useHook } from "#gwen/core";
+import { onCleanup, useEngine } from "#gwen/core";
 import { defineStore, useStore } from "#gwen/store";
 import type { StoreDefinition } from "#gwen/store";
 
@@ -17,8 +17,8 @@ export const Score: StoreDefinition<{ points: number }> = /* @__PURE__ */ define
   { scope: "scene" },
 );
 
-/** Who counts for each score: the first one does, and the next one when it ends. */
-const counters = /* @__PURE__ */ new WeakMap<object, object[]>();
+/** One counter for each score, whatever the number of callers. */
+const counters = /* @__PURE__ */ new WeakMap<object, { callers: number; stop: () => void }>();
 
 /**
  * Counts the points of the scene, from `platformer:coin` and `platformer:stomp`. It needs no physics:
@@ -33,15 +33,25 @@ const counters = /* @__PURE__ */ new WeakMap<object, object[]>();
 export function useScore(options: ScoreOptions = {}): { points: number } {
   const { coin = 1, stomp = 0 } = options;
   const score = useStore(Score);
-  const line = counters.get(score) ?? [];
-  counters.set(score, line);
-  const me = {};
-  line.push(me);
-  onCleanup(() => void line.splice(line.indexOf(me), 1));
-  const add = (points: number): void => {
-    if (line[0] === me) score.points += points;
-  };
-  useHook("platformer:coin", () => add(coin));
-  useHook("platformer:stomp", () => add(stomp));
+  let counter = counters.get(score);
+  if (counter === undefined) {
+    // On the engine and not `useHook`: that one is silent while its caller sleeps in a pool or is
+    // paused, and the other callers would lose the points.
+    const { hooks } = useEngine();
+    const stops = [
+      hooks.hook("platformer:coin", () => void (score.points += coin)),
+      hooks.hook("platformer:stomp", () => void (score.points += stomp)),
+    ];
+    counter = { callers: 0, stop: () => stops.forEach((stop) => stop()) };
+    counters.set(score, counter);
+  }
+  const mine = counter;
+  mine.callers += 1;
+  onCleanup(() => {
+    mine.callers -= 1;
+    if (mine.callers > 0) return;
+    mine.stop();
+    counters.delete(score);
+  });
   return score;
 }
