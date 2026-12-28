@@ -87,20 +87,26 @@ describe("the types of an LDtk project", () => {
 import * as levels from "./levels/world.ldtk";
 import { Cave } from "./levels/world.ldtk";
 `;
-  const said = async (code: string): Promise<string> => {
-    const game = gameWith({ [WORLD]: two, "src/game.js": "", "src/game.ts": PLAY + code });
+  const said = async (...codes: string[]): Promise<string[]> => {
+    const game = gameWith({ [WORLD]: two, "src/game.js": "" });
     await game.run(OPTIONS);
-    return game.compile();
+    return game.compile(codes.map((code) => PLAY + code));
   };
 
   it("know the levels and their places, for a world with all of them and no cast", async () => {
     const world = (start: string, to: string, place: string): string => `
       defineWorld({ levels, start: "${start}",
         doors: [{ from: "Cave", at: Cave.places.left, to: "${to}", place: "${place}" }] });`;
-    expect(await said(world("Cave", "class", "gate"))).toBe("");
-    expect(await said(world("Cav", "class", "gate"))).toContain(`Did you mean '"Cave"'?`);
-    expect(await said(world("Cave", "clas", "gate"))).toContain(`Did you mean '"class"'?`);
-    expect(await said(world("Cave", "class", "gat"))).toContain(`'"gate"'`);
+    const [right, start, to, place] = await said(
+      world("Cave", "class", "gate"),
+      world("Cav", "class", "gate"),
+      world("Cave", "clas", "gate"),
+      world("Cave", "class", "gat"),
+    );
+    expect(right).toBe("");
+    expect(start).toContain(`Did you mean '"Cave"'?`);
+    expect(to).toContain(`Did you mean '"class"'?`);
+    expect(place).toContain(`'"gate"'`);
   });
 
   it("ask for the actors that a level needs, and for no other one", async () => {
@@ -109,8 +115,9 @@ import { Cave } from "./levels/world.ldtk";
       import { Block, Coin, Enemy } from "@gwenjs/platformer-2d/actors";
       import { Hero } from "@gwenjs/platformer-2d/player";
       usePlatformerLevel(Cave, { hero: Hero, block: Block, coin: Coin, ${more} });`;
-    expect(await said(play("enemy: Enemy"))).toBe("");
-    expect(await said(play(""))).toContain("Property 'enemy' is missing");
+    const [right, none] = await said(play("enemy: Enemy"), play(""));
+    expect(right).toBe("");
+    expect(none).toContain("Property 'enemy' is missing");
   });
 
   it("are written by the setup alone, as `gwen prepare` does with no Vite", async () => {

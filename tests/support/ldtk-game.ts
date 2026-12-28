@@ -58,8 +58,9 @@ export default { modules: [ldtk(${JSON.stringify(options)})] };`,
       made: await import(/* @vite-ignore */ `data:text/javascript,${encodeURIComponent(code)}`),
     };
   }
-  /** What `tsc` says of `src/game.ts`, with the types that the module wrote. */
-  compile(): string {
+  /** What `tsc` says of each code, with the types that the module wrote. One run: it takes 1 s. */
+  compile(codes: readonly string[]): string[] {
+    for (const [i, code] of codes.entries()) this.write(`src/code${i}.ts`, code);
     const options = { strict: true, noEmit: true, skipLibCheck: true, types: [] };
     const target = { target: "es2022", module: "esnext", moduleResolution: "bundler" };
     this.write(
@@ -70,7 +71,14 @@ export default { modules: [ldtk(${JSON.stringify(options)})] };`,
       }),
     );
     const tsc = path.join(root, "node_modules/typescript/bin/tsc");
-    return spawnSync(process.execPath, [tsc], { cwd: this.folder, encoding: "utf8" }).stdout;
+    const { stdout } = spawnSync(process.execPath, [tsc], { cwd: this.folder, encoding: "utf8" });
+    // An error is one line, and the lines under it begin with a space.
+    const errors = stdout.split(/\n(?=\S)/);
+    const inCode = (one: string, i: number | string): boolean => one.startsWith(`src/code${i}`);
+    // One that is in no code is for all of them: it is in the types of the module.
+    return codes.map((_, i) =>
+      errors.filter((one) => inCode(one, `${i}.ts`) || !inCode(one, "")).join("\n"),
+    );
   }
   dispose(): void {
     rmSync(this.folder, { recursive: true, force: true });
