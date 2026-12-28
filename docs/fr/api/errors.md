@@ -12,7 +12,7 @@ L'erreur donne les dix premières fautes. Chaque ligne a le chemin de la valeur,
 
 ```txt
 [usePlatformerLevel()] The level cannot start:
-- level.blocks.2.h is 0. Give a number above 0.
+- level.blocks.2.h is 0. Give a finite number above 0.
 - level.enemis is not known. Did you mean enemies?
 ```
 
@@ -20,10 +20,10 @@ L'erreur donne les dix premières fautes. Chaque ligne a le chemin de la valeur,
 |---|---|
 | Une clé inconnue | Prenez la clé que l'erreur donne. Dans un fichier TypeScript, `satisfies PlatformerLevel` la montre pendant la frappe |
 | Une place, une vitesse ou un réglage qui n'est pas un nombre fini | Donnez un nombre. `at` et chaque pièce sont `[x, y]` |
-| Une largeur ou une hauteur de 0 ou moins | Donnez un nombre au-dessus de 0 |
+| Une largeur ou une hauteur de 0 ou moins | Donnez un nombre fini au-dessus de 0 |
 | `from` qui n'est pas plus petit que `to` | Échangez-les. Pour partir dans l'autre sens, donnez une `speed` sous 0 |
 | Le héros dans un bloc | Sortez `hero.at` du bloc : +y est vers le bas. Le kit lit le centre du héros, car sa taille est celle de votre acteur |
-| Une liste sans acteur pour la jouer | Donnez l'acteur dans le second argument de `usePlatformerLevel` |
+| Un héros, ou une liste, sans acteur pour le jouer | Donnez l'acteur dans le second argument de `usePlatformerLevel` |
 
 Les trois dernières sont lues quand toutes les valeurs sont justes.
 

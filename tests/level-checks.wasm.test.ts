@@ -1,10 +1,10 @@
 // The mistakes of a level, in dev: each one says where it is and how to fix it.
 import { GwenError } from "@gwenjs/schema";
 import { afterEach, describe, expect, it } from "vitest";
-import type { PlatformerActors, PlatformerLevel } from "../src/index.js";
+import type { EnemyProps, PlatformerActors, PlatformerLevel, PlatformProps } from "../src/index.js";
 import { usePlatformerLevel } from "../src/index.js";
 import cave from "./fixtures/cave.json";
-import { enterLevel, levelActors, recorder } from "./support/level.js";
+import { enterLevel, levelActors, plain, recorder } from "./support/level.js";
 import { closeWorlds, openWorld } from "./support/world.js";
 
 afterEach(closeWorlds);
@@ -20,25 +20,31 @@ const good = {
 };
 
 /** As a game with no TypeScript calls it: any actor may be missing. */
-const untyped: { use(level: PlatformerLevel, actors: PlatformerActors): void } = {
+const untyped: { use(level: PlatformerLevel, actors?: Partial<PlatformerActors>): void } = {
   use: usePlatformerLevel,
 };
+/** As TypeScript reads a JSON file that it does not check. */
+const parsed = (level: object): PlatformerLevel => JSON.parse(JSON.stringify(level));
 
-/** What the start of a scene with this level says, and how many actors it made before. */
+/** What a scene with this level says, and how many actors it made. `keep` picks its actors. */
 async function mistakes(
   level: PlatformerLevel,
-  { all = true }: { all?: boolean } = {},
+  keep: (all: PlatformerActors) => Partial<PlatformerActors> | undefined = (all) => all,
 ): Promise<{ readonly lines: string[]; readonly made: number; readonly error: unknown }> {
   const world = await openWorld();
   const { hero, block } = levelActors();
-  const other = recorder<unknown>("other").actor;
   const cast = { hero: hero.actor, block: block.actor };
-  const everyone = { ...cast, platform: other, enemy: other, coin: other };
+  const everyone = {
+    ...cast,
+    platform: recorder<PlatformProps>("platform").actor,
+    enemy: recorder<EnemyProps>("enemy").actor,
+    coin: plain("coin").actor,
+  };
   let error: unknown;
   await enterLevel(world, { hero: good.hero, blocks: [] }, cast, {
     before: () => {
       try {
-        untyped.use(level, all ? everyone : cast);
+        untyped.use(level, keep(everyone));
       } catch (thrown) {
         error = thrown;
       }
@@ -64,9 +70,9 @@ describe("a level with a mistake, in dev", () => {
   });
 
   it.each([
-    [0, "level.blocks.2.h is 0. Give a number above 0."],
-    [-1, "level.blocks.2.h is -1. Give a number above 0."],
-    [Number.POSITIVE_INFINITY, "level.blocks.2.h is Infinity. Give a number above 0."],
+    [0, "level.blocks.2.h is 0. Give a finite number above 0."],
+    [-1, "level.blocks.2.h is -1. Give a finite number above 0."],
+    [Number.POSITIVE_INFINITY, "level.blocks.2.h is Infinity. Give a finite number above 0."],
   ])("names the block whose height is %d", async (h, line) => {
     const blocks = good.blocks.map((block, i) => (i === 2 ? { ...block, h } : block));
     expect(await linesOf({ ...good, blocks })).toEqual([line]);
@@ -138,11 +144,62 @@ describe("a level with a mistake, in dev", () => {
     ]);
   });
 
-  it("says which actor a list has not, for a game with no TypeScript", async () => {
+  it("says which actor is missing, for a game with no TypeScript", async () => {
     const level = { ...good, enemies: [{ at: [0, 0], ...path }], coins: [] };
-    expect((await mistakes(level, { all: false })).lines).toEqual([
-      "level.enemies has no actor to play it. Give `enemy` in the second argument.",
+    const line = (list: string, actor: string) =>
+      `level.${list} has no actor to play it. Give \`${actor}\` in the second argument.`;
+    const without = await mistakes(level, ({ hero, block }) => ({ hero, block }));
+    expect(without.lines).toEqual([line("enemies", "enemy")]);
+    expect((await mistakes(level, () => undefined)).lines).toEqual([
+      line("hero", "hero"),
+      line("blocks", "block"),
+      line("enemies", "enemy"),
     ]);
+  });
+
+  it("stops the scene", async () => {
+    const world = await openWorld();
+    const { hero, block } = levelActors();
+    const level = { ...good, blocks: [{ at: [0, 100], w: 100, h: 0 }] };
+    const start = enterLevel(world, level, { hero: hero.actor, block: block.actor });
+    await expect(start).rejects.toMatchObject({ code: "PLATFORMER:LEVEL_INVALID" });
+    expect([...hero.made, ...block.made]).toEqual([]);
+  });
+
+  const mover = { at: [0, 0], ...path };
+  it.each<[string, object, string]>([
+    ["no hero", { hero: undefined }, "level.hero is undefined. Give an object."],
+    ["no blocks", { blocks: undefined }, "level.blocks is undefined. Give a list."],
+    ["one block", { blocks: { at: [0, 0] } }, "level.blocks is an object. Give a list."],
+    [
+      "a block with no place",
+      { blocks: [{ w: 1, h: 1 }] },
+      "level.blocks.0.at is undefined. Give [x, y]: two finite numbers.",
+    ],
+    [
+      "a name",
+      { blocks: [{ at: [0, 0], w: 1, h: 1, name: 3 }] },
+      "level.blocks.0.name is 3. Give a text.",
+    ],
+    [
+      "the size of a platform",
+      { platforms: [{ ...mover, w: 0, h: 1 }] },
+      "level.platforms.0.w is 0. Give a finite number above 0.",
+    ],
+    [
+      "an enemy",
+      { enemies: [{ ...mover, from: "a" }] },
+      'level.enemies.0.from is "a". Give a finite number.',
+    ],
+    [
+      "a direction",
+      { enemies: [{ ...mover, vertical: 1 }] },
+      "level.enemies.0.vertical is 1. Give true or false.",
+    ],
+    ["a coin", { coins: [null] }, "level.coins.0 is null. Give [x, y]: two finite numbers."],
+  ])("reads what a JSON file may hold: %s", async (_what, part, line) => {
+    const level = { hero: { at: [0, -500] }, blocks: [], ...part };
+    expect(await linesOf(parsed(level))).toEqual([line]);
   });
 
   it("gives the first ten mistakes, and the number of the others", async () => {
