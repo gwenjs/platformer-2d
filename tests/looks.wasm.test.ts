@@ -2,6 +2,7 @@
 // The pictures of the ready actors, with the looks of `@gwenjs/sprite` and a renderer that records.
 import { InputPlugin, Keys } from "@gwenjs/input";
 import { defineScene, useScenes } from "#gwen/scene";
+import { onUpdate } from "#gwen/system";
 import { startScenes } from "@gwenjs/core/testing";
 import { defineSheet, image, sprite } from "@gwenjs/sprite";
 import { afterEach, describe, expect, it } from "vitest";
@@ -259,15 +260,38 @@ describe("the load of the pictures", () => {
     expect(drawn()).toEqual([]);
   });
 
+  /** The error of a call that is not in the factory of a scene. */
+  const refused = expect.objectContaining({
+    code: "CORE:OUTSIDE_SCENE_CONTEXT",
+    message: expect.stringContaining("usePlatformerLooks"),
+  });
+
   it("outside a scene, and in an actor, the error names the call", async () => {
-    const error = expect.objectContaining({
-      code: "CORE:OUTSIDE_SCENE_CONTEXT",
-      message: expect.stringContaining("usePlatformerLooks"),
-    });
     const world = await openWorld();
     const call = (): void => usePlatformerLooks({});
-    expect(() => world.engine.run(call)).toThrow(error);
-    await world.spawn(0, 0, () => expect(call).toThrow(error));
+    expect(() => world.engine.run(call)).toThrow(refused);
+    await world.spawn(0, 0, () => expect(call).toThrow(refused));
     expect.assertions(2);
+  });
+
+  it.each([
+    ["with looks", [{ hero: sprite(knight) }]],
+    ["with none", []],
+  ])("a call in a scene %s that already plays is refused", async (_name, first) => {
+    const world = await openWorld();
+    const errors: unknown[] = [];
+    const Level = defineScene("Level", () => {
+      for (const looks of first) usePlatformerLooks(looks);
+      onUpdate(() => {
+        try {
+          usePlatformerLooks({ coin: image("/late.png") });
+        } catch (error) {
+          errors.push(error);
+        }
+      });
+    });
+    await startScenes(world.engine, (registry) => registry.register(Level), "Level");
+    await world.advance(1);
+    expect(errors).toEqual([refused]);
   });
 });
