@@ -1,14 +1,14 @@
 # Give it your art
 
-The kit does not draw. The hero says **what it does** and **the side it looks to**, and your code draws it.
+The [ready actors](./ready-actors.md) are boxes. To draw your own hero, write its actor. It says **what it does** and **the side it looks to**, and your code draws it.
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
 import { onUpdate } from "@gwenjs/core/system";
+import { useBox } from "#gwen/visual";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, useHeroSubject, usePlatformerMovement } from "@gwenjs/platformer-2d";
 import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
-import { useBox } from "@gwenjs/renderer-html/visual";
 
 export const Hero = defineActor("hero", () => {
   const size = { w: 20, h: 40 };
@@ -21,7 +21,7 @@ export const Hero = defineActor("hero", () => {
 });
 ```
 
-Call `useHeroSubject` after the movement and the moves. It gives a `LookSubject`, what a look reads:
+`#gwen/visual` is the renderer in `modules` of your `gwen.config.ts`, whichever it is. Call `useHeroSubject` after the movement and the moves. It gives a `LookSubject`, what a look reads:
 
 | Field | What it says |
 |---|---|
