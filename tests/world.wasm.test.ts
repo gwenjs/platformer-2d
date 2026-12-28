@@ -310,7 +310,7 @@ it.each(["gate", ""])(
   "a door that leads into a block: the error names its place, %o",
   async (place) => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const forest = { ...levels.forest, places: { [place]: [400, 510] } };
+    const forest = { ...levels.forest, places: { ...levels.forest.places, [place]: [400, 510] } };
     const doors = [{ from: "cave", at, to: "forest", place }];
     const game = await play({ start: "cave", levels: { ...levels, forest }, doors });
     await game.walk();
