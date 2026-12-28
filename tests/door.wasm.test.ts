@@ -112,6 +112,18 @@ it("a hero that arrives in a door is not sent back: it leaves the door first", a
   expect(heard).toHaveLength(1);
 });
 
+it("a hero that arrives in a closed door goes through it when it opens: a button", async () => {
+  const { world, heard } = await stage();
+  let button = false;
+  await world.spawn(0, 270, () => useDoor({ ...size, when: () => button }));
+  await spawnHero(world, 0, STANDING);
+  await world.advance(10);
+  expect(heard).toEqual([]);
+  button = true;
+  await world.advance(3);
+  expect(heard).toHaveLength(1);
+});
+
 it("a crate goes through no door", async () => {
   const { world, heard } = await stage();
   await world.spawn(0, 270, () => useDoor(size));
@@ -199,6 +211,46 @@ it("the scene of the page: the hero is in front of the door, and goes to the nex
   expect(scenes.current).toBe("Cave");
   await world.advance(25);
   expect(scenes.current).toBe("Forest");
+});
+
+it("two scenes with a door at the same place: the hero goes there, and is not sent back", async () => {
+  const world = await openWorld();
+  const { hold, hero } = levelActors();
+  const visits: string[] = [];
+  const blocks = [{ at: [0, 320], w: 1000, h: 40 }];
+  const scene = (name: "Cave" | "Forest", other: "Cave" | "Forest", start: number) =>
+    defineScene(name, () => {
+      const scenes = useScenes();
+      const door = useActor(Door);
+      onEnter(() => {
+        visits.push(name);
+        door.spawn({ w: 40, h: 60 }, { at: [60, 270] });
+      });
+      usePlatformerLevel(
+        { hero: { at: [start, STANDING] }, blocks },
+        { hero: hero.actor, block: Block },
+      );
+      useHook("platformer:door", () => void scenes.replace(other));
+    });
+  await startScenes(
+    world.engine,
+    (registry) => {
+      registry.register(scene("Cave", "Forest", 0));
+      registry.register(scene("Forest", "Cave", 60));
+    },
+    "Cave",
+  );
+  hold.x = 1;
+  for (let i = 0; i < 60 && visits.length < 2; i += 1) await world.advance(1);
+  hold.x = 0;
+  await world.advance(60);
+  expect(visits).toEqual(["Cave", "Forest"]);
+  // It leaves the door, and comes back to it: this is a visit.
+  hold.x = 1;
+  await world.advance(20);
+  hold.x = -1;
+  for (let i = 0; i < 60 && visits.length < 3; i += 1) await world.advance(1);
+  expect(visits).toEqual(["Cave", "Forest", "Cave"]);
 });
 
 describe("the ready Door", () => {
