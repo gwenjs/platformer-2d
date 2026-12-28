@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { now, open, until } from "./support/cave.js";
 import type { Cave } from "./support/cave.js";
+import { mark, said, samePage, save, warm, write } from "./support/save.js";
 
 const levels = path.join(process.env["E2E_GAMES"] ?? "", "cave.dev/src/levels");
 const CAVE = path.join(levels, "cave.ts");
@@ -29,26 +30,6 @@ const CRATE: Box = [300, 0, 40, 40];
 const MOVED: Box = [400, 0, 40, 40];
 const script = (data: object) => `export const cave = ${JSON.stringify(data)};\n`;
 
-/** Vite does not see a change that comes less than 50 ms after another one of the same file. */
-async function write(file: string, text: string): Promise<void> {
-  await new Promise((done) => setTimeout(done, 100));
-  writeFileSync(file, text);
-}
-/**
- * Saves a file of the game, and waits for GWEN to say that the scene is swapped. The file says when
- * the page reads it: Vite sometimes sends the save before twice.
- */
-async function save(page: Page, file: string, text: string, scene = "Level"): Promise<void> {
-  // A JSON file says nothing itself: the file that imports it says its text.
-  const json = file.endsWith(".json");
-  const mark = json ? text : `save ${Date.now()}`;
-  let read = false;
-  const applied = page.waitForEvent("console", (line) => {
-    read ||= line.text() === mark;
-    return read && line.text().includes(`[GWEN HMR] applied scene ${scene}`);
-  });
-  await Promise.all([applied, write(file, json ? text : `${text}console.info("${mark}");\n`)]);
-}
 const there = (page: Page, group: "ground" | "hero", x: number, y: number) =>
   page.evaluate((at) => window.caveTools?.there(...at), [group, x, y] as const);
 const reloaded = ({ heard }: Cave) => heard.includes("reload");
@@ -68,24 +49,12 @@ async function runTo600(page: Page): Promise<Cave> {
   const state = await frame(page);
   expect(state).toMatchObject({ heard: ["coin"], points: 1 });
   expect(state.hero.x).toBeLessThan(620);
-  await page.evaluate(() => history.replaceState("same page", ""));
+  await mark(page);
   return state;
 }
-/** What the console says from now on. */
-function said(page: Page): string[] {
-  const lines: string[] = [];
-  page.on("console", (line) => void lines.push(line.text()));
-  return lines;
-}
-/** The page did not load again. */
-const samePage = (page: Page) => page.evaluate(() => history.state === "same page");
-
-// At its first page, Vite finds the packages of the game, and loads the page again.
 test.beforeAll(async ({ browser }) => {
   writeFileSync(CAVE, script(level(CRATE)));
-  const page = await browser.newPage();
-  await page.goto("/", { waitUntil: "networkidle" });
-  await page.close();
+  await warm(browser);
 });
 
 // Waits for each file that is put back: a late save would be one of the next test.

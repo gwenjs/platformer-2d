@@ -1,0 +1,41 @@
+/** The files of a game that are saved while it runs on the dev server of GWEN. */
+import { writeFileSync } from "node:fs";
+import type { Browser, Page } from "@playwright/test";
+
+/** At its first page, Vite finds the packages of the game, and loads the page again. */
+export async function warm(browser: Browser): Promise<void> {
+  const page = await browser.newPage();
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.close();
+}
+
+/** Vite does not see a change that comes less than 50 ms after another one of the same file. */
+export async function write(file: string, text: string): Promise<void> {
+  await new Promise((done) => setTimeout(done, 100));
+  writeFileSync(file, text);
+}
+/**
+ * Saves a file of the game, and waits for GWEN to say that the scene is swapped. The file says when
+ * the page reads it: Vite sometimes sends the save before twice.
+ */
+export async function save(page: Page, file: string, text: string, scene = "Level"): Promise<void> {
+  // A JSON file says nothing itself: the file that imports it says its text.
+  const json = file.endsWith(".json");
+  const said = json ? text : `save ${Date.now()}`;
+  let read = false;
+  const applied = page.waitForEvent("console", (line) => {
+    read ||= line.text() === said;
+    return read && line.text().includes(`[GWEN HMR] applied scene ${scene}`);
+  });
+  await Promise.all([applied, write(file, json ? text : `${text}console.info("${said}");\n`)]);
+}
+/** What the console says from now on. */
+export function said(page: Page): string[] {
+  const lines: string[] = [];
+  page.on("console", (line) => void lines.push(line.text()));
+  return lines;
+}
+/** Names the page: when it loads again, the name is gone. */
+export const mark = (page: Page) => page.evaluate(() => history.replaceState("same page", ""));
+/** The page did not load again since `mark`. */
+export const samePage = (page: Page) => page.evaluate(() => history.state === "same page");
