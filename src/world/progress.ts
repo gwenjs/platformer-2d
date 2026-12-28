@@ -3,7 +3,7 @@ import { onEnter } from "#gwen/scene";
 import { defineStore, useStore } from "#gwen/store";
 import type { StoreDefinition } from "#gwen/store";
 import type { EntityId } from "@gwenjs/schema";
-import { hotSaved } from "../hot.js";
+import { Left } from "../hot.js";
 import { Score } from "../score.js";
 import type { World } from "./data.js";
 
@@ -20,10 +20,10 @@ export const Progress: StoreDefinition<{ points: number; coins: Taken }> =
     coins: {},
   }));
 
-/** The progress when the hero came in, for each scene. A save gives it to the scene it makes. */
+/** The coins taken when the hero came in, for each scene. A save gives it to the scene it makes. */
 const Entered = /* @__PURE__ */ defineStore(
   "platformer:entered",
-  (): { level: string; coins: number[]; points: number } => ({ level: "", coins: [], points: 0 }),
+  (): { level: string; coins: number[] } => ({ level: "", coins: [] }),
   { scope: "scene" },
 );
 
@@ -31,11 +31,13 @@ const Entered = /* @__PURE__ */ defineStore(
 function useSavedProgress(level: string): void {
   const progress = useStore(Progress);
   const entered = useStore(Entered);
-  if (hotSaved()) progress.coins[entered.level] = entered.coins;
-  else onEnter((_params, { fresh }) => void (fresh && (entered.points = progress.points)));
+  const left = useStore(Left);
+  if (left.saved) {
+    progress.coins[entered.level] = entered.coins;
+    progress.points = left.points;
+  } else onEnter((_params, { fresh }) => void (fresh && (left.points = progress.points)));
   entered.level = level;
   entered.coins = [...(progress.coins[level] ?? [])];
-  useHook("platformer:reload", () => void (progress.points = entered.points));
 }
 
 /** The score of the scene is the one of the game: one number, and `Progress` holds it. */
@@ -70,7 +72,10 @@ export function useProgress<Coin>(
   const left = [...all.keys()].filter((turn) => !taken.includes(turn));
   useHook("platformer:coin", (coin) => {
     const turn = left[made().indexOf(coin)];
-    if (turn !== undefined) (progress.coins[level] ??= []).push(turn);
+    if (turn === undefined) return;
+    const known = (progress.coins[level] ??= []);
+    // A game that is loaded may know a coin that is still on the screen.
+    if (!known.includes(turn)) known.push(turn);
   });
   return all.filter((_coin, turn) => left.includes(turn));
 }

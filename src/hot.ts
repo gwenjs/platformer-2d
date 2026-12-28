@@ -29,15 +29,17 @@ interface KeptHero {
  * What a scene leaves to the one that a save puts in its place. GWEN gives a `scene` store from one
  * to the other, after a save with a mistake too, and drops it when the player leaves the scene.
  */
-const Left = /* @__PURE__ */ defineStore(
+export const Left = /* @__PURE__ */ defineStore(
   "platformer:left",
-  // One hero for each level of the scene, in the order of the calls.
-  (): { saved: boolean; heroes: (KeptHero | null)[] } => ({ saved: false, heroes: [] }),
+  // One hero for each level of the scene, in the order of the calls. The points are the ones that a
+  // save goes back to: a world says how many the hero came in with.
+  (): { saved: boolean; heroes: (KeptHero | null)[]; points: number } => ({
+    saved: false,
+    heroes: [],
+    points: 0,
+  }),
   { scope: "scene" },
 );
-
-/** `true` in the scene that a save puts in the place of another one. */
-export const hotSaved = (): boolean => useStore(Left).saved;
 
 /** How many levels each scene has now. */
 const calls = /* @__PURE__ */ new WeakMap<object, number>();
@@ -85,8 +87,8 @@ function fallsFrom(physics: Physics2DAPI, [x = 0, y = 0]: Place, { left, right }
 }
 
 /**
- * Makes a level go on after a save. The hero keeps its place and its speed. What the kit counts goes
- * back to 0 with all the coins and the enemies: a coin that is back is never counted twice.
+ * Makes a level go on after a save. The hero keeps its place and its speed. The enemies and the coins
+ * are back, and the score is the one of its start: a coin that is back is never counted twice.
  */
 export function useHotLevel(level: PlatformerLevel): {
   /** Where the hero starts. */
@@ -141,7 +143,7 @@ export function useHotLevel(level: PlatformerLevel): {
     entered(id) {
       hero = id;
       if (!saved) return;
-      score.points = 0;
+      score.points = left.points;
       if (kept && still) Object.assign(motionsOf(engine).get(id)?.velocity ?? {}, kept.velocity);
     },
   };

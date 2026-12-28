@@ -59,7 +59,7 @@ Pour changer de niveau, prenez une porte. Jusqu'à [gwen#2103](https://github.co
 
 ## Ce qui reste
 
-À travers une porte, le héros garde ses points : le score du kit continue. Une pièce prise reste prise quand le héros revient. Les ennemis reviennent toujours.
+À travers une porte, le héros garde ses points : le score du kit continue. Appelez `useScore`, ou donnez `score: ScoreText`, dans chaque scène qui joue un niveau : sans l'un des deux, une pièce ne donne aucun point, et elle est prise. Une pièce prise reste prise quand le héros revient. Les ennemis reviennent toujours.
 
 Après une blessure, le niveau continue : rien n'y est recréé. Pour le recommencer là où le héros est entré, appelez le `restart` que renvoie `useWorldLevel` : `useHook("platformer:hurt", restart)`.
 
@@ -82,7 +82,22 @@ export function newGame(): void {
 }
 ```
 
-Pour sauver la partie, donnez les deux stores à `useSave` : `stores: [Run, Progress]`. Une pièce est connue par son rang dans la liste de son niveau : quand une mise à jour de votre jeu change cette liste, montez la `version` de la sauvegarde.
+Pour sauver la partie, donnez les deux stores à `useSave` : `stores: [Run, Progress]`. Chargez-la dans un menu, avant le premier niveau. Dans un niveau, appelez `restart` après `load()` : le niveau est alors créé avec les pièces qui restent.
+
+Une pièce est connue par son rang dans la liste de son niveau. Quand une mise à jour de votre jeu change cette liste, montez la `version` de la sauvegarde, et retirez l'ancien progrès dans `migrate`. Les points et les pièces repartent alors de zéro :
+
+```ts
+import { useSave } from "@gwenjs/core/store";
+import { Progress } from "@gwenjs/platformer-2d/world";
+import { Run } from "../run";
+
+const save = useSave({
+  slot: "main",
+  version: 2,
+  stores: [Run, Progress],
+  migrate: (_version, { "platformer:progress": _old, ...rest }) => rest,
+});
+```
 
 ## Une porte sans monde
 

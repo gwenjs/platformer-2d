@@ -59,7 +59,7 @@ To change level, use a door. Until [gwen#2103](https://github.com/gwenjs/gwen/is
 
 ## What stays
 
-Through a door, the hero keeps its points: the score of the kit goes on. A coin that was taken stays taken when the hero comes back. The enemies always come back.
+Through a door, the hero keeps its points: the score of the kit goes on. Call `useScore`, or give `score: ScoreText`, in each scene that plays a level: with neither, a coin gives no point, and it is taken. A coin that was taken stays taken when the hero comes back. The enemies always come back.
 
 After a hurt, the level goes on: nothing in it is made again. To start it again from where the hero came in, call the `restart` that `useWorldLevel` returns: `useHook("platformer:hurt", restart)`.
 
@@ -82,7 +82,22 @@ export function newGame(): void {
 }
 ```
 
-To save the game, give both stores to `useSave`: `stores: [Run, Progress]`. A coin is known by its turn in the list of its level: when an update of your game changes this list, raise the `version` of the save.
+To save the game, give both stores to `useSave`: `stores: [Run, Progress]`. Load it in a menu, before the first level. In a level, call `restart` after `load()`: the level is then made with the coins that are left.
+
+A coin is known by its turn in the list of its level. When an update of your game changes this list, raise the `version` of the save, and leave the old progress out in `migrate`. The points and the coins then start again:
+
+```ts
+import { useSave } from "@gwenjs/core/store";
+import { Progress } from "@gwenjs/platformer-2d/world";
+import { Run } from "../run";
+
+const save = useSave({
+  slot: "main",
+  version: 2,
+  stores: [Run, Progress],
+  migrate: (_version, { "platformer:progress": _old, ...rest }) => rest,
+});
+```
 
 ## A door with no world
 
