@@ -307,6 +307,28 @@ describe("a move that the world does not know", () => {
     expect(game.now()).toEqual(["castle", 0, 680]);
   });
 
+  it("by hand, to another place of the level that is there, is refused", async () => {
+    const game = await play(world);
+    await expect(
+      game.scenes.replace("Level", { level: "cave", place: "well" }),
+    ).rejects.toMatchObject({ code: "PLATFORMER:WORLD_MOVE" });
+    expect(game.now()).toEqual(["cave", 0, 280]);
+  });
+
+  it("a door is nothing for a move that was asked before it, to another scene", async () => {
+    let wait: Promise<true> | true = true;
+    let answer: (value: true) => void = () => undefined;
+    const game = await play(world, { level: { canEnter: () => wait } });
+    wait = new Promise((resolve) => (answer = resolve));
+    const byHand = game.scenes.replace("Level");
+    await game.walk();
+    answer(true);
+    expect(await byHand).toMatchObject({ ok: true });
+    await settle(game.world);
+    expect(game.shown.map(({ level }) => level)).toEqual(["cave", "cave", "castle"]);
+    expect(game.now()).toEqual(["castle", 250, 680]);
+  });
+
   it("a door of one engine is nothing for another one", async () => {
     let answer: (value: true) => void = () => undefined;
     const waiting = new Promise<true>((resolve) => (answer = resolve));
