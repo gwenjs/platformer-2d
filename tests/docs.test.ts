@@ -3,7 +3,7 @@ import path from "node:path";
 import { errorDocsAnchor } from "@gwenjs/schema";
 import { describe, expect, it } from "vitest";
 import { createPlatformerMotion, PlatformerHooks } from "../src/index.js";
-import { DASH, DOUBLE_JUMP, WALL_SLIDE } from "../src/moves.js";
+import { DASH, DOUBLE_JUMP, LADDER, WALL_SLIDE } from "../src/moves.js";
 import { createPlatformerContext } from "../src/player.js";
 import { root } from "./support/repo.js";
 
@@ -88,6 +88,7 @@ describe("the docs", () => {
     const rows = [...text.matchAll(/^\| `(use\w+)` \| (-\d+) \|/gm)];
     expect(rows.map(([, name, value]) => [name, Number(value)])).toEqual([
       ["useDash", DASH],
+      ["useLadder", LADDER],
       ["useWallSlide", WALL_SLIDE],
       ["useDoubleJump", DOUBLE_JUMP],
     ]);

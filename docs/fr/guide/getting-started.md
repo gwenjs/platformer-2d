@@ -123,7 +123,7 @@ export default defineConfig({
 });
 ```
 
-Trois actions en sortent : `Move`, de -1 (gauche) à 1 (droite), `Climb`, de -1 (haut) à 1 (bas), et `Jump`. `Climb` ne fait rien encore : elle est pour une échelle.
+Trois actions en sortent : `Move`, de -1 (gauche) à 1 (droite), `Climb`, de -1 (haut) à 1 (bas), et `Jump`. `Climb` est pour une [échelle](./more-moves.md#echelle).
 
 ```ts
 import { defineSystem, onUpdate } from "@gwenjs/core/system";

@@ -188,12 +188,13 @@ describe("the bundle of a game", () => {
   it.each([
     ["useDash", "dash.js"],
     ["useDoubleJump", "double-jump.js"],
+    ["useLadder", "groups.js", "ladder.js"],
     ["useWallSlide", "wall-slide.js"],
-  ])("that uses %s holds this move, and no other one", async (name, file) => {
+  ])("that uses %s holds this move, and no other one", async (name, ...held) => {
     const { files } = await shipped(
       `import { ${name} } from "@gwenjs/platformer-2d";\nconsole.log(${name});\n`,
     );
-    expect(files).toEqual([file]);
+    expect(files).toEqual(held);
   });
 
   it("a move that is not imported adds 0 byte", async () => {

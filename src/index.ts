@@ -8,6 +8,8 @@ export type { DoubleJumpSettings } from "./double-jump.js";
 export type { PlatformerMove } from "./moves.js";
 export { useWallSlide } from "./wall-slide.js";
 export type { WallSlideSettings } from "./wall-slide.js";
+export { useLadder } from "./ladder.js";
+export type { LadderSettings } from "./ladder.js";
 export { createPlatformerMotion } from "./motion.js";
 export type {
   PlatformerIntent,

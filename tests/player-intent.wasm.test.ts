@@ -6,7 +6,7 @@ import type { InputPluginConfig } from "@gwenjs/input";
 import type {} from "@gwenjs/input/augment";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { afterEach, describe, expect, it } from "vitest";
-import { Groups, usePlatformerMovement } from "../src/index.js";
+import { Groups, useLadder, usePlatformerMovement } from "../src/index.js";
 import type { PlatformerIntent, PlatformerMovement } from "../src/index.js";
 import { Climb, createPlatformerContext, Move, usePlayerIntent } from "../src/player.js";
 import { closeWorlds, openWorld } from "./support/world.js";
@@ -16,7 +16,11 @@ afterEach(closeWorlds);
 const KIT = { "platformer:controls": createPlatformerContext() };
 
 /** A hero on a floor, that the real input plugin moves. `key` sends a real keyboard event. */
-async function play(config: InputPluginConfig, player?: number) {
+async function play(
+  config: InputPluginConfig,
+  player?: number,
+  add: (movement: PlatformerMovement) => void = () => undefined,
+) {
   const world = await openWorld();
   const eventTarget = new EventTarget();
   await world.engine.use(InputPlugin({ ...config, eventTarget }));
@@ -29,6 +33,7 @@ async function play(config: InputPluginConfig, player?: number) {
   const hero = await world.spawn(0, 279, () => {
     const intent = usePlayerIntent(player);
     movement = usePlatformerMovement({ intent: () => (last = intent()) });
+    add(movement);
     useBoxCollider({ w: 20, h: 40, group: Groups.hero });
     useHook("platformer:jump", (_hero, kind) => void jumps.push(kind));
   });
@@ -122,5 +127,59 @@ describe("usePlayerIntent", () => {
     expect(await key("keydown", Keys.ArrowRight)).toEqual({ x: 240, y: 0 });
     input.player(1).deactivateContext("platformer:controls");
     expect(await key("keydown", Keys.ArrowLeft)).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe("the keys of the kit on a ladder", () => {
+  /** A hero that climbs with the up arrow still down. */
+  async function climbing() {
+    const game = await play({ contexts: KIT }, undefined, useLadder);
+    // The up arrow is a key for the jump too: on a ladder it climbs.
+    expect(await game.key("keydown", Keys.ArrowUp)).toEqual({ x: 0, y: -120 });
+    await game.advance(30);
+    expect(game.jumps).toEqual([]);
+    return game;
+  }
+
+  it("the up arrow pressed again climbs, and does not jump", async () => {
+    const { key, jumps } = await climbing();
+    expect(await key("keyup", Keys.ArrowUp)).toEqual({ x: 0, y: 0 });
+    expect(await key("keydown", Keys.ArrowUp)).toEqual({ x: 0, y: -120 });
+    expect(jumps).toEqual([]);
+  });
+
+  it("the space bar alone jumps from it", async () => {
+    const { key, jumps } = await climbing();
+    expect(await key("keyup", Keys.ArrowUp)).toEqual({ x: 0, y: 0 });
+    expect(await key("keydown", Keys.Space)).toEqual({ x: 0, y: -600 });
+    expect(jumps).toEqual(["air"]);
+  });
+
+  it("the space bar with the down arrow jumps from it", async () => {
+    const { key, jumps } = await climbing();
+    await key("keyup", Keys.ArrowUp);
+    await key("keydown", Keys.ArrowDown);
+    expect(await key("keydown", Keys.Space)).toEqual({ x: 0, y: -600 });
+    expect(jumps).toEqual(["air"]);
+  });
+
+  it.each([Keys.ArrowLeft, Keys.ArrowRight])(
+    "%s alone leaves it, and the hero falls",
+    async (side) => {
+      const { key, jumps, advance } = await climbing();
+      await key("keyup", Keys.ArrowUp);
+      await key("keydown", side);
+      await advance(30);
+      const { x, y } = await key("keyup", Keys.ArrowDown);
+      expect([Math.abs(x), y > 0, jumps]).toEqual([240, true, []]);
+    },
+  );
+
+  it("with the up arrow still down, the space bar jumps too, and the hero stays off the ladder", async () => {
+    const { key, jumps, advance } = await climbing();
+    expect(await key("keydown", Keys.Space)).toEqual({ x: 0, y: -600 });
+    await advance(40);
+    expect((await key("keyup", Keys.Space)).y).toBeGreaterThan(120);
+    expect(jumps).toEqual(["air"]);
   });
 });

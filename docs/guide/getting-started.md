@@ -123,7 +123,7 @@ export default defineConfig({
 });
 ```
 
-Three actions come out of it: `Move`, from -1 (left) to 1 (right), `Climb`, from -1 (up) to 1 (down), and `Jump`. `Climb` does nothing yet: it is for a ladder.
+Three actions come out of it: `Move`, from -1 (left) to 1 (right), `Climb`, from -1 (up) to 1 (down), and `Jump`. `Climb` is for a [ladder](./more-moves.md#ladder).
 
 ```ts
 import { defineSystem, onUpdate } from "@gwenjs/core/system";
