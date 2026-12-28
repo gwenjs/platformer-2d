@@ -108,6 +108,13 @@ describe("usePlatformerLevel", () => {
     // @ts-expect-error the type `PlatformerLevel` does not say which lists it has: all are needed
     usePlatformerLevel(annotated, { hero: Hero, block: Block });
     usePlatformerLevel(annotated, all);
+    const byName = { full: cave, bare: { hero, blocks: [] } };
+    const pick = (name: keyof typeof byName) => {
+      usePlatformerLevel(byName[name], all);
+      // @ts-expect-error one of the two levels has enemies
+      usePlatformerLevel(byName[name], { hero: Hero, block: Block });
+    };
+    expectTypeOf(pick).returns.toBeVoid();
     // @ts-expect-error `coin` is missing
     usePlatformerLevel({ hero, blocks: [], coins: [[1, 2]] }, { hero: Hero, block: Block });
   });
