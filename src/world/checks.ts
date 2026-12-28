@@ -104,7 +104,8 @@ function callerFile(): string {
   // This function, `checkWorld`, `defineWorld`, then the file. Chrome puts a title before them.
   const [, , , call = ""] = lines.filter((line) => /:\d+:\d+\)?$/.test(line));
   // `at world (http://…/world.ts:1:2)` in Chrome, `world@http://…/world.ts:1:2` in the others.
-  return call.replace(/(\?[^:]*)?:\d+:\d+\)?$/, "").replace(/^.*[\s(@]/, "");
+  // The address may hold a `(` or an `@` too: it is read from its start, `http://` or `/`.
+  return call.replace(/(\?[^:]*)?:\d+:\d+\)?$/, "").replace(/^(.*?(?=[a-z]+:\/\/)|.*?(?=\/))/, "");
 }
 
 /** Throws one error with the mistakes of a world, each with its path and its fix. The page shows it. */
