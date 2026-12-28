@@ -190,6 +190,20 @@ test("a hero that fell out of its level goes back to its start, not on for ever"
   );
 });
 
+test("a hero on a floor of the game, under its level, keeps its place", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => window.caveTools?.go("Attic"));
+  await page.keyboard.down("ArrowLeft");
+  await until(page, ({ hero }) => hero.x < -520);
+  await page.keyboard.up("ArrowLeft");
+  await until(page, ({ hero }) => hero.y > 579);
+  await frame(page);
+  const { hero } = await frame(page);
+  await save(page, ATTIC, SAVED_ATTIC.replace("w: 1000", "w: 990"), "Attic");
+  await frame(page);
+  expect(await frame(page)).toMatchObject({ hero, heard: ["reload"] });
+});
+
 test("a scene with two levels keeps the hero of each one at its place", async ({ page }) => {
   await open(page);
   await page.evaluate(() => window.caveTools?.go("Attic"));
