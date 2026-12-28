@@ -16,7 +16,7 @@ export const Hero = defineActor("hero", () => {
 
 `intent` says what moves the hero. It is the only option you must give: without it, TypeScript stops you. `usePlayerIntent` reads the [controls](./getting-started.md#controls) of the kit, for the first player or for the one whose number you give.
 
-For several players, set `players` in `input()`. They all start with the same keys: `activateContext` and `deactivateContext` of a player in `@gwenjs/input` give it its own. That second set is a `defineInputContext` with a name of your game, bound to `Move` and `Jump`, and listed in `contexts` too. A second `createPlatformerContext` does not work: it has the same name.
+For several players, set `players` in `input()`. They all start with the same keys: `activateContext` and `deactivateContext` of a player in `@gwenjs/input` give it its own. That second set is a `defineInputContext` with a name of your game, bound to `Move` and `Jump`, and added to `contexts` under that name. A second `createPlatformerContext` does not work: it has the same name.
 
 ## Your own keys, or no player at all
 
@@ -99,7 +99,7 @@ The hero goes a little higher, by half a step of the first speed: 125 units here
 
 ## Your own moves
 
-A second `onUpdate` that writes the speed fights with the first one. Give your move to the movement: it runs at the right moment of the step.
+The kit has [ready moves](./more-moves.md): look there first. A second `onUpdate` that writes the speed fights with the first one. Give your move to the movement: it runs at the right moment of the step.
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
