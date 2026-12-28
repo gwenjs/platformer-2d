@@ -1,6 +1,6 @@
 # Faire un niveau
 
-Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. `PlatformerLevel` est son type. TypeScript vous arrête sur une clé fausse dans un fichier `.ts`, mais pas dans un fichier JSON.
+Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. `PlatformerLevel` est son type. Avec `satisfies PlatformerLevel`, comme ci-dessous, TypeScript vous arrête sur une clé fausse. Il n'en voit pas dans un fichier JSON.
 
 ```ts
 import type { PlatformerLevel } from "@gwenjs/platformer-2d";
@@ -53,7 +53,7 @@ export const Level = defineScene("Level", () => {
 });
 ```
 
-`PlatformerActors` est le type du second argument. `hero` et `block` sont toujours là. Les autres sont nécessaires quand le niveau a leur liste : avec `enemies` et sans `enemy`, TypeScript dit que `enemy` manque. Un acteur que vous ne donnez pas n'est pas dans votre jeu. `score` est créé une fois avec le niveau : un texte à l'écran, par exemple.
+`PlatformerActors` est le type du second argument. `hero` et `block` sont toujours là. Les autres sont nécessaires quand le niveau a leur liste : avec `enemies` et sans `enemy`, TypeScript dit que `enemy` manque. Pour un niveau typé `const cave: PlatformerLevel`, il les faut tous : ce type ne dit pas quelles listes sont là, `satisfies` le dit. Un acteur que vous ne donnez pas n'est pas dans votre jeu. `score` est créé une fois avec le niveau : un texte à l'écran, par exemple.
 
 Le niveau est créé quand la scène commence, et il part avec elle. Un `onEnter` écrit après l'appel le trouve prêt.
 

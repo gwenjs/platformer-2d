@@ -38,13 +38,14 @@ interface Players {
   readonly enemies: "enemy";
   readonly coins: "coin";
 }
-/** The actors that the lists of a level need. An empty list needs none. */
+/**
+ * The actors that the lists of a level need. An empty list needs none, and a list that may be there
+ * needs its actor: the ones of a level typed `PlatformerLevel` are all needed.
+ */
 type Needed<Level> = {
-  readonly [List in keyof Players & keyof Level as undefined extends Level[List]
+  readonly [List in keyof Players & keyof Level as NonNullable<Level[List]> extends readonly never[]
     ? never
-    : Level[List] extends readonly never[]
-      ? never
-      : Players[List]]: Required<PlatformerActors>[Players[List]];
+    : Players[List]]: Required<PlatformerActors>[Players[List]];
 };
 
 const place = ([x = 0, y = 0]: readonly number[]): { at: [number, number] } => ({ at: [x, y] });
@@ -112,11 +113,11 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
   actors: PlatformerActors & Needed<Level>,
 ): void {
   whenEntered(() => {
-    // The last one made is drawn in front: the hero.
+    // What is made last is drawn in front: the hero is in front of its level.
     spawnBlocks(level.blocks, block.spawn);
-    for (const line of level.platforms ?? []) platform?.spawn(line, place(line.at));
+    for (const { at, ...props } of level.platforms ?? []) platform?.spawn(props, place(at));
     for (const at of level.coins ?? []) coin?.spawn(place(at));
-    for (const line of level.enemies ?? []) enemy?.spawn(line, place(line.at));
+    for (const { at, ...props } of level.enemies ?? []) enemy?.spawn(props, place(at));
     hero.spawn(heroProps(level), place(level.hero.at));
     score?.spawn();
   });
