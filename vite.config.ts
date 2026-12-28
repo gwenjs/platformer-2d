@@ -55,6 +55,7 @@ export default defineConfig({
         hud: resolve(import.meta.dirname, "src/hud.ts"),
         looks: resolve(import.meta.dirname, "src/looks.ts"),
         player: resolve(import.meta.dirname, "src/player.ts"),
+        world: resolve(import.meta.dirname, "src/world.ts"),
       },
       formats: ["es"],
       fileName: (_format, entryName) => `${entryName}.js`,

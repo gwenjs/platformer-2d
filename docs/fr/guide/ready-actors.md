@@ -1,6 +1,6 @@
 # Acteurs prêts
 
-Un héros et quatre acteurs qui jouent un [niveau](./make-a-level.md), sans aucune image : chacun est dessiné comme une boîte de sa taille. Vous jouez donc votre niveau avant d'avoir le moindre dessin.
+Un héros, une porte et quatre acteurs qui jouent un [niveau](./make-a-level.md), sans aucune image : chacun est dessiné comme une boîte de sa taille. Vous jouez donc votre niveau avant d'avoir le moindre dessin.
 
 ```sh
 pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/input @gwenjs/renderer-html
@@ -42,9 +42,10 @@ export const Level = defineScene("Level", () => {
 | `Platform` | Va et vient, et porte le héros, qui la traverse en sautant par-dessous | orange | `PlatformProps` |
 | `Enemy` | 40 unités sur 40. Va et vient, blesse le héros, et meurt quand le héros atterrit dessus | rouge | `EnemyProps` |
 | `Coin` | 30 unités sur 30, ronde. Un héros la prend une fois | jaune | aucune |
+| `Door` | Pour un jeu à [plusieurs niveaux](./many-levels.md) : elle dit quand un héros la passe | brun clair | `DoorProps` |
 
 - `useActor(Coin).spawn({ at: [500, 160] })` en crée une sans niveau. Les [props](./make-a-level.md#ce-que-recoivent-vos-acteurs) sont celles d'un niveau.
-- Les quatre marchent avec tout héros qui a un collider dans `Groups.hero`. Pour tuer un ennemi ou être blessé par lui, votre héros a besoin de `useStomper`.
+- Les cinq marchent avec tout héros qui a un collider dans `Groups.hero`. Pour tuer un ennemi ou être blessé par lui, votre héros a besoin de `useStomper`.
 - **Ils demandent un renderer.** Ils dessinent avec `#gwen/visual`, une entrée que donne un renderer comme `@gwenjs/renderer-html`. Sans renderer dans `modules`, le build s'arrête sur ce nom. Un jeu qui ne les importe pas n'en a pas besoin.
 - Le [score à l'écran](./enemies-and-coins.md#a-l-ecran), `ScoreText`, est prêt aussi. Il est dans `@gwenjs/platformer-2d/hud`, et il demande un renderer qui donne `#gwen/hud`.
 - Un héros qui tombe hors du niveau tombe sans fin : fermez le niveau avec des blocs.

@@ -30,7 +30,7 @@ export const Crate = defineActor("crate", () => {
 
 ## Events
 
-The parts of the kit speak through events. `PlatformerHooks` declares them, and your game listens with `useHook`, for a sound, a score or an effect. Each argument has its type, with no cast: `hero`, `enemy` and `coin` are the ids of entities. TypeScript knows these events once one file of the game imports `@gwenjs/platformer-2d`.
+The parts of the kit speak through events. `PlatformerHooks` declares them, and your game listens with `useHook`, for a sound, a score or an effect. Each argument has its type, with no cast: `hero`, `enemy` and `coin` are the ids of entities. TypeScript knows these events once one file of the game imports `@gwenjs/platformer-2d`. The event of a door is in `WorldHooks`: see [Many levels](#many-levels).
 
 | Event | Arguments | When |
 |---|---|---|
@@ -155,9 +155,17 @@ export const Level = defineScene("Level", () => {
 });
 ```
 
+## Many levels
+
+`useDoor`, of `@gwenjs/platformer-2d/world`, makes a door of an actor: it emits `platformer:door` when a hero goes through. `DoorOptions` has the size of the door, and `when` for one that wants a key. `WorldHooks` declares the event, and `DoorProps` is what the ready `Door` gets. A game with one level carries none of it.
+
+```ts
+useHook("platformer:door", () => void scenes.replace("Forest")); // from "@gwenjs/core"
+```
+
 ## Ready actors
 
-`@gwenjs/platformer-2d/actors` has four actors that play a level: `Block`, `Platform`, `Enemy` and `Coin`. `@gwenjs/platformer-2d/player` has the `Hero`. Each one is drawn as a box of its size, with `#gwen/visual`: they need a renderer, such as `@gwenjs/renderer-html`.
+`@gwenjs/platformer-2d/actors` has five actors: `Block`, `Platform`, `Enemy` and `Coin` play a level, and `Door` is for many levels. `@gwenjs/platformer-2d/player` has the `Hero`. Each one is drawn as a box of its size, with `#gwen/visual`: they need a renderer, such as `@gwenjs/renderer-html`.
 
 ```ts
 import { Block, Coin, Enemy, Platform } from "@gwenjs/platformer-2d/actors";

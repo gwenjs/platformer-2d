@@ -40,6 +40,10 @@
       "types": "./dist/player.d.ts",
       "import": "./dist/player.js"
     },
+    "./world": {
+      "types": "./dist/world.d.ts",
+      "import": "./dist/world.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -63,7 +67,7 @@
     "@gwenjs/input": "^0.2.0",
     "@gwenjs/kit": "^1.0.0-alpha.0",
     "@gwenjs/physics2d": "^1.0.0-alpha.0",
-    "@gwenjs/schema": "^0.1.1"
+    "@gwenjs/schema": "^1.0.0-alpha.0"
   },
   "peerDependenciesMeta": {
     "@gwenjs/input": {
