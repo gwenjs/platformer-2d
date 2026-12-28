@@ -17,11 +17,14 @@ export type { PlatformerLooks } from "./scene-looks.js";
  * ```
  */
 export function usePlatformerLooks(looks: PlatformerLooks): void {
+  const { OUTSIDE_SCENE_CONTEXT } = GwenContextErrorCodes;
   const scene = getCurrentScope();
-  const before = scene && LOOKS.get(scene);
+  if (scene?.meta.type !== "scene")
+    throw new GwenContextError(OUTSIDE_SCENE_CONTEXT, "usePlatformerLooks");
+  const before = LOOKS.get(scene);
   const load = async (): Promise<void> => {
     // One load for all the calls: a look that another one replaces is not drawn.
-    if (before || !scene) return;
+    if (before) return;
     const all: PlatformerLooks[keyof PlatformerLooks][] = Object.values(LOOKS.get(scene) ?? {});
     // Two looks may share a picture.
     const images = new Map(
@@ -34,8 +37,7 @@ export function usePlatformerLooks(looks: PlatformerLooks): void {
     onPreload(load);
   } catch (cause) {
     if (!(cause instanceof GwenContextError)) throw cause;
-    const { OUTSIDE_SCENE_CONTEXT } = GwenContextErrorCodes;
     throw new GwenContextError(OUTSIDE_SCENE_CONTEXT, "usePlatformerLooks", { cause });
   }
-  if (scene) LOOKS.set(scene, { ...before, ...looks });
+  LOOKS.set(scene, { ...before, ...looks });
 }
