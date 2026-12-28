@@ -35,7 +35,10 @@ export interface EnemyProps {
    */
   readonly from: number;
   readonly to: number;
-  /** In world units per second. Below 0, it starts to the left, or up with `vertical`. */
+  /**
+   * In world units per second. Between its two ends, it starts to the right, or down with
+   * `vertical`. With a speed below 0, to the left, or up.
+   */
   readonly speed: number;
   /** `true`: up and down. Default: left and right. */
   readonly vertical?: boolean;

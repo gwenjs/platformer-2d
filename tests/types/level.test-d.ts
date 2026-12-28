@@ -51,7 +51,7 @@ describe("what a level gives to an actor", () => {
       movement.teleport(...props.at);
     });
     expectTypeOf<HeroProps["at"]>().toEqualTypeOf<readonly [x: number, y: number]>();
-    expectTypeOf<HeroProps["gravity"]>().toEqualTypeOf<number | undefined>();
+    expectTypeOf<Pick<HeroProps, "gravity">>().toEqualTypeOf<{ readonly gravity?: number }>();
   });
 
   it("the blocks: boxes ready for `useBoxCollider`", () => {

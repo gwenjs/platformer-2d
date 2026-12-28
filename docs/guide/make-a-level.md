@@ -34,7 +34,7 @@ Places and sizes are in world units, and +y is down. `at` is the centre of a thi
 | `coins` | The place of each coin |
 | `run`, `jump`, `gravity`… | A [setting of the movement](./move-a-hero.md#the-settings) for this level. The one of `hero` wins over it |
 
-A path is `from`, `to` and `speed`: the thing goes back and forth between two x, or between two y with `vertical: true`. They are places of its centre, and `from` is less than `to`. If `at` is outside of them, it comes in first. With a `speed` below 0, it starts to the left, or up.
+A path is `from`, `to` and `speed`: the thing goes back and forth between two x, or between two y with `vertical: true`. They are places of its centre, and `from` is less than `to`. If `at` is outside of them, it comes in first. Between them, it starts to the right, or down; with a `speed` below 0, to the left, or up.
 
 ## What your actors get
 

@@ -34,7 +34,7 @@ Les places et les tailles sont en unités du monde, et +y va vers le bas. `at` e
 | `coins` | La place de chaque pièce |
 | `run`, `jump`, `gravity`… | Un [réglage du mouvement](./move-a-hero.md#les-reglages) pour ce niveau. Celui de `hero` l'emporte |
 
-Un trajet, c'est `from`, `to` et `speed` : la chose va et vient entre deux x, ou entre deux y avec `vertical: true`. Ce sont des places de son centre, et `from` est plus petit que `to`. Si `at` est en dehors, elle y entre d'abord. Avec un `speed` sous 0, elle part vers la gauche, ou vers le haut.
+Un trajet, c'est `from`, `to` et `speed` : la chose va et vient entre deux x, ou entre deux y avec `vertical: true`. Ce sont des places de son centre, et `from` est plus petit que `to`. Si `at` est en dehors, elle y entre d'abord. Entre les deux, elle part vers la droite, ou vers le bas ; avec un `speed` sous 0, vers la gauche, ou vers le haut.
 
 ## Ce que reçoivent vos acteurs
 
