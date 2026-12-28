@@ -2,7 +2,7 @@ import { defineConfig } from "@gwenjs/app";
 import camera2d from "@gwenjs/camera2d/module";
 import input from "@gwenjs/input/module";
 import physics2d from "@gwenjs/physics2d/module";
-import { createPlatformerContext } from "@gwenjs/platformer-2d/player";
+import { createPlatformerContext } from "@gwenjs/platformer-2d/controls";
 
 export default defineConfig({
   mainScene: "Level",

@@ -6,7 +6,7 @@ Une ligne donne un héros qui court et qui saute, sur le contrôleur de personna
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
-import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 
 export const Hero = defineActor("hero", () => {
   usePlatformerMovement({ intent: usePlayerIntent(), run: 300 });
@@ -106,7 +106,7 @@ Le kit a des [mouvements prêts](./more-moves.md) : regardez là d'abord. Un deu
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
-import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 import { dashPressed } from "../keys";
 
 export const Hero = defineActor("hero", () => {

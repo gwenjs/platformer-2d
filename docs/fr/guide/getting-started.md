@@ -27,7 +27,7 @@ Prenez les parties que vous voulez. Une partie que vous n'importez pas n'est pas
 | Import | Ce qu'il contient | Demande |
 |---|---|---|
 | `@gwenjs/platformer-2d` | Les règles : [groupes](#groupes), [événements](#evenements), le [mouvement d'un héros](./move-a-hero.md) et un [niveau](./make-a-level.md) fait de données | `@gwenjs/physics2d` |
-| `@gwenjs/platformer-2d/player` | Les [commandes](#commandes) du héros, et `usePlayerIntent` pour [le déplacer](./move-a-hero.md) avec elles | `@gwenjs/input` |
+| `@gwenjs/platformer-2d/controls` | Les [commandes](#commandes) du héros, et `usePlayerIntent` pour [le déplacer](./move-a-hero.md) avec elles | `@gwenjs/input` |
 | `@gwenjs/platformer-2d/actors` | Quatre [acteurs prêts](./ready-actors.md) : un bloc, une plateforme, un ennemi et une pièce | `@gwenjs/physics2d` |
 
 Les règles ne dessinent rien, ne lisent aucune touche et ne jouent aucun son : vous choisissez les paquets qui le font.
@@ -89,7 +89,7 @@ Un objet de votre jeu envoie les mêmes événements avec `emit` : une pièce é
 
 ## Commandes
 
-L'entrée `@gwenjs/platformer-2d/player` contient les touches du héros. C'est la seule entrée qui demande `@gwenjs/input` : un jeu qui lit ses propres touches ne l'installe pas.
+L'entrée `@gwenjs/platformer-2d/controls` contient les touches du héros. C'est la seule entrée qui demande `@gwenjs/input` : un jeu qui lit ses propres touches ne l'installe pas.
 
 ```sh
 pnpm add @gwenjs/input
@@ -103,7 +103,7 @@ import { defineConfig } from "@gwenjs/app";
 import { Keys } from "@gwenjs/input";
 import input from "@gwenjs/input/module";
 import physics2d from "@gwenjs/physics2d/module";
-import { createPlatformerContext } from "@gwenjs/platformer-2d/player";
+import { createPlatformerContext } from "@gwenjs/platformer-2d/controls";
 
 export default defineConfig({
   modules: [
@@ -128,7 +128,7 @@ Trois actions en sortent : `Move`, de -1 (gauche) à 1 (droite), `Climb`, de -1 
 ```ts
 import { defineSystem, onUpdate } from "@gwenjs/core/system";
 import { useAction } from "@gwenjs/input";
-import { Jump, Move } from "@gwenjs/platformer-2d/player";
+import { Jump, Move } from "@gwenjs/platformer-2d/controls";
 
 export const ShowKeys = defineSystem("show-keys", () => {
   onUpdate(() => {

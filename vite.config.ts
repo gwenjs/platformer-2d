@@ -51,7 +51,7 @@ export default defineConfig({
       entry: {
         index: resolve(import.meta.dirname, "src/index.ts"),
         actors: resolve(import.meta.dirname, "src/actors.ts"),
-        player: resolve(import.meta.dirname, "src/player.ts"),
+        controls: resolve(import.meta.dirname, "src/controls.ts"),
       },
       formats: ["es"],
       fileName: (_format, entryName) => `${entryName}.js`,

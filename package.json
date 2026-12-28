@@ -24,9 +24,9 @@
       "types": "./dist/actors.d.ts",
       "import": "./dist/actors.js"
     },
-    "./player": {
-      "types": "./dist/player.d.ts",
-      "import": "./dist/player.js"
+    "./controls": {
+      "types": "./dist/controls.d.ts",
+      "import": "./dist/controls.js"
     },
     "./package.json": "./package.json"
   },

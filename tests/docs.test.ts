@@ -4,7 +4,7 @@ import { errorDocsAnchor } from "@gwenjs/schema";
 import { describe, expect, it } from "vitest";
 import { createPlatformerMotion, PlatformerHooks } from "../src/index.js";
 import { DASH, DOUBLE_JUMP, LADDER, WALL_SLIDE } from "../src/moves.js";
-import { createPlatformerContext } from "../src/player.js";
+import { createPlatformerContext } from "../src/controls.js";
 import { root } from "./support/repo.js";
 
 const docs = path.join(root, "docs");

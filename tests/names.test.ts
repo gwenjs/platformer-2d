@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { Climb, createPlatformerContext, Jump, Move } from "../src/player.js";
+import { Climb, createPlatformerContext, Jump, Move } from "../src/controls.js";
 import { root } from "./support/repo.js";
 
 const src = path.join(root, "src");

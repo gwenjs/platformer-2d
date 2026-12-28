@@ -8,7 +8,7 @@ import { useBoxCollider } from "@gwenjs/physics2d";
 import { afterEach, describe, expect, it } from "vitest";
 import { Groups, useLadder, usePlatformerMovement } from "../src/index.js";
 import type { PlatformerIntent, PlatformerMovement } from "../src/index.js";
-import { Climb, createPlatformerContext, Move, usePlayerIntent } from "../src/player.js";
+import { Climb, createPlatformerContext, Move, usePlayerIntent } from "../src/controls.js";
 import { closeWorlds, openWorld } from "./support/world.js";
 
 afterEach(closeWorlds);
