@@ -23,7 +23,7 @@ export interface LdtkDev {
   /** What the page gets when it asks for the project. */
   readonly load: () => Promise<string>;
   /** Saves a file, and gives the number of messages that the page gets for it. */
-  readonly save: (file: string, text: string) => Promise<number>;
+  readonly save: (file: string, text: string) => Promise<string[]>;
 }
 
 /** The folder of a game, with these files. `dispose` removes it. */
@@ -109,14 +109,16 @@ export default { modules: [ldtk(${JSON.stringify(options)})] };`,
     };
     const load = async () => (await client.transformRequest(`/${file}`))?.code ?? "";
     await load();
-    const save = async (name: string, text: string): Promise<number> => {
+    const save = async (name: string, text: string): Promise<string[]> => {
       const before = sent.length;
       this.write(name, text);
       await new Promise<void>((resolve) => {
         done = resolve;
         server.watcher.emit("change", path.join(this.folder, name));
       });
-      return sent.length - before;
+      return sent
+        .slice(before)
+        .map((payload) => (payload.type === "error" ? payload.err.message : payload.type));
     };
     return { server, load, save };
   }
