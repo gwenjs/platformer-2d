@@ -1,13 +1,21 @@
 // A project that the editor LDtk wrote, read with no kit. The files are real ones.
+import { readdirSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { readProject, VERSIONS } from "../src/ldtk/project.js";
 import { changed, noFile, sample } from "./support/ldtk.js";
+import { root } from "./support/repo.js";
+
+/** The versions of the editor that wrote a sample. */
+const TRIED = readdirSync(path.join(root, "tests/fixtures/ldtk"))
+  .flatMap((file) => /^platformer-(.+)\.ldtk\.gz$/.exec(file)?.[1] ?? [])
+  .sort();
 
 const FILE = "platformer-1.5.3.ldtk";
 const read = (text: string) => readProject("world.ldtk", text, noFile);
 
 describe("a project of LDtk", () => {
-  it.each(["1.0.0", "1.5.3"])("of the version %s gives its levels", (version) => {
+  it.each(TRIED)("of the version %s gives its levels", (version) => {
     const { levels, entities } = read(sample(`platformer-${version}.ldtk`));
     expect(entities).toEqual(["Player", "Chest", "Mob", "Door"]);
     expect(levels.map(({ name }) => name)).toEqual(
@@ -53,7 +61,10 @@ describe("a project of LDtk", () => {
       }),
     );
     expect(levels[0]?.layers[0]?.at).toEqual([8, -4]);
-    expect(levels[0]?.entities.find(({ name }) => name === "Player")?.centre).toEqual([192, 192]);
+    expect(levels[0]?.entities.find(({ name }) => name === "Player")).toMatchObject({
+      at: [192, 204],
+      centre: [192, 192],
+    });
   });
 
   it("with a point that is not placed yet has one cell less", () => {
@@ -71,6 +82,10 @@ describe("a project of LDtk", () => {
 describe("the version of the format", () => {
   const withVersion = (version: unknown) =>
     changed(FILE, (project) => (project.jsonVersion = version));
+
+  it("is known when a sample of it is here, and only then", () => {
+    expect(TRIED.map((version) => version.replace(/\.\d+$/, ""))).toEqual(VERSIONS);
+  });
 
   it.each(VERSIONS.flatMap((version) => [`${version}.0`, `${version}.99`]))(
     "%s is read",
@@ -131,13 +146,41 @@ describe("a file that is not a project", () => {
     );
   });
 
-  it("with several worlds is refused", () => {
-    const text = changed(FILE, (project) => {
-      project.worlds = [{ identifier: "World", levels: project.levels }];
-      project.levels = [];
+  it.each([
+    ["no width", 0, 21],
+    ["sizes below 0", -53, -21],
+    ["a width that is not a whole number", 1.5, 742],
+    ["another width", 52, 21],
+  ])("with a layer of %s says so", (_name, columns, rows) => {
+    const text = changed(FILE, ({ levels: [level] }) => {
+      Object.assign(level.layerInstances[2], { __cWid: columns, __cHei: rows });
     });
     expect(() => read(text)).toThrow(
-      "world.ldtk has several worlds. Save each world in a project of its own",
+      `world.ldtk: levels.0: layerInstances.2: intGridCsv is not a list of ${columns} by ${rows} cells. Open the project in LDtk and save it.`,
+    );
+  });
+});
+
+describe("a project with the option Multi-worlds", () => {
+  const withWorlds = (count: number) =>
+    changed(FILE, (project) => {
+      const { levels } = project;
+      project.levels = [];
+      project.worlds = Array.from({ length: count }, (_, i) => ({
+        identifier: `World${i}`,
+        levels,
+      }));
+    });
+
+  it("and one world is read", () => {
+    expect(read(withWorlds(1)).levels.map(({ name }) => name)).toEqual(
+      read(sample(FILE)).levels.map(({ name }) => name),
+    );
+  });
+
+  it("and two worlds is refused", () => {
+    expect(() => read(withWorlds(2))).toThrow(
+      "world.ldtk has 2 worlds. Save each world in a project of its own",
     );
   });
 });
