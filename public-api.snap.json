@@ -12,7 +12,8 @@
       "usePlatformerMovement",
       "useScore",
       "useStompable",
-      "useStomper"
+      "useStomper",
+      "useWallSlide"
     ],
     "types": [
       "BlockProps",
@@ -28,12 +29,14 @@
       "PlatformerLevel",
       "PlatformerMotion",
       "PlatformerMotionSettings",
+      "PlatformerMove",
       "PlatformerMovement",
       "PlatformerMovementOptions",
       "PlatformerRule",
       "PlatformerStep",
       "ScoreOptions",
-      "StomperOptions"
+      "StomperOptions",
+      "WallSlideSettings"
     ]
   },
   "./player": {

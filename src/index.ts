@@ -3,6 +3,9 @@ export { Groups } from "./groups.js";
 export { PlatformerHooks } from "./events.js";
 export { useDoubleJump } from "./double-jump.js";
 export type { DoubleJumpSettings } from "./double-jump.js";
+export type { PlatformerMove } from "./moves.js";
+export { useWallSlide } from "./wall-slide.js";
+export type { WallSlideSettings } from "./wall-slide.js";
 export { createPlatformerMotion } from "./motion.js";
 export type {
   PlatformerIntent,

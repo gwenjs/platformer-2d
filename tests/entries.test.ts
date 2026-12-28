@@ -185,15 +185,15 @@ describe("the bundle of a game", () => {
     expect(await shipped(code)).toEqual({ files, names, packages: [...packages].sort() });
   });
 
-  it.each([["useDoubleJump", "double-jump.js"]])(
-    "that uses %s holds this move, and no other one",
-    async (name, file) => {
-      const { files } = await shipped(
-        `import { ${name} } from "@gwenjs/platformer-2d";\nconsole.log(${name});\n`,
-      );
-      expect(files).toEqual([file]);
-    },
-  );
+  it.each([
+    ["useDoubleJump", "double-jump.js"],
+    ["useWallSlide", "wall-slide.js"],
+  ])("that uses %s holds this move, and no other one", async (name, file) => {
+    const { files } = await shipped(
+      `import { ${name} } from "@gwenjs/platformer-2d";\nconsole.log(${name});\n`,
+    );
+    expect(files).toEqual([file]);
+  });
 
   it("a move that is not imported adds 0 byte", async () => {
     const hero = (from: string): Promise<Bundle> =>
