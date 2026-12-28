@@ -12,14 +12,9 @@ interface Page {
   readonly moduleGraph: { getModulesByFile(file: string): Iterable<unknown> | undefined };
 }
 
-const nothing = (): void => {};
-/** A project of the game. `opened` gets each other file that its levels are in. */
-function projectAt(root: string, file: string, opened: (file: string) => void = nothing): Project {
-  const open = (name: string): string => {
-    const other = path.join(path.dirname(file), name);
-    opened(other);
-    return readFileSync(other, "utf8");
-  };
+/** A project of the game. */
+function projectAt(root: string, file: string): Project {
+  const open = (name: string): string => readFileSync(path.join(path.dirname(file), name), "utf8");
   return openProject(path.relative(root, file), readFileSync(file, "utf8"), open);
 }
 
@@ -79,43 +74,43 @@ export const ldtk = defineGwenModule<LdtkOptions>({
     // `gwen prepare` runs in the folder of the game, and does not start Vite.
     writeTypes(process.cwd(), options);
     let root = process.cwd();
-    /** What the page has of each project. */
+    /** What the page has of each project: nothing if it has a mistake. */
     const made = new Map<string, string>();
     /** The mistake of the last save. */
     let wrong: unknown;
-    const codeAt = (file: string, opened?: (file: string) => void): string =>
-      codeOf(readLevels(path.relative(root, file), projectAt(root, file, opened), options));
+    const codeAt = (file: string): string =>
+      codeOf(readLevels(path.relative(root, file), projectAt(root, file), options));
     kit.addVitePlugin({
       name: "platformer-2d:ldtk",
       configResolved(config: { readonly root: string }) {
         root = config.root;
         writeTypes(root, options);
       },
-      load(this: { addWatchFile(file: string): void }, id: string) {
+      load(id: string) {
         if (!id.endsWith(".ldtk")) return null;
+        made.set(id, "");
         if (wrong !== undefined) throw wrong;
-        const code = codeAt(id, (file) => this.addWatchFile(file));
+        const code = codeAt(id);
         made.set(id, code);
         return { code, map: { mappings: "" }, moduleType: "js" };
       },
       hotUpdate(this: { readonly environment: Page }, { file }: { readonly file: string }) {
         const { name, moduleGraph } = this.environment;
         if (name !== "client" || !/\.ldtkl?$/.test(file)) return undefined;
-        const failed = wrong !== undefined;
+        let changed = [...made.keys()];
         try {
           writeTypes(root, options);
-          // A colour or a tile was changed: the page has nothing to do. After a mistake it gets all
-          // of its projects: the message goes away.
-          const changed = [...made]
-            .filter(([id, code]) => existsSync(id) && (failed || codeAt(id) !== code))
-            .flatMap(([id]) => [...(moduleGraph.getModulesByFile(id) ?? [])]);
+          // A colour or a tile was changed: the page has nothing to do.
+          changed = changed.filter((id) => existsSync(id) && codeAt(id) !== made.get(id));
           wrong = undefined;
-          return changed;
         } catch (error) {
-          // Vite says it on the page, and the game goes on with the level it has.
           wrong = error;
-          throw error;
         }
+        // The page asks for its projects, and `load` says a mistake. An error sent from here would
+        // make Vite load the page again at the next good save.
+        const modules = changed.flatMap((id) => [...(moduleGraph.getModulesByFile(id) ?? [])]);
+        if (wrong !== undefined && modules.length === 0) throw wrong;
+        return modules;
       },
     });
   },
