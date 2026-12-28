@@ -86,8 +86,9 @@ interface Ranked {
 }
 
 /** A new list, in the order of the questions: a rule may add one while a list is read. */
-const ranked = (rules: readonly Ranked[], rule: PlatformerRule, priority = 0): readonly Ranked[] =>
-  [...rules, { rule, priority }].sort((a, b) => b.priority - a.priority);
+const ranked = (rules: readonly Ranked[], rule: PlatformerRule, priority?: number) =>
+  // Not a number is 0: it would break the order of all the others.
+  [...rules, { rule, priority: priority || 0 }].sort((a, b) => b.priority - a.priority);
 
 /** The motion of a hero, with no physics: you say if it is on the ground, it says how fast it goes. */
 export function createPlatformerMotion(
