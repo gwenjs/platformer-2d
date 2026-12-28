@@ -8,9 +8,9 @@ import type { PhysicsGroup } from "@gwenjs/physics2d";
 export const Groups: Readonly<
   Record<"hero" | "enemy" | "ground" | "pickup" | "prop", PhysicsGroup>
 > = /* @__PURE__ */ defineCollisions({
-  hero: [],
-  enemy: [],
+  hero: ["enemy", "ground", "pickup", "prop"],
+  enemy: ["ground", "prop"],
   ground: [],
   pickup: [],
-  prop: [],
+  prop: ["ground", "prop"],
 });
