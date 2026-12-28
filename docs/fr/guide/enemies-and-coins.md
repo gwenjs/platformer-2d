@@ -8,7 +8,7 @@ Un comportement est une ligne dans la fabrique d'un acteur. Vous écrivez l'acte
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider, useKinematicBody } from "@gwenjs/physics2d";
 import { Groups, usePlatformerMovement, useStompable, useStomper } from "@gwenjs/platformer-2d";
-import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 
 export const Hero = defineActor("hero", () => {
   const movement = usePlatformerMovement({ intent: usePlayerIntent() });

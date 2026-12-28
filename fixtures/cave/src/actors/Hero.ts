@@ -2,7 +2,7 @@ import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, usePlatformerMovement, useStomper } from "@gwenjs/platformer-2d";
 import type { HeroProps } from "@gwenjs/platformer-2d";
-import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/controls";
 
 export const Hero = defineActor("hero", (props: HeroProps) => {
   const movement = usePlatformerMovement({ ...props, intent: usePlayerIntent() });

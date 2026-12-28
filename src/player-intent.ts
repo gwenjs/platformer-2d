@@ -1,5 +1,5 @@
 import { usePlayer } from "@gwenjs/input";
-import { Climb, Jump, Move } from "./controls.js";
+import { Climb, Jump, Move } from "./keys.js";
 import type { PlatformerIntent } from "./motion.js";
 
 /** Two keys for the same side add up. */
