@@ -5,7 +5,7 @@ import { startScenes } from "@gwenjs/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Groups } from "../src/index.js";
 import { defineWorld, useWorldLevel } from "../src/world.js";
-import type { DoorProps, WorldLevel } from "../src/world.js";
+import type { DoorProps } from "../src/world.js";
 import { levelActors, recorder } from "./support/level.js";
 import { at, floor, levels, names, play, settle } from "./support/levels.js";
 import type { Shipped } from "./support/levels.js";
@@ -421,13 +421,11 @@ describe("two moves at once", () => {
   });
 });
 
+// In dev, `defineWorld` says it first: here is a shipped game.
 describe("a level that is not in this build", () => {
-  const more: { attic?: WorldLevel } = {};
-  const all = { ...levels, ...more };
-
   it("as the start: the error names it", async () => {
-    const world = defineWorld({ start: "attic", levels: all, doors: [] });
-    await expect(play(world)).rejects.toMatchObject({
+    const game = play({ start: "attic", levels, doors: [] });
+    await expect(game).rejects.toMatchObject({
       code: "PLATFORMER:WORLD_MOVE",
       message: expect.stringContaining('The world has no level "attic".'),
     });
@@ -435,8 +433,11 @@ describe("a level that is not in this build", () => {
 
   it("behind a door: the error names it, and the hero stays in its level", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const doors = [{ from: "cave", at, to: "attic" }] as const;
-    const game = await play(defineWorld({ start: "cave", levels: all, doors }));
+    const game = await play({
+      start: "cave",
+      levels,
+      doors: [{ from: "cave", at, to: "attic" }],
+    });
     await game.walk();
     expect(game.now()[0]).toBe("cave");
     const said = expect.stringContaining('The world has no level "attic".');

@@ -81,6 +81,7 @@ describe("the docs", () => {
     expect(codes.map(([, code]) => code)).toEqual([
       "PLATFORMER:LEVEL_INVALID",
       "PLATFORMER:HERO_NOT_READY",
+      "PLATFORMER:WORLD_INVALID",
       "PLATFORMER:WORLD_MOVE",
     ]);
     for (const [, code = "", anchor = ""] of codes) expect(anchor).toBe(errorDocsAnchor(code));
