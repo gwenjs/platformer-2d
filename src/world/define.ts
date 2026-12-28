@@ -1,8 +1,8 @@
 import type { Checked, World, Written } from "./data.js";
 
 /**
- * Describes a game with many levels: where it starts, its levels and the doors between them. A name
- * that is not there is a type error.
+ * Describes a game with many levels: where it starts, its levels and the doors between them. A wrong
+ * name is a type error, when TypeScript knows the names: not in a JSON file.
  *
  * @example
  * ```ts
