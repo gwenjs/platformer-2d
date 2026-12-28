@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { PlatformerHooks } from "../src/index.js";
 import { touching } from "./support/groups.js";
 import { root } from "./support/repo.js";
 
@@ -30,10 +31,13 @@ describe("the docs", () => {
   it.each([
     ["English", "."],
     ["French", "fr"],
-  ])("name every public name and every entry, in %s", (_language, dir) => {
+  ])("name every public name, every entry and every event, in %s", (_language, dir) => {
     const text = textOf(dir);
     const entries = Object.keys(snapshot).map((entry) => `@gwenjs/platformer-2d${entry.slice(1)}`);
-    expect([...entries, ...names].filter((name) => !text.includes(`\`${name}\``))).toEqual([]);
+    const events = Object.keys(PlatformerHooks);
+    expect(
+      [...entries, ...names, ...events].filter((name) => !text.includes(`\`${name}\``)),
+    ).toEqual([]);
   });
 
   it.each([

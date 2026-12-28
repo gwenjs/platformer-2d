@@ -26,3 +26,28 @@ export const Crate = defineActor("crate", () => {
 | `ground` | `hero`, `enemy`, `prop` |
 | `pickup` | `hero` |
 | `prop` | `hero`, `enemy`, `ground`, `prop` |
+
+## Events
+
+The parts of the kit speak through events. `PlatformerHooks` declares them, and your game listens with `useHook`, for a sound, a score or an effect. Each argument has its type, with no cast: `hero`, `enemy` and `coin` are the ids of entities.
+
+| Event | Arguments | When |
+|---|---|---|
+| `platformer:jump` | `hero`, `"ground"` or `"air"` | The hero jumps |
+| `platformer:land` | `hero` | The hero touches the ground again |
+| `platformer:stomp` | `enemy`, `hero` | The hero lands on an enemy |
+| `platformer:hurt` | `hero`, `enemy` | An enemy hurts the hero |
+| `platformer:coin` | `coin`, `hero` | The hero takes a coin |
+
+```ts
+import { useHook } from "@gwenjs/core";
+import { defineSystem } from "@gwenjs/core/system";
+
+export const CoinCounter = defineSystem("coin-counter", () => {
+  let coins = 0;
+  useHook("platformer:coin", (_coin, hero) => {
+    coins += 1;
+    console.log(`${hero} has ${coins} coins`);
+  });
+});
+```

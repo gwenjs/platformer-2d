@@ -26,7 +26,7 @@ Take the parts you want. A part you do not import is not in your game.
 
 | Import | What it holds | Needs |
 |---|---|---|
-| `@gwenjs/platformer-2d` | The rules: [groups](#groups) | `@gwenjs/physics2d` |
+| `@gwenjs/platformer-2d` | The rules: [groups](#groups) and [events](#events) | `@gwenjs/physics2d` |
 
 The rules draw nothing, read no key and play no sound: you choose the packages that do.
 
@@ -56,3 +56,30 @@ export const Crate = defineActor("crate", () => {
 ```
 
 A world has one table of groups. With the kit, use `Groups` for every collider of the game, and not a table of your own beside it.
+
+## Events
+
+The parts of the kit speak through events. `PlatformerHooks` declares them, and your game listens with `useHook`, for a sound, a score or an effect. Each argument has its type, with no cast: `hero`, `enemy` and `coin` are the ids of entities.
+
+| Event | Arguments | When |
+|---|---|---|
+| `platformer:jump` | `hero`, `"ground"` or `"air"` | The hero jumps |
+| `platformer:land` | `hero` | The hero touches the ground again |
+| `platformer:stomp` | `enemy`, `hero` | The hero lands on an enemy |
+| `platformer:hurt` | `hero`, `enemy` | An enemy hurts the hero |
+| `platformer:coin` | `coin`, `hero` | The hero takes a coin |
+
+```ts
+import { useHook } from "@gwenjs/core";
+import { defineSystem } from "@gwenjs/core/system";
+
+export const CoinCounter = defineSystem("coin-counter", () => {
+  let coins = 0;
+  useHook("platformer:coin", (_coin, hero) => {
+    coins += 1;
+    console.log(`${hero} has ${coins} coins`);
+  });
+});
+```
+
+An object of your own game sends the same events with `emit`: a coin that you wrote calls `emit("platformer:coin", coin, hero)`, and the counter above counts it.

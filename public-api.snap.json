@@ -1,7 +1,8 @@
 {
   ".": {
     "values": [
-      "Groups"
+      "Groups",
+      "PlatformerHooks"
     ],
     "types": []
   }

@@ -1,1 +1,20 @@
-export const PlatformerHooks = {};
+import { defineHooks } from "#gwen/core";
+import type { EntityId, InferHooks } from "@gwenjs/schema";
+
+/** What happens in a platformer: listen to it for a sound, a score or an effect. */
+export const PlatformerHooks = /* @__PURE__ */ defineHooks({
+  /** The hero jumps, from the ground or in the air. */
+  "platformer:jump": (_hero: EntityId, _kind: "ground" | "air"): void => undefined,
+  /** The hero touches the ground again. */
+  "platformer:land": (_hero: EntityId): void => undefined,
+  /** The hero lands on an enemy. */
+  "platformer:stomp": (_enemy: EntityId, _hero: EntityId): void => undefined,
+  /** The hero is hurt by an enemy. */
+  "platformer:hurt": (_hero: EntityId, _enemy: EntityId): void => undefined,
+  /** The hero takes a coin. */
+  "platformer:coin": (_coin: EntityId, _hero: EntityId): void => undefined,
+});
+
+declare module "@gwenjs/schema" {
+  interface GwenRuntimeHooks extends InferHooks<typeof PlatformerHooks> {}
+}
