@@ -120,6 +120,7 @@ describe("the bundle of a game", () => {
     ["Move", "/player", ["controls.js"], ["platformer:move"], ["@gwenjs/input"]],
     // A game with enemies and no hero of the kit, then the other way round.
     ["useStompable", "", ["stomp.js"], ["platformer:stomp"], CORE],
+    ["useCoin", "", ["coin.js", "groups.js"], ["platformer:coin"], [...CORE, "@gwenjs/physics2d"]],
     [
       "usePatrol",
       "",

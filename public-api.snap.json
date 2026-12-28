@@ -4,6 +4,7 @@
       "Groups",
       "PlatformerHooks",
       "createPlatformerMotion",
+      "useCoin",
       "useDoubleJump",
       "usePatrol",
       "usePlatformerMovement",
@@ -12,6 +13,7 @@
     ],
     "types": [
       "BlockProps",
+      "CoinOptions",
       "DoubleJumpSettings",
       "EnemyProps",
       "HeroProps",
