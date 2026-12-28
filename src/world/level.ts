@@ -68,6 +68,7 @@ export function useWorldLevel(
     ...level,
     hero: { ...level.hero, at },
   };
+  if (__GWEN_DEV__ && here.place) checkLevel(played, actors, `level.places.${here.place}`);
   const { hero } = usePlatformerLevel(played, actors);
   // The same box, whatever the way in: with the start of the hero, and each place.
   const coins = [...(level.coins ?? []), ...Object.values(places)];

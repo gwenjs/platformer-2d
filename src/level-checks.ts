@@ -115,13 +115,14 @@ const readLevel = keys(rules);
 function* between(
   level: PlatformerLevel,
   actors: Partial<PlatformerActors> = {},
+  start = "level.hero.at",
 ): Generator<string> {
   const { blocks, platforms = [], enemies = [], coins = [] } = level;
   const [x = 0, y = 0] = level.hero.at;
   for (const [i, { at: centre, w, h }] of blocks.entries()) {
     const [blockX = 0, blockY = 0] = centre;
     if (Math.abs(x - blockX) < w / 2 && Math.abs(y - blockY) < h / 2)
-      yield `level.hero.at is inside level.blocks.${i}. Move the hero out of it: +y is down.`;
+      yield `${start} is inside level.blocks.${i}. Move the hero out of it: +y is down.`;
   }
   for (const [name, things] of Object.entries({ platforms, enemies }))
     for (const [i, { from, to }] of things.entries())
@@ -148,15 +149,21 @@ export function linesOf(mistakes: readonly string[]): string {
   return lines.map((line) => `- ${line}`).join("\n");
 }
 
-/** Throws one error with the mistakes of a level, each with its path and its fix. The page shows it. */
-export function checkLevel(level: PlatformerLevel, actors?: Partial<PlatformerActors>): void {
+/**
+ * Throws one error with the mistakes of a level, each with its path and its fix. The page shows it.
+ * `start` is the path of the place where the hero starts.
+ */
+export function checkLevel(
+  level: PlatformerLevel,
+  actors?: Partial<PlatformerActors>,
+  start?: string,
+): void {
   sayOnPage();
   const mistakes: string[] = [];
   readLevel(level, "level", (mistake) => mistakes.push(mistake));
-  if (mistakes.length === 0) mistakes.push(...between(level, actors));
+  if (mistakes.length === 0) mistakes.push(...between(level, actors, start));
   if (mistakes.length === 0) return;
-  const message = `The level cannot start:
-${linesOf(mistakes)}`;
+  const message = `The level cannot start:\n${linesOf(mistakes)}`;
   sayOnPage(message);
   throw new PlatformerError("PLATFORMER:LEVEL_INVALID", message, {
     composable: "usePlatformerLevel",
