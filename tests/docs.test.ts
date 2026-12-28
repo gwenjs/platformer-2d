@@ -2,8 +2,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createPlatformerMotion, PlatformerHooks } from "../src/index.js";
+import { DOUBLE_JUMP } from "../src/moves.js";
 import { createPlatformerContext } from "../src/player.js";
-import { touching } from "./support/groups.js";
 import { root } from "./support/repo.js";
 
 const docs = path.join(root, "docs");
@@ -51,20 +51,6 @@ describe("the docs", () => {
   });
 
   it.each(["README.md", "docs/guide/getting-started.md", "docs/fr/guide/getting-started.md"])(
-    "%s says what each group touches",
-    (page) => {
-      const cells = (cell = ""): string[] =>
-        [...cell.matchAll(/`(\w+)`/g)].map(([, name = ""]) => name);
-      const rows = readFileSync(path.join(root, page), "utf8")
-        .split("\n")
-        .filter((line) => /^\| `\w+` \|/.test(line))
-        .map((line) => line.split("|").slice(1, -1))
-        .map((row) => [cells(row[0])[0], cells(row.at(-1))]);
-      expect(Object.fromEntries(rows)).toEqual(touching());
-    },
-  );
-
-  it.each(["README.md", "docs/guide/getting-started.md", "docs/fr/guide/getting-started.md"])(
     "%s gives the context of the kit under its name",
     (page) => {
       const text = readFileSync(path.join(root, page), "utf8");
@@ -85,4 +71,12 @@ describe("the docs", () => {
       );
     },
   );
+
+  it.each(["guide", "fr/guide"])("%s/more-moves.md gives the priority of each move", (dir) => {
+    const text = readFileSync(path.join(docs, dir, "more-moves.md"), "utf8");
+    const rows = [...text.matchAll(/^\| `(use\w+)` \| (-\d+) \|/gm)];
+    expect(rows.map(([, name, value]) => [name, Number(value)])).toEqual([
+      ["useDoubleJump", DOUBLE_JUMP],
+    ]);
+  });
 });

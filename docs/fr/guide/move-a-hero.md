@@ -99,7 +99,7 @@ Le héros monte un peu plus haut, d'un demi-pas de la première vitesse : 125 un
 
 ## Vos propres mouvements
 
-Un deuxième `onUpdate` qui écrit la vitesse se bat avec le premier. Donnez votre mouvement au kit : il le joue au bon moment du pas.
+Le kit a des [mouvements prêts](./more-moves.md) : regardez là d'abord. Un deuxième `onUpdate` qui écrit la vitesse se bat avec le premier. Donnez votre mouvement au kit : il le joue au bon moment du pas.
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
