@@ -56,8 +56,13 @@ interface Shipped {
   readonly packages: string[];
 }
 
+/** Every byte that the bundle of a game writes. */
+interface Bundle extends Shipped {
+  readonly code: string;
+}
+
 /** What the bundle of a game that holds this code has of the kit. */
-async function shipped(code: string): Promise<Shipped> {
+async function bundle(code: string): Promise<Bundle> {
   const game = mkdtempSync(path.join(tmpdir(), "platformer-2d-"));
   folders.push(game);
   mkdirSync(path.join(game, "node_modules/@gwenjs"), { recursive: true });
@@ -66,6 +71,7 @@ async function shipped(code: string): Promise<Shipped> {
   const files: string[] = [];
   const names = new Set<string>();
   const packages: string[] = [];
+  let written = "";
   await build({
     root: game,
     configFile: false,
@@ -80,6 +86,7 @@ async function shipped(code: string): Promise<Shipped> {
         generateBundle(_options, bundle) {
           for (const chunk of Object.values(bundle)) {
             if (chunk.type !== "chunk") continue;
+            written += chunk.code;
             for (const [name] of chunk.code.matchAll(/platformer:[a-z]+/g)) names.add(name);
             packages.push(...chunk.imports);
             for (const [id, { renderedLength }] of Object.entries(chunk.modules))
@@ -89,7 +96,16 @@ async function shipped(code: string): Promise<Shipped> {
       },
     ],
   });
-  return { files: files.sort(), names: [...names].sort(), packages: packages.sort() };
+  return {
+    files: files.sort(),
+    names: [...names].sort(),
+    packages: packages.sort(),
+    code: written,
+  };
+}
+async function shipped(code: string): Promise<Shipped> {
+  const { files, names, packages } = await bundle(code);
+  return { files, names, packages };
 }
 
 const CORE = ["@gwenjs/core", "@gwenjs/core/actor", "@gwenjs/core/system"];
@@ -121,6 +137,28 @@ describe("the bundle of a game", () => {
   ])("that uses %s only holds that part only", async (name, entry, files, names, packages) => {
     const code = `import { ${name} } from "@gwenjs/platformer-2d${entry}";\nconsole.log(${name});\n`;
     expect(await shipped(code)).toEqual({ files, names, packages });
+  });
+
+  it.each([["useDoubleJump", "double-jump.js"]])(
+    "that uses %s holds this move, and no other one",
+    async (name, file) => {
+      const { files } = await shipped(
+        `import { ${name} } from "@gwenjs/platformer-2d";\nconsole.log(${name});\n`,
+      );
+      expect(files).toEqual([file]);
+    },
+  );
+
+  it("a move that is not imported adds 0 byte", async () => {
+    const hero = (from: string): Promise<Bundle> =>
+      bundle(`import { usePlatformerMovement } from ${JSON.stringify(from)};
+        console.log(usePlatformerMovement);\n`);
+    // The entry has every move. The file of the movement knows none.
+    const kit = await hero("@gwenjs/platformer-2d");
+    const alone = await hero(path.join(dist, "movement.js"));
+    expect(kit.files).toEqual(["motion.js", "movement.js"]);
+    expect(kit.code).toBe(alone.code);
+    expect(alone.code).toContain("useCharacterController");
   });
 
   it("that uses nothing of the kit holds nothing of the kit", async () => {

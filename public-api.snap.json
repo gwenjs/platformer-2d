@@ -4,6 +4,7 @@
       "Groups",
       "PlatformerHooks",
       "createPlatformerMotion",
+      "useDoubleJump",
       "usePatrol",
       "usePlatformerMovement",
       "useStompable",
@@ -11,6 +12,7 @@
     ],
     "types": [
       "BlockProps",
+      "DoubleJumpSettings",
       "EnemyProps",
       "HeroProps",
       "PatrolOptions",
