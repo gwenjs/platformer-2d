@@ -3,12 +3,14 @@
     "values": [
       "Groups",
       "PlatformerHooks",
+      "Score",
       "createPlatformerMotion",
       "useCoin",
       "useDoubleJump",
       "usePatrol",
       "usePlatformerLevel",
       "usePlatformerMovement",
+      "useScore",
       "useStompable",
       "useStomper",
       "useWallSlide"
@@ -32,6 +34,7 @@
       "PlatformerMovementOptions",
       "PlatformerRule",
       "PlatformerStep",
+      "ScoreOptions",
       "StomperOptions",
       "WallSlideSettings"
     ]
