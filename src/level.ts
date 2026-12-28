@@ -1,4 +1,8 @@
 import type { ActorDefinition } from "#gwen/actor";
+import { useActor } from "#gwen/actor";
+import { onEnter } from "#gwen/scene";
+import { GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
+import type { EntityId, SpawnPlace } from "@gwenjs/schema";
 import type {
   BlockProps,
   EnemyProps,
@@ -6,8 +10,15 @@ import type {
   PlatformerLevel,
   PlatformProps,
 } from "./level-data.js";
+import type { PlatformerMotionSettings } from "./motion.js";
 
-type Takes<Props> = ActorDefinition<Props, unknown>;
+/**
+ * An actor that takes these props, whatever it returns. The second part refuses an actor that wants
+ * more than them: a method alone does not check it.
+ */
+type Takes<Props> = ActorDefinition<Props, unknown> & {
+  readonly _plugin: { readonly spawn: (props: Props) => EntityId };
+};
 
 /** Who plays each part of a level: the actors of the kit, or your own. */
 export interface PlatformerActors {
@@ -21,6 +32,73 @@ export interface PlatformerActors {
   readonly score?: Takes<void>;
 }
 
+/** The actor that plays each list. */
+interface Players {
+  readonly platforms: "platform";
+  readonly enemies: "enemy";
+  readonly coins: "coin";
+}
+/** The actors that the lists of a level need. An empty list needs none. */
+type Needed<Level> = {
+  readonly [List in keyof Players & keyof Level as undefined extends Level[List]
+    ? never
+    : Level[List] extends readonly never[]
+      ? never
+      : Players[List]]: Required<PlatformerActors>[Players[List]];
+};
+
+const place = ([x = 0, y = 0]: readonly number[]): { at: [number, number] } => ({ at: [x, y] });
+
+type Settings = PlatformerMotionSettings;
+/** The compiler refuses a setting that is missing here. */
+const SETTINGS: { readonly [Name in keyof Settings]: Name } = {
+  run: "run",
+  jump: "jump",
+  gravity: "gravity",
+  coyoteTime: "coyoteTime",
+  jumpBuffer: "jumpBuffer",
+  shortJump: "shortJump",
+};
+
+/** The settings of the hero, over the ones of its level. The kit fills the ones that are left. */
+function heroProps(level: PlatformerLevel): HeroProps {
+  const settings: Partial<Settings> = {};
+  for (const name of Object.values(SETTINGS)) {
+    const value = level.hero[name] ?? level[name];
+    if (value !== undefined) settings[name] = value;
+  }
+  return { ...settings, at: place(level.hero.at).at };
+}
+
+/** The blocks with no name in one actor: one body with a thousand boxes is made much faster. */
+function spawnBlocks(
+  blocks: PlatformerLevel["blocks"],
+  spawn: (props: BlockProps, place: SpawnPlace) => void,
+): void {
+  const boxes: BlockProps["boxes"][number][] = [];
+  const named: (typeof blocks)[number][] = [];
+  for (const block of blocks) {
+    if (block.name !== undefined) named.push(block);
+    else {
+      const [offsetX, offsetY] = place(block.at).at;
+      boxes.push({ w: block.w, h: block.h, offsetX, offsetY });
+    }
+  }
+  if (boxes.length > 0) spawn({ boxes }, { at: [0, 0] });
+  for (const { at, w, h, name = "" } of named)
+    spawn({ name, boxes: [{ w, h, offsetX: 0, offsetY: 0 }] }, place(at));
+}
+
+/** Runs `enter` when the scene starts. Outside a scene, the error names the call of the kit. */
+function whenEntered(enter: () => void): void {
+  try {
+    onEnter(enter);
+  } catch (cause) {
+    const { OUTSIDE_SCENE_CONTEXT } = GwenContextErrorCodes;
+    throw new GwenContextError(OUTSIDE_SCENE_CONTEXT, "usePlatformerLevel", { cause });
+  }
+}
+
 /**
  * Puts a level in the scene that calls it. Call it in a `defineScene` factory, beside your own code.
  *
@@ -30,6 +108,22 @@ export interface PlatformerActors {
  * ```
  */
 export function usePlatformerLevel<Level extends PlatformerLevel>(
-  _level: Level,
-  _actors: PlatformerActors,
-): void {}
+  level: Level,
+  actors: PlatformerActors & Needed<Level>,
+): void {
+  whenEntered(() => {
+    // The last one made is drawn in front: the hero.
+    spawnBlocks(level.blocks, block.spawn);
+    for (const line of level.platforms ?? []) platform?.spawn(line, place(line.at));
+    for (const at of level.coins ?? []) coin?.spawn(place(at));
+    for (const line of level.enemies ?? []) enemy?.spawn(line, place(line.at));
+    hero.spawn(heroProps(level), place(level.hero.at));
+    score?.spawn();
+  });
+  const hero = useActor(actors.hero);
+  const block = useActor(actors.block);
+  const platform = actors.platform && useActor(actors.platform);
+  const enemy = actors.enemy && useActor(actors.enemy);
+  const coin = actors.coin && useActor(actors.coin);
+  const score = actors.score && useActor(actors.score);
+}
