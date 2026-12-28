@@ -35,6 +35,10 @@ Read it in an `onEnter` written after the call: `onEnter(() => camera.follow(her
 
 ### PLATFORMER:WORLD_MOVE {#platformer-world-move}
 
-A scene that calls `useWorldLevel` was entered for a level that it did not make. The message has both. The game stays on the level it was on.
+A scene that calls `useWorldLevel` cannot play what it was asked for. When the game changes level, it stays on the level it was on.
 
-Change level with a door of the world. With no level for this scene, the message gives the line to write in `defineWorld`: `scene`, or `scenes`.
+| Message | Fix |
+|---|---|
+| The scene was asked for a level, and it made another one | Change level with a door of the world |
+| The world has no level of this name | Give it in `levels`, or change the name in `start` or in the `to` of a door |
+| No level of the world is for this scene | In `defineWorld`, write `scene` for all the levels, or `scenes` for one |

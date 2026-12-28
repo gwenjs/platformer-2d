@@ -35,6 +35,10 @@ Lisez-le dans un `onEnter` écrit après l'appel : `onEnter(() => camera.follow(
 
 ### PLATFORMER:WORLD_MOVE {#platformer-world-move}
 
-Une scène qui appelle `useWorldLevel` a été demandée pour un niveau qu'elle n'a pas créé. Le message donne les deux. Le jeu reste sur le niveau où il était.
+Une scène qui appelle `useWorldLevel` ne peut pas jouer ce qui lui est demandé. Quand le jeu change de niveau, il reste sur le niveau où il était.
 
-Changez de niveau par une porte du monde. Si aucun niveau n'est pour cette scène, le message donne la ligne à écrire dans `defineWorld` : `scene`, ou `scenes`.
+| Message | Correction |
+|---|---|
+| La scène a été demandée pour un niveau, et elle en a créé un autre | Changez de niveau par une porte du monde |
+| Le monde n'a pas de niveau de ce nom | Donnez-le dans `levels`, ou changez le nom dans `start` ou dans le `to` d'une porte |
+| Aucun niveau du monde n'est pour cette scène | Dans `defineWorld`, écrivez `scene` pour tous les niveaux, ou `scenes` pour un seul |

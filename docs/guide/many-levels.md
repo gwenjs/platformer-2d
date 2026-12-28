@@ -55,7 +55,7 @@ One scene, `"Level"`, is for all the levels. `scene: "Play"` gives another name.
 
 A wrong name is a type error, when TypeScript knows the names. It does not know them in a JSON file: take `start` from the file too, or TypeScript refuses the doors of the file. Nor does it know them in a level written `const forest: WorldLevel`: write `satisfies`, as above.
 
-To change level, use a door: a `scenes.replace("Level", { level: "forest" })` by hand is [refused](../api/errors.md#platformer-world-move) today, until [gwen#2103](https://github.com/gwenjs/gwen/issues/2103).
+To change level, use a door. Until [gwen#2103](https://github.com/gwenjs/gwen/issues/2103), a move by hand to the scene of a level is [refused](../api/errors.md#platformer-world-move) when it asks for another level than the one there, the start too: go to a scene with no level first, such as a menu, and its next `scenes.replace("Level")` is the start.
 
 ## A door with no world
 

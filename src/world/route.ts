@@ -3,7 +3,7 @@
 import { useEngine, useHook } from "#gwen/core";
 import { useOwnerScene, useScenes } from "#gwen/scene";
 import { GwenContextError, GwenContextErrorCodes, useLogger } from "@gwenjs/kit";
-import type { GwenSceneName } from "@gwenjs/schema";
+import type { GwenSceneName, GwenSceneNavigator } from "@gwenjs/schema";
 import { PlatformerError } from "../errors.js";
 import type { World, WorldLevel } from "./data.js";
 
@@ -12,12 +12,33 @@ interface Stop {
   readonly level: string;
   readonly place?: string | undefined;
 }
-/** For one engine: what a door asked for, and what each scene plays. */
+/** What a door asked for. */
+interface Note extends Stop {
+  readonly scene: GwenSceneName;
+  readonly move: Promise<unknown>;
+  /** The factory of its scene read it. */
+  read: boolean;
+}
+/** For one engine. */
 interface Notes {
-  asked?: (Stop & { readonly scene: GwenSceneName }) | undefined;
+  /** The moves that are not over, in the order of the navigator: one runs, one waits. */
+  asked: Note[];
+  /** A move failed after its first scene was left: the next factory puts this scene back. */
+  failed: boolean;
+  /** What each scene plays. */
   readonly played: Map<GwenSceneName, Stop>;
 }
 const notes = /* @__PURE__ */ new WeakMap<object, Notes>();
+
+function notesOf(engine: ReturnType<typeof useEngine>, scenes: GwenSceneNavigator): Notes {
+  const known = notes.get(engine);
+  if (known) return known;
+  const made: Notes = { asked: [], failed: false, played: new Map() };
+  notes.set(engine, made);
+  // On the engine: when a move fails, the scene it left is gone, and its hooks too.
+  engine.hooks.hook("scene:error", () => void (made.failed = scenes.stack.length === 0));
+  return made;
+}
 
 /** The level that this scene makes, and the way to the others. Call it in the factory of the scene. */
 export function useRoute(world: World): {
@@ -41,13 +62,18 @@ export function useRoute(world: World): {
   if (level === undefined)
     throw wrong(
       `No level of the world is for the scene "${scene}".`,
-      `Write \`scene: "${scene}"\` in \`defineWorld\`.`,
+      `Write \`scene: "${scene}"\` in \`defineWorld\`, or \`scenes\` for one level only.`,
     );
   const first: Stop = { level };
-  const known = notes.get(engine) ?? { played: new Map<GwenSceneName, Stop>() };
-  notes.set(engine, known);
-  const asked = known.asked?.scene === scene ? known.asked : undefined;
-  if (asked) known.asked = undefined;
+  const known = notesOf(engine, scenes);
+  // A move that failed puts back the scene it left: the note of a door that waits is not for it.
+  const undone =
+    scenes.stack.length === 0 && (known.failed || known.asked.some(({ read }) => read));
+  known.failed = false;
+  const asked = undone
+    ? undefined
+    : known.asked.find(({ scene: to, read }) => to === scene && !read);
+  if (asked) asked.read = true;
   // No door: the scene is made again, after a save, a move that failed or a `back()`.
   const again = scenes.history.includes(scene) ? known.played.get(scene) : undefined;
   const here = asked ?? again ?? first;
@@ -62,24 +88,28 @@ export function useRoute(world: World): {
   return {
     here: { ...here, data },
     check(params) {
-      const { level, place } = params === undefined ? first : params;
+      const { level = first.level, place } = params ?? {};
       if (level === here.level && place === here.place) return;
+      // A move by hand read the note of a door that waits: it is still for this door.
+      if (asked) asked.read = false;
       const [asks, made] = [params ?? {}, { level: here.level, place: here.place }].map((names) =>
         JSON.stringify(names),
       );
       throw wrong(`The scene "${scene}" was asked for ${asks}, and it made ${made}.`);
     },
     go({ level, place }) {
-      const note = { scene: sceneOf(level), level, place };
-      known.asked = note;
-      const params = place === undefined ? { level } : { level, place };
-      scenes
-        .replace(note.scene, params)
-        .catch((error: unknown) => logger.error(`The way to ${level} failed.`, { error }))
-        // A note that nobody took is for no other move.
-        .finally(() => {
-          if (known.asked === note) known.asked = undefined;
-        });
+      const to = sceneOf(level);
+      const move = scenes.replace(to, place === undefined ? { level } : { level, place });
+      // Two heroes in one door: the navigator makes one move.
+      if (known.asked.some((note) => note.move === move)) return;
+      known.asked.push({ scene: to, level, place, move, read: false });
+      const over = (): void => {
+        known.asked = known.asked.filter((note) => note.move !== move);
+      };
+      move.then(over, (error: unknown) => {
+        over();
+        logger.error(`The way to ${level} failed.`, { error });
+      });
     },
   };
 }
