@@ -76,7 +76,23 @@ export default defineConfig({
 
 A game that reads its own keys does not import this entry, and does not install `@gwenjs/input`.
 
-## The motion of a hero
+## Move a hero
+
+`usePlatformerMovement` makes an actor run and jump, on the character controller of `@gwenjs/physics2d`. `PlatformerMovementOptions` are its options, `PlatformerMovement` is what it gives. The one option it wants is `intent`: what moves the hero. Your keys, an AI or a replay: a function that gives a `PlatformerIntent`, read once for each step.
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useBoxCollider } from "@gwenjs/physics2d";
+import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
+import { myKeys } from "../keys"; // see the docs
+
+export const Hero = defineActor("hero", () => {
+  usePlatformerMovement({ intent: myKeys, run: 300 });
+  useBoxCollider({ w: 20, h: 40, group: Groups.hero });
+});
+```
+
+## The motion alone
 
 `createPlatformerMotion` is the feel of a platformer hero: run, late jump (`coyoteTime`), early jump (`jumpBuffer`) and short jump (`shortJump`). It takes a `PlatformerIntent` at each step and gives a `PlatformerMotion`, whose `velocity` moves the hero. `PlatformerMotionSettings` are its settings. It imports nothing: a game with its own collisions uses it with no physics.
 
