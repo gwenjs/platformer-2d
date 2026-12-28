@@ -75,7 +75,7 @@ const input = usePlayer(); // from "@gwenjs/input"
 useDash(movement, { pressed: () => input.action(Dash).isJustTriggered });
 ```
 
-With a wall slide, the dash can leave the wall. In a slide, the speed of the hero points to the wall, even when the player turns away at the press:
+With a wall slide, the dash can leave the wall. In a slide, the speed of the hero points to the wall, even when the player turns away at the press, unless a hit comes at the same step:
 
 ```ts
 const slide = useWallSlide(movement);
