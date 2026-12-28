@@ -184,8 +184,9 @@ describe("usePlatformerLevel", () => {
     const { x } = world.at(id);
     expect(x).toBeGreaterThan(50);
     const scenes = world.engine.inject("scenes");
-    await scenes.push("Other");
-    await scenes.back();
+    expect(await scenes.push("Other")).toMatchObject({ ok: true });
+    await world.advance(30);
+    expect(await scenes.back()).toMatchObject({ ok: true });
     await world.advance(2);
     expect([hero.made.length, block.made.length]).toEqual([1, 1]);
     expect(world.at(id).x).toBe(x);
