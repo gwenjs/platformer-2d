@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { usePlatformerLevel } from "../src/index.js";
 import { defineWorld } from "../src/world.js";
 import { levelActors } from "./support/level.js";
-import { worldOf as otherFile } from "./support/other-file.js";
+import { worldOf as otherFile } from "./support/other@2.js";
+import { worldOf as thirdFile } from "./support/third@2.js";
 import { closeWorlds, openWorld } from "./support/world.js";
 
 afterEach(async () => {
@@ -51,6 +52,7 @@ it("goes away when the game stops", async () => {
   await refused();
   await closeWorlds();
   expect(messages()).toEqual([]);
+  expect(document.body.childElementCount).toBe(0);
 });
 
 describe("a wrong world, with no game yet", () => {
@@ -84,6 +86,12 @@ describe("a wrong world, with no game yet", () => {
     expect(messages()).toEqual([said("sun"), said("moon")]);
     otherFile("cave");
     expect(messages()).toEqual([said("moon")]);
+  });
+
+  it("stays while a file with the same end of address is right", () => {
+    expect(() => otherFile("sun")).toThrow("cannot start");
+    thirdFile("cave");
+    expect(messages()).toEqual([said("sun")]);
   });
 
   it("throws its own error when the page has no body yet", () => {
