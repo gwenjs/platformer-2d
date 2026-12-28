@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { usePlatformerLevel } from "../src/index.js";
 import { defineWorld } from "../src/world.js";
 import { levelActors } from "./support/level.js";
+import { worldOf as otherFile } from "./support/other-file.js";
 import { closeWorlds, openWorld } from "./support/world.js";
 
 afterEach(async () => {
@@ -54,21 +55,46 @@ it("goes away when the game stops", async () => {
 describe("a wrong world, with no game yet", () => {
   const levels = { cave: { hero: { at: [0, 0] }, blocks: [] } };
   /** As a JSON file gives it: TypeScript does not know the names. */
-  const world = (start: string) => defineWorld({ start, levels, doors: [] });
+  const worldOf = (start: string) => defineWorld({ start, levels, doors: [] });
+  const said = (start: string) =>
+    `The world cannot start:\n- world.start is "${start}". The levels are: cave.\n\nIf this message stays after the fix, load the page again.`;
 
   it("shows its message, one at a time, until the next good save", () => {
-    expect(() => world("cav")).toThrow("The world cannot start");
-    expect(() => world("moon")).toThrow("The world cannot start");
-    expect(messages()).toEqual([
-      'The world cannot start:\n- world.start is "moon". The levels are: cave.',
-    ]);
-    world("cave");
+    // One line for both: a file that is saved asks from the same place.
+    for (const start of ["sun", "moon"]) expect(() => worldOf(start)).toThrow("cannot start");
+    expect(messages()).toEqual([said("moon")]);
+    worldOf("cave");
     expect(messages()).toEqual([]);
+  });
+
+  it("stays while another file is right, or wrong too", () => {
+    expect(() => otherFile("sun")).toThrow("cannot start");
+    worldOf("cave");
+    expect(messages()).toEqual([said("sun")]);
+    expect(() => worldOf("moon")).toThrow("cannot start");
+    expect(messages()).toEqual([said("sun"), said("moon")]);
+    otherFile("cave");
+    expect(messages()).toEqual([said("moon")]);
+  });
+
+  it("throws its own error when the page has no body yet", () => {
+    const { body } = document;
+    body.remove();
+    try {
+      expect(() => worldOf("moon")).toThrow("The world cannot start");
+    } finally {
+      document.documentElement.append(body);
+    }
   });
 
   it("is beside the one of a level: the two are not mixed", async () => {
     await refused();
-    world("cave");
+    expect(() => worldOf("moon")).toThrow("cannot start");
+    const boxes = [...document.querySelectorAll<HTMLElement>("[role=alert]")];
+    expect(boxes.map((box) => box.style.position)).toEqual(["", ""]);
+    expect(new Set(boxes.map((box) => box.parentElement)).size).toBe(1);
+    expect(boxes[0]?.parentElement?.style.position).toBe("fixed");
+    worldOf("cave");
     expect(messages()).toHaveLength(1);
   });
 });

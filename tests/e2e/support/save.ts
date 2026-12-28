@@ -1,5 +1,6 @@
 /** The files of a game that are saved while it runs on the dev server of GWEN. */
 import { writeFileSync } from "node:fs";
+import { expect } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
 
 /** At its first page, Vite finds the packages of the game, and loads the page again. */
@@ -13,6 +14,12 @@ export async function warm(browser: Browser): Promise<void> {
 export async function write(file: string, text: string): Promise<void> {
   await new Promise((done) => setTimeout(done, 100));
   writeFileSync(file, text);
+}
+/** Writes a file, and waits until the server gives it: a page that opens now reads it. */
+export async function serve(page: Page, file: string, address: string, text: string) {
+  const said = `serve ${Date.now()}`;
+  await write(file, `${text}console.info("${said}");\n`);
+  await expect.poll(async () => (await page.request.get(address)).text()).toContain(said);
 }
 /**
  * Saves a file of the game, and waits for GWEN to say that the scene is swapped. The file says when
