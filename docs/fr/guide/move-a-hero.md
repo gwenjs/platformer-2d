@@ -56,7 +56,7 @@ export function myKeys(): PlatformerIntent {
 | `settings` | Les [réglages](#les-reglages). Écrivez dans l'un d'eux : le pas suivant le lit |
 | `velocity`, `facing`, `grounded` | La vitesse, le dernier côté (-1 ou 1), et s'il est debout sur le sol |
 | `teleport(x, y)` | Met le héros à un endroit, sans vitesse |
-| `body` | Le personnage de `@gwenjs/physics2d` : `body.groundEntity`, `body.onMeet` |
+| `body` | Le personnage de `@gwenjs/physics2d` : `body.groundEntity`, `body.onMeet`. Pour le déplacer, prenez le `teleport` ci-dessus |
 
 Il envoie les [événements](./getting-started.md#evenements) `platformer:jump` et `platformer:land`.
 

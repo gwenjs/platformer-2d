@@ -17,7 +17,7 @@ export interface PlatformerMovement extends Pick<
   PlatformerMotion,
   "settings" | "velocity" | "facing"
 > {
-  /** The character of physics2d: its ground, and `onMeet` for what the hero meets. */
+  /** The character of physics2d, to read. To move it, use `teleport` of the movement. */
   readonly body: UseCharacterControllerHandle;
   /** `true` on a ground the hero can walk on. */
   readonly grounded: boolean;
@@ -49,12 +49,15 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
   let wanted = 0;
   onDisable(motion.stop);
   onUpdate((dt) => {
+    const wants = intent();
+    // In a pause, the last move still waits for its step: it did not meet a ceiling.
+    if (dt === 0) return;
     physics.getPosition(id, place);
     // `onMeet` says nothing for a tilemap, nor for a body that the hero already touches. So a
     // ceiling is what takes half of a rise: along a slope of 45 degrees, half of it is left.
     // In a fall, `bump` does nothing.
     if (place.y - from > wanted / 2) motion.bump();
-    motion.step(dt, intent(), body.grounded);
+    motion.step(dt, wants, body.grounded);
     body.move(motion.velocity, dt);
     from = place.y;
     wanted = motion.velocity.y * dt;

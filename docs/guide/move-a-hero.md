@@ -56,7 +56,7 @@ export function myKeys(): PlatformerIntent {
 | `settings` | The [settings](#the-settings). Write to one: the next step reads it |
 | `velocity`, `facing`, `grounded` | The speed, the last side (-1 or 1), and if it stands on the ground |
 | `teleport(x, y)` | Puts the hero at a place, with no speed |
-| `body` | The character of `@gwenjs/physics2d`: `body.groundEntity`, `body.onMeet` |
+| `body` | The character of `@gwenjs/physics2d`: `body.groundEntity`, `body.onMeet`. To move it, use the `teleport` above |
 
 It sends the [events](./getting-started.md#events) `platformer:jump` and `platformer:land`.
 
