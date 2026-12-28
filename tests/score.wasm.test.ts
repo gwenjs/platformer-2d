@@ -5,7 +5,7 @@ import { defineScene, onEnter, useSystem } from "#gwen/scene";
 import type { SceneFactory } from "#gwen/scene";
 import { useStore } from "#gwen/store";
 import { defineSystem } from "#gwen/system";
-import { createRealEngine, startScenes } from "@gwenjs/core/testing";
+import { createRealEngine, hotReplaceActor, startScenes } from "@gwenjs/core/testing";
 import type { RealEngineHandle } from "@gwenjs/core/testing";
 import { afterEach, expect, it } from "vitest";
 import { Score, useScore } from "../src/index.js";
@@ -210,4 +210,29 @@ it("a scene that sleeps does not count the coins of another one", async () => {
   await game.engine.inject("scenes").back();
   game.coin();
   expect(town.points).toBe(2);
+});
+
+it("a hot edit of the first caller changes the points of the next coins, a second call does not", async () => {
+  let score = { points: -1 };
+  const show = (coin: number) =>
+    defineActor("test:show-score", () => {
+      score = useScore({ coin });
+      useScore({ coin: 1000 });
+    });
+  const Show = show(10);
+  const Other = defineActor("test:other", () => void useScore({ coin: 500 }));
+  const game = await play(
+    defineScene("Level", () => {
+      const [first, second] = [useActor(Show), useActor(Other)];
+      onEnter(() => {
+        first.spawn();
+        second.spawn();
+      });
+    }),
+  );
+  game.coin();
+  expect(score.points).toBe(10);
+  await hotReplaceActor(Show, show(20));
+  game.coin();
+  expect(score.points).toBe(30);
 });
