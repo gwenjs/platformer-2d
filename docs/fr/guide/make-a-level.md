@@ -1,0 +1,68 @@
+# Faire un niveau
+
+Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. `PlatformerLevel` est son type.
+
+L'appel qui met un niveau dans une scène n'est pas encore là : cette page dit ce que contient un niveau, et ce que vos acteurs en recevront.
+
+```ts
+import type { PlatformerLevel } from "@gwenjs/platformer-2d";
+
+export const cave = {
+  gravity: 1200,
+  hero: { at: [0, 280], jump: 700 },
+  blocks: [
+    { at: [0, 320], w: 1000, h: 40 },
+    { at: [300, 250], w: 40, h: 40, name: "ice" },
+  ],
+  platforms: [{ at: [700, 300], w: 120, h: 20, from: 600, to: 900, speed: 80 }],
+  enemies: [{ at: [200, 280], from: 100, to: 260, speed: 60 }],
+  coins: [
+    [100, 250],
+    [150, 250],
+  ],
+} satisfies PlatformerLevel;
+```
+
+Les places et les tailles sont en unités du monde, et +y va vers le bas. `at` est le centre d'une chose.
+
+| Champ | Ce qu'il contient |
+|---|---|
+| `hero` | `at`, et n'importe quel [réglage du mouvement](./move-a-hero.md#les-reglages) |
+| `blocks` | Ce qui ne bouge pas : `at`, `w`, `h`, et un `name` si vous en voulez un |
+| `platforms` | Ce qui bouge et porte le héros : `at`, `w`, `h` et un trajet |
+| `enemies` | `at` et un trajet |
+| `coins` | La place de chaque pièce |
+| `run`, `jump`, `gravity`… | Un [réglage du mouvement](./move-a-hero.md#les-reglages) pour ce niveau. Celui de `hero` l'emporte |
+
+Un trajet, c'est `from`, `to` et `speed` : la chose va et vient entre deux x, ou entre deux y avec `vertical: true`. `from` est plus petit que `to`. Avec un `speed` sous 0, elle part vers la gauche, ou vers le haut.
+
+## Ce que reçoivent vos acteurs
+
+Un acteur d'un niveau reçoit des props. Écrivez leur type, et votre acteur va dans le niveau.
+
+| Acteur | Type de ses props | Ce qu'elles contiennent |
+|---|---|---|
+| Héros | `HeroProps` | `at`, l'endroit où il commence, et les réglages du niveau, puis ceux de `hero` |
+| Blocs | `BlockProps` | `boxes` : chacune a `w`, `h`, `offsetX` et `offsetY`. Et `name` |
+| Plateforme | `PlatformProps` | `w`, `h`, `from`, `to`, `speed`, `vertical` |
+| Ennemi | `EnemyProps` | `from`, `to`, `speed`, `vertical` |
+| Pièce | aucune | Sa place est celle de son acteur |
+
+```ts
+import { defineActor } from "@gwenjs/core/actor";
+import { useBoxCollider } from "@gwenjs/physics2d";
+import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
+import type { BlockProps, HeroProps } from "@gwenjs/platformer-2d";
+import { usePlayerIntent } from "@gwenjs/platformer-2d/player";
+
+export const Hero = defineActor("hero", (props: HeroProps) => {
+  usePlatformerMovement({ ...props, intent: usePlayerIntent() });
+  useBoxCollider({ w: 20, h: 40, group: Groups.hero });
+});
+
+export const Block = defineActor("block", ({ boxes }: BlockProps) => {
+  for (const box of boxes) useBoxCollider({ ...box, group: Groups.ground });
+});
+```
+
+Un seul acteur tient tous les blocs sans nom : il se fait bien plus vite qu'un acteur par bloc. Un bloc avec un `name` est un acteur à lui seul, avec une seule boîte : il peut avoir son propre aspect, ou se casser, sans les autres.

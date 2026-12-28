@@ -7,7 +7,12 @@
       "usePlatformerMovement"
     ],
     "types": [
+      "BlockProps",
+      "EnemyProps",
+      "HeroProps",
+      "PlatformProps",
       "PlatformerIntent",
+      "PlatformerLevel",
       "PlatformerMotion",
       "PlatformerMotionSettings",
       "PlatformerMovement",

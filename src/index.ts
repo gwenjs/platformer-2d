@@ -11,3 +11,10 @@ export type {
 } from "./motion.js";
 export { usePlatformerMovement } from "./movement.js";
 export type { PlatformerMovement, PlatformerMovementOptions } from "./movement.js";
+export type {
+  BlockProps,
+  EnemyProps,
+  HeroProps,
+  PlatformerLevel,
+  PlatformProps,
+} from "./level-data.js";
