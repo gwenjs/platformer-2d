@@ -62,7 +62,7 @@ export interface PlatformerMotion {
   airJump(rule: PlatformerRule): void;
   /**
    * Asked at each step, before the run and the gravity. After `true`, they do not run, and a launch
-   * made before this rule is lost.
+   * made before this rule does not hold the hero. Write both `x` and `y`: the other keeps its speed.
    */
   takeOver(rule: PlatformerRule): void;
   onJump(fn: (kind: "ground" | "air") => void): void;
