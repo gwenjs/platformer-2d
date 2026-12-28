@@ -15,7 +15,7 @@ export interface PatrolOptions {
 }
 
 /** Closer than this, in world units, it is at the end: a place in the physics is not exact. */
-const THERE = 0.05;
+const THERE = 0.01;
 
 /**
  * Goes back and forth between two places: an enemy that walks, or a platform that carries the hero.
@@ -31,7 +31,7 @@ const THERE = 0.05;
 export function usePatrol(options: PatrolOptions): KinematicBodyHandle {
   const { from, to, speed, vertical = false } = options;
   const { world } = useTransform();
-  const body = useKinematicBody({ fixedRotation: true });
+  const body = useKinematicBody();
   const first = speed < 0 ? from : to;
   let target = first;
   onDisable(() => {
@@ -40,9 +40,11 @@ export function usePatrol(options: PatrolOptions): KinematicBodyHandle {
   onUpdate((dt) => {
     if (dt === 0) return;
     // The body is one step behind: the last speed is still to come.
-    const { velocity } = body;
-    const place = vertical ? world.y + velocity.y * dt : world.x + velocity.x * dt;
-    if (Math.abs(target - place) < THERE) target = target === to ? from : to;
+    const current = vertical ? body.velocity.y : body.velocity.x;
+    const place = (vertical ? world.y : world.x) + current * dt;
+    // When the length of a step changes, it can go past the end: it then goes away from it.
+    const arrived = Math.abs(target - place) < THERE || (target - place) * current < 0;
+    if (arrived) target = target === to ? from : to;
     const left = target - place;
     // The last step is shorter, to stop right at the end.
     const next = Math.sign(left) * Math.min(Math.abs(speed), Math.abs(left) / dt);
