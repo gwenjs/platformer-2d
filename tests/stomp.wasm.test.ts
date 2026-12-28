@@ -1,7 +1,12 @@
 // A hero of the kit meets enemies that a game wrote.
 import { defineActor, defineActorPool, onDestroy, useActorPool, useSelf } from "#gwen/actor";
 import { onUpdate } from "#gwen/system";
-import { useBoxCollider, useDynamicBody, useKinematicBody } from "@gwenjs/physics2d";
+import {
+  useBoxCollider,
+  useDynamicBody,
+  useKinematicBody,
+  usePolygonCollider,
+} from "@gwenjs/physics2d";
 import type { EntityId } from "@gwenjs/schema";
 import { afterEach, expect, it } from "vitest";
 import { Groups, useStompable, useStomper } from "../src/index.js";
@@ -81,12 +86,39 @@ it("a hero that lands on an enemy of the game destroys it and bounces", async ()
   expect(heard).toHaveLength(1);
 });
 
-it("bounce is the upward speed of the hero after a stomp", async () => {
+it.each([
+  ["400 with no option", {}, 400],
+  ["the one of the option", { bounce: 600 }, 600],
+])("the upward speed of the hero after a stomp is %s", async (_what, options, speed) => {
   const { world, hero: spawn, enemy: add } = await stage();
   await add(0, LOW);
-  const hero = await spawn(0, 150, { bounce: 600 });
+  const hero = await spawn(0, 150, options);
   for (let i = 0; i < 60 && hero.movement.velocity.y >= 0; i += 1) await world.advance(1);
-  expect(hero.movement.velocity.y).toBe(-600);
+  expect(hero.movement.velocity.y).toBe(-speed);
+});
+
+it.each([
+  [45, "stomp"],
+  [46, "hurt"],
+] as const)("the side of an enemy that leans %d degrees is a %s", async (degrees, kind) => {
+  const { world, heard, hero: spawn } = await stage();
+  const half = 60;
+  const high = half * Math.tan((degrees * Math.PI) / 180);
+  await world.spawn(0, FLOOR, () => {
+    useKinematicBody();
+    usePolygonCollider({
+      points: [
+        { x: -half, y: 0 },
+        { x: half, y: 0 },
+        { x: 0, y: -high },
+      ],
+      group: Groups.enemy,
+    });
+  });
+  // Over the middle of the right side.
+  await spawn(half / 2 + HERO.w / 2, FLOOR - high - 40);
+  for (let i = 0; i < 60 && heard.length === 0; i += 1) await world.advance(1);
+  expect(heard.map(([what]) => what)).toEqual([kind]);
 });
 
 it.each([
