@@ -13,6 +13,8 @@ import { closeWorlds, openWorld } from "./support/world.js";
 
 afterEach(closeWorlds);
 
+const KIT = { "platformer:controls": createPlatformerContext() };
+
 /** A hero on a floor, that the real input plugin moves. `key` sends a real keyboard event. */
 async function play(config: InputPluginConfig, player?: number) {
   const world = await openWorld();
@@ -42,7 +44,7 @@ async function play(config: InputPluginConfig, player?: number) {
 
 describe("usePlayerIntent", () => {
   it("moves the hero with the keys of the kit: run, jump, and a short jump on release", async () => {
-    const { key } = await play({ contexts: [createPlatformerContext()] });
+    const { key } = await play({ contexts: KIT });
     expect(await key("keydown", Keys.ArrowRight)).toEqual({ x: 240, y: 0 });
     expect(await key("keydown", Keys.Space)).toEqual({ x: 240, y: -600 });
     expect(await key("keyup", Keys.ArrowRight)).toEqual({ x: 0, y: -575 });
@@ -50,7 +52,7 @@ describe("usePlayerIntent", () => {
   });
 
   it("a button that stays down jumps once", async () => {
-    const { key, jumps, advance } = await play({ contexts: [createPlatformerContext()] });
+    const { key, jumps, advance } = await play({ contexts: KIT });
     await key("keydown", Keys.Space);
     await advance(120);
     expect(jumps).toEqual(["ground"]);
@@ -64,7 +66,7 @@ describe("usePlayerIntent", () => {
         bind(Move, Composite({ negative: Keys.ArrowLeft, positive: Keys.ArrowRight })),
       ],
     });
-    const { key } = await play({ contexts: [wasd] });
+    const { key } = await play({ contexts: { wasd } });
     await key("keydown", Keys.D);
     expect(await key("keydown", Keys.ArrowRight)).toEqual({ x: 240, y: 0 });
     await key("keyup", Keys.D);
@@ -74,7 +76,7 @@ describe("usePlayerIntent", () => {
   });
 
   it("reads the player that it is given", async () => {
-    const { key, input } = await play({ contexts: [createPlatformerContext()], players: 2 }, 1);
+    const { key, input } = await play({ contexts: KIT, players: 2 }, 1);
     input.player(0).deactivateContext("platformer:controls");
     expect(await key("keydown", Keys.ArrowRight)).toEqual({ x: 240, y: 0 });
     input.player(1).deactivateContext("platformer:controls");

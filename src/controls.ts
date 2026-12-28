@@ -16,7 +16,10 @@ export interface PlatformerControls {
   readonly jump?: readonly KeyCode[];
 }
 
-/** The input context `platformer:controls`: the keys of `Move` and `Jump`. Give it to `input({ contexts })`. */
+/**
+ * The input context `platformer:controls`: the keys of `Move` and `Jump`. Give it to
+ * `input({ contexts })` under this name.
+ */
 export function createPlatformerContext(
   controls: PlatformerControls = {},
 ): ReturnType<typeof defineInputContext<"platformer:controls">> {

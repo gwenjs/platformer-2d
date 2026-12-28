@@ -68,7 +68,13 @@ export default defineConfig({
   modules: [
     physics2d(),
     input({
-      contexts: [createPlatformerContext({ left: Keys.A, right: Keys.D, jump: [Keys.Space, Keys.W] })],
+      contexts: {
+        "platformer:controls": createPlatformerContext({
+          left: Keys.A,
+          right: Keys.D,
+          jump: [Keys.Space, Keys.W],
+        }),
+      },
     }),
   ],
 });

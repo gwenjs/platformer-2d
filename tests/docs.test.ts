@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createPlatformerMotion, PlatformerHooks } from "../src/index.js";
 import { DOUBLE_JUMP } from "../src/moves.js";
+import { createPlatformerContext } from "../src/player.js";
 import { root } from "./support/repo.js";
 
 const docs = path.join(root, "docs");
@@ -48,6 +49,17 @@ describe("the docs", () => {
     expect(text).toContain("pnpm add @gwenjs/platformer-2d @gwenjs/physics2d\n");
     expect(text).toContain("  modules: [physics2d()],\n");
   });
+
+  it.each(["README.md", "docs/guide/getting-started.md", "docs/fr/guide/getting-started.md"])(
+    "%s gives the context of the kit under its name",
+    (page) => {
+      const text = readFileSync(path.join(root, page), "utf8");
+      const { name } = createPlatformerContext();
+      expect(text).toMatch(new RegExp(`contexts: \\{\\s*"${name}": createPlatformerContext\\(`));
+      // `input()` refuses a list.
+      expect(text).not.toMatch(/contexts: \[/);
+    },
+  );
 
   it.each(["guide", "fr/guide"])(
     "%s/move-a-hero.md gives the settings and their defaults",
