@@ -1,12 +1,12 @@
 import { defineActor } from "@gwenjs/core/actor";
 import { useBoxCollider } from "@gwenjs/physics2d";
 import { Groups, usePlatformerMovement } from "@gwenjs/platformer-2d";
-import type { PlatformerMotionSettings } from "@gwenjs/platformer-2d";
+import type { HeroProps } from "@gwenjs/platformer-2d";
 import { usePath } from "../spy";
 import { useTape } from "../tape";
 
 /** Waits, runs, jumps while it runs, and stops. */
-export const Hero = defineActor("hero", (props: Partial<PlatformerMotionSettings>) => {
+export const Hero = defineActor("hero", (props: HeroProps) => {
   const intent = useTape([
     [30, 1, false],
     [60, 1, true],

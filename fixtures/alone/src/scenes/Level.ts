@@ -1,10 +1,10 @@
 import { defineActor } from "@gwenjs/core/actor";
 import { defineScene } from "@gwenjs/core/scene";
 import { usePlatformerLevel } from "@gwenjs/platformer-2d";
-import type { BlockProps } from "@gwenjs/platformer-2d";
+import type { BlockProps, HeroProps } from "@gwenjs/platformer-2d";
 import { usePath, useSpy } from "../spy";
 
-const Hero = defineActor("mark", () => usePath("hero"));
+const Hero = defineActor("mark", (_props: HeroProps) => usePath("hero"));
 const Block = defineActor("sign", ({ name = "floor" }: BlockProps) => usePath(name));
 
 /** The level alone: it places the actors of the game, that have no body and nothing of the kit. */

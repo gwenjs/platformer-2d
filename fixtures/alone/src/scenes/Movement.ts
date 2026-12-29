@@ -16,6 +16,6 @@ export const Movement = defineScene("Movement", () => {
   const hero = useActor(Hero);
   onEnter(() => {
     floor.spawn({ at: [0, 320] });
-    hero.spawn({ run: 120, jump: 500, gravity: 1200 }, { at: [0, 280] });
+    hero.spawn({ at: [0, 280], run: 120, jump: 500, gravity: 1200 }, { at: [0, 280] });
   });
 });

@@ -8,7 +8,7 @@ import physics2d from "@gwenjs/physics2d/module";
 import { createPlatformerContext } from "@gwenjs/platformer-2d/controls";
 import rendererHtml from "@gwenjs/renderer-html/module";
 
-const controls = createPlatformerContext({ left: Keys.A, right: Keys.D, jump: Keys.W });
+const controls = createPlatformerContext({ left: Keys.A, right: Keys.D, jump: [Keys.W] });
 
 /** The same game with the plugins of GWEN for its keys, its sounds and its camera. */
 export default defineConfig({
