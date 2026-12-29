@@ -133,9 +133,10 @@ describe("the docs", () => {
       const page = path.join(docs, dir, "your-first-platformer.md");
       const text = existsSync(page) ? readFileSync(page, "utf8") : "";
       const blocks = text.match(/^```ts\n.*?^```$/gms) ?? [];
-      // Another kind of block is a command: nothing here is left out in silence.
-      const others = (text.match(/^```\S.*$/gm) ?? []).filter((line) => line !== "```ts");
-      expect(others.filter((line) => line !== "```sh")).toEqual([]);
+      // The blocks `sh` are commands. A block of any other kind would be left out in silence.
+      const fences = text.match(/^[ \t]*(```|~~~).*$/gm) ?? [];
+      const opened = fences.filter((_, i) => i % 2 === 0);
+      expect(opened.filter((line) => line !== "```ts" && line !== "```sh")).toEqual([]);
       return blocks;
     });
     expect(french).toEqual(english);

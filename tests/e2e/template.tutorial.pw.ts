@@ -1,4 +1,4 @@
-/** The game that a reader of docs/guide/your-first-platformer.md has at the end of the page. */
+/** The games that a reader of docs/guide/your-first-platformer.md has: after its first section, and at its end. */
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { preview } from "vite";
