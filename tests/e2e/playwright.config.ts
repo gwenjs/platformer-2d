@@ -6,8 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
 const root = path.resolve(import.meta.dirname, "../..");
 // Each `<game>.pw.ts` directly in this folder plays the game of the same name in fixtures/, built.
 // `<game>.dev.pw.ts` plays it on the dev server. `<game>.pw.ts` plays it again with its
-// `gwen.three.config.ts`, and with its folder `plugins/`, built and on the dev server, when it has
-// them. The name of the project says which one it is: few tests need it.
+// `gwen.three.config.ts`, with its folder `plugins/`, built and on the dev server, and once for each
+// folder of `steps/`, when it has them. The name of the project says which one it is: few tests need it.
 const GAMES = readdirSync(import.meta.dirname)
   .filter((file) => file.endsWith(".pw.ts"))
   .sort()
@@ -17,6 +17,10 @@ const GAMES = readdirSync(import.meta.dirname)
     const modes = only === undefined ? [""] : [only];
     if (only === undefined && has("gwen.three.config.ts")) modes.push("three");
     if (only === undefined && has("plugins")) modes.push("plugins", "plugins dev");
+    if (only === undefined && has("steps"))
+      modes.push(
+        ...readdirSync(path.join(root, "fixtures", game, "steps")).map((_, i) => `${i + 1}`),
+      );
     return modes.map((mode) => ({
       file,
       game,
