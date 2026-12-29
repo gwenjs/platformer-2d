@@ -55,6 +55,20 @@ test("the first frame of a level shows the pictures of its actors", async ({ pag
   expect(problems).toEqual([]);
 });
 
+test("the pictures are on the renderer of the config, and the score is on HTML", async ({ page }, {
+  project,
+}) => {
+  await page.setViewportSize(WIDE);
+  await open(page);
+  expect(await heroLook(page)).toMatchObject({ state: "idle" });
+  // Only three.js draws in a canvas: with no canvas, its pictures are gone.
+  await page.addStyleTag({ content: "canvas { visibility: hidden; }" });
+  const { state } = await heroLook(page);
+  expect(state).toBe(project.name === "cave.three" ? undefined : "idle");
+  await expect(page.locator('[data-gwen-hud="score"]')).toBeVisible();
+  await expect(page.locator('[data-gwen-hud="score"]')).toHaveText("SCORE 0");
+});
+
 test("the hero turns, runs and jumps, and its picture says so", async ({ page }) => {
   await page.setViewportSize(WIDE);
   const problems = await open(page);
