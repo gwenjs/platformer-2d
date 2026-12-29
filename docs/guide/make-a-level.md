@@ -134,7 +134,7 @@ The camera keeps its **centre** in `bounds`, not its whole view: at the end of a
 
 ## The settings of a level
 
-A setting is read from the kit, then the [game](./move-a-hero.md#the-settings), then the level, then `hero`: the last one wins. So `gravity: 400` at the root of a level makes its hero jump higher there, and not in the others. A setting that you do not write keeps the [value of the kit](./move-a-hero.md#the-settings).
+A setting is read from the kit, then the [game](./move-a-hero.md#the-settings), then the level, then `hero`: the last one wins. So `gravity: 400` at the root of a level makes its hero jump higher there, and not in the others. A setting that nobody writes keeps the [value of the kit](./move-a-hero.md#the-settings).
 
 ### Its gravity
 
@@ -159,7 +159,7 @@ export const Moon = defineScene("Moon", () => {
 });
 ```
 
-- The next level has its own gravity. In a level that sets none, the crates have the one of `physics2d()`, and the hero the one of the kit.
+- The next level has its own gravity. In a level that sets none, the crates have the one of `physics2d()`, and the hero the one of the game, or else of the kit.
 - For the hero only, write it in `hero`: `hero: { at: [0, 280], gravity: 400 }`. It needs no `useGravity`.
 - Write `satisfies PlatformerLevel`, as above: a level with no gravity then asks for nothing. One typed `const moon: PlatformerLevel` asks for `gravity`, even when it sets none.
 - With two levels in one scene, the crates have the gravity of the last one that sets it.

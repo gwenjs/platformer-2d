@@ -134,7 +134,7 @@ La caméra garde son **centre** dans `bounds`, pas toute sa vue : au bout d'un n
 
 ## Les réglages d'un niveau
 
-Un réglage est lu dans le kit, puis le [jeu](./move-a-hero.md#les-reglages), puis le niveau, puis `hero` : le dernier l'emporte. Ainsi, `gravity: 400` à la racine d'un niveau fait sauter son héros plus haut là, et pas dans les autres. Un réglage que vous n'écrivez pas garde la [valeur du kit](./move-a-hero.md#les-reglages).
+Un réglage est lu dans le kit, puis le [jeu](./move-a-hero.md#les-reglages), puis le niveau, puis `hero` : le dernier l'emporte. Ainsi, `gravity: 400` à la racine d'un niveau fait sauter son héros plus haut là, et pas dans les autres. Un réglage que personne n'écrit garde la [valeur du kit](./move-a-hero.md#les-reglages).
 
 ### Sa gravité
 
@@ -159,7 +159,7 @@ export const Moon = defineScene("Moon", () => {
 });
 ```
 
-- Le niveau suivant a sa propre gravité. Dans un niveau qui n'en règle pas, les caisses ont celle de `physics2d()`, et le héros celle du kit.
+- Le niveau suivant a sa propre gravité. Dans un niveau qui n'en règle pas, les caisses ont celle de `physics2d()`, et le héros celle du jeu, sinon celle du kit.
 - Pour le héros seulement, écrivez-la dans `hero` : `hero: { at: [0, 280], gravity: 400 }`. Il ne faut alors pas de `useGravity`.
 - Écrivez `satisfies PlatformerLevel`, comme ci-dessus : un niveau sans gravité ne demande alors rien. Un niveau typé `const moon: PlatformerLevel` demande `gravity`, même s'il n'en règle pas.
 - Avec deux niveaux dans une scène, les caisses ont la gravité du dernier qui en règle une.

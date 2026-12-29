@@ -49,7 +49,9 @@ export function usePlatformerMovement(options: PlatformerMovementOptions): Platf
   const { intent, ...settings } = options;
   const body = useCharacterController({ stepHeight: 0 });
   const engine = useEngine();
-  const motion = createPlatformerMotion(settingsOf(settings, engine.tryInject("platformer") ?? {}));
+  const motion = createPlatformerMotion(
+    settingsOf(settings, engine.tryInject("platformer:settings") ?? {}),
+  );
   motion.onJump((kind) => emit("platformer:jump", id, kind));
   motion.onLand(() => emit("platformer:land", id));
   if (__GWEN_DEV__) keepMotion(id, motion);

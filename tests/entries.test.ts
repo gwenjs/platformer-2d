@@ -153,7 +153,7 @@ describe("the bundle of a game", () => {
       [],
       ["@gwenjs/core/actor", "@gwenjs/core/system", "@gwenjs/physics2d"],
     ],
-    ["PlatformerPlugin", "", ["plugin.js"], [], ["@gwenjs/kit/plugin"]],
+    ["PlatformerPlugin", "", ["plugin.js"], ["platformer:settings"], ["@gwenjs/kit/plugin"]],
     ["Move", "/controls", ["keys.js"], ["platformer:move"], ["@gwenjs/input"]],
     // A game with no physics: the score does not ask for it.
     [
@@ -210,7 +210,7 @@ describe("the bundle of a game", () => {
         "settings.js",
         "stomp.js",
       ],
-      ["climb", "hero", "hurt", "jump", "land", "move", "respawn", "stomp"].map(
+      ["climb", "hero", "hurt", "jump", "land", "move", "respawn", "settings", "stomp"].map(
         (name) => `platformer:${name}`,
       ),
       [...CORE, "#gwen/visual", "@gwenjs/input", "@gwenjs/kit", "@gwenjs/physics2d"],

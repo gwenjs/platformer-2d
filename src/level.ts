@@ -74,7 +74,7 @@ type Needed<Level> = {
 
 const place = ([x = 0, y = 0]: readonly number[]): { at: [number, number] } => ({ at: [x, y] });
 
-/** The settings of the hero, over the ones of its level. The kit fills the ones that are left. */
+/** The settings of the hero, over the ones of its level. The game, then the kit, give the ones that are left. */
 function heroProps(level: PlatformerLevel): HeroProps {
   return { ...settingsOf(level.hero, level), at: place(level.hero.at).at };
 }
