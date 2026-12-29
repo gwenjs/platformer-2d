@@ -70,8 +70,9 @@ jobs:
               --cmd "pnpm test" --cmd "pnpm test:wasm" --cmd "pnpm test:bench" --cmd "pnpm docs:build")
           else
             export E2E_PART="${PART#browser }"
+            # Not `--with-deps`: the runner has the libraries of Chromium, and the mirror of apt can take minutes.
             commands=(--cmd "pnpm build"
-              --cmd "pnpm exec playwright install --with-deps chromium" --cmd "pnpm test:e2e")
+              --cmd "pnpm exec playwright install chromium" --cmd "pnpm test:e2e")
           fi
           # Not the checkout: a stale .npmrc in the working directory breaks npm publish.
           cd "$RUNNER_TEMP"
