@@ -1,7 +1,8 @@
 /**
  * Installs the packed kit in a copy of a game of fixtures/, outside this repository, builds the game
  * and serves it: `<game> <folder> <port>`. With `dev` at the end, its dev server
- * serves it. Run `pnpm build` first.
+ * serves it. With another word, such as `three`, the game has its `gwen.three.config.ts`: the same
+ * game on another renderer. Run `pnpm build` first.
  * pnpm reads the `.npmrc` of this repository: the stack harness writes the address of its registry there.
  */
 import { execFileSync } from "node:child_process";
@@ -11,6 +12,7 @@ import {
   existsSync,
   readdirSync,
   readFileSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
@@ -24,6 +26,8 @@ const read = (file) => JSON.parse(readFileSync(file, "utf8"));
 cpSync(path.join(root, "fixtures", game), folder, { recursive: true });
 if (existsSync(path.join(root, ".npmrc")))
   copyFileSync(path.join(root, ".npmrc"), path.join(folder, ".npmrc"));
+const config = path.join(folder, `gwen.${mode}.config.ts`);
+if (existsSync(config)) renameSync(config, path.join(folder, "gwen.config.ts"));
 // The levels of a game that are drawn, not written.
 if (existsSync(path.join(folder, "draw.mjs"))) run("node", ["draw.mjs", root], folder);
 run("pnpm", ["pack", "--pack-destination", folder], root);
