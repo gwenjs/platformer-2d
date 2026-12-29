@@ -1,6 +1,6 @@
 import { defineScene } from "@gwenjs/core/scene";
 import { usePlatformerLevel } from "@gwenjs/platformer-2d";
-import { Block } from "@gwenjs/platformer-2d/actors";
+import { Block } from "../actors/Block";
 import { Hero } from "../actors/Hero";
 import { useSpy } from "../spy";
 
