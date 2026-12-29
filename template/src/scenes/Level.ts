@@ -16,8 +16,7 @@ import "../style.css";
 export const Level = defineScene("Level", (self) => {
   usePlatformerLooks(looks);
   usePlatformerSounds(sounds);
-  // `self` says which level the door leads to. Then, who plays each thing of a level: here, the
-  // ready actors of the kit.
+  // `self` says which level a door leads to. Who plays it: here, the ready actors of the kit.
   const { hero, bounds } = useWorldLevel(world, self, {
     hero: Hero,
     block: Block,

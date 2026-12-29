@@ -44,7 +44,6 @@ export interface PlayedLevel<LevelName extends string = string> {
  *
  * @example
  * ```ts
- * // In the factory of the scene, `(self) => { … }`.
  * const { hero, bounds } = useWorldLevel(world, self, { hero: Hero, block: Block, door: Door });
  * ```
  */
