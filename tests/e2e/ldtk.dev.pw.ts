@@ -1,6 +1,7 @@
 /** A level that is saved in LDtk while the game runs, on the dev server of GWEN, in real Chromium. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { oneCopy } from "./support/copies.js";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { mark, samePage, warm, write } from "./support/save.js";
@@ -79,4 +80,9 @@ test("a broken save says why and the game goes on, then the next good one plays"
   await expect(overlay).toHaveCount(0);
   expect((await frame(page))?.hero[0]).toBeCloseTo(at, 0);
   expect(await samePage(page)).toBe(true);
+});
+
+test("PROBE one copy of camera-core", async ({ page }, { project }) => {
+  test.skip(!project.name.endsWith(".dev"));
+  await oneCopy(page, project.name);
 });

@@ -5,6 +5,7 @@
  */
 import { readdirSync } from "node:fs";
 import path from "node:path";
+import { oneCopy } from "./support/copies.js";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { box, frames, near } from "./support/screen.js";
@@ -130,4 +131,9 @@ test("the view does not stay with the hero in the next scene", async ({ page }) 
   // The title is at 100, and the hero was at 1000: far out of its screen.
   expect((await box(page, TITLE)).bottom).toBeGreaterThan(0);
   expect(problems).toEqual([]);
+});
+
+test("PROBE one copy of camera-core", async ({ page }, { project }) => {
+  test.skip(!project.name.endsWith(".dev"));
+  await oneCopy(page, project.name);
 });

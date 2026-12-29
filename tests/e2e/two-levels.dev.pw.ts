@@ -1,6 +1,7 @@
 /** The levels of a world that are saved while the game runs, on the dev server of GWEN. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { oneCopy } from "./support/copies.js";
 import { expect, test } from "@playwright/test";
 import { mark, samePage, save, serve, warm, write } from "./support/save.js";
 import { open, toForest, until } from "./support/two-levels.js";
@@ -119,4 +120,9 @@ test("a wrong world shows its message on the page, and the game goes on after th
   await expect(message).toHaveCount(0);
   expect((await toForest(page)).x).toBe(300);
   expect(await samePage(page)).toBe(true);
+});
+
+test("PROBE one copy of camera-core", async ({ page }, { project }) => {
+  test.skip(!project.name.endsWith(".dev"));
+  await oneCopy(page, project.name);
 });

@@ -70,4 +70,4 @@ jobs:
             --publish https://github.com/gwenjs/cli \
             --publish https://github.com/gwenjs/assets \
             --publish https://github.com/gwenjs/audio \
-            --cmd "pnpm build" --cmd "pnpm exec playwright install --with-deps chromium" --cmd "pnpm test:e2e"
+            --cmd "pnpm build" --cmd "pnpm exec playwright install --with-deps chromium" --cmd "node red.mjs"

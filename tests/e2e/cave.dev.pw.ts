@@ -1,6 +1,7 @@
 /** A level that is saved while the game runs, on the dev server of GWEN, in real Chromium. */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { oneCopy } from "./support/copies.js";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { now, open, until } from "./support/cave.js";
@@ -303,4 +304,9 @@ test("a wrong value shows its message on the page, and the game goes on after th
   await until(page, ({ hero: { x } }) => x > hero.x + 50);
   await page.keyboard.up("ArrowRight");
   expect(await samePage(page)).toBe(true);
+});
+
+test("PROBE one copy of camera-core", async ({ page }, { project }) => {
+  test.skip(!project.name.endsWith(".dev"));
+  await oneCopy(page, project.name);
 });
