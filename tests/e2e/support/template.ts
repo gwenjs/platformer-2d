@@ -48,7 +48,7 @@ export async function heroOf(page: Page): Promise<Drawn> {
   return hero;
 }
 /** Opens the game with its time stopped, at the first picture of its hero. Gives the errors of the page. */
-export async function open(page: Page): Promise<string[]> {
+export async function open(page: Page, url = "/"): Promise<string[]> {
   const problems: string[] = [];
   // What the page said and asked for: a game that does not start has nothing else to show.
   const heard: string[] = [];
@@ -62,7 +62,7 @@ export async function open(page: Page): Promise<string[]> {
   });
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
-  await page.goto("/");
+  await page.goto(url);
   const started = async () => {
     await page.clock.runFor(16);
     return (await look(page)).hero.length;
@@ -77,23 +77,30 @@ export async function open(page: Page): Promise<string[]> {
 }
 /**
  * Plays the level on the screen with the keys, from left to right, up to its door. The hero jumps before
- * a hole or a wall, and beats the slime. When it is hurt or falls, it tries again. `floors` are the places where a part of the ground ends.
+ * a hole or a wall, and beats the slime. When it is hurt or falls, it tries again. `floors` are the places where a part of the ground ends. `see` gets each picture on the way.
  */
-export async function finish(page: Page, floors: readonly number[]): Promise<Seen> {
+export async function finish(
+  page: Page,
+  floors: readonly number[],
+  { see = () => {} }: { readonly see?: (now: Seen) => void } = {},
+): Promise<Seen> {
   const down = new Set<string>();
   const hold = async (key: string, held: boolean) => {
     if (down.has(key) === held) return;
     await page.keyboard[held ? "down" : "up"](key);
     down[held ? "add" : "delete"](key);
   };
+  // On its first picture, a level has not put each thing in its place.
+  await page.clock.runFor(100);
   let before = await look(page);
   for (let i = 0; i < 1200; i += 1) {
     await page.clock.runFor(32);
     const now = await look(page);
     const [hero] = now.hero;
     const [last] = before.hero;
+    see(now);
     // The door led to the other level.
-    if (hero === undefined || last === undefined || now.ground.length !== before.ground.length) {
+    if (hero === undefined || last === undefined || now.door[0]?.x !== before.door[0]?.x) {
       for (const key of ["ArrowLeft", "ArrowRight", "Space"]) await hold(key, false);
       return before;
     }
