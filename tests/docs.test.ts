@@ -46,6 +46,32 @@ describe("the docs", () => {
     ).toEqual([]);
   });
 
+  it.each([
+    ["English", "guide/use-your-own.md"],
+    ["French", "fr/guide/use-your-own.md"],
+  ])("take each recipe of 'use your own' from a game of the tests, in %s", (_language, page) => {
+    const file = path.join(docs, page);
+    const text = readFileSync(file, "utf8");
+    const recipes = [...text.matchAll(/^<<< (\S+)/gm)].map(([, from = ""]) =>
+      path.relative(path.join(root, "fixtures"), path.resolve(path.dirname(file), from)),
+    );
+    // No code of its own: VitePress says nothing of a file that is not there.
+    expect(text).not.toContain("```");
+    expect(recipes.filter((from) => !existsSync(path.join(root, "fixtures", from)))).toEqual([]);
+    // The game with its own parts has one file for each part, and so does the one with the plugins.
+    const parts = (from: string) =>
+      readdirSync(path.join(root, "fixtures", from)).map((name) => `${from}/${name}`);
+    const steps = readdirSync(path.join(root, "fixtures/leave/steps"));
+    expect(recipes).toEqual(
+      expect.arrayContaining([
+        ...parts("own-parts/src/parts"),
+        ...parts("own-parts/plugins/src/parts"),
+      ]),
+    );
+    expect(steps.filter((step) => !recipes.some((from) => from.includes(`/${step}/`)))).toEqual([]);
+    expect(steps).toHaveLength(4);
+  });
+
   it.each(["README.md", "docs"])("%s imports the entries that are there only", (from) => {
     const text =
       from === "docs"
