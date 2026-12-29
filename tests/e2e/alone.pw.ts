@@ -12,6 +12,7 @@ declare global {
     points?: number;
     scene?: Scene;
     go?(scene: Scene): void;
+    pause?(on: boolean): void;
   }
 }
 
@@ -62,10 +63,10 @@ function ran(path: readonly Place[]): void {
 
 test("the game has no key, no sound, no camera and no renderer on its disk", () => {
   const store = path.join(process.env["E2E_GAMES"] ?? "", "alone/node_modules/.pnpm");
-  const packages = readdirSync(store).map((name) => name.split("@")[1] ?? "");
+  const packages = readdirSync(store).map((name) => name.replace(/^@/, "").split("@")[0] ?? "");
   expect(packages).toContain("gwenjs+platformer-2d");
-  // `renderer-core` draws nothing: it is the contract of the renderers, that `@gwenjs/app` brings.
-  const parts = /^gwenjs\+(input|audio|camera2d|renderer-(?!core))/;
+  // `@gwenjs/app` brings `renderer-core` and `camera-core`: contracts, that draw and move nothing.
+  const parts = /^(howler|three)$|^gwenjs\+(assets|audio|camera\dd|input|sprite|renderer-(?!core))/;
   expect(packages.filter((name) => parts.test(name))).toEqual([]);
 });
 
@@ -74,8 +75,19 @@ test("a tape plays the game, twice the same way", async ({ page, context }) => {
   const path = await steps(page, "hero", 200);
   ran(path);
   const again = await context.newPage();
-  await open(again, "Demo");
+  const more = await open(again, "Demo");
   expect(await steps(again, "hero", 200)).toEqual(path);
+  expect([...problems, ...more]).toEqual([]);
+});
+
+test("a tape waits while the game is paused", async ({ page }) => {
+  const problems = await open(page, "Demo");
+  // The jump of the tape is at step 60, for 15 steps: all of it would be in this pause.
+  await steps(page, "hero", 40);
+  await page.evaluate(() => window.pause?.(true));
+  await frames(page, 45);
+  await page.evaluate(() => window.pause?.(false));
+  ran(await steps(page, "hero", 250));
   expect(problems).toEqual([]);
 });
 
