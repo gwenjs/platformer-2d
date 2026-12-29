@@ -47,10 +47,8 @@ test("the first frame of a level shows the pictures of its actors", async ({ pag
       [left + 9, 315],
       [left + 19, 315],
     );
-    expect([left, ...wall]).toEqual([
-      left,
-      ...[BRICK, MORTAR, BRICK, MORTAR, MORTAR, MORTAR, MORTAR, BRICK],
-    ]);
+    const bricks = [BRICK, MORTAR, BRICK, MORTAR, MORTAR, MORTAR, MORTAR, BRICK];
+    expect([left, ...wall]).toEqual([left, ...bricks]);
   }
   // This one has no look: it is still a box.
   expect(await seen([750, 310])).toEqual(["#e76f51"]);

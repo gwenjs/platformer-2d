@@ -3,11 +3,14 @@ import { use2DCamera } from "@gwenjs/camera2d";
 import { usePlatformerLevel } from "@gwenjs/platformer-2d";
 import { Block, Coin, Enemy, Platform } from "@gwenjs/platformer-2d/actors";
 import { ScoreText } from "@gwenjs/platformer-2d/hud";
+import { usePlatformerLooks } from "@gwenjs/platformer-2d/looks";
 import { Hero } from "@gwenjs/platformer-2d/player";
 import { cave } from "../levels/cave";
+import { looks } from "../looks";
 import { Spy } from "../spy";
 
 export const Level = defineScene("Level", () => {
+  usePlatformerLooks(looks);
   const { hero, bounds } = usePlatformerLevel(cave, {
     hero: Hero,
     block: Block,

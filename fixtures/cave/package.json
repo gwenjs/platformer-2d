@@ -11,6 +11,7 @@
     "@gwenjs/camera2d": "integration",
     "@gwenjs/input": "*",
     "@gwenjs/renderer-core": "integration",
-    "@gwenjs/renderer-html": "*"
+    "@gwenjs/renderer-html": "*",
+    "@gwenjs/sprite": "*"
   }
 }
