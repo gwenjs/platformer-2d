@@ -78,7 +78,7 @@ The ready hero is an actor of a few lines. Yours takes its place in `usePlatform
 
 <<< ../../fixtures/own-parts/src/actors/Hero.ts
 
-A collider in `Groups.hero` is all that the coins, the doors and the respawn points ask for. To kill an enemy or be hurt by it, your hero also calls `useStomper`: see [Enemies](./enemies-and-coins.md#enemies). See [Move a hero](./move-a-hero.md) for the movement and [Your own hero](./give-it-your-art.md#your-own-hero) for its look.
+A collider in `Groups.hero` is all that the coins and the doors ask for. To kill an enemy or be hurt by it, your hero also calls `useStomper`: see [Enemies](./enemies-and-coins.md#enemies). See [Move a hero](./move-a-hero.md) for the movement and [Your own hero](./give-it-your-art.md#your-own-hero) for its look.
 
 ## Level format
 

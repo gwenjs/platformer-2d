@@ -78,7 +78,7 @@ Le héros prêt est un acteur de quelques lignes. Le vôtre prend sa place dans 
 
 <<< ../../../fixtures/own-parts/src/actors/Hero.ts
 
-Un collider dans `Groups.hero` est tout ce que demandent les pièces, les portes et les points de retour. Pour tuer un ennemi ou être blessé par lui, votre héros appelle aussi `useStomper` : voyez [Ennemis](./enemies-and-coins.md#ennemis). Voyez [Déplacer un héros](./move-a-hero.md) pour le mouvement et [Votre propre héros](./give-it-your-art.md#votre-propre-heros) pour son dessin.
+Un collider dans `Groups.hero` est tout ce que demandent les pièces et les portes. Pour tuer un ennemi ou être blessé par lui, votre héros appelle aussi `useStomper` : voyez [Ennemis](./enemies-and-coins.md#ennemis). Voyez [Déplacer un héros](./move-a-hero.md) pour le mouvement et [Votre propre héros](./give-it-your-art.md#votre-propre-heros) pour son dessin.
 
 ## Le format des niveaux
 
