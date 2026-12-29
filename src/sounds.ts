@@ -23,6 +23,8 @@ export interface PlatformerSounds {
   respawnPoint?: Playable;
   /** The hero is back at its respawn point, or at the start of its level. */
   respawn?: Playable;
+  /** The hero goes through a door. */
+  door?: Playable;
 }
 
 /**

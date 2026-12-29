@@ -5,6 +5,7 @@ import type { RealEngineHandle } from "@gwenjs/core/testing";
 import { afterEach, expect, it } from "vitest";
 import { Groups, PlatformerHooks, useCoin, usePlatformerSounds } from "../src/index.js";
 import type { PlatformerSounds } from "../src/index.js";
+import { WorldHooks } from "../src/world.js";
 import { spawnHero } from "./support/hero.js";
 import { closeWorlds, openWorld } from "./support/world.js";
 
@@ -26,6 +27,7 @@ const EVENTS: Record<keyof PlatformerSounds, () => void> = {
   fall: () => emit("platformer:fall", HERO),
   respawnPoint: () => emit("platformer:respawn-point", OTHER, HERO),
   respawn: () => emit("platformer:respawn", HERO),
+  door: () => emit("platformer:door", OTHER, HERO),
 };
 
 /** A library of sounds. Like the ones of a game, its sounds read `this`. */
@@ -75,7 +77,7 @@ it("a hero that jumps, lands and takes a coin plays the three sounds, in this or
 
 it("each event of a game plays its own sound, once", async () => {
   const { played, sound } = library();
-  const { jump, land, stomp, hurt, coin, fall, respawnPoint, respawn } = EVENTS;
+  const { jump, land, stomp, hurt, coin, fall, respawnPoint, respawn, door } = EVENTS;
   const names = Object.keys(EVENTS);
   const engine = await play(() =>
     usePlatformerSounds({
@@ -87,14 +89,17 @@ it("each event of a game plays its own sound, once", async () => {
       fall: sound("fall"),
       respawnPoint: sound("respawnPoint"),
       respawn: sound("respawn"),
+      door: sound("door"),
     }),
   );
   engine.run(() =>
-    [jump, land, stomp, hurt, coin, fall, respawnPoint, respawn].forEach((e) => e()),
+    [jump, land, stomp, hurt, coin, fall, respawnPoint, respawn, door].forEach((e) => e()),
   );
   expect(played).toEqual(names);
   // An event that is added to the kit has its sound. `reload` is for dev only.
-  const events = Object.keys(PlatformerHooks).filter((name) => name !== "platformer:reload");
+  const events = Object.keys({ ...PlatformerHooks, ...WorldHooks }).filter(
+    (name) => name !== "platformer:reload",
+  );
   const camel = (name: string) => name.replace(/-(\w)/g, (_all, letter) => letter.toUpperCase());
   expect(events.map((name) => camel(name.slice("platformer:".length))).sort()).toEqual(
     [...names].sort(),
