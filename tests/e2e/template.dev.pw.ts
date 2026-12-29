@@ -56,7 +56,7 @@ function justInstalled(): string {
 async function start(cwd: string) {
   const server = spawn(path.join(cwd, "node_modules/.bin/gwen"), ["dev", "--port", "4191"], {
     cwd,
-    stdio: ["ignore", "pipe", "inherit"],
+    stdio: ["ignore", "pipe", "pipe"],
   });
   let ended = false;
   const end = once(server, "exit").then(() => void (ended = true));
@@ -65,7 +65,8 @@ async function start(cwd: string) {
     await end;
   };
   let said = "";
-  server.stdout.on("data", (text) => void (said += stripVTControlCharacters(`${text}`)));
+  for (const output of [server.stdout, server.stderr])
+    output.on("data", (text) => void (said += stripVTControlCharacters(`${text}`)));
   // The address that it says: when another program has the port, it takes the next one.
   const address = () => /http:\/\/localhost:\d+\//.exec(said)?.[0] ?? "";
   await expect
