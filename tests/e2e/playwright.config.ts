@@ -5,18 +5,24 @@ import { defineConfig, devices } from "@playwright/test";
 
 const root = path.resolve(import.meta.dirname, "../..");
 // Each `<game>.pw.ts` directly in this folder plays the game of the same name in fixtures/, built.
-// `<game>.dev.pw.ts` plays it on the dev server. When the game has a `gwen.three.config.ts`,
-// `<game>.pw.ts` plays it a second time with this config. One test of `cave.pw.ts` knows which one.
+// `<game>.dev.pw.ts` plays it on the dev server. `<game>.pw.ts` plays it again with its
+// `gwen.three.config.ts`, and with its folder `plugins/`, built and on the dev server, when it has
+// them. The name of the project says which one it is: few tests need it.
 const GAMES = readdirSync(import.meta.dirname)
   .filter((file) => file.endsWith(".pw.ts"))
   .sort()
   .flatMap((file) => {
-    const name = file.slice(0, -".pw.ts".length);
-    const [game = "", mode = ""] = name.split(".");
-    const plain = { file, name, game, mode };
-    const three = path.join(root, "fixtures", game, "gwen.three.config.ts");
-    if (mode !== "" || !existsSync(three)) return [plain];
-    return [plain, { ...plain, name: `${name}.three`, mode: "three" }];
+    const [game = "", only] = file.slice(0, -".pw.ts".length).split(".");
+    const has = (name: string) => existsSync(path.join(root, "fixtures", game, name));
+    const modes = only === undefined ? [""] : [only];
+    if (only === undefined && has("gwen.three.config.ts")) modes.push("three");
+    if (only === undefined && has("plugins")) modes.push("plugins", "plugins dev");
+    return modes.map((mode) => ({
+      file,
+      game,
+      mode,
+      name: `${game} ${mode}`.trim().replaceAll(" ", "."),
+    }));
   })
   .map((play, i) => ({ ...play, port: 4195 + i }));
 // Outside the repository: there, a missing package is really missing. The workers read the variable.
