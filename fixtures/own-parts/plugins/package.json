@@ -1,0 +1,17 @@
+{
+  "name": "own-parts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gwenjs/assets": "*",
+    "@gwenjs/audio": "*",
+    "@gwenjs/camera-core": "integration",
+    "@gwenjs/camera2d": "integration",
+    "@gwenjs/input": "*",
+    "@gwenjs/renderer-html": "*"
+  }
+}
