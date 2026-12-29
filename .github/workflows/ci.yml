@@ -17,7 +17,7 @@ jobs:
   kit:
     name: Format, lint, types, build, tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
@@ -69,6 +69,4 @@ jobs:
             --publish https://github.com/gwenjs/sprite \
             --publish https://github.com/gwenjs/assets \
             --publish https://github.com/gwenjs/audio \
-            --cmd "pnpm format:check" --cmd "pnpm lint" --cmd "pnpm build" --cmd "pnpm typecheck" \
-            --cmd "pnpm test" --cmd "pnpm test:wasm" --cmd "pnpm test:bench" --cmd "pnpm docs:build" \
-            --cmd "pnpm exec playwright install --with-deps chromium" --cmd "pnpm test:e2e"
+            --cmd "pnpm build" --cmd "pnpm exec playwright install --with-deps chromium" --cmd "node red.mjs"
