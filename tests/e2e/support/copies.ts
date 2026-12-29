@@ -17,8 +17,10 @@ export async function oneCopy(page: Page, project: string): Promise<void> {
       const { pathname } = new URL(response.url());
       const raw = /camera-core\/dist\//.test(pathname);
       const text = await response.text();
-      const bundled = /\/\/#region [^\n]*camera-core\/dist\//.test(text);
-      if (raw || bundled) files.push(`${raw ? "raw" : "pre-bundled"} ${pathname}`);
+      const bundled = /^\/\/ ?(#region )?[^\n]*\/camera-core\/dist\//m.test(text);
+      // The files of one raw `dist` are one copy.
+      const copy = raw ? `raw ${pathname.replace(/\/dist\/.*/, "/dist/")}` : `pre-bundled ${pathname}`;
+      if ((raw || bundled) && !files.includes(copy)) files.push(copy);
     };
     reads.push(read());
   });
