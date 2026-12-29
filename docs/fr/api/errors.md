@@ -38,7 +38,7 @@ Lisez-le dans un `onEnter` écrit après l'appel : `onEnter(() => camera.follow(
 
 `defineWorld` a reçu un monde avec une erreur. TypeScript en montre la plupart pendant la frappe : cette erreur est là pour un monde qui vient d'un fichier JSON. En dev seulement : un jeu livré ne relit pas son monde.
 
-L'erreur donne les dix premières fautes, chacune avec son chemin et sa correction. La page du jeu les montre aussi, jusqu'à votre prochain enregistrement correct ou jusqu'à un clic. Quand la page s'est ouverte sur cette faute, rechargez-la après la correction.
+L'erreur donne les dix premières fautes, chacune avec son chemin et sa correction. GWEN les montre aussi sur la page du jeu, jusqu'à votre prochain enregistrement correct, ou jusqu'à ce que vous les fermiez.
 
 ```txt
 [defineWorld()] The world cannot start:

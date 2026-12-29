@@ -15,7 +15,6 @@ import {
   text,
 } from "../level-checks.js";
 import type { Rule, Rules } from "../level-checks.js";
-import { sayOnPage } from "../page.js";
 import type { World, WorldDoor } from "./data.js";
 
 const isObject = (value: unknown): value is object =>
@@ -96,26 +95,13 @@ function* unknown({ start, levels, doors, scenes = {} }: World): Generator<strin
 }
 
 /**
- * The file that calls `defineWorld`. A save gives it another address: `world.ts?t=123`. The files that
- * call it through one helper have one name, the one of the helper.
+ * Throws one error with the mistakes of a world, each with its path and its fix: GWEN shows it on the
+ * page.
  */
-function callerFile(): string {
-  const lines = (new Error().stack ?? "").split("\n");
-  // This function, `checkWorld`, `defineWorld`, then the file. Chrome puts a title before them.
-  const [, , , call = ""] = lines.filter((line) => /:\d+:\d+\)?$/.test(line));
-  // `at world (http://…/world.ts:1:2)` in Chrome, `world@http://…/world.ts:1:2` in the others.
-  // The address may hold a `(` or an `@` too: it is read from its start, `http://` or `/`.
-  return call.replace(/(\?[^:]*)?:\d+:\d+\)?$/, "").replace(/^(.*?(?=[a-z]+:\/\/)|.*?(?=\/))/, "");
-}
-
-/** Throws one error with the mistakes of a world, each with its path and its fix. The page shows it. */
 export function checkWorld(world: unknown): void {
-  const file = callerFile();
-  sayOnPage(undefined, file);
   const mistakes: string[] = [];
   if (isWorld(world, (mistake) => mistakes.push(mistake))) mistakes.push(...unknown(world));
   if (mistakes.length === 0) return;
   const message = `The world cannot start:\n${linesOf(mistakes)}`;
-  sayOnPage(message, file);
   throw new PlatformerError("PLATFORMER:WORLD_INVALID", message, { composable: "defineWorld" });
 }
