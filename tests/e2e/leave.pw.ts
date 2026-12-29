@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { box, frames, near } from "./support/screen.js";
 
 const BLOCKS = "#5c4033";
@@ -16,24 +17,29 @@ test("only the last step takes the kit off the disk", () => {
   expect(existsSync(path.join(packages, "platformer-2d"))).toBe(step() < 4);
 });
 
-test("the hero runs, jumps on the block and stands on it", async ({ page }) => {
+/** Opens the game: the hero stands on the floor. Gives the errors of the page too. */
+async function open(page: Page) {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
   await page.goto("/");
-  const hero = () => box(page, heroColor());
   await expect
     .poll(
       async () => {
         await frames(page, 1);
-        return (await hero()).bottom;
+        return (await box(page, heroColor())).bottom;
       },
       { intervals: [20] },
     )
     .toBeGreaterThan(0);
   await frames(page, 20);
-  const start = await hero();
+  return { problems, start: await box(page, heroColor()) };
+}
+
+test("the hero runs, jumps on the block and stands on it", async ({ page }) => {
+  const { problems, start } = await open(page);
+  const hero = () => box(page, heroColor());
   // The floor is 1,200 wide, and the block stands on it.
   const floor = await box(page, BLOCKS);
   near(start.bottom, floor.bottom - 40);
@@ -45,19 +51,33 @@ test("the hero runs, jumps on the block and stands on it", async ({ page }) => {
   if (step() === 0) expect(ran).toBeGreaterThan(75);
   else expect(Math.abs(ran - 48)).toBeLessThan(10);
   await page.keyboard.down("Space");
-  await expect
-    .poll(
-      async () => {
-        await frames(page, 1);
-        return (await hero()).x - start.x;
-      },
-      { intervals: [20] },
-    )
-    .toBeGreaterThan(150);
+  let [now, top] = [start, start.bottom];
+  for (let i = 0; i < 90 && now.x - start.x <= 150; i += 1) {
+    await frames(page, 1);
+    now = await hero();
+    top = Math.min(top, now.bottom);
+  }
+  expect(now.x - start.x).toBeGreaterThan(150);
+  // The kit jumps 120 high. From the first step on, the game says 104. A step in the air takes a few.
+  if (step() === 0) expect(start.bottom - top).toBeGreaterThan(111);
+  else expect(Math.abs(start.bottom - top - 102)).toBeLessThan(7);
   await page.keyboard.up("ArrowRight");
   await page.keyboard.up("Space");
   await frames(page, 60);
   // On the block of 40, and not on the floor.
   near((await hero()).bottom, start.bottom - 40);
+  expect(problems).toEqual([]);
+});
+
+test("the hero does not climb a low step", async ({ page }) => {
+  const { problems, start } = await open(page);
+  await page.keyboard.down("ArrowLeft");
+  await frames(page, 40);
+  await page.keyboard.up("ArrowLeft");
+  await frames(page, 5);
+  const end = await box(page, heroColor());
+  // The step starts at -40, and the hero is 20 wide.
+  near(end.x, start.x - 30);
+  near(end.bottom, start.bottom);
   expect(problems).toEqual([]);
 });
