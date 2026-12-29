@@ -99,14 +99,18 @@ run("pnpm", ["install", "--ignore-workspace", "--no-frozen-lockfile"], folder);
 const build = () => ["build", "typecheck"].forEach((script) => run("pnpm", [script], folder));
 if (modes[0] === "tutorial") {
   const page = path.join(root, "docs", "guide", "your-first-platformer.md");
+  let count = 0;
   for (const section of readFileSync(page, "utf8").split("\n## ")) {
     const blocks = [...section.matchAll(/^```ts\n\/\/ (\S+)\n(.*?)^```$/gms)];
     for (const [, file, code] of blocks) {
       mkdirSync(path.dirname(path.join(folder, file)), { recursive: true });
       writeFileSync(path.join(folder, file), code);
     }
-    // The game is whole after each section, not at the end only.
-    if (blocks.length > 0) build();
+    if (blocks.length === 0) continue;
+    // The game is whole after each section, not at the end only: the tests play `<folder>-1` too.
+    build();
+    count += 1;
+    cpSync(path.join(folder, "dist"), path.join(`${folder}-${count}`, "dist"), { recursive: true });
   }
 }
 if (template) for (const check of ["format:check", "lint"]) run("pnpm", [check], folder);

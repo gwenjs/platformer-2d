@@ -132,7 +132,11 @@ describe("the docs", () => {
     const [english = [], french = []] = ["guide", "fr/guide"].map((dir) => {
       const page = path.join(docs, dir, "your-first-platformer.md");
       const text = existsSync(page) ? readFileSync(page, "utf8") : "";
-      return text.match(/^```ts\n.*?^```$/gms) ?? [];
+      const blocks = text.match(/^```ts\n.*?^```$/gms) ?? [];
+      // Another kind of block is a command: nothing here is left out in silence.
+      const others = (text.match(/^```\S.*$/gm) ?? []).filter((line) => line !== "```ts");
+      expect(others.filter((line) => line !== "```sh")).toEqual([]);
+      return blocks;
     });
     expect(french).toEqual(english);
     // `scripts/e2e-game.mjs` writes each one in a new game, then `e2e/template.tutorial.pw.ts` plays it.

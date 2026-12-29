@@ -48,7 +48,7 @@ export async function heroOf(page: Page): Promise<Drawn> {
   return hero;
 }
 /** Opens the game with its time stopped, at the first picture of its hero. Gives the errors of the page. */
-export async function open(page: Page): Promise<string[]> {
+export async function open(page: Page, url = "/"): Promise<string[]> {
   const problems: string[] = [];
   // What the page said and asked for: a game that does not start has nothing else to show.
   const heard: string[] = [];
@@ -62,7 +62,7 @@ export async function open(page: Page): Promise<string[]> {
   });
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
-  await page.goto("/");
+  await page.goto(url);
   const started = async () => {
     await page.clock.runFor(16);
     return (await look(page)).hero.length;
