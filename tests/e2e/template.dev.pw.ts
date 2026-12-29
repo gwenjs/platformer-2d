@@ -114,7 +114,7 @@ test("a game that was just installed has a hero that the camera follows at its f
   const cache = path.join(fresh, "node_modules/.vite/deps/_metadata.json");
   expect(existsSync(cache)).toBe(false);
 
-  // Vite finds the packages, and may load the page again by itself: the player does nothing for that.
+  // At this first start, Vite finds the packages of the game and makes its cache.
   const first = await start(fresh);
   try {
     await page.goto(first.url, { waitUntil: "networkidle" });
