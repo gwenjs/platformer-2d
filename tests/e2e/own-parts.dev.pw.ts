@@ -46,8 +46,8 @@ test("a save of the level gives its new gravity to the crate", async ({ page }) 
   const fast = await fall(page);
   await saved("");
   const config = await fall(page);
-  // 300, 1200, then 490 of the config, on about a third of a second.
+  // 300, 1200, then the 1500 of the kit, on about a third of a second.
   expect(fast / slow).toBeCloseTo(4, 0);
-  expect(config / slow).toBeCloseTo(490 / 300, 0);
+  expect(config / slow).toBeCloseTo(1500 / 300, 0);
   expect(await samePage(page)).toBe(true);
 });

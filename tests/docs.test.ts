@@ -75,6 +75,7 @@ describe("the docs", () => {
     const wanted = [
       ...parts("own-parts/src/parts"),
       ...parts("own-parts/plugins/src/parts"),
+      "own-parts/gwen.config.ts",
       "own-parts/plugins/gwen.config.ts",
       "own-parts/src/scenes/Level.ts",
       "own-parts/src/actors/Hero.ts",
