@@ -61,7 +61,10 @@ export default ${config};`,
   }
 }
 
-/** The options that the game gives to a plugin, `undefined` when it does not have it. */
-export function optionsOf(app: GwenApp, name: string): any {
-  return app.pluginDeclarations.find((plugin) => plugin.export === name)?.options;
+/** The options that the game gives to a plugin, `undefined` when it has none. */
+export function optionsOf(app: GwenApp, name: string): Record<string, unknown> | undefined {
+  const options = app.pluginDeclarations.find((plugin) => plugin.export === name)?.options;
+  return typeof options === "object" && options !== null
+    ? Object.fromEntries(Object.entries(options))
+    : undefined;
 }

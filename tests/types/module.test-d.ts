@@ -1,5 +1,6 @@
 import { defineGwenModule } from "@gwenjs/kit/module";
 import platformer from "@gwenjs/platformer-2d/module";
+import type { PlatformerOptions } from "@gwenjs/platformer-2d/module";
 import { describe, it } from "vitest";
 
 const three = defineGwenModule({ meta: { name: "three" }, setup: () => undefined });
@@ -7,6 +8,8 @@ const three = defineGwenModule({ meta: { name: "three" }, setup: () => undefined
 describe("platformer()", () => {
   it("knows its settings and its keys, and none is needed", () => {
     platformer();
+    const options: PlatformerOptions = { gravity: 900 };
+    platformer(options);
     platformer({ gravity: 900, run: 300, controls: { jump: ["KeyW"] } });
     // @ts-expect-error the name is wrong
     platformer({ gravty: 900 });
