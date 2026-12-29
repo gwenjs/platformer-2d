@@ -5,7 +5,7 @@
  * With `plugins`, the files of its folder `plugins/` take the place of its own ones. With `2`, the
  * ones of the first two folders of `steps/` do, one after the other.
  * The game `template` is the one of `template/`, made from the packed kit as `gwen init` makes it.
- * With `tutorial`, it is changed as docs/guide/your-first-platformer.md says, one section after the other.
+ * With `dev`, its own `gwen dev` serves it. With `tutorial`, it is changed as docs/guide/your-first-platformer.md says, one section after the other.
  * Run `pnpm build` first.
  * pnpm reads the `.npmrc` of this repository: the stack harness writes the address of its registry there.
  */
@@ -116,7 +116,8 @@ if (modes[0] === "tutorial") {
 if (template) for (const check of ["format:check", "lint"]) run("pnpm", [check], folder);
 build();
 // The dev server runs until the tests stop it.
-if (modes.at(-1) === "dev") run("node", ["dev.mjs", port], folder);
+if (modes.at(-1) === "dev" && template) run("pnpm", ["dev", "--port", port], folder);
+else if (modes.at(-1) === "dev") run("node", ["dev.mjs", port], folder);
 
 const server = await preview({
   root: folder,
