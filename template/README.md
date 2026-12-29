@@ -30,4 +30,6 @@ Save a file while the game runs, and see it at once. Start with `coins` in `src/
 
 ## Licence
 
-The pictures and the sounds of `src/art/` are in the public domain, under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): use them for anything, with no credit.
+All that this template gives you, its code, its pictures, its sounds and its levels, is in the public domain, under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): use it for anything, with no condition and no credit. The text is in `LICENSES/CC0-1.0.txt`.
+
+The game that you make with it is yours: give it the licence that you want.

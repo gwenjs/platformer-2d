@@ -233,3 +233,7 @@ const motion = createPlatformerMotion({ run: 300 });
 motion.step(1 / 60, { x: 1, jumpPressed: false, jumpHeld: false }, true);
 console.log(motion.velocity.x); // 300
 ```
+
+## Licence
+
+The kit is under [MPL-2.0](LICENSE). The game of `template/`, which `gwen init` copies, is not: its code, its pictures, its sounds and its levels are under [CC0 1.0](template/LICENSES/CC0-1.0.txt). Use them for anything, with no condition.
