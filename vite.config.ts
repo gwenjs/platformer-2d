@@ -3,6 +3,7 @@ import { engineEntryAliases } from "@gwenjs/vite";
 import { defineConfig } from "vite";
 import type { Plugin } from "vite";
 import dts from "vite-plugin-dts";
+import { ejectActors } from "./scripts/eject.js";
 
 const entries = engineEntryAliases();
 
@@ -35,6 +36,7 @@ const devGuard: Plugin = {
 export default defineConfig({
   plugins: [
     devGuard,
+    ejectActors(import.meta.dirname),
     dts({
       include: ["src"],
       outDir: "dist",
