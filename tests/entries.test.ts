@@ -441,6 +441,21 @@ describe("the built kit in a build that says nothing of dev", () => {
   });
 });
 
+describe("the entry ./module", () => {
+  it("runs in the build: it reaches no file of a game, and nothing that only Vite knows", () => {
+    const names = reached("module.js");
+    expect([...new Set(names)].sort()).toEqual([
+      "@gwenjs/camera2d/module",
+      "@gwenjs/input",
+      "@gwenjs/input/module",
+      "@gwenjs/kit/module",
+      "@gwenjs/physics2d/module",
+      "@gwenjs/renderer-html/module",
+      "@gwenjs/schema",
+    ]);
+  });
+});
+
 describe("the entry ./controls", () => {
   it("loads in Node alone, as `gwen.config.ts` loads it", () => {
     expect(existsSync(path.join(dist, "controls.js"))).toBe(true);
