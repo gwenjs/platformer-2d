@@ -14,8 +14,13 @@ env:
 jobs:
   # The steps of gwenjs/gwen plugin-conformance.yml. That workflow is not called: its check wants
   # gwen.type "plugin". tests/conformance.test.ts runs the same check and names what a kit may break.
+  # Each browser job plays its part of the games: see E2E_PART in tests/e2e/playwright.config.ts.
   kit:
-    name: Format, lint, types, build, tests
+    name: ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [checks, browser 1/3, browser 2/3, browser 3/3]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -56,8 +61,18 @@ jobs:
         run: |
           sed -i -E -e "/^      '@gwenjs\/[^']+':$/,/version:/d" \
             -e "/^  '@gwenjs\//,/^$/d" pnpm-lock.yaml
-      - name: Install the stack, then run every check
+      - name: Install the stack, then run the checks or the browser tests
+        env:
+          PART: ${{ matrix.part }}
         run: |
+          if [ "$PART" = checks ]; then
+            commands=(--cmd "pnpm format:check" --cmd "pnpm lint" --cmd "pnpm build" --cmd "pnpm typecheck"
+              --cmd "pnpm test" --cmd "pnpm test:wasm" --cmd "pnpm test:bench" --cmd "pnpm docs:build")
+          else
+            export E2E_PART="${PART#browser }"
+            commands=(--cmd "pnpm build"
+              --cmd "pnpm exec playwright install --with-deps chromium" --cmd "pnpm test:e2e")
+          fi
           # Not the checkout: a stale .npmrc in the working directory breaks npm publish.
           cd "$RUNNER_TEMP"
           node "$GITHUB_WORKSPACE/.gwen-stack/scripts/stack/registry.mjs" run \
@@ -70,6 +85,14 @@ jobs:
             --publish https://github.com/gwenjs/cli \
             --publish https://github.com/gwenjs/assets \
             --publish https://github.com/gwenjs/audio \
-            --cmd "pnpm format:check" --cmd "pnpm lint" --cmd "pnpm build" --cmd "pnpm typecheck" \
-            --cmd "pnpm test" --cmd "pnpm test:wasm" --cmd "pnpm test:bench" --cmd "pnpm docs:build" \
-            --cmd "pnpm exec playwright install --with-deps chromium" --cmd "pnpm test:e2e"
+            "${commands[@]}"
+
+  # The one result to read. A job that failed, was stopped or did not run is not a success.
+  status:
+    name: CI Status
+    needs: kit
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.kit.result }}" = success
