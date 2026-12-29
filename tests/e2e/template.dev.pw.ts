@@ -152,3 +152,22 @@ test("a game that was just installed has a hero that the camera follows at its f
     await second.stop();
   }
 });
+
+test("a game that was just installed loads its page once, with no error", async ({ page }) => {
+  test.setTimeout(60_000);
+  let loads = 0;
+  const problems: string[] = [];
+  page.on("framenavigated", () => void (loads += 1));
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (line) => {
+    if (line.type() === "error") problems.push(line.text());
+  });
+  const server = await start(justInstalled());
+  try {
+    await page.goto(server.url, { waitUntil: "networkidle" });
+    await expect.poll(async () => (await look(page)).hero.length).toBe(1);
+    expect({ loads, problems }).toEqual({ loads: 1, problems: [] });
+  } finally {
+    await server.stop();
+  }
+});
