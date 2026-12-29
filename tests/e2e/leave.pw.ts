@@ -63,9 +63,10 @@ test("the hero runs, jumps on the block and stands on it", async ({ page }) => {
   }
   await page.keyboard.up("Space");
   expect(running).toBe(false);
-  // The kit jumps 120 high or more. From the first step on, the game says 104, or a little less.
+  // The kit jumps 120 high or more. From the first step on, the game says 104: a few more
+  // or less, for the movement of each one has its own steps.
   if (step() === 0) expect(start.bottom - top).toBeGreaterThan(111);
-  else expect(Math.abs(start.bottom - top - 102)).toBeLessThan(7);
+  else expect(Math.abs(start.bottom - top - 104)).toBeLessThan(7);
   // On the block of 40, and not on the floor.
   near((await hero()).bottom, start.bottom - 40);
   expect(problems).toEqual([]);
