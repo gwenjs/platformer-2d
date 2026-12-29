@@ -24,8 +24,9 @@ The error gives the first ten mistakes. Each line has the path of the value, the
 | `from` that is not less than `to` | Swap them. To start the other way, give a `speed` below 0 |
 | The hero or a respawn point inside a block | Move `hero.at`, or the place that the error names, out of the block: +y is down. The kit reads the centre of the hero, because its size is the one of your actor |
 | A hero, or a list, with no actor to play it | Give the actor in the second argument of `usePlatformerLevel` |
+| A `gravity` that nothing gives to the crates | Give `gravity: useGravity` there too, or write the gravity in `hero`: see [Its gravity](../guide/make-a-level.md#its-gravity) |
 
-The last three are read once every value is right.
+The last four are read once every value is right.
 
 ### PLATFORMER:HERO_NOT_READY {#platformer-hero-not-ready}
 

@@ -1,8 +1,7 @@
 import type { PlatformerLevel } from "@gwenjs/platformer-2d";
 
 export const cave = {
-  gravity: 1200,
-  hero: { at: [0, 280], jump: 600 },
+  hero: { at: [0, 280], jump: 600, gravity: 1200 },
   blocks: [
     { at: [250, 320], w: 700, h: 40 },
     { at: [1200, 320], w: 400, h: 40, name: "exit" },

@@ -6,8 +6,7 @@ A level is plain data: a hero, blocks, platforms, enemies and coins. It holds no
 import type { PlatformerLevel } from "@gwenjs/platformer-2d";
 
 export const cave = {
-  gravity: 1200,
-  hero: { at: [0, 280], jump: 700 },
+  hero: { at: [0, 280], jump: 700, gravity: 1200 },
   blocks: [
     { at: [0, 320], w: 1000, h: 40 },
     { at: [300, 250], w: 40, h: 40, name: "ice" },
@@ -31,7 +30,7 @@ Places and sizes are in world units, and +y is down. `at` is the centre of a thi
 | `enemies` | `at` and a path |
 | `coins` | The place of each coin |
 | `respawns` | Where the hero [comes back](#where-the-hero-comes-back): `at`, and `w`, `h` if 40 by 60 is not right |
-| `run`, `jump`, `gravity`… | A [setting of the movement](./move-a-hero.md#the-settings) for this level. The one of `hero` wins over it |
+| `run`, `jump`, `gravity`… | A [setting of the movement](./move-a-hero.md#the-settings) for this level. The one of `hero` wins over it. `gravity` is for the [crates](#its-gravity) too |
 
 A path is `from`, `to` and `speed`: the thing goes back and forth between two x, or between two y with `vertical: true`. They are places of its centre, and `from` is less than `to`. If `at` is outside of them, it comes in first. Between them, it starts to the right, or down; with a `speed` below 0, to the left, or up.
 
@@ -54,7 +53,7 @@ export const Level = defineScene("Level", () => {
 });
 ```
 
-`PlatformerActors` is the type of the second argument. `hero` and `block` are always there. The others are needed when the level has their list: with `enemies` and no `enemy`, TypeScript says that `enemy` is missing. For a level typed `const cave: PlatformerLevel`, all of them are needed: that type does not say which lists are there, `satisfies` does. An actor that you do not give is not in your game. `score` is made once with the level: the [score on the screen](./enemies-and-coins.md#on-the-screen), for example.
+`PlatformerActors` is the type of the second argument. `hero` and `block` are always there. The others are needed when the level has their list: with `enemies` and no `enemy`, TypeScript says that `enemy` is missing. `gravity` is needed when the level [sets one](#its-gravity). For a level typed `const cave: PlatformerLevel`, all of them are needed: that type does not say which lists are there, `satisfies` does. An actor that you do not give is not in your game. `score` is made once with the level: the [score on the screen](./enemies-and-coins.md#on-the-screen), for example.
 
 The level is made when the scene starts, and it leaves with the scene. An `onEnter` written after the call finds it ready. In a scene with `keepAlive`, the level sleeps and wakes as it was, and your `onEnter` runs again.
 
@@ -137,11 +136,38 @@ The camera keeps its **centre** in `bounds`, not its whole view: at the end of a
 
 A setting is read from the kit, then the level, then `hero`: the last one wins. So `gravity: 400` at the root of a level makes its hero jump higher there, and not in the others. A setting that you do not write keeps the [value of the kit](./move-a-hero.md#the-settings).
 
-The gravity of a level is for its hero only. A crate, and any other dynamic body, keeps the one of `physics2d()`: give the body a `gravityScale` to change it. The kit says it once in dev, for the whole game.
+### Its gravity
+
+`gravity` at the root of a level pulls its hero, and the crates and the other dynamic bodies too. Give `useGravity`, of `@gwenjs/physics2d`, with the actors: with no `gravity` there, TypeScript says that it is missing.
+
+```ts
+import { defineScene } from "@gwenjs/core/scene";
+import { useGravity } from "@gwenjs/physics2d";
+import { usePlatformerLevel } from "@gwenjs/platformer-2d";
+import type { PlatformerLevel } from "@gwenjs/platformer-2d";
+import { Block } from "@gwenjs/platformer-2d/actors";
+import { Hero } from "@gwenjs/platformer-2d/player";
+
+const moon = {
+  gravity: 400,
+  hero: { at: [0, 280] },
+  blocks: [{ at: [0, 320], w: 1000, h: 40 }],
+} satisfies PlatformerLevel;
+
+export const Moon = defineScene("Moon", () => {
+  usePlatformerLevel(moon, { hero: Hero, block: Block, gravity: useGravity });
+});
+```
+
+- The next level has its own gravity. In a level that sets none, the crates have the one of `physics2d()`, and the hero the one of the kit.
+- For the hero only, write it in `hero`: `hero: { at: [0, 280], gravity: 400 }`. It needs no `useGravity`.
+- Write `satisfies PlatformerLevel`, as above: a level with no gravity then asks for nothing. One typed `const moon: PlatformerLevel` asks for `gravity`, even when it sets none.
+- With two levels in one scene, the crates have the gravity of the last one that sets it.
+- The `gravityScale` of a crate still multiplies it.
 
 ## When a level is wrong
 
-In dev, a mistake in the level stops the scene, in a JSON file too. The error gives the path of each mistake and its fix: `level.blocks.2.h is 0. Give a finite number above 0.` It finds a size of 0, a number that is not finite, a `from` that is not less than its `to`, a hero or a respawn point inside a block, a key that is not known and a list with no actor. The [errors](../api/errors.md#platformer-level-invalid) say more. A shipped game does not hold these checks.
+In dev, a mistake in the level stops the scene, in a JSON file too. The error gives the path of each mistake and its fix: `level.blocks.2.h is 0. Give a finite number above 0.` It finds a size of 0, a number that is not finite, a `from` that is not less than its `to`, a hero or a respawn point inside a block, a key that is not known, a list with no actor and a gravity with no `useGravity`. The [errors](../api/errors.md#platformer-level-invalid) say more. A shipped game does not hold these checks.
 
 ## Save while the game runs
 

@@ -37,9 +37,14 @@ export interface WorldDoor {
 
 /**
  * The levels of a game, and the doors between them. The settings of the movement at its root are for
- * the hero of each level. The ones of a level win over them.
+ * the hero of each level, and `gravity` for every dynamic body too. The ones of a level win over
+ * them. `Gravity` is the type of its gravity: `never` when it sets none.
  */
-export interface World<All extends Levels = Levels> extends Settings {
+export interface World<
+  All extends Levels = Levels,
+  Gravity extends number = number,
+> extends Settings {
+  readonly gravity?: Gravity;
   /** The level where the game starts. */
   readonly start: string;
   readonly levels: All;
@@ -114,6 +119,11 @@ export interface Written extends Settings {
   readonly keep?: World["keep"];
   readonly fall?: Fall;
 }
+/** The world that `defineWorld` gives. */
+export type Defined<Given extends Written> = World<
+  Given["levels"],
+  "gravity" extends keyof Given ? Exclude<Given["gravity"], undefined> : never
+>;
 /** What `defineWorld` takes: a world whose names are the ones of its levels. */
 export type Checked<Given extends Written> = [Given] extends [never]
   ? Given

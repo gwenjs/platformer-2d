@@ -24,8 +24,9 @@ L'erreur donne les dix premières fautes. Chaque ligne a le chemin de la valeur,
 | `from` qui n'est pas plus petit que `to` | Échangez-les. Pour partir dans l'autre sens, donnez une `speed` sous 0 |
 | Le héros ou un point de retour dans un bloc | Sortez `hero.at`, ou la place que l'erreur nomme, du bloc : +y est vers le bas. Le kit lit le centre du héros, car sa taille est celle de votre acteur |
 | Un héros, ou une liste, sans acteur pour le jouer | Donnez l'acteur dans le second argument de `usePlatformerLevel` |
+| Une `gravity` que rien ne donne aux caisses | Donnez aussi `gravity: useGravity` à cet endroit, ou écrivez la gravité dans `hero` : voir [Sa gravité](../guide/make-a-level.md#sa-gravite) |
 
-Les trois dernières sont lues quand toutes les valeurs sont justes.
+Les quatre dernières sont lues quand toutes les valeurs sont justes.
 
 ### PLATFORMER:HERO_NOT_READY {#platformer-hero-not-ready}
 

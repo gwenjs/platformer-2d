@@ -15,14 +15,18 @@ import { useProgress } from "./progress.js";
 import { useRoute } from "./route.js";
 
 type LevelActors<Level extends PlatformerLevel> = Parameters<typeof usePlatformerLevel<Level>>[1];
-/** Who plays each part of the levels of a world. A list of any level needs its actor. */
-export type WorldActors<All extends Levels = Levels> = LevelActors<
+/**
+ * Who plays each part of the levels of a world. A list of any level needs its actor, and a gravity,
+ * of a level or of the world, needs `gravity`.
+ */
+export type WorldActors<All extends Levels = Levels, Gravity extends number = number> = LevelActors<
   Exclude<All[keyof All], undefined>
-> & {
-  readonly door: ActorDefinition<DoorProps, unknown> & {
-    readonly _plugin: { readonly spawn: (props: DoorProps) => EntityId };
+> &
+  ([Gravity] extends [never] ? unknown : Required<Pick<PlatformerActors, "gravity">>) & {
+    readonly door: ActorDefinition<DoorProps, unknown> & {
+      readonly _plugin: { readonly spawn: (props: DoorProps) => EntityId };
+    };
   };
-};
 
 /** What {@link useWorldLevel} gives beside the level. */
 export interface PlayedLevel<LevelName extends string = string> {
@@ -41,9 +45,9 @@ export interface PlayedLevel<LevelName extends string = string> {
  * const { hero, bounds, level } = useWorldLevel(world, { hero: Hero, block: Block, door: Door });
  * ```
  */
-export function useWorldLevel<All extends Levels>(
-  world: World<All>,
-  actors: WorldActors<All>,
+export function useWorldLevel<All extends Levels, Gravity extends number = never>(
+  world: World<All, Gravity>,
+  actors: WorldActors<All, Gravity>,
 ): PlacedLevel & PlayedLevel<Name<All>>;
 export function useWorldLevel(
   world: World,

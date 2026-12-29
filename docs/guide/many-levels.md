@@ -55,7 +55,7 @@ One scene, `"Level"`, is for all the levels. `scene: "Play"` gives another name.
 
 A wrong name is a type error, when TypeScript knows the names. It does not know them in a JSON file: take `start` from the file too, or TypeScript refuses the doors of the file. There, a wrong name is an error when the game starts, in dev: [`PLATFORMER:WORLD_INVALID`](../api/errors.md#platformer-world-invalid). Nor does it know them in a level written `const forest: WorldLevel`: write `satisfies`, as above.
 
-A [setting of the movement](./move-a-hero.md#the-settings) at the root of `defineWorld` is for the heroes of all the levels: `defineWorld({ gravity: 1200, … })`. A setting is read from the kit, then the world, then the level, then its `hero`: the last one wins. A gravity is for the heroes only: [a crate keeps the one of `physics2d()`](./make-a-level.md#the-settings-of-a-level).
+A [setting of the movement](./move-a-hero.md#the-settings) at the root of `defineWorld` is for the heroes of all the levels: `defineWorld({ gravity: 1200, … })`. A setting is read from the kit, then the world, then the level, then its `hero`: the last one wins. A gravity is for the crates too: give [`gravity: useGravity`](./make-a-level.md#its-gravity) to `useWorldLevel`.
 
 To change level, use a door. Until [gwen#2103](https://github.com/gwenjs/gwen/issues/2103), a move by hand to the scene of a level is [refused](../api/errors.md#platformer-world-move) when it asks for another level than the one there, the start too: go to a scene with no level first, such as a menu, with `scenes.replace("Menu", undefined, { clearHistory: true })`. The next `scenes.replace("Level")` is then the start.
 
