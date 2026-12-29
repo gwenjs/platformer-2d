@@ -236,4 +236,10 @@ console.log(motion.velocity.x); // 300
 
 ## Licence
 
-The kit is under [MPL-2.0](LICENSE). The game of `template/`, which `gwen init` copies, is not: its code, its pictures, its sounds and its levels are under [CC0 1.0](template/LICENSES/CC0-1.0.txt). Use them for anything, with no condition.
+The kit is under [MPL-2.0](LICENSE). What it gives you to start your own game is under [CC0 1.0](template/LICENSES/CC0-1.0.txt): use it for anything, with no condition. That is:
+
+- The game of `template/`, which `gwen init` copies: its code, its pictures, its sounds and its levels.
+- The files of `dist/eject/`, which `gwen eject` copies: `Block`, `Coin`, `Door`, `Enemy`, `Hero`, `Platform`, `RespawnPoint` and `ScoreText`.
+- The code of the tutorial, in [English](docs/guide/your-first-platformer.md) and in [French](docs/fr/guide/your-first-platformer.md).
+
+All the rest of the package is under MPL-2.0: what these files import from the kit, and the sources of the ready actors in `src/`, too.

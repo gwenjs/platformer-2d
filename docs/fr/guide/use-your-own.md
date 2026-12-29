@@ -78,7 +78,7 @@ Le héros prêt est un acteur de quelques lignes. Le vôtre prend sa place dans 
 
 <<< ../../../fixtures/own-parts/src/actors/Hero.ts
 
-Pour partir de celui du kit, lancez `gwen eject @gwenjs/platformer-2d Hero`. Il copie le héros prêt dans `src/actors/Hero.ts`, et montre l'import à changer dans votre scène. Le fichier est à vous, et le reste du jeu reste sur le kit. Cela marche pour chaque [acteur prêt](./ready-actors.md), et demande `@gwenjs/cli`.
+Pour partir de celui du kit, lancez `gwen eject @gwenjs/platformer-2d Hero`. Il copie le héros prêt dans `src/actors/Hero.ts`, et montre l'import à changer dans votre scène. La copie est à vous, sous [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) : utilisez-la pour tout, sans condition. Le reste du jeu reste sur le kit, qui est sous MPL-2.0. La commande marche pour chaque [acteur prêt](./ready-actors.md), et demande `@gwenjs/cli`.
 
 `useActorLook` garde l'image que la scène donne à `usePlatformerLooks` sous le nom `hero`. Ce jeu n'en donne pas : son héros est donc une boîte de cette couleur. Un autre nom que ceux des acteurs prêts est une erreur de type : voyez [Votre propre acteur, avec ces looks](./give-it-your-art.md#votre-propre-acteur-avec-ces-looks).
 

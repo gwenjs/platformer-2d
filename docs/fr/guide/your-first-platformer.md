@@ -194,3 +194,7 @@ Tous les ennemis de vos niveaux sont maintenant des chauves-souris. Sautez sur l
 - [Plus de mouvements](./more-moves.md) : un double saut, une ruée, une échelle.
 - [Mettez vos images](./give-it-your-art.md) : vos propres images.
 - `npm run build` écrit le jeu dans `dist/` : mettez ce qu'il contient à la racine de n'importe quel serveur web. Les lignes `[gwen:features]` qu'il affiche ne sont pas des erreurs.
+
+## Licence
+
+Le code de cette page est sous [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), comme le jeu dont vous partez : utilisez-le pour tout, sans condition. Le kit qu'il importe est sous MPL-2.0. Votre jeu est à vous : donnez-lui la licence que vous voulez.
