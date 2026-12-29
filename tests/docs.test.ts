@@ -151,6 +151,15 @@ describe("the docs", () => {
     ]);
   });
 
+  it.each(["guide", "fr/guide"])("%s: the code of the tutorial is under CC0 1.0", (dir) => {
+    const text = readFileSync(path.join(docs, dir, "your-first-platformer.md"), "utf8");
+    const licence = text.split(/^## Licence$/m)[1] ?? "";
+    expect(licence).toContain("[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)");
+    expect(licence).toContain("MPL-2.0");
+    const readme = readFileSync(path.join(root, "README.md"), "utf8");
+    expect(readme.split("\n## Licence\n")[1]).toContain(`(docs/${dir}/your-first-platformer.md)`);
+  });
+
   it.each(["guide", "fr/guide"])(
     "%s/move-a-hero.md gives the settings and their defaults",
     (dir) => {
