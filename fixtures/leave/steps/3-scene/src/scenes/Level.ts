@@ -9,6 +9,7 @@ export const Level = defineScene("Level", () => {
   onEnter(() => {
     block.spawn({ w: 1200, h: 40 }, { at: [0, 320] });
     block.spawn({ w: 40, h: 40 }, { at: [160, 280] });
+    block.spawn({ w: 40, h: 10 }, { at: [-60, 295] });
     hero.spawn({ at: [0, 280] });
   });
 });
