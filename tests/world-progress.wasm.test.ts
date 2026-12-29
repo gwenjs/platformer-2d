@@ -2,7 +2,7 @@
 import { defineActor } from "#gwen/actor";
 import { emit } from "#gwen/core";
 import { defineScene, onEnter, useScenes } from "#gwen/scene";
-import type { SceneOptions } from "#gwen/scene";
+import type { SceneOptions, SceneSelf } from "#gwen/scene";
 import { defineStore, useSave, useStore } from "#gwen/store";
 import { startScenes } from "@gwenjs/core/testing";
 import { afterEach, describe, expect, it } from "vitest";
@@ -44,9 +44,9 @@ async function play(world: World<typeof levels, never>, options: SceneOptions = 
   const coin = defineActor("test:coin", () => useCoin({ w: 30, h: 30 }));
   const made: Played[] = [];
   const entered: number[] = [];
-  const Level = () => {
+  const Level = (self: SceneSelf) => {
     const actors = { hero: hero.actor, block: block.actor, door, coin };
-    const { level, coins, restart } = useWorldLevel(world, actors);
+    const { level, coins, restart } = useWorldLevel(world, self, actors);
     const score = useScore();
     onEnter(() => void entered.push(score.points));
     made.push({

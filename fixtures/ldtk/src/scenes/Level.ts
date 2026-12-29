@@ -6,8 +6,8 @@ import { useWorldLevel } from "@gwenjs/platformer-2d/world";
 import { Spy } from "../spy";
 import { world } from "../world";
 
-export const Level = defineScene("Level", () => {
-  const { hero, bounds, level } = useWorldLevel(world, {
+export const Level = defineScene("Level", (self) => {
+  const { hero, bounds, level } = useWorldLevel(world, self, {
     hero: Hero,
     block: Block,
     coin: Coin,

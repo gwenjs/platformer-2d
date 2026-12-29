@@ -167,10 +167,10 @@ import { sounds } from "../sounds";
 import { world } from "../world";
 import "../style.css";
 
-export const Level = defineScene("Level", () => {
+export const Level = defineScene("Level", (self) => {
   usePlatformerLooks(looks);
   usePlatformerSounds(sounds);
-  const { hero, bounds } = useWorldLevel(world, {
+  const { hero, bounds } = useWorldLevel(world, self, {
     hero: Hero,
     block: Block,
     platform: Platform,

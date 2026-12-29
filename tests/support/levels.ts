@@ -1,7 +1,7 @@
 // A game with a world of three levels, through the real navigator, on the real WASM of physics2d.
 import { defineScene, onEnter, useScenes } from "#gwen/scene";
-import type { SceneOptions } from "#gwen/scene";
-import { startScenes } from "@gwenjs/core/testing";
+import type { SceneOptions, SceneSelf } from "#gwen/scene";
+import { hotReplaceScene, startScenes } from "@gwenjs/core/testing";
 import { useGravity } from "@gwenjs/physics2d";
 import type { GwenSceneNavigator } from "@gwenjs/schema";
 import { expect } from "vitest";
@@ -47,6 +47,8 @@ export interface Game {
   readonly heroes: readonly Made<HeroProps>[];
   /** The levels that the factories made, in their order. */
   readonly shown: readonly Shown[];
+  /** What a save of the world, or of a level, does to the scene `Level`. */
+  save(): Promise<void>;
   /** What the hero does when it is hurt. */
   respawn(): void;
   /** The level on the screen: its name, and where its hero is. */
@@ -64,8 +66,8 @@ export async function play(
   const { hold, movements, hero, block } = levelActors();
   const door = recorder<DoorProps>("door", (props) => useDoor(props));
   const shown: Shown[] = [];
-  const factory = () => {
-    const placed = useWorldLevel(levelsOf, {
+  const factory = (self: SceneSelf) => {
+    const placed = useWorldLevel(levelsOf, self, {
       hero: hero.actor,
       block: block.actor,
       door: door.actor,
@@ -75,10 +77,11 @@ export async function play(
     shown.push(placed);
     options.onBuild?.(placed.level);
   };
+  let level = defineScene("Level", factory, options.level);
   await startScenes(
     world.engine,
     (registry) => {
-      registry.register(defineScene("Level", factory, options.level));
+      registry.register(level);
       registry.register(defineScene("Boss", factory, options.boss));
       registry.register(defineScene("Shop", () => undefined));
       const menu = () => {
@@ -104,6 +107,11 @@ export async function play(
     heroes: hero.made,
     shown,
     now,
+    async save() {
+      const edited = defineScene("Level", factory, options.level);
+      await hotReplaceScene(level, edited);
+      level = edited;
+    },
     respawn: () => movements.at(-1)?.respawn(),
     async walk(doors = 1) {
       let through = 0;

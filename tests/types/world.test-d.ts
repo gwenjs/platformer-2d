@@ -1,4 +1,6 @@
 import { defineActor } from "#gwen/actor";
+import { defineScene } from "#gwen/scene";
+import type { SceneSelf } from "#gwen/scene";
 import { useGravity } from "@gwenjs/physics2d";
 import type { BlockProps, EnemyProps, HeroProps } from "@gwenjs/platformer-2d";
 import type { DoorProps, World, WorldLevel } from "@gwenjs/platformer-2d/world";
@@ -129,19 +131,36 @@ describe("useWorldLevel", () => {
   const Enemy = defineActor("enemy", (_props: EnemyProps) => ({}));
   const Door = defineActor("door", (props: DoorProps) => useDoor(props));
   const cast = { hero: Hero, block: Block, door: Door };
+  /** What GWEN gives to the factory of a scene. */
+  const self: SceneSelf = { params: undefined, onEnter: () => undefined };
 
   it("gives the name of the level, and what a level gives", () => {
-    const placed = useWorldLevel(defineWorld({ start: "cave", levels, doors: [] }), cast);
+    const placed = useWorldLevel(defineWorld({ start: "cave", levels, doors: [] }), self, cast);
     expectTypeOf(placed.level).toEqualTypeOf<"cave" | "forest" | "plain">();
     expectTypeOf(placed.bounds.width).toBeNumber();
+  });
+
+  it("asks for the `self` of the scene: with no name of a level, a door would lead to the start", () => {
+    const world = defineWorld({ start: "cave", levels, doors: [] });
+    // @ts-expect-error `self` is forgotten
+    useWorldLevel(world, cast);
+    // @ts-expect-error with no `(self)` in the factory, it is the window
+    useWorldLevel(world, globalThis, cast);
+    // @ts-expect-error the params are not the scene
+    useWorldLevel(world, self.params, cast);
+    defineScene("Level", (scene) => void useWorldLevel(world, scene, cast));
+    const params = { level: "forest", place: "gate" };
+    useWorldLevel(world, { params }, cast);
+    // @ts-expect-error the params of this scene are not the ones of a door
+    useWorldLevel(world, { params: { index: 1 } }, cast);
   });
 
   it("names the actor that is missing", () => {
     const world = defineWorld({ start: "cave", levels, doors: [] });
     // @ts-expect-error `door`
-    useWorldLevel(world, { hero: Hero, block: Block });
+    useWorldLevel(world, self, { hero: Hero, block: Block });
     // @ts-expect-error a door gives no path
-    useWorldLevel(world, { ...cast, door: Enemy });
+    useWorldLevel(world, self, { ...cast, door: Enemy });
     const enemies = [{ at, from: 0, to: 9, speed: 9 }];
     const dark = defineWorld({
       start: "cave",
@@ -149,27 +168,27 @@ describe("useWorldLevel", () => {
       doors: [],
     });
     // @ts-expect-error one of the levels has enemies
-    useWorldLevel(dark, cast);
-    useWorldLevel(dark, { ...cast, enemy: Enemy });
+    useWorldLevel(dark, self, cast);
+    useWorldLevel(dark, self, { ...cast, enemy: Enemy });
   });
 
   it("asks for `gravity` in a world that sets one, at its root or in a level", () => {
     const heavy = defineWorld({ start: "cave", gravity: 900, levels, doors: [] });
     expectTypeOf(heavy).toExtend<World>();
     // @ts-expect-error the root of the world has a gravity
-    useWorldLevel(heavy, cast);
-    useWorldLevel(heavy, { ...cast, gravity: useGravity });
+    useWorldLevel(heavy, self, cast);
+    useWorldLevel(heavy, self, { ...cast, gravity: useGravity });
     const moon = { ...plain, gravity: 300 };
     const night = defineWorld({ start: "cave", levels: { cave, moon }, doors: [] });
     // @ts-expect-error one of the levels has a gravity
-    useWorldLevel(night, cast);
-    useWorldLevel(night, { ...cast, gravity: useGravity });
-    useWorldLevel({ start: "cave", levels, doors: [] } satisfies World, cast);
+    useWorldLevel(night, self, cast);
+    useWorldLevel(night, self, { ...cast, gravity: useGravity });
+    useWorldLevel({ start: "cave", levels, doors: [] } satisfies World, self, cast);
     const typed: World<typeof levels> = defineWorld({ start: "cave", levels, doors: [] });
     // @ts-expect-error this type does not say that there is no gravity
-    useWorldLevel(typed, cast);
+    useWorldLevel(typed, self, cast);
     const file = defineWorld({ ...json, gravity: Number("900") });
     // @ts-expect-error TypeScript knows that a JSON file has one
-    useWorldLevel(file, cast);
+    useWorldLevel(file, self, cast);
   });
 });

@@ -13,11 +13,11 @@ import { world } from "../world";
 import "../style.css";
 
 /** This scene plays all the levels of the world, one at a time. */
-export const Level = defineScene("Level", () => {
+export const Level = defineScene("Level", (self) => {
   usePlatformerLooks(looks);
   usePlatformerSounds(sounds);
-  // Who plays each thing of a level: here, the ready actors of the kit.
-  const { hero, bounds } = useWorldLevel(world, {
+  // `self` says which level a door leads to. Who plays it: here, the ready actors of the kit.
+  const { hero, bounds } = useWorldLevel(world, self, {
     hero: Hero,
     block: Block,
     platform: Platform,

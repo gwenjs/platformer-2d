@@ -38,8 +38,8 @@ import { Hero } from "@gwenjs/platformer-2d/player";
 import { useWorldLevel } from "@gwenjs/platformer-2d/world";
 import { world } from "../world";
 
-export const Level = defineScene("Level", () => {
-  useWorldLevel(world, { hero: Hero, block: Block, door: Door });
+export const Level = defineScene("Level", (self) => {
+  useWorldLevel(world, self, { hero: Hero, block: Block, door: Door });
 });
 ```
 
@@ -57,7 +57,15 @@ Un nom faux est une erreur de type, quand TypeScript connaît les noms. Il ne le
 
 Un [réglage du mouvement](./move-a-hero.md#les-reglages) à la racine de `defineWorld` est pour les héros de tous les niveaux : `defineWorld({ gravity: 1200, … })`. Un réglage est lu dans le kit, puis le monde, puis le niveau, puis son `hero` : le dernier l'emporte. Une gravité est aussi pour les caisses : donnez [`gravity: useGravity`](./make-a-level.md#sa-gravite) à `useWorldLevel`.
 
-Pour changer de niveau, prenez une porte. Jusqu'à [gwen#2103](https://github.com/gwenjs/gwen/issues/2103), un déplacement écrit à la main vers la scène d'un niveau est [refusé](../api/errors.md#platformer-world-move) quand il demande un autre niveau que celui qui est là, même le départ : passez d'abord par une scène sans niveau, comme un menu, avec `scenes.replace("Menu", undefined, { clearHistory: true })`. Le `scenes.replace("Level")` suivant est alors le départ.
+`self` est ce que GWEN donne à la fabrique d'une scène : il dit à quel niveau mène une porte. Ne l'oubliez pas dans `(self) => {`.
+
+Pour changer de niveau, prenez une porte. Vous pouvez aussi écrire le déplacement vous-même, avec `const scenes = useScenes()`, pour un menu avec une liste de niveaux :
+
+```ts
+scenes.replace("Level", { level: "forest", place: "gate" });
+```
+
+Sans `place`, le héros est à son départ. Sans `level`, la scène joue le `start` du monde, ou son propre niveau quand elle en a un. Un nom que le monde n'a pas est [refusé](../api/errors.md#platformer-world-move) : le niveau à l'écran recommence, là où le héros est entré. Après un `scenes.push("Level", …)`, `scenes.back()` redonne le niveau qui était là avant.
 
 ## Animer le passage
 

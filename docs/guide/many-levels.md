@@ -38,8 +38,8 @@ import { Hero } from "@gwenjs/platformer-2d/player";
 import { useWorldLevel } from "@gwenjs/platformer-2d/world";
 import { world } from "../world";
 
-export const Level = defineScene("Level", () => {
-  useWorldLevel(world, { hero: Hero, block: Block, door: Door });
+export const Level = defineScene("Level", (self) => {
+  useWorldLevel(world, self, { hero: Hero, block: Block, door: Door });
 });
 ```
 
@@ -57,7 +57,15 @@ A wrong name is a type error, when TypeScript knows the names. It does not know 
 
 A [setting of the movement](./move-a-hero.md#the-settings) at the root of `defineWorld` is for the heroes of all the levels: `defineWorld({ gravity: 1200, … })`. A setting is read from the kit, then the world, then the level, then its `hero`: the last one wins. A gravity is for the crates too: give [`gravity: useGravity`](./make-a-level.md#its-gravity) to `useWorldLevel`.
 
-To change level, use a door. Until [gwen#2103](https://github.com/gwenjs/gwen/issues/2103), a move by hand to the scene of a level is [refused](../api/errors.md#platformer-world-move) when it asks for another level than the one there, the start too: go to a scene with no level first, such as a menu, with `scenes.replace("Menu", undefined, { clearHistory: true })`. The next `scenes.replace("Level")` is then the start.
+`self` is what GWEN gives to the factory of a scene: it says which level a door leads to. Do not forget it in `(self) => {`.
+
+To change level, use a door. You can also write the move yourself, with `const scenes = useScenes()`, for a menu with a list of levels:
+
+```ts
+scenes.replace("Level", { level: "forest", place: "gate" });
+```
+
+With no `place`, the hero is at its start. With no `level`, the scene plays the `start` of the world, or its own level when it has one. A name that the world does not have is [refused](../api/errors.md#platformer-world-move): the level on the screen starts again, from where the hero came in. After a `scenes.push("Level", …)`, `scenes.back()` gives back the level that was there before.
 
 ## Animate the way
 

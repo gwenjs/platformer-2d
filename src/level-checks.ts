@@ -144,9 +144,9 @@ function* between(
   ] as const;
   for (const [name, things, player] of players)
     if (things.length > 0 && !actors[player])
-      yield `level.${name} has no actor to play it. Give \`${player}\` in the second argument.`;
+      yield `level.${name} has no actor to play it. Give \`${player}\` in the last argument.`;
   if (level.gravity !== undefined && !actors.gravity)
-    yield `The gravity is ${level.gravity}, in the level or in its world, and nothing gives it to the crates. Add \`gravity: useGravity\` to the second argument, with \`import { useGravity } from "@gwenjs/physics2d"\`. For the hero only, write it in the \`hero\` of the level.`;
+    yield `The gravity is ${level.gravity}, in the level or in its world, and nothing gives it to the crates. Add \`gravity: useGravity\` to the last argument, with \`import { useGravity } from "@gwenjs/physics2d"\`. For the hero only, write it in the \`hero\` of the level.`;
 }
 
 const MOST = 10;

@@ -60,7 +60,9 @@ A scene that calls `useWorldLevel` cannot play what it was asked for. When the g
 
 | Message | Fix |
 |---|---|
-| The scene was asked for a level, and it made another one | Change level with a door of the world |
+| The scene does not give its `self` | Write `defineScene("Level", (self) => {`, then `useWorldLevel(world, self, …)` |
+| The level is for another scene | Go through a door of the world, or move to the scene that the error names |
+| The level has no place of this name | Give it in its `places`, or leave `place` out: the hero is then at its start |
 | The world has no level of this name | Give it in `levels`, or change the name in `start` or in the `to` of a door |
 | No level of the world is for this scene | In `defineWorld`, write `scene` for all the levels, or `scenes` for one |
 

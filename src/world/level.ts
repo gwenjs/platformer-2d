@@ -1,7 +1,8 @@
 import type { ActorDefinition } from "#gwen/actor";
 import { useActor } from "#gwen/actor";
 import { useHook } from "#gwen/core";
-import { onEnter } from "#gwen/scene";
+import { onEnter, useScenes } from "#gwen/scene";
+import { useLogger } from "@gwenjs/kit";
 import type { EntityId } from "@gwenjs/schema";
 import { useFall } from "../fall.js";
 import { checkLevel } from "../level-checks.js";
@@ -12,7 +13,8 @@ import type { PlatformerActors } from "../level.js";
 import type { Levels, Name, World, WorldDoor } from "./data.js";
 import type { DoorProps } from "./door.js";
 import { useProgress } from "./progress.js";
-import { useRoute } from "./route.js";
+import { sceneOf, useStop } from "./stop.js";
+import type { MovedScene, Stop } from "./stop.js";
 
 type LevelActors<Level extends PlatformerLevel> = Parameters<typeof usePlatformerLevel<Level>>[1];
 /**
@@ -38,27 +40,45 @@ export interface PlayedLevel<LevelName extends string = string> {
 
 /**
  * Puts a level of the world in the scene that calls it: the one that the door leads to, or the first
- * one. It is `usePlatformerLevel`, with doors.
+ * one. It is `usePlatformerLevel`, with doors. `self` is what GWEN gives to the factory of the scene.
  *
  * @example
  * ```ts
- * const { hero, bounds, level } = useWorldLevel(world, { hero: Hero, block: Block, door: Door });
+ * const { hero, bounds } = useWorldLevel(world, self, { hero: Hero, block: Block, door: Door });
  * ```
  */
 export function useWorldLevel<All extends Levels, Gravity extends number = never>(
   world: World<All, Gravity>,
+  self: MovedScene,
   actors: WorldActors<All, Gravity>,
 ): PlacedLevel & PlayedLevel<Name<All>>;
 export function useWorldLevel(
   world: World,
-  { door: actor, ...actors }: PlatformerActors & Pick<WorldActors, "door">,
+  self: MovedScene,
+  cast: PlatformerActors & Pick<WorldActors, "door">,
 ): PlacedLevel & PlayedLevel {
-  const { here, check, go, leaves } = useRoute(world);
+  const here = useStop(world, self);
+  const { door: actor, ...actors } = cast;
+  const scenes = useScenes();
+  const logger = useLogger();
+  /** The moves of its doors that are not over. */
+  const moves = new Set<Promise<unknown>>();
+  const go = ({ level, place }: Stop): void => {
+    const to = place === undefined ? { level } : { level, place };
+    const move = scenes.replace(sceneOf(world, level), to);
+    // Two heroes in one door: the navigator makes one move.
+    if (moves.has(move)) return;
+    moves.add(move);
+    const over = (): void => void moves.delete(move);
+    move.then(over, (error: unknown) => {
+      over();
+      logger.error(`The way to ${level} failed.`, { error });
+    });
+  };
   const doors = new Map<EntityId, WorldDoor>();
   const ways = world.doors.filter(({ from }) => from === here.level);
-  onEnter((params, { fresh }) => {
+  onEnter((_params, { fresh }) => {
     if (!fresh) return;
-    check(params);
     // Before the level: the hero is in front of the doors.
     for (const way of ways) {
       const { at, w = 40, h = 60, to, place } = way;
@@ -94,7 +114,11 @@ export function useWorldLevel(
   if (fall !== false) {
     // A door may be in a pit: the hero falls to it.
     const pits = levelBounds({ ...level, coins: [...coins, ...ways.map((way) => way.at)] });
-    useFall({ hero: placed.hero, bounds: pits }, fall === true ? undefined : fall, leaves);
+    useFall(
+      { hero: placed.hero, bounds: pits },
+      fall === true ? undefined : fall,
+      () => moves.size > 0,
+    );
   }
   return {
     ...placed,

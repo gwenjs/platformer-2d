@@ -1,5 +1,6 @@
 // The gravity of a level, on its hero and on the crates of the game, on the real WASM of physics2d.
 import { defineScene, useScenes } from "#gwen/scene";
+import type { SceneSelf } from "#gwen/scene";
 import { startScenes } from "@gwenjs/core/testing";
 import { useBoxCollider, useDynamicBody, useGravity } from "@gwenjs/physics2d";
 import type { EntityId } from "@gwenjs/schema";
@@ -144,7 +145,7 @@ it("in a world, a crate has the gravity of each level, then the one of the world
 
 it("in dev, a world whose gravity is for nothing but its heroes says what to add", async () => {
   /** As a game with no TypeScript calls it. */
-  const untyped: { use(world: Levels, actors: Partial<WorldActors>): void } = {
+  const untyped: { use(world: Levels, self: SceneSelf, actors: Partial<WorldActors>): void } = {
     use: useWorldLevel,
   };
   const world = await openWorld();
@@ -152,14 +153,14 @@ it("in dev, a world whose gravity is for nothing but its heroes says what to add
   const door = recorder<DoorProps>("door");
   const cave = { hero: { at: [0, 0] }, blocks: [] };
   const heavy = defineWorld({ start: "cave", gravity: 900, levels: { cave }, doors: [] });
-  const Level = defineScene("Level", () =>
-    untyped.use(heavy, { hero: hero.actor, block: block.actor, door: door.actor }),
+  const Level = defineScene("Level", (self) =>
+    untyped.use(heavy, self, { hero: hero.actor, block: block.actor, door: door.actor }),
   );
   const started = startScenes(world.engine, (registry) => registry.register(Level), "Level");
   await expect(started).rejects.toMatchObject({
     code: "PLATFORMER:LEVEL_INVALID",
     message: expect.stringContaining(
-      'The gravity is 900, in the level or in its world, and nothing gives it to the crates. Add `gravity: useGravity` to the second argument, with `import { useGravity } from "@gwenjs/physics2d"`.',
+      'The gravity is 900, in the level or in its world, and nothing gives it to the crates. Add `gravity: useGravity` to the last argument, with `import { useGravity } from "@gwenjs/physics2d"`.',
     ),
   });
 });
