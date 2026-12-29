@@ -35,7 +35,7 @@ export function useStop(world: World, self: MovedScene): Stop & { readonly data:
       `The scene "${scene}" does not give its \`self\` to \`useWorldLevel\`.`,
       "Write its factory `(self) => { … }`, and `useWorldLevel(world, self, …)` in it.",
     );
-  const { params } = self;
+  const { level: to, place: at } = self.params ?? {};
   // With no name: the start of the world, or the first level of a scene that has its own.
   const first = [start, ...Object.keys(levels)].find((name) => sceneOf(world, name) === scene);
   if (first === undefined)
@@ -43,16 +43,16 @@ export function useStop(world: World, self: MovedScene): Stop & { readonly data:
       `No level of the world is for the scene "${scene}".`,
       `Write \`scene: "${scene}"\` in \`defineWorld\`, or \`scenes\` for one level only.`,
     );
-  let level = String(params?.level ?? first);
-  let place = params?.place === undefined ? undefined : String(params.place);
+  let level = String(to ?? first);
+  let place = at === undefined ? undefined : String(at);
   // A save may have changed these names: the game goes on, and a move that fails can come back here.
-  const asked = __GWEN_DEV__ ? JSON.stringify({ scene, level, place }) : "";
-  if (__GWEN_DEV__ && params && played.get(params) === asked) {
+  const asked = __GWEN_DEV__ ? JSON.stringify({ scene, level: to, place: at }) : "";
+  if (__GWEN_DEV__ && self.params && played.get(self.params) === asked) {
     const known = sceneOf(world, level) === scene ? levels[level] : undefined;
     if (!known || (place !== undefined && !known.places?.[place])) {
       if (!known) level = first;
       place = undefined;
-      useLogger().warn(`A save removed ${asked}. The scene plays "${level}".`);
+      useLogger().warn(`After a save, nothing is at ${asked}. The scene plays "${level}".`);
     }
   }
   const data = levels[level];
@@ -72,6 +72,6 @@ export function useStop(world: World, self: MovedScene): Stop & { readonly data:
       `The level "${level}" has no place ${JSON.stringify(place)}.`,
       "Give it in the `places` of the level, or leave `place` out: the hero is then at its start.",
     );
-  if (__GWEN_DEV__ && params) played.set(params, asked);
+  if (__GWEN_DEV__ && self.params) played.set(self.params, asked);
   return { level, place, data };
 }
