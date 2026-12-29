@@ -1,13 +1,15 @@
 /** The game of `template/` under its own `gwen dev`, as a beginner plays it and changes it. */
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { once } from "node:events";
+import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { stripVTControlCharacters } from "node:util";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { root } from "../support/repo.js";
 import { mark, samePage, save } from "./support/save.js";
 import { finish, look, open } from "./support/template.js";
-import type { Seen } from "./support/template.js";
+import type { Drawn, Seen } from "./support/template.js";
 
 const folder = path.join(process.env["E2E_GAMES"] ?? "", "template.dev");
 const MEADOW = path.join(folder, "src/levels/meadow.ts");
@@ -28,27 +30,34 @@ async function play(page: Page, floors: readonly number[]): Promise<Seen> {
   };
   const end = await finish(page, floors, { see });
   expect(end.hero[0]?.x).toBeGreaterThan(1400);
+  expect(lefts.length).toBeGreaterThan(0);
   expect(away(lefts)).toBeLessThan(100);
   return end;
 }
 
-// The first page of a game that was just installed: Vite has no cache yet, finds the packages, and
-// loads the page again by itself. The player does nothing for that, and plays with the real clock.
-test("with an empty cache, the first page has a hero that the camera follows", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
-  const hero = () =>
-    look(page).then(
-      (seen) => seen.hero[0],
-      () => undefined,
-    );
-  await expect.poll(hero, { timeout: 30_000 }).toMatchObject({ x: 0 });
-  const start = await hero();
-  await page.keyboard.down("ArrowRight");
-  await expect.poll(async () => (await hero())?.x ?? 0).toBeGreaterThan(300);
-  const end = await hero();
-  await page.keyboard.up("ArrowRight");
-  expect(away([start?.left ?? NaN, end?.left ?? NaN])).toBeLessThan(100);
-});
+/** Starts the dev server of the game in `cwd`, as its player does. It asks the server for nothing. */
+async function start(cwd: string) {
+  const server = spawn(path.join(cwd, "node_modules/.bin/gwen"), ["dev", "--port", "4191"], {
+    cwd,
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  const ended = once(server, "exit");
+  const stop = async () => {
+    server.kill();
+    await ended;
+  };
+  let said = "";
+  server.stdout.on("data", (text) => void (said += stripVTControlCharacters(`${text}`)));
+  // The address that it says: when another program has the port, it takes the next one.
+  const address = () => /http:\/\/localhost:\d+\//.exec(said)?.[0] ?? "";
+  try {
+    await expect.poll(address, { timeout: 30_000 }).not.toBe("");
+  } catch (error) {
+    await stop();
+    throw error;
+  }
+  return { url: address(), stop };
+}
 
 test("the game is played up to its door, and the camera follows the hero", async ({ page }) => {
   const problems = await open(page);
@@ -71,29 +80,59 @@ test("the first level of the tutorial, saved while the game runs, is there at on
     expect(await samePage(page)).toBe(true);
     expect(problems).toEqual([]);
   } finally {
-    await save(page, MEADOW, before);
+    writeFileSync(MEADOW, before);
   }
 });
 
-test("a second start, with a full cache, plays the same", async ({ page }) => {
-  const cache = path.join(folder, "node_modules/.vite/deps/_metadata.json");
-  const packages = readFileSync(cache, "utf8");
-  const url = "http://localhost:4190/";
-  const gwen = path.join(folder, "node_modules/.bin/gwen");
-  const server = spawn(gwen, ["dev", "--port", "4190"], { cwd: folder, stdio: "inherit" });
+// Playwright asks each server of its config for a page before the tests: the one of this game is not
+// at its first page any more. So the game that was just installed is a copy, with no cache.
+test("a game that was just installed has a hero that the camera follows at its first page, and plays the same at its second start", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(90_000);
+  const fresh = `${folder}.fresh`;
+  const caches = path.join(folder, "node_modules/.vite");
+  cpSync(folder, fresh, {
+    recursive: true,
+    verbatimSymlinks: true,
+    filter: (from) => from !== caches,
+  });
+  const cache = path.join(fresh, "node_modules/.vite/deps/_metadata.json");
+  expect(existsSync(cache)).toBe(false);
+
+  // Vite finds the packages, and may load the page again by itself: the player does nothing for that.
+  const first = await start(fresh);
   try {
-    const answers = () =>
-      page.request.get(url).then(
-        (answer) => answer.ok(),
-        () => false,
+    await page.goto(first.url, { waitUntil: "networkidle" });
+    let hero: Drawn | undefined;
+    const x = async () => {
+      hero = await look(page).then(
+        (seen) => seen.hero[0],
+        () => undefined,
       );
-    await expect.poll(answers, { timeout: 30_000 }).toBe(true);
-    const problems = await open(page, url);
-    expect((await play(page, [680])).slime).toEqual([]);
+      return hero?.x;
+    };
+    await expect.poll(x, { timeout: 30_000 }).toBe(0);
+    const left = hero?.left ?? NaN;
+    await page.keyboard.down("ArrowRight");
+    await expect.poll(x).toBeGreaterThan(300);
+    await page.keyboard.up("ArrowRight");
+    expect(away([left, hero?.left ?? NaN])).toBeLessThan(100);
+  } finally {
+    await first.stop();
+  }
+
+  const packages = readFileSync(cache, "utf8");
+  const second = await start(fresh);
+  try {
+    const again = await context.newPage();
+    const problems = await open(again, second.url);
+    expect((await play(again, [680])).slime).toEqual([]);
     expect(problems).toEqual([]);
     // Vite took the packages from its cache: it did not make them again.
     expect(readFileSync(cache, "utf8")).toBe(packages);
   } finally {
-    server.kill();
+    await second.stop();
   }
 });

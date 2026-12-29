@@ -42,7 +42,8 @@ export function said(page: Page): string[] {
   page.on("console", (line) => void lines.push(line.text()));
   return lines;
 }
-/** Names the page: when it loads again, the name is gone. */
-export const mark = (page: Page) => page.evaluate(() => history.replaceState("same page", ""));
+/** Marks the window of the page: when the page loads again, it has a new window. The state of its history stays. */
+export const mark = (page: Page) =>
+  page.evaluate(() => void Object.assign(window, { samePage: true }));
 /** The page did not load again since `mark`. */
-export const samePage = (page: Page) => page.evaluate(() => history.state === "same page");
+export const samePage = (page: Page) => page.evaluate(() => "samePage" in window);
