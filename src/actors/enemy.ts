@@ -5,7 +5,7 @@ import type { LookSubject } from "@gwenjs/schema";
 import { Groups } from "../groups.js";
 import type { EnemyProps } from "../level-data.js";
 import { usePatrol } from "../patrol.js";
-import { draw, sceneLooks } from "../scene-looks.js";
+import { useActorLook } from "../scene-looks.js";
 import { useStompable } from "../stomp.js";
 
 const size = { w: 40, h: 40 };
@@ -26,5 +26,5 @@ export const Enemy = /* @__PURE__ */ defineActor("platformer:enemy", (props: Ene
   const body = usePatrol(props);
   useBoxCollider({ ...size, group: Groups.enemy });
   useStompable();
-  draw(sceneLooks().enemy, walker(props, body), { color: "#c1121f" });
+  useActorLook("enemy", walker(props, body), { color: "#c1121f" });
 });

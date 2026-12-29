@@ -1,9 +1,10 @@
-// The pictures of the ready actors. It loads them: a game that imports it needs a renderer with pictures.
+// The pictures of the ready actors, and of yours. It loads them: a game that imports it needs a renderer with pictures.
 import { onPreload } from "#gwen/scene";
 import { preloadImage } from "#gwen/visual";
 import { getCurrentScope, GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
 import { LOOKS } from "./scene-looks.js";
 import type { PlatformerLooks } from "./scene-looks.js";
+export { useActorLook } from "./scene-looks.js";
 export type { PlatformerLooks } from "./scene-looks.js";
 
 /**

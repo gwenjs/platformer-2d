@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // The pictures of the ready actors, with the looks of `@gwenjs/sprite` and a renderer that records.
 import { InputPlugin, Keys } from "@gwenjs/input";
+import { defineActor } from "#gwen/actor";
 import { defineScene, useScenes, useSystem } from "#gwen/scene";
 import { defineSystem, onUpdate } from "#gwen/system";
 import { startScenes } from "@gwenjs/core/testing";
@@ -8,9 +9,9 @@ import { defineSheet, image, sprite } from "@gwenjs/sprite";
 import { afterEach, describe, expect, it } from "vitest";
 import { Block, Coin, Enemy, Platform, RespawnPoint } from "../src/actors.js";
 import { createPlatformerContext } from "../src/controls.js";
-import { usePlatformerLevel } from "../src/index.js";
+import { useCoin, usePlatformerLevel } from "../src/index.js";
 import type { LookSubject, PlatformerLevel } from "../src/index.js";
-import { usePlatformerLooks } from "../src/looks.js";
+import { useActorLook, usePlatformerLooks } from "../src/looks.js";
 import type { PlatformerLooks } from "../src/looks.js";
 import { Hero } from "../src/player.js";
 import { drawn, loads } from "./support/renderer.js";
@@ -59,6 +60,7 @@ const LEVEL = {
 async function play(
   scenes: Readonly<Record<string, readonly PlatformerLooks[]>>,
   level: PlatformerLevel = LEVEL,
+  coin = Coin,
 ) {
   const world = await openWorld();
   const eventTarget = new EventTarget();
@@ -70,7 +72,7 @@ async function play(
     block: Block,
     platform: Platform,
     enemy: Enemy,
-    coin: Coin,
+    coin,
     respawn: RespawnPoint,
   };
   await startScenes(
@@ -211,6 +213,45 @@ describe("the pictures of the ready actors", () => {
       Level: [{ coin: image("/a.png"), enemy: image("/b.png") }, { enemy: image("/c.png") }],
     });
     expect(pictures().slice(3)).toEqual(["/a.png", "/c.png", "#2a9d8f"]);
+  });
+});
+
+describe("an actor of the game", () => {
+  const size = { w: 24, h: 24 };
+  const Gem = defineActor("gem", () => {
+    useCoin(size);
+    useActorLook("coin", { ...size, state: "idle", facing: 1 }, { color: "#118ab2", round: true });
+  });
+
+  it("takes the picture that the scene gives, and is a box when it gives none", async () => {
+    const { world, go } = await play(
+      { One: [{ coin: image("/gem.png") }], Two: [{ hero: sprite(knight) }] },
+      LEVEL,
+      Gem,
+    );
+    expect(drawn()[3]?.look).toMatchObject({ ...size, image: { url: "/gem.png" } });
+    await go("Two");
+    await world.advance(1);
+    expect(drawn()[3]?.look).toEqual({ ...size, color: "#118ab2", round: true });
+  });
+
+  it("out of an actor, the error names the call", async () => {
+    const { engine } = await openWorld();
+    const refused = expect.objectContaining({
+      code: "CORE:OUTSIDE_ACTOR_CONTEXT",
+      message: expect.stringContaining("useActorLook"),
+    });
+    const call = (): void =>
+      useActorLook("coin", { ...size, state: "idle", facing: 1 }, { color: "#118ab2" });
+    const Late = defineSystem("late", () => expect(call).toThrow(refused));
+    const Level = defineScene("Level", () => {
+      usePlatformerLooks({ coin: () => expect.fail("it draws nothing here") });
+      expect(call).toThrow(refused);
+      useSystem(Late());
+    });
+    expect(() => engine.run(call)).toThrow(refused);
+    await startScenes(engine, (registry) => registry.register(Level), "Level");
+    expect.assertions(3);
   });
 });
 
