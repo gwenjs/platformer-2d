@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 const g = "fixtures/leave/steps/";
 const runs = [
   ["control"],
-  ["step 1 changes no setting, step 4 keeps the kit", `${g}1-setting/src/scenes/Level.ts`, "  run: 120,\n", "", `${g}4-no-kit/package.json`, `  "kit": false,\n`, ""],
+  ["step 1 changes no setting, step 4 keeps the kit", `${g}1-setting/src/scenes/Level.ts`, "  run: 120,\n", "", `${g}4-no-kit/package.json`, `"kit": false`, `"kit": true`],
   ["step 3 forgets the block", `${g}3-scene/src/scenes/Level.ts`, "    block.spawn({ w: 40, h: 40 }, { at: [160, 280] });\n", ""],
   ["the hero of step 2 has no keys, the one of step 4 does not jump", `${g}2-hero/src/actors/Hero.ts`, "intent: usePlayerIntent()", "intent: () => ({ x: 0, jumpPressed: false, jumpHeld: false })", `${g}4-no-kit/src/actors/Hero.ts`, "? -500 : 0", "? 0 : 0"],
 ];
