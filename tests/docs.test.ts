@@ -47,6 +47,17 @@ describe("the docs", () => {
     ).toEqual([]);
   });
 
+  it("take the code of files that are there: VitePress says nothing of one that is not", () => {
+    const taken = [...pages("."), ...pages("fr").map((page) => `fr/${page}`)].flatMap((page) => {
+      const file = path.join(docs, page);
+      return [...readFileSync(file, "utf8").matchAll(/^<<< (\S+)/gm)].map(([, from = ""]) =>
+        path.resolve(path.dirname(file), from),
+      );
+    });
+    expect(taken.length).toBeGreaterThan(30);
+    expect(taken.filter((from) => !existsSync(from))).toEqual([]);
+  });
+
   it.each([
     ["English", "guide/use-your-own.md"],
     ["French", "fr/guide/use-your-own.md"],
@@ -56,9 +67,8 @@ describe("the docs", () => {
     const recipes = [...text.matchAll(/^<<< (\S+)/gm)].map(([, from = ""]) =>
       path.relative(path.join(root, "fixtures"), path.resolve(path.dirname(file), from)),
     );
-    // No code of its own: VitePress says nothing of a file that is not there.
+    // No code of its own.
     expect(text).not.toMatch(/```|~~~/);
-    expect(recipes.filter((from) => !existsSync(path.join(root, "fixtures", from)))).toEqual([]);
     // The game with its own parts has one file for each part, and so does the one with the plugins.
     const parts = (from: string) =>
       readdirSync(path.join(root, "fixtures", from)).map((name) => `${from}/${name}`);
@@ -75,6 +85,7 @@ describe("the docs", () => {
     const wanted = [
       ...parts("own-parts/src/parts"),
       ...parts("own-parts/plugins/src/parts"),
+      "own-parts/gwen.config.ts",
       "own-parts/plugins/gwen.config.ts",
       "own-parts/src/scenes/Level.ts",
       "own-parts/src/actors/Hero.ts",
@@ -105,12 +116,31 @@ describe("the docs", () => {
     expect(text).toContain("  modules: [physics2d()],\n");
   });
 
+  const novice = ["index.md", "guide/getting-started.md", "guide/ready-actors.md"];
+  it.each(["README.md", ...novice.flatMap((page) => [`docs/${page}`, `docs/fr/${page}`])])(
+    "%s shows the kit in one line before any other code",
+    (page) => {
+      const text = readFileSync(path.join(root, page), "utf8");
+      const [, first] = /^```ts\n(.*?)^```$/ms.exec(text) ?? [];
+      expect(first).toBe(`// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import platformer from "@gwenjs/platformer-2d/module";
+
+export default defineConfig({
+  modules: [platformer()],
+});
+`);
+    },
+  );
+
   it.each(["README.md", "docs/guide/getting-started.md", "docs/fr/guide/getting-started.md"])(
     "%s gives the context of the kit under its name",
     (page) => {
       const text = readFileSync(path.join(root, page), "utf8");
       const { name } = createPlatformerContext();
       expect(text).toMatch(new RegExp(`contexts: \\{\\s*"${name}": createPlatformerContext\\(`));
+      // First with the line of the kit.
+      expect(text).toContain('`platformer({ controls: { left: "KeyA" } })`');
       // `input()` refuses a list.
       expect(text).not.toMatch(/contexts: \[/);
     },

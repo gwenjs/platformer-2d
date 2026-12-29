@@ -14,13 +14,15 @@ Chaque partie est un des fichiers ci-dessous. Les tests du kit jouent ce jeu, un
 
 <<< ../../../fixtures/own-parts/src/parts/keys.ts [Les vôtres]
 
+<<< ../../../fixtures/own-parts/gwen.config.ts [Les vôtres : gwen.config.ts]
+
 <<< ../../../fixtures/own-parts/plugins/src/parts/keys.ts [@gwenjs/input]
 
-<<< ../../../fixtures/own-parts/plugins/gwen.config.ts [gwen.config.ts]
+<<< ../../../fixtures/own-parts/plugins/gwen.config.ts [@gwenjs/input : gwen.config.ts]
 
 :::
 
-Un jeu qui n'importe ni `@gwenjs/platformer-2d/controls` ni le héros prêt n'installe pas `@gwenjs/input`. Les champs sont dans [Déplacer un héros](./move-a-hero.md#vos-propres-touches-ou-aucun-joueur). Une IA ou un enregistrement est la même fonction : avec un enregistrement, le jeu se joue seul.
+Pour vos propres touches, écrivez `input: false` dans la ligne du kit : vous n'installez pas `@gwenjs/input`. Le héros prêt et `@gwenjs/platformer-2d/controls` lisent ce paquet : un tel jeu n'importe ni l'un ni l'autre. Les champs sont dans [Déplacer un héros](./move-a-hero.md#vos-propres-touches-ou-aucun-joueur). Une IA ou un enregistrement est la même fonction : avec un enregistrement, le jeu se joue seul.
 
 ## Les sons
 
@@ -70,7 +72,7 @@ Le kit n'a pas de caméra. Le niveau donne `hero`, `cameraBounds` et [`bounds`](
 
 La vôtre écrit où elle est dans `cameraManager` : tous les renderers de GWEN le lisent là. GWEN ajoute ce service à tous les jeux, sans paquet pour la caméra.
 
-`@gwenjs/camera2d` a besoin de `camera2d()`, ou de [`platformer()`](./getting-started.md#en-une-ligne) qui l'apporte, dans les `modules` de `gwen.config.ts`.
+[`platformer()`](./getting-started.md#en-une-ligne) apporte `@gwenjs/camera2d`. Pour votre propre caméra, écrivez `camera: false` dans ses `modules`, comme dans la config [plus haut](#les-touches) : vous n'installez pas le paquet.
 
 ## Le héros
 

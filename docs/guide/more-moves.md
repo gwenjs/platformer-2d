@@ -68,7 +68,11 @@ export const myControls = defineInputContext("my-controls", {
 });
 ```
 
-Give `myControls` to `input({ contexts })`, beside `createPlatformerContext()`. Then, in the hero:
+List them in `gwen.config.ts`. The keys of the kit stay:
+
+<<< ../../fixtures/four-moves/gwen.config.ts
+
+Then, in the hero:
 
 ```ts
 const input = usePlayer(); // from "@gwenjs/input"

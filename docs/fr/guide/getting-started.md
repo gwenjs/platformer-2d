@@ -1,28 +1,10 @@
 # Démarrage
 
-## Installer
-
-Le kit n'est pas encore publié : cette commande marche à partir de la première version.
-
-```sh
-pnpm add @gwenjs/platformer-2d @gwenjs/physics2d
-```
-
-Le kit est une bibliothèque : il n'a pas besoin d'une ligne à lui dans `gwen.config.ts`. Listez la physique.
-
-```ts
-// gwen.config.ts
-import { defineConfig } from "@gwenjs/app";
-import physics2d from "@gwenjs/physics2d/module";
-
-export default defineConfig({
-  modules: [physics2d()],
-});
-```
-
 ## En une ligne
 
 `@gwenjs/platformer-2d/module` liste pour vous les modules d'un jeu de plateforme.
+
+Le kit n'est pas encore publié : cette commande marche à partir de la première version.
 
 ```sh
 pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/camera2d @gwenjs/input @gwenjs/renderer-html
@@ -71,6 +53,24 @@ import three from "@gwenjs/renderer-three/module";
 export default defineConfig({
   modules: [platformer({ modules: { renderer: three() } }), rendererHtml()],
   contracts: { visual: "@gwenjs/renderer-three" },
+});
+```
+
+## Sans la ligne
+
+Le kit est aussi une bibliothèque : un jeu peut prendre ses parties, et lister ses modules lui-même. La physique est le module dont le kit a besoin.
+
+```sh
+pnpm add @gwenjs/platformer-2d @gwenjs/physics2d
+```
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import physics2d from "@gwenjs/physics2d/module";
+
+export default defineConfig({
+  modules: [physics2d()],
 });
 ```
 
@@ -153,13 +153,13 @@ Un objet de votre jeu envoie les mêmes événements avec `emit` : une pièce é
 
 ## Commandes
 
-L'entrée `@gwenjs/platformer-2d/controls` contient les touches du héros. Seuls cette entrée, le héros prêt et `input` de [la ligne](#en-une-ligne) demandent `@gwenjs/input` : un jeu qui lit ses propres touches ne l'installe pas.
+L'entrée `@gwenjs/platformer-2d/controls` contient les touches du héros. Seuls cette entrée, le héros prêt et `input` de [la ligne](#en-une-ligne) demandent `@gwenjs/input` : un jeu qui lit ses propres touches écrit `modules: { input: false }` dans la ligne, et ne l'installe pas.
 
 ```sh
 pnpm add @gwenjs/input
 ```
 
-`createPlatformerContext` crée le contexte d'entrée `platformer:controls`. `PlatformerControls` est son option : les touches `left`, `right`, `up`, `down` et `jump`. Sans option, les flèches font courir et grimper, et la barre d'espace ou la flèche du haut fait sauter.
+Avec [la ligne](#en-une-ligne), écrivez les touches dans `controls` : `platformer({ controls: { left: "KeyA" } })`. Sans elle, `createPlatformerContext` crée le contexte d'entrée `platformer:controls`. `PlatformerControls` est son option : les touches `left`, `right`, `up`, `down` et `jump`. Sans option, les flèches font courir et grimper, et la barre d'espace ou la flèche du haut fait sauter.
 
 ```ts
 // gwen.config.ts

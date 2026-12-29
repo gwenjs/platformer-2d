@@ -193,6 +193,7 @@ All the enemies of your levels are bats now. Jump on one, twice.
 - [Enemies and coins](./enemies-and-coins.md): a boss, a heart, the points of each thing.
 - [More moves](./more-moves.md): a double jump, a dash, a ladder.
 - [Give it your art](./give-it-your-art.md): your own pictures.
+- [Getting started](./getting-started.md#in-one-line): `platformer()`, the one line of `gwen.config.ts`, and its options. With `platformer({ gravity: 900 })`, each jump is higher.
 - `npm run build` writes the game in `dist/`: put what it holds at the root of any web server. The lines `[gwen:features]` that it prints are not errors.
 
 ## Licence

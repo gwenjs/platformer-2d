@@ -3,23 +3,16 @@
 A hero, a door and five actors that play a [level](./make-a-level.md), with no picture: each one is drawn as a box of its size. So you play your level before you have any art.
 
 ```sh
-pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/input @gwenjs/renderer-html
+pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/camera2d @gwenjs/input @gwenjs/renderer-html
 ```
 
 ```ts
 // gwen.config.ts
 import { defineConfig } from "@gwenjs/app";
-import input from "@gwenjs/input/module";
-import physics2d from "@gwenjs/physics2d/module";
-import { createPlatformerContext } from "@gwenjs/platformer-2d/controls";
-import rendererHtml from "@gwenjs/renderer-html/module";
+import platformer from "@gwenjs/platformer-2d/module";
 
 export default defineConfig({
-  modules: [
-    physics2d(),
-    input({ contexts: { "platformer:controls": createPlatformerContext() } }),
-    rendererHtml(),
-  ],
+  modules: [platformer()],
 });
 ```
 

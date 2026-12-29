@@ -1,28 +1,10 @@
 # Getting started
 
-## Install
-
-The kit is not published yet: this command works from the first release.
-
-```sh
-pnpm add @gwenjs/platformer-2d @gwenjs/physics2d
-```
-
-The kit is a library: it needs no line of its own in `gwen.config.ts`. List the physics.
-
-```ts
-// gwen.config.ts
-import { defineConfig } from "@gwenjs/app";
-import physics2d from "@gwenjs/physics2d/module";
-
-export default defineConfig({
-  modules: [physics2d()],
-});
-```
-
 ## In one line
 
 `@gwenjs/platformer-2d/module` lists the modules of a platformer for you.
+
+The kit is not published yet: this command works from the first release.
 
 ```sh
 pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/camera2d @gwenjs/input @gwenjs/renderer-html
@@ -71,6 +53,24 @@ import three from "@gwenjs/renderer-three/module";
 export default defineConfig({
   modules: [platformer({ modules: { renderer: three() } }), rendererHtml()],
   contracts: { visual: "@gwenjs/renderer-three" },
+});
+```
+
+## Without the line
+
+The kit is a library too: a game can use its parts, and list its modules itself. The physics is the one that the kit needs.
+
+```sh
+pnpm add @gwenjs/platformer-2d @gwenjs/physics2d
+```
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import physics2d from "@gwenjs/physics2d/module";
+
+export default defineConfig({
+  modules: [physics2d()],
 });
 ```
 
@@ -153,13 +153,13 @@ An object of your own game sends the same events with `emit`: a coin that you wr
 
 ## Controls
 
-The entry `@gwenjs/platformer-2d/controls` holds the keys of the hero. Only this entry, the ready hero and `input` of [the line](#in-one-line) need `@gwenjs/input`: a game that reads its own keys does not install it.
+The entry `@gwenjs/platformer-2d/controls` holds the keys of the hero. Only this entry, the ready hero and `input` of [the line](#in-one-line) need `@gwenjs/input`: a game that reads its own keys writes `modules: { input: false }` in the line, and does not install it.
 
 ```sh
 pnpm add @gwenjs/input
 ```
 
-`createPlatformerContext` makes the input context `platformer:controls`. `PlatformerControls` is its option: the keys `left`, `right`, `up`, `down` and `jump`. With no option, the arrows run and climb, and the space bar or the up arrow jumps.
+With [the line](#in-one-line), write the keys in `controls`: `platformer({ controls: { left: "KeyA" } })`. Without it, `createPlatformerContext` makes the input context `platformer:controls`. `PlatformerControls` is its option: the keys `left`, `right`, `up`, `down` and `jump`. With no option, the arrows run and climb, and the space bar or the up arrow jumps.
 
 ```ts
 // gwen.config.ts

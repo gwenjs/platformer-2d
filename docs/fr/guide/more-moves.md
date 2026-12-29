@@ -68,7 +68,11 @@ export const myControls = defineInputContext("my-controls", {
 });
 ```
 
-Donnez `myControls` à `input({ contexts })`, à côté de `createPlatformerContext()`. Puis, dans le héros :
+Listez-les dans `gwen.config.ts`. Les touches du kit restent :
+
+<<< ../../../fixtures/four-moves/gwen.config.ts
+
+Puis, dans le héros :
 
 ```ts
 const input = usePlayer(); // de "@gwenjs/input"

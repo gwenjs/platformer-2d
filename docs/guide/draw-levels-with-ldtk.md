@@ -6,8 +6,8 @@ Save your project in `src/`, for example `src/levels/world.ldtk`. Then say what 
 
 ```ts
 import { defineConfig } from "@gwenjs/app";
-import physics2d from "@gwenjs/physics2d/module";
 import ldtk from "@gwenjs/platformer-2d/ldtk";
+import platformer from "@gwenjs/platformer-2d/module";
 
 const levels = ldtk({
   scale: 2, // World units for one pixel.
@@ -20,7 +20,7 @@ const levels = ldtk({
     Tree: false, // Left out.
   },
 });
-export default defineConfig({ modules: [physics2d(), levels] });
+export default defineConfig({ modules: [platformer(), levels] });
 ```
 
 **Draw each entity at the size of its actor.** The kit places things by their centre: a hero that is drawn smaller than its actor starts in the floor. The ready hero is 20 by 40 and the ready enemy 40 by 40, in world units. With `scale: 2`, draw them 10 by 20 and 20 by 20 pixels.

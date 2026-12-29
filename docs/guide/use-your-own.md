@@ -14,13 +14,15 @@ Each part is one file below. The game is played by the tests of the kit, once wi
 
 <<< ../../fixtures/own-parts/src/parts/keys.ts [Your own]
 
+<<< ../../fixtures/own-parts/gwen.config.ts [Your own: gwen.config.ts]
+
 <<< ../../fixtures/own-parts/plugins/src/parts/keys.ts [@gwenjs/input]
 
-<<< ../../fixtures/own-parts/plugins/gwen.config.ts [gwen.config.ts]
+<<< ../../fixtures/own-parts/plugins/gwen.config.ts [@gwenjs/input: gwen.config.ts]
 
 :::
 
-A game that does not import `@gwenjs/platformer-2d/controls` nor the ready hero does not install `@gwenjs/input`. The fields are in [Move a hero](./move-a-hero.md#your-own-keys-or-no-player-at-all). An AI or a replay is the same function: with a tape, the game plays alone.
+For your own keys, write `input: false` in the line of the kit: you do not install `@gwenjs/input`. The ready hero and `@gwenjs/platformer-2d/controls` read this package: such a game imports neither. The fields are in [Move a hero](./move-a-hero.md#your-own-keys-or-no-player-at-all). An AI or a replay is the same function: with a tape, the game plays alone.
 
 ## Sounds
 
@@ -70,7 +72,7 @@ The kit has no camera. The level gives `hero`, `cameraBounds` and [`bounds`](./m
 
 Your own writes where it is in `cameraManager`: every renderer of GWEN reads it there. GWEN adds this service to every game, with no package for the camera.
 
-`@gwenjs/camera2d` needs `camera2d()`, or [`platformer()`](./getting-started.md#in-one-line) that brings it, in the `modules` of `gwen.config.ts`.
+[`platformer()`](./getting-started.md#in-one-line) brings `@gwenjs/camera2d`. For your own camera, write `camera: false` in its `modules`, as in the config [above](#keys): you do not install the package.
 
 ## Hero
 

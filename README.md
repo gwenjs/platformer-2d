@@ -87,7 +87,7 @@ See [Use your own](docs/guide/use-your-own.md#sounds).
 
 ## Controls
 
-`@gwenjs/platformer-2d/controls` holds the keys of the hero, and needs `@gwenjs/input`. `createPlatformerContext` makes the input context `platformer:controls` from `PlatformerControls`: the keys `left`, `right`, `up`, `down` and `jump`. It feeds three actions: `Move`, `Jump`, and `Climb` for a ladder.
+`@gwenjs/platformer-2d/controls` holds the keys of the hero, and needs `@gwenjs/input`. With the line of the kit, write the keys there: `platformer({ controls: { left: "KeyA" } })`. Without it, `createPlatformerContext` makes the input context `platformer:controls` from `PlatformerControls`: the keys `left`, `right`, `up`, `down` and `jump`. It feeds three actions: `Move`, `Jump`, and `Climb` for a ladder.
 
 ```ts
 // gwen.config.ts
@@ -115,11 +115,11 @@ export default defineConfig({
 });
 ```
 
-A game that reads its own keys does not import this entry, and does not install `@gwenjs/input`.
+A game that reads its own keys does not import this entry, and does not install `@gwenjs/input`. In the line of the kit, it writes `platformer({ modules: { input: false } })`.
 
 ## Move a hero
 
-`usePlatformerMovement` makes an actor run and jump, on the character controller of `@gwenjs/physics2d`. `PlatformerMovementOptions` are its options, `PlatformerMovement` is what it gives. The one option it wants is `intent`: what moves the hero. `usePlayerIntent` of `@gwenjs/platformer-2d/controls` reads the keys of the kit; an AI or your own keys are a function too. `PlatformerPlugin` gives the settings of all the heroes of a game.
+`usePlatformerMovement` makes an actor run and jump, on the character controller of `@gwenjs/physics2d`. `PlatformerMovementOptions` are its options, `PlatformerMovement` is what it gives. The one option it wants is `intent`: what moves the hero. `usePlayerIntent` of `@gwenjs/platformer-2d/controls` reads the keys of the kit; an AI or your own keys are a function too. The line of the kit gives the settings of all the heroes of a game, `platformer({ gravity: 900 })`, and `PlatformerPlugin` does it in a game without this line.
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
