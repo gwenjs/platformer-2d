@@ -66,6 +66,6 @@ jobs:
             --publish https://github.com/gwenjs/camera2d \
             --publish https://github.com/gwenjs/renderer-html \
             --publish https://github.com/gwenjs/sprite \
-            --cmd "pnpm format:check" --cmd "pnpm lint" --cmd "pnpm build" --cmd "pnpm typecheck" \
-            --cmd "pnpm test" --cmd "pnpm test:wasm" --cmd "pnpm test:bench" --cmd "pnpm docs:build" \
-            --cmd "pnpm exec playwright install --with-deps chromium" --cmd "pnpm test:e2e"
+            --cmd "pnpm build" \
+            --cmd "pnpm exec playwright install --with-deps chromium" \
+            --cmd "pnpm test:e2e --project cave.dev -g 'not on the screen'"

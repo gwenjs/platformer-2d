@@ -41,6 +41,7 @@ export const Left = /* @__PURE__ */ defineStore(
   { scope: "scene" },
 );
 
+let visits = 0;
 /** How many levels each scene has now. */
 const calls = /* @__PURE__ */ new WeakMap<object, number>();
 const motions = /* @__PURE__ */ new WeakMap<object, Map<EntityId, PlatformerMotion>>();
@@ -108,7 +109,7 @@ export function useHotLevel(level: PlatformerLevel): {
   const kept = left.heroes[nth] ?? undefined;
   let hero: EntityId | undefined;
   let still = kept !== undefined;
-  let told = !saved;
+  let told = !saved && visits++ === 0;
   // Not in `entered`: the systems of a scene hear nothing before its first frame.
   onBeforeUpdate(() => {
     if (told || hero === undefined) return;
