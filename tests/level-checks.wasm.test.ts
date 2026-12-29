@@ -156,7 +156,7 @@ describe("a level with a mistake, in dev", () => {
       block,
     }));
     expect(without.lines).toEqual([
-      "level.respawns has no actor to play it. Give `respawn` in the second argument.",
+      "level.respawns has no actor to play it. Give `respawn` in the last argument.",
     ]);
   });
 
@@ -176,7 +176,7 @@ describe("a level with a mistake, in dev", () => {
   it("says which actor is missing, for a game with no TypeScript", async () => {
     const level = { ...good, enemies: [{ at: [0, 0], ...path }], coins: [] };
     const line = (list: string, actor: string) =>
-      `level.${list} has no actor to play it. Give \`${actor}\` in the second argument.`;
+      `level.${list} has no actor to play it. Give \`${actor}\` in the last argument.`;
     const without = await mistakes(level, ({ hero, block }) => ({ hero, block }));
     expect(without.lines).toEqual([line("enemies", "enemy")]);
     expect((await mistakes(level, () => undefined)).lines).toEqual([
@@ -191,7 +191,7 @@ describe("a level with a mistake, in dev", () => {
     const { error, lines } = await mistakes({ ...good, gravity: 0 }, own);
     expect(error).toMatchObject({ code: "PLATFORMER:LEVEL_INVALID" });
     expect(lines).toEqual([
-      'The gravity is 0, in the level or in its world, and nothing gives it to the crates. Add `gravity: useGravity` to the second argument, with `import { useGravity } from "@gwenjs/physics2d"`. For the hero only, write it in the `hero` of the level.',
+      'The gravity is 0, in the level or in its world, and nothing gives it to the crates. Add `gravity: useGravity` to the last argument, with `import { useGravity } from "@gwenjs/physics2d"`. For the hero only, write it in the `hero` of the level.',
     ]);
     expect((await mistakes({ ...good, gravity: 0 })).error).toBeUndefined();
     const hero = { ...good.hero, gravity: 0 };

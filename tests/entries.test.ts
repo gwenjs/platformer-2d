@@ -298,7 +298,7 @@ describe("the bundle of a game", () => {
         "score.js",
         "world/level.js",
         "world/progress.js",
-        "world/route.js",
+        "world/stop.js",
       ],
       ["coin", "door", "fall", "progress", "score"].map((name) => `platformer:${name}`),
       ["", "/actor", "/scene", "/store", "/system"]
