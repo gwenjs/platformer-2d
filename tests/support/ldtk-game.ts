@@ -1,19 +1,12 @@
 import { spawnSync } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { GwenApp, resolveGwenConfig } from "@gwenjs/app/resolve";
 import { build, createServer } from "vite";
 import type { HotPayload, Plugin, ViteDevServer } from "vite";
 import type { LdtkOptions } from "../../src/ldtk.js";
+import { installKit } from "./installed.js";
 import { root } from "./repo.js";
 
 export const TYPES = ".gwen/types/ldtk.d.ts";
@@ -32,11 +25,7 @@ export class LdtkGame {
 
   constructor(files: Readonly<Record<string, string>>) {
     for (const [file, text] of Object.entries(files)) this.write(file, text);
-    const modules = path.join(this.folder, "node_modules/@gwenjs");
-    mkdirSync(modules, { recursive: true });
-    symlinkSync(root, path.join(modules, "platformer-2d"), "dir");
-    for (const name of ["core", "kit", "schema"])
-      symlinkSync(path.join(root, "node_modules/@gwenjs", name), path.join(modules, name), "dir");
+    installKit(this.folder);
   }
   write(file: string, text: string): void {
     const target = path.join(this.folder, file);
