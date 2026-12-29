@@ -28,6 +28,11 @@ function player(page: Page) {
     seen.push(state);
     return state;
   };
+  /** One step of the game, or two: it makes 60 a second, so one frame of 16 ms in 25 only draws. */
+  const step = async (): Promise<Moves> => {
+    await frame();
+    return frame();
+  };
   /** Runs until `there`. Gives the frames of this part only. */
   const until = async (there: (state: Moves, before: Moves) => boolean): Promise<Moves[]> => {
     const part: Moves[] = [];
@@ -40,7 +45,7 @@ function player(page: Page) {
     }
     throw new Error(`not in 300 frames: ${JSON.stringify(before)}`);
   };
-  return { seen, frame, until };
+  return { seen, frame, step, until };
 }
 const falls = (state: Moves, before: Moves): boolean => state.y > before.y;
 const stands =
@@ -63,7 +68,7 @@ test("the four moves are played with the keyboard, in one level", async ({ page 
       return page.evaluate(() => window.moves?.grounded);
     })
     .toBe(true);
-  const { seen, frame, until } = player(page);
+  const { seen, frame, step, until } = player(page);
   const { keyboard } = page;
   const score = page.locator('[data-gwen-hud="score"]');
   const jumps = () => seen.at(-1)?.jumps;
@@ -74,7 +79,7 @@ test("the four moves are played with the keyboard, in one level", async ({ page 
   await keyboard.down("Space");
   await until(falls);
   await keyboard.up("Space");
-  await frame();
+  await step();
   await keyboard.down("Space");
   await until(stands(90));
   await keyboard.up("Space");
@@ -115,7 +120,7 @@ test("the four moves are played with the keyboard, in one level", async ({ page 
   await keyboard.down("ArrowUp");
   await until(({ y }) => y < -200);
   await keyboard.up("ArrowUp");
-  await frame();
+  await step();
   const hung = seen.at(-1);
   for (let i = 0; i < 15; i += 1) await frame();
   expect(seen.at(-1)).toMatchObject({ y: hung?.y, active: ["ladder"] });

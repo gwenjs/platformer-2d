@@ -12,6 +12,7 @@ export interface Cave {
 declare global {
   interface Window {
     cave?: Cave;
+    caveSteps?: number;
     caveTools?: {
       there(group: "ground" | "hero", x: number, y: number): boolean;
       go(scene: string): void;
