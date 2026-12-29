@@ -51,19 +51,21 @@ test("the hero runs, jumps on the block and stands on it", async ({ page }) => {
   if (step() === 0) expect(ran).toBeGreaterThan(75);
   else expect(Math.abs(ran - 48)).toBeLessThan(10);
   await page.keyboard.down("Space");
-  let [now, top] = [start, start.bottom];
-  for (let i = 0; i < 90 && now.x - start.x <= 150; i += 1) {
+  let top = start.bottom;
+  let running = true;
+  // A jump is 50 steps or so. The hero lets go of the run above the block.
+  for (let i = 0; i < 90; i += 1) {
     await frames(page, 1);
-    now = await hero();
-    top = Math.min(top, now.bottom);
+    const { x, bottom } = await hero();
+    top = Math.min(top, bottom);
+    if (running && x - start.x > 150) await page.keyboard.up("ArrowRight");
+    running &&= x - start.x <= 150;
   }
-  expect(now.x - start.x).toBeGreaterThan(150);
-  // The kit jumps 120 high. From the first step on, the game says 104. A step in the air takes a few.
+  await page.keyboard.up("Space");
+  expect(running).toBe(false);
+  // The kit jumps 120 high or more. From the first step on, the game says 104, or a little less.
   if (step() === 0) expect(start.bottom - top).toBeGreaterThan(111);
   else expect(Math.abs(start.bottom - top - 102)).toBeLessThan(7);
-  await page.keyboard.up("ArrowRight");
-  await page.keyboard.up("Space");
-  await frames(page, 60);
   // On the block of 40, and not on the floor.
   near((await hero()).bottom, start.bottom - 40);
   expect(problems).toEqual([]);
