@@ -78,25 +78,39 @@ test("shows its hero whole when it jumps, and its first picture does not slide",
     await page.keyboard.up("Space");
     return { y: Math.min(...seen.map(({ y }) => y)), top: Math.min(...seen.map(({ top }) => top)) };
   };
-  // A jump goes 120 up at least: from the ground, then from the step, the highest block of the level.
+  /** Runs, jumps when it is at `from`, and stops over `to`. */
+  const hop = async (from: number, to: number) => {
+    const x = async () => (await heroOf(page)).x;
+    await page.keyboard.down("ArrowRight");
+    for (let i = 0; i < 100 && (await x()) < from; i += 1) await page.clock.runFor(16);
+    await page.keyboard.down("Space");
+    for (let i = 0; i < 100 && (await x()) < to; i += 1) await page.clock.runFor(16);
+    await page.keyboard.up("ArrowRight");
+    await page.keyboard.up("Space");
+    await page.clock.runFor(500);
+  };
+  // A jump goes 120 up at least. The first one is from the ground.
   const ground = await jump();
   expect(ground.y).toBeLessThan(280 - 120);
   expect(ground.top).toBeGreaterThan(0);
 
-  const x = async () => (await heroOf(page)).x;
   await page.clock.runFor(500);
-  await page.keyboard.down("ArrowRight");
-  for (let i = 0; i < 100 && (await x()) < 255; i += 1) await page.clock.runFor(16);
-  await page.keyboard.down("Space");
-  for (let i = 0; i < 100 && (await x()) < 390; i += 1) await page.clock.runFor(16);
-  await page.keyboard.up("ArrowRight");
-  await page.keyboard.up("Space");
-  await page.clock.runFor(500);
+  await hop(255, 390);
   // The top of the step is at 200, and the hero is 40 high.
   expect((await heroOf(page)).y).toBeCloseTo(180, 0);
   const step = await jump();
   expect(step.y).toBeLessThan(180 - 120);
   expect(step.top).toBeGreaterThan(0);
+
+  // The highest block of the game is in the second level: its top is at 140.
+  await finish(page, [680]);
+  await page.clock.runFor(500);
+  await hop(385, 540);
+  await hop(620, 800);
+  expect((await heroOf(page)).y).toBeCloseTo(120, 0);
+  const highest = await jump();
+  expect(highest.y).toBeLessThan(120 - 120);
+  expect(highest.top).toBeGreaterThan(0);
 });
 
 test("has a door, coins that turn, and a platform and a slime that go back and forth", async ({

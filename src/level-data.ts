@@ -101,7 +101,8 @@ export interface PlacedLevel {
   readonly coins: readonly EntityId[];
   /**
    * The box around the level, in world units: `x` and `y` are its top left. On a camera, its top is a
-   * ceiling: a hero that jumps from the highest block leaves the screen. See {@link cameraBounds}.
+   * ceiling: in a level higher than the screen, the view does not go over it, and a hero that jumps
+   * there leaves the screen. For a camera, see {@link cameraBounds}.
    */
   readonly bounds: {
     readonly x: number;

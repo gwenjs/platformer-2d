@@ -132,7 +132,7 @@ Read `hero.entityId` in an `onEnter` written after the call: the hero is made wh
 
 `cameraBounds` is the same box with no top. Give it to the camera as it is, whatever the size of the screen: the view stops at both sides and at the bottom of the level, and goes as high as the hero jumps. A level narrower than the screen is in the middle of it, and a lower one rests on the bottom of the screen.
 
-For a level with a ceiling, such as a cave, write `use2DCamera({ bounds })`: the view stops at the top of the highest thing too, and a hero that jumps over it leaves the screen.
+For a ceiling, in a level higher than the screen, write `use2DCamera({ bounds })`: the view stops at the top of the highest thing too, and a hero that jumps over it leaves the screen.
 
 ## The settings of a level
 

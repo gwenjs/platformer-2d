@@ -94,6 +94,25 @@ test("a save that makes the level deeper moves the bottom of the view", async ({
   expect((await step(page)).camera.y).toBe(440 - 360);
 });
 
+test("a camera with the bounds of its level has a ceiling", async ({ page }) => {
+  await open(page);
+  // The attic goes from its hero, at 80, to 1140: it is higher than the screen, which is 720 high.
+  await save(
+    page,
+    ATTIC,
+    SAVED_ATTIC.replace("[0, 120], w: 1000, h: 40", "[0, 620], w: 1000, h: 1040"),
+    "Attic",
+  );
+  await page.evaluate(() => window.caveTools?.go("Attic"));
+  await until(page, ({ hero }) => hero.y < 200);
+  await until(page, ({ hero }) => Math.abs(hero.y - 80) < 1);
+  await page.keyboard.down("Space");
+  const jump = await until(page, ({ hero }) => hero.y < 0);
+  await page.keyboard.up("Space");
+  // The view stays at the top of the level. With no ceiling, it would be on the hero.
+  expect(new Set(jump.map(({ camera }) => camera.y))).toEqual(new Set([80 + 360]));
+});
+
 test("a save in the middle of a jump does not cut it", async ({ page }) => {
   await runTo600(page);
   /** How high the hero goes from its floor, with what happens on the way up. */

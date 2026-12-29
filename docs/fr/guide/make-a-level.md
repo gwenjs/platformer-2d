@@ -132,7 +132,7 @@ Lisez `hero.entityId` dans un `onEnter` écrit après l'appel : le héros est cr
 
 `cameraBounds` est la même boîte, sans haut. Donnez-la à la caméra telle quelle, quelle que soit la taille de l'écran : la vue s'arrête aux deux côtés et au bas du niveau, et monte aussi haut que le héros saute. Un niveau plus étroit que l'écran est au milieu, et un niveau moins haut repose sur le bas de l'écran.
 
-Pour un niveau avec un plafond, comme une grotte, écrivez `use2DCamera({ bounds })` : la vue s'arrête aussi au sommet de la chose la plus haute, et un héros qui saute au-dessus sort de l'écran.
+Pour un plafond, dans un niveau plus haut que l'écran, écrivez `use2DCamera({ bounds })` : la vue s'arrête aussi au sommet de la chose la plus haute, et un héros qui saute au-dessus sort de l'écran.
 
 ## Les réglages d'un niveau
 

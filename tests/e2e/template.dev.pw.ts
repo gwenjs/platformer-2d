@@ -137,8 +137,9 @@ test("a game that was just installed has a hero that the camera follows at its f
     // At its start, on the ground: a picture that has no place yet is at 0, 0.
     await expect.poll(async () => (await see())?.y ?? 0, { timeout: 30_000 }).toBeCloseTo(280, 0);
     // Under 520, the view is at the end of the level. A view that does not follow would stay there.
+    // Looks often: the ground ends at 680, and a hero that falls is back where this proves nothing.
     await page.keyboard.down("ArrowRight");
-    await expect.poll(async () => (await see())?.x ?? 0).toBeGreaterThan(600);
+    await expect.poll(async () => (await see())?.x ?? 0, { intervals: [20] }).toBeGreaterThan(600);
     await page.keyboard.up("ArrowRight");
     await expect.poll(async () => hero && (await see()) && away(hero)).toBeLessThan(5);
   } finally {

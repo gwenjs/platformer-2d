@@ -206,8 +206,8 @@ test("a level of 20 lines plays, and a camera follows its hero", async ({ page }
   // The platform: it carries a hero that holds no key.
   const way = await until(page, (state) => standing(state) && state.hero.x > 540);
   await page.keyboard.down("Space");
-  await until(page, ({ hero }) => hero.y < 200);
-  await until(page, standing);
+  way.push(...(await until(page, ({ hero }) => hero.y < 200)));
+  way.push(...(await until(page, standing)));
   await page.keyboard.up("Space");
   await page.keyboard.up("ArrowRight");
   const from = (await until(page, ({ hero }) => hero.x > 0))[0]?.hero.x ?? 0;
@@ -233,14 +233,6 @@ test("a level of 20 lines plays, and a camera follows its hero", async ({ page }
   expect(end?.camera.x).toBe(760);
   expect(end?.heard).toEqual(["coin", "coin", "stomp"]);
   expect(problems).toEqual([]);
-});
-
-test("a camera with the bounds of its level has a ceiling", async ({ page }) => {
-  await open(page);
-  await go(page, "Attic");
-  // The attic goes from 80 to 140, less than the screen: with a ceiling, it is in the middle. With no
-  // top, its bottom would be on the one of the screen.
-  expect((await now(page)).camera).toEqual({ x: 0, y: (80 + 140) / 2 });
 });
 
 test("a game with one level carries nothing of the world", () => {
