@@ -2,6 +2,7 @@
 
 Kit de jeu de plateforme 2D pour GWEN : les règles du genre, sur `@gwenjs/physics2d`.
 
+- [Votre premier jeu de plateforme](./guide/your-first-platformer.md) : commencez ici
 - [Démarrage](./guide/getting-started.md)
 - [Déplacer un héros](./guide/move-a-hero.md)
 - [Plus de mouvements](./guide/more-moves.md) : double saut, glissade sur un mur, ruée, échelle
