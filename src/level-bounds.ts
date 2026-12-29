@@ -22,3 +22,13 @@ export function levelBounds(level: PlatformerLevel): PlacedLevel["bounds"] {
   }
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
+
+/**
+ * Higher than any hero goes. It is a number, and not `Infinity`: a camera adds `y` and `height` to
+ * have the bottom, which would not be a number.
+ */
+const SKY = 1_000_000;
+/** The same box with no top. The kit does not know the size of a hero, nor how high its moves take it. */
+export function openTop({ y, height, ...sides }: PlacedLevel["bounds"]): PlacedLevel["bounds"] {
+  return { ...sides, y: y - SKY, height: height + SKY };
+}

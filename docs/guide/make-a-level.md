@@ -109,7 +109,7 @@ export const Lives = defineSystem("lives", () => {
 
 ## Follow the hero with a camera
 
-The call returns a `PlacedLevel`: the `hero` and the `bounds` of the level. That is what a camera needs, the one of `@gwenjs/camera2d` for example:
+The call returns a `PlacedLevel`: the `hero` and the `cameraBounds` of the level. That is what a camera needs, the one of `@gwenjs/camera2d` for example:
 
 ```ts
 import { defineScene, onEnter } from "@gwenjs/core/scene";
@@ -120,8 +120,8 @@ import { Hero } from "../actors/Hero";
 import { hills } from "../levels/hills";
 
 export const Hills = defineScene("Hills", () => {
-  const { hero, bounds } = usePlatformerLevel(hills, { hero: Hero, block: Block });
-  const camera = use2DCamera({ bounds });
+  const { hero, cameraBounds } = usePlatformerLevel(hills, { hero: Hero, block: Block });
+  const camera = use2DCamera({ bounds: cameraBounds });
   onEnter(() => camera.follow(hero.entityId));
 });
 ```
@@ -130,7 +130,9 @@ Read `hero.entityId` in an `onEnter` written after the call: the hero is made wh
 
 `bounds` is `{ x, y, width, height }`, and `x`, `y` is its top left. It holds the start of the hero, the blocks, the coins, and the platforms and enemies with their paths. A level does not know the size of a hero, a coin or an enemy: `bounds` reads their centre.
 
-The camera keeps its **centre** in `bounds`, not its whole view: at the end of a level, half of the screen can be outside. To stop earlier, give it a smaller box: `{ ...bounds, x: bounds.x + 400, width: bounds.width - 800 }` for a view of 800.
+`cameraBounds` is the same box with no top. Give it to the camera as it is, whatever the size of the screen: the view stops at both sides and at the bottom of the level, and goes as high as the hero jumps. A level narrower than the screen is in the middle of it, and a lower one rests on the bottom of the screen.
+
+For a level with a ceiling, such as a cave, write `use2DCamera({ bounds })`: the view stops at the top of the highest thing too, and a hero that jumps over it leaves the screen.
 
 ## The settings of a level
 

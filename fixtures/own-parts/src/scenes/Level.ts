@@ -11,14 +11,14 @@ import { useCamera } from "../parts/camera";
 import { useSounds } from "../parts/sounds";
 
 export const Level = defineScene("Level", () => {
-  const { hero, bounds } = usePlatformerLevel(level, {
+  const placed = usePlatformerLevel(level, {
     hero: Hero,
     block: Block,
     coin: Coin,
     gravity: useGravity,
   });
   usePlatformerSounds(useSounds());
-  useCamera(hero, bounds);
+  useCamera(placed);
   useExit();
   const crate = useActor(Crate);
   onEnter(() => void crate.spawn({ at: [900, -1] }));

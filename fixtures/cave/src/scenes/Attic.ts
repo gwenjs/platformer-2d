@@ -18,6 +18,7 @@ export const Attic = defineScene("Attic", () => {
   const cellar = useActor(Block);
   const boxes = [{ w: 600, h: 40, offsetX: 0, offsetY: 0 }];
   onEnter(() => void cellar.spawn({ boxes }, { at: [-700, 620] }));
+  // The top of the level is a ceiling for the view.
   const camera = use2DCamera({ bounds });
   useSystem(Spy(hero));
   onEnter(() => camera.follow(hero.entityId, { lerp: 1 }));

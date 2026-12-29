@@ -17,7 +17,7 @@ export const Level = defineScene("Level", (self) => {
   usePlatformerLooks(looks);
   usePlatformerSounds(sounds);
   // `self` says which level a door leads to. Who plays it: here, the ready actors of the kit.
-  const { hero, bounds } = useWorldLevel(world, self, {
+  const { hero, cameraBounds } = useWorldLevel(world, self, {
     hero: Hero,
     block: Block,
     platform: Platform,
@@ -28,6 +28,6 @@ export const Level = defineScene("Level", (self) => {
   });
   useHudText("keys", "top-right").set("Arrows: run\nSpace: jump");
 
-  const camera = use2DCamera({ bounds });
+  const camera = use2DCamera({ bounds: cameraBounds });
   onEnter(() => camera.follow(hero.entityId));
 });

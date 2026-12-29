@@ -7,14 +7,14 @@ import { Spy } from "../spy";
 import { world } from "../world";
 
 export const Level = defineScene("Level", (self) => {
-  const { hero, bounds, level } = useWorldLevel(world, self, {
+  const { hero, cameraBounds, level } = useWorldLevel(world, self, {
     hero: Hero,
     block: Block,
     coin: Coin,
     door: Door,
     enemy: Enemy,
   });
-  const camera = use2DCamera({ bounds });
+  const camera = use2DCamera({ bounds: cameraBounds });
   useSystem(Spy({ hero, level }));
   onEnter(() => camera.follow(hero.entityId, { lerp: 1 }));
 });

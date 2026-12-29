@@ -58,7 +58,7 @@ Elle prend tout ce qui a un `play()` : `Playable` est son type. `new Audio("/jum
 
 ## La caméra
 
-Le kit n'a pas de caméra. Le niveau donne `hero` et `bounds`, et une caméra n'a besoin de rien d'autre :
+Le kit n'a pas de caméra. Le niveau donne `hero`, `cameraBounds` et [`bounds`](./make-a-level.md#suivre-le-heros-avec-une-camera), et une caméra n'a besoin de rien d'autre :
 
 ::: code-group
 
