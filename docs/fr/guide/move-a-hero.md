@@ -51,7 +51,7 @@ export function myKeys(): PlatformerIntent {
 - Il monte et descend une pente jusqu'à 45 degrés. Dans une descente raide, un héros plus rapide que par défaut peut quitter le sol un moment quand le jeu tourne à 30 pas par seconde.
 - Une plateforme avec un corps cinématique le porte.
 - **Il ne pousse pas une caisse.** Un corps dynamique l'arrête comme un mur, et ne bouge pas. Sautez dessus.
-- La gravité de `physics2d()` ne le tire pas : le personnage bouge avec sa propre vitesse. Réglez aussi `gravity` ici quand vous changez celle du monde.
+- La gravité de `physics2d()` ne le tire pas : le personnage bouge avec sa propre vitesse. `platformer({ gravity })` règle les deux. Dans un jeu sans cette ligne, réglez aussi `gravity` ici quand vous changez celle du monde.
 - D'une réserve d'acteurs, il revient sans vitesse. Il garde son dernier côté, et les réglages que vous avez changés.
 
 `usePlatformerMovement` donne un `PlatformerMovement`. `PlatformerMovementOptions` est le type de ses options.

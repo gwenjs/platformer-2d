@@ -17,8 +17,6 @@ Ouvrez `http://localhost:3000`. Les flèches gauche et droite font courir, et la
 
 Laissez le jeu ouvert, et ouvrez le dossier `my-game` dans votre éditeur. Chaque fois que vous enregistrez un fichier, le jeu le montre aussitôt.
 
-Le kit est une ligne de `gwen.config.ts` : `platformer()` apporte la physique, la caméra, les touches et le renderer. Ses [options](./getting-started.md#en-une-ligne) les changent : avec `platformer({ gravity: 900 })`, chaque saut est plus haut.
-
 ## Votre premier niveau
 
 Un niveau est une liste d'endroits. Mettez ceci dans `src/levels/meadow.ts`, à la place de tout ce qu'il contient :
@@ -195,6 +193,7 @@ Tous les ennemis de vos niveaux sont maintenant des chauves-souris. Sautez sur l
 - [Ennemis et pièces](./enemies-and-coins.md) : un boss, un cœur, les points de chaque chose.
 - [Plus de mouvements](./more-moves.md) : un double saut, une ruée, une échelle.
 - [Mettez vos images](./give-it-your-art.md) : vos propres images.
+- [Démarrage](./getting-started.md#en-une-ligne) : `platformer()`, la seule ligne de `gwen.config.ts`, et ses options. Avec `platformer({ gravity: 900 })`, chaque saut est plus haut.
 - `npm run build` écrit le jeu dans `dist/` : mettez ce qu'il contient à la racine de n'importe quel serveur web. Les lignes `[gwen:features]` qu'il affiche ne sont pas des erreurs.
 
 ## Licence

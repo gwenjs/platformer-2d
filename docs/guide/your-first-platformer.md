@@ -17,8 +17,6 @@ Open `http://localhost:3000`. The left and right arrows run, and the space bar j
 
 Leave the game open, and open the folder `my-game` in your editor. Each time you save a file, the game shows it at once.
 
-The kit is one line of `gwen.config.ts`: `platformer()` brings the physics, the camera, the keys and the renderer. Its [options](./getting-started.md#in-one-line) change them: with `platformer({ gravity: 900 })`, each jump is higher.
-
 ## Your first level
 
 A level is a list of places. Put this in `src/levels/meadow.ts`, in place of all that it holds:
@@ -195,6 +193,7 @@ All the enemies of your levels are bats now. Jump on one, twice.
 - [Enemies and coins](./enemies-and-coins.md): a boss, a heart, the points of each thing.
 - [More moves](./more-moves.md): a double jump, a dash, a ladder.
 - [Give it your art](./give-it-your-art.md): your own pictures.
+- [Getting started](./getting-started.md#in-one-line): `platformer()`, the one line of `gwen.config.ts`, and its options. With `platformer({ gravity: 900 })`, each jump is higher.
 - `npm run build` writes the game in `dist/`: put what it holds at the root of any web server. The lines `[gwen:features]` that it prints are not errors.
 
 ## Licence

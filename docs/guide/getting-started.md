@@ -2,7 +2,7 @@
 
 ## In one line
 
-`@gwenjs/platformer-2d/module` lists the modules of a platformer for you: the physics, the camera, the keys and the renderer.
+`@gwenjs/platformer-2d/module` lists the modules of a platformer for you.
 
 The kit is not published yet: this command works from the first release.
 
@@ -153,7 +153,7 @@ An object of your own game sends the same events with `emit`: a coin that you wr
 
 ## Controls
 
-The entry `@gwenjs/platformer-2d/controls` holds the keys of the hero. Only this entry, the ready hero and `input` of [the line](#in-one-line) need `@gwenjs/input`: a game that reads its own keys does not install it.
+The entry `@gwenjs/platformer-2d/controls` holds the keys of the hero. Only this entry, the ready hero and `input` of [the line](#in-one-line) need `@gwenjs/input`: a game that reads its own keys writes `modules: { input: false }` in the line, and does not install it.
 
 ```sh
 pnpm add @gwenjs/input

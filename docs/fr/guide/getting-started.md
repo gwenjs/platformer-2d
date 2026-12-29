@@ -2,7 +2,7 @@
 
 ## En une ligne
 
-`@gwenjs/platformer-2d/module` liste pour vous les modules d'un jeu de plateforme : la physique, la caméra, les touches et le renderer.
+`@gwenjs/platformer-2d/module` liste pour vous les modules d'un jeu de plateforme.
 
 Le kit n'est pas encore publié : cette commande marche à partir de la première version.
 
@@ -58,7 +58,7 @@ export default defineConfig({
 
 ## Sans la ligne
 
-Le kit est aussi une bibliothèque : un jeu peut prendre ses parties, et lister ses modules lui-même. La physique est celui dont le kit a besoin.
+Le kit est aussi une bibliothèque : un jeu peut prendre ses parties, et lister ses modules lui-même. La physique est le module dont le kit a besoin.
 
 ```sh
 pnpm add @gwenjs/platformer-2d @gwenjs/physics2d
@@ -153,7 +153,7 @@ Un objet de votre jeu envoie les mêmes événements avec `emit` : une pièce é
 
 ## Commandes
 
-L'entrée `@gwenjs/platformer-2d/controls` contient les touches du héros. Seuls cette entrée, le héros prêt et `input` de [la ligne](#en-une-ligne) demandent `@gwenjs/input` : un jeu qui lit ses propres touches ne l'installe pas.
+L'entrée `@gwenjs/platformer-2d/controls` contient les touches du héros. Seuls cette entrée, le héros prêt et `input` de [la ligne](#en-une-ligne) demandent `@gwenjs/input` : un jeu qui lit ses propres touches écrit `modules: { input: false }` dans la ligne, et ne l'installe pas.
 
 ```sh
 pnpm add @gwenjs/input
