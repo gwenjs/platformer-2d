@@ -7,6 +7,7 @@ import { DASH, DOUBLE_JUMP, LADDER, WALL_SLIDE } from "../src/moves.js";
 import { createPlatformerContext } from "../src/controls.js";
 import { WorldHooks } from "../src/world.js";
 import { root } from "./support/repo.js";
+import { tableOf } from "./support/table.js";
 
 const docs = path.join(root, "docs");
 const pages = (dir: string): string[] =>
@@ -160,21 +161,25 @@ describe("the docs", () => {
     expect(readme.split("\n## Licence\n")[1]).toContain(`(docs/${dir}/your-first-platformer.md)`);
   });
 
-  it.each(["guide", "fr/guide"])(
-    "%s/move-a-hero.md gives the settings and their defaults",
-    (dir) => {
-      const text = readFileSync(path.join(docs, dir, "move-a-hero.md"), "utf8");
-      const rows = [...text.matchAll(/^\| `(\w+)` \| ([\d.]+) \|/gm)];
-      expect(Object.fromEntries(rows.map(([, name, value]) => [name, Number(value)]))).toEqual(
-        createPlatformerMotion().settings,
-      );
-    },
-  );
+  it.each([
+    ["guide", "Setting"],
+    ["fr/guide", "Réglage"],
+  ])("%s/move-a-hero.md gives the settings and their defaults", (dir, title) => {
+    const text = readFileSync(path.join(docs, dir, "move-a-hero.md"), "utf8");
+    const rows = tableOf(text, title).map(([name = "", value]) => [
+      name.replaceAll("`", ""),
+      Number(value),
+    ]);
+    expect(Object.fromEntries(rows)).toEqual(createPlatformerMotion().settings);
+  });
 
-  it.each(["guide", "fr/guide"])("%s/more-moves.md gives the priority of each move", (dir) => {
+  it.each([
+    ["guide", "Move"],
+    ["fr/guide", "Mouvement"],
+  ])("%s/more-moves.md gives the priority of each move", (dir, title) => {
     const text = readFileSync(path.join(docs, dir, "more-moves.md"), "utf8");
-    const rows = [...text.matchAll(/^\| `(use\w+)` \| (-\d+) \|/gm)];
-    expect(rows.map(([, name, value]) => [name, Number(value)])).toEqual([
+    const rows = tableOf(text, title);
+    expect(rows.map(([name = "", value]) => [name.replaceAll("`", ""), Number(value)])).toEqual([
       ["useDash", DASH],
       ["useLadder", LADDER],
       ["useWallSlide", WALL_SLIDE],

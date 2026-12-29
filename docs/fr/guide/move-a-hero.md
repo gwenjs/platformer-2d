@@ -87,7 +87,7 @@ const movement = usePlatformerMovement({ intent, run: 300 });
 movement.settings.jump = 700; // le prochain saut
 ```
 
-Pour régler tous les héros d'un jeu, donnez les réglages au plugin `PlatformerPlugin` :
+Pour régler tous les héros d'un jeu, écrivez les réglages dans la [ligne du kit](./getting-started.md#en-une-ligne) : `platformer({ gravity: 900 })`. Un jeu qui n'a pas cette ligne les donne au plugin `PlatformerPlugin` :
 
 ```ts
 // gwen.config.ts
@@ -100,7 +100,7 @@ plugins: [
 ],
 ```
 
-En dev, un mauvais nom ou une mauvaise valeur arrête le jeu. Un réglage est lu dans le kit, puis ce plugin, puis le [monde](./many-levels.md), le [niveau](./make-a-level.md#les-reglages-d-un-niveau) et le héros : le dernier l'emporte.
+Un mauvais nom ou une mauvaise valeur arrête le build avec la ligne, et le jeu en dev avec le plugin. Un réglage est lu dans le kit, puis le jeu, puis le [monde](./many-levels.md), le [niveau](./make-a-level.md#les-reglages-d-un-niveau) et le héros : le dernier l'emporte.
 
 ### À quelle hauteur saute-t-il ?
 

@@ -20,6 +20,60 @@ export default defineConfig({
 });
 ```
 
+## In one line
+
+`@gwenjs/platformer-2d/module` lists the modules of a platformer for you.
+
+```sh
+pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/camera2d @gwenjs/input @gwenjs/renderer-html
+```
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import platformer from "@gwenjs/platformer-2d/module";
+
+export default defineConfig({
+  modules: [platformer()],
+});
+```
+
+`PlatformerOptions` is the type of its options. They are the [settings](./move-a-hero.md#the-settings) of all the heroes, and `controls`, the [keys](#controls):
+
+```ts
+platformer({ gravity: 900, run: 300, controls: { jump: ["KeyW"] } });
+```
+
+`gravity` pulls the hero, and the crates and the other dynamic bodies too: 1500 when you do not write it. A game that lists `physics2d()` itself, with no `platformer()`, keeps the one of `physics2d()` for its crates, about 490.
+
+Change what the line brings with `modules`. Each name takes the options of its module.
+
+| Name | Package | You can also write |
+|---|---|---|
+| `physics2d` | `@gwenjs/physics2d` | |
+| `camera` | `@gwenjs/camera2d` | `false`, or another module |
+| `input` | `@gwenjs/input` | `false`, when your game has its [own keys](./use-your-own.md): nothing reads `controls` then |
+| `renderer` | `@gwenjs/renderer-html` | `false`, or another renderer |
+
+With `false` or another module, you do not install the package. TypeScript then needs `skipLibCheck: true`, as in the games that `gwen init` makes.
+
+`modules: { physics2d: { gravity: { y: 490 } } }` changes the crates only.
+
+The [score](./enemies-and-coins.md#on-the-screen) needs `@gwenjs/renderer-html`. With another renderer, list it too, and say which one draws:
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import platformer from "@gwenjs/platformer-2d/module";
+import rendererHtml from "@gwenjs/renderer-html/module";
+import three from "@gwenjs/renderer-three/module";
+
+export default defineConfig({
+  modules: [platformer({ modules: { renderer: three() } }), rendererHtml()],
+  contracts: { visual: "@gwenjs/renderer-three" },
+});
+```
+
 ## The parts
 
 Take the parts you want. A part you do not import is not in your game.
@@ -32,6 +86,7 @@ Take the parts you want. A part you do not import is not in your game.
 | `@gwenjs/platformer-2d/hud` | The [score on the screen](./enemies-and-coins.md#on-the-screen) | A renderer |
 | `@gwenjs/platformer-2d/ldtk` | Levels [drawn in LDtk](./draw-levels-with-ldtk.md), for `gwen.config.ts` | Nothing |
 | `@gwenjs/platformer-2d/looks` | The [pictures](./give-it-your-art.md) of the ready actors, and of yours | A renderer that draws pictures |
+| `@gwenjs/platformer-2d/module` | The kit [in one line](#in-one-line) of `gwen.config.ts` | `@gwenjs/physics2d`, and the packages of the line that you keep |
 | `@gwenjs/platformer-2d/player` | The [ready hero](./ready-actors.md) | `@gwenjs/physics2d`, `@gwenjs/input` and a renderer |
 | `@gwenjs/platformer-2d/world` | The doors of a game with [many levels](./many-levels.md) | `@gwenjs/physics2d` |
 
@@ -98,7 +153,7 @@ An object of your own game sends the same events with `emit`: a coin that you wr
 
 ## Controls
 
-The entry `@gwenjs/platformer-2d/controls` holds the keys of the hero. Only this entry and the ready hero need `@gwenjs/input`: a game that reads its own keys does not install it.
+The entry `@gwenjs/platformer-2d/controls` holds the keys of the hero. Only this entry, the ready hero and `input` of [the line](#in-one-line) need `@gwenjs/input`: a game that reads its own keys does not install it.
 
 ```sh
 pnpm add @gwenjs/input

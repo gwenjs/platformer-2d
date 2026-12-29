@@ -70,7 +70,7 @@ Le kit n'a pas de caméra. Le niveau donne `hero` et `bounds`, et une caméra n'
 
 La vôtre écrit où elle est dans `cameraManager` : tous les renderers de GWEN le lisent là. GWEN ajoute ce service à tous les jeux, sans paquet pour la caméra.
 
-`@gwenjs/camera2d` a besoin de `camera2d()` dans les `modules` de `gwen.config.ts`.
+`@gwenjs/camera2d` a besoin de `camera2d()`, ou de [`platformer()`](./getting-started.md#en-une-ligne) qui l'apporte, dans les `modules` de `gwen.config.ts`.
 
 ## Le héros
 

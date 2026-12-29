@@ -57,6 +57,7 @@ export default defineConfig({
         hud: resolve(import.meta.dirname, "src/hud.ts"),
         ldtk: resolve(import.meta.dirname, "src/ldtk.ts"),
         looks: resolve(import.meta.dirname, "src/looks.ts"),
+        module: resolve(import.meta.dirname, "src/module.ts"),
         player: resolve(import.meta.dirname, "src/player.ts"),
         world: resolve(import.meta.dirname, "src/world.ts"),
       },

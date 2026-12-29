@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { now, open, until } from "./support/cave.js";
 import type { Cave } from "./support/cave.js";
-import { mark, said, samePage, save, warm, write } from "./support/save.js";
+import { mark, messageOfKit, said, samePage, save, warm, write } from "./support/save.js";
 
 const levels = path.join(process.env["E2E_GAMES"] ?? "", "cave.dev/src/levels");
 const CAVE = path.join(levels, "cave.ts");
@@ -285,7 +285,7 @@ test("a wrong value shows its message on the page, and the game goes on after th
   page,
 }) => {
   const { hero } = await runTo600(page);
-  const message = page.getByRole("alert");
+  const message = messageOfKit(page);
   await expect(message).toHaveCount(0);
   await save(page, CAVE, script(level([400, 0, 40, 0])));
   await expect(message).toHaveText(

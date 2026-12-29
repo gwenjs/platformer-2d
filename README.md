@@ -4,6 +4,24 @@
 
 The main entry holds rules only: no renderer, no input and no sound. The [ready actors](#ready-actors) draw.
 
+## In one line
+
+```sh
+pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/camera2d @gwenjs/input @gwenjs/renderer-html
+```
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import platformer from "@gwenjs/platformer-2d/module";
+
+export default defineConfig({
+  modules: [platformer()],
+});
+```
+
+`@gwenjs/platformer-2d/module` brings `physics2d`, `camera`, `input` and `renderer`. `PlatformerOptions` are its options: the settings of the heroes, and `controls`. See [Getting started](docs/guide/getting-started.md#in-one-line).
+
 ## Groups
 
 `Groups` says what touches what. Give a collider one of its groups: `hero`, `enemy`, `ground`, `pickup`, `prop` or `ladder`. Use `prop` for the ordinary objects of your game, such as a crate.

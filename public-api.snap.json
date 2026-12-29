@@ -79,12 +79,6 @@
       "PlatformerControls"
     ]
   },
-  "./player": {
-    "values": [
-      "Hero"
-    ],
-    "types": []
-  },
   "./hud": {
     "values": [
       "ScoreText"
@@ -110,6 +104,20 @@
     "types": [
       "PlatformerLooks"
     ]
+  },
+  "./module": {
+    "values": [
+      "default"
+    ],
+    "types": [
+      "PlatformerOptions"
+    ]
+  },
+  "./player": {
+    "values": [
+      "Hero"
+    ],
+    "types": []
   },
   "./world": {
     "values": [

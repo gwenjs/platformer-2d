@@ -1,5 +1,4 @@
-// The two profiles together run every check of the suite. `plugin` alone runs less: a missing
-// `./module` stops the checks of the built package.
+// The two profiles together run every check of the suite.
 // Run `pnpm build` first.
 import { checkPluginPackage } from "@gwenjs/plugin-conformance";
 import { describe, expect, it } from "vitest";
@@ -11,8 +10,6 @@ import { root } from "./support/repo.js";
  * more fails the test, as a new kind does.
  */
 const REFUSED_FOR_A_KIT = [
-  // `./module` comes with #10.
-  'CONFORMANCE:EXPORTS_INVALID subpath "./module" is required for profile plugin',
   // The tests of `./ldtk` read a real `gwen.config`.
   'CONFORMANCE:IMPORT_FORBIDDEN_ENTRY @gwenjs/app cannot be imported by a plugin ("@gwenjs/app/resolve")',
   // A kit is made of plugins: it imports them.
@@ -22,6 +19,10 @@ const REFUSED_FOR_A_KIT = [
   // The entry `./controls`, and its test.
   'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/input" is another plugin package',
   'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/input/augment" is another plugin package',
+  // `./module` brings them, and a game can turn them off.
+  'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/camera2d/module" is another plugin package',
+  'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/input/module" is another plugin package',
+  'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/renderer-html/module" is another plugin package',
   // The looks of the tests. The kit takes any `Look`: it does not depend on this package.
   'CONFORMANCE:IMPORT_FOREIGN_PLUGIN "@gwenjs/sprite" is another plugin package',
   'CONFORMANCE:MANIFEST gwen.type must be "plugin"',
@@ -53,12 +54,19 @@ describe("gwen-conformance", () => {
     const { checks, findings } = await run("plugin");
     expect(checks).toEqual([
       "exports",
+      "snapshot-values",
+      "snapshot-types",
+      "publint",
+      "attw",
+      "readme",
       "imports",
       "augment",
       "hooks",
       "error-prefix",
       "test-mocks",
       "peers",
+      "side-effects",
+      "module-types",
       "manifest",
       "lockfile",
     ]);

@@ -20,6 +20,60 @@ export default defineConfig({
 });
 ```
 
+## En une ligne
+
+`@gwenjs/platformer-2d/module` liste pour vous les modules d'un jeu de plateforme.
+
+```sh
+pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/camera2d @gwenjs/input @gwenjs/renderer-html
+```
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import platformer from "@gwenjs/platformer-2d/module";
+
+export default defineConfig({
+  modules: [platformer()],
+});
+```
+
+`PlatformerOptions` est le type de ses options. Ce sont les [réglages](./move-a-hero.md#les-reglages) de tous les héros, et `controls`, les [touches](#commandes) :
+
+```ts
+platformer({ gravity: 900, run: 300, controls: { jump: ["KeyW"] } });
+```
+
+`gravity` tire le héros, et aussi les caisses et les autres corps dynamiques : 1500 si vous ne l'écrivez pas. Un jeu qui liste `physics2d()` lui-même, sans `platformer()`, garde celle de `physics2d()` pour ses caisses, environ 490.
+
+Changez ce que la ligne apporte avec `modules`. Chaque nom prend les options de son module.
+
+| Nom | Paquet | Vous pouvez aussi écrire |
+|---|---|---|
+| `physics2d` | `@gwenjs/physics2d` | |
+| `camera` | `@gwenjs/camera2d` | `false`, ou un autre module |
+| `input` | `@gwenjs/input` | `false`, quand votre jeu a ses [propres touches](./use-your-own.md) : rien ne lit alors `controls` |
+| `renderer` | `@gwenjs/renderer-html` | `false`, ou un autre renderer |
+
+Avec `false` ou un autre module, vous n'installez pas le paquet. TypeScript demande alors `skipLibCheck: true`, comme dans les jeux que fait `gwen init`.
+
+`modules: { physics2d: { gravity: { y: 490 } } }` ne change que les caisses.
+
+Le [score](./enemies-and-coins.md#a-l-ecran) demande `@gwenjs/renderer-html`. Avec un autre renderer, listez-le aussi, et dites lequel dessine :
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import platformer from "@gwenjs/platformer-2d/module";
+import rendererHtml from "@gwenjs/renderer-html/module";
+import three from "@gwenjs/renderer-three/module";
+
+export default defineConfig({
+  modules: [platformer({ modules: { renderer: three() } }), rendererHtml()],
+  contracts: { visual: "@gwenjs/renderer-three" },
+});
+```
+
 ## Les parties
 
 Prenez les parties que vous voulez. Une partie que vous n'importez pas n'est pas dans votre jeu.
@@ -32,6 +86,7 @@ Prenez les parties que vous voulez. Une partie que vous n'importez pas n'est pas
 | `@gwenjs/platformer-2d/hud` | Le [score à l'écran](./enemies-and-coins.md#a-l-ecran) | Un renderer |
 | `@gwenjs/platformer-2d/ldtk` | Les niveaux [dessinés dans LDtk](./draw-levels-with-ldtk.md), pour `gwen.config.ts` | Rien |
 | `@gwenjs/platformer-2d/looks` | Les [images](./give-it-your-art.md) des acteurs prêts, et des vôtres | Un renderer qui dessine des images |
+| `@gwenjs/platformer-2d/module` | Le kit [en une ligne](#en-une-ligne) de `gwen.config.ts` | `@gwenjs/physics2d`, et les paquets de la ligne que vous gardez |
 | `@gwenjs/platformer-2d/player` | Le [héros prêt](./ready-actors.md) | `@gwenjs/physics2d`, `@gwenjs/input` et un renderer |
 | `@gwenjs/platformer-2d/world` | Les portes d'un jeu à [plusieurs niveaux](./many-levels.md) | `@gwenjs/physics2d` |
 
@@ -98,7 +153,7 @@ Un objet de votre jeu envoie les mêmes événements avec `emit` : une pièce é
 
 ## Commandes
 
-L'entrée `@gwenjs/platformer-2d/controls` contient les touches du héros. Seuls cette entrée et le héros prêt demandent `@gwenjs/input` : un jeu qui lit ses propres touches ne l'installe pas.
+L'entrée `@gwenjs/platformer-2d/controls` contient les touches du héros. Seuls cette entrée, le héros prêt et `input` de [la ligne](#en-une-ligne) demandent `@gwenjs/input` : un jeu qui lit ses propres touches ne l'installe pas.
 
 ```sh
 pnpm add @gwenjs/input

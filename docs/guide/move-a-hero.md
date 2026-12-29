@@ -87,7 +87,7 @@ const movement = usePlatformerMovement({ intent, run: 300 });
 movement.settings.jump = 700; // the next jump
 ```
 
-To set all the heroes of a game, give the settings to the plugin `PlatformerPlugin`:
+To set all the heroes of a game, write the settings in the [line of the kit](./getting-started.md#in-one-line): `platformer({ gravity: 900 })`. A game that does not have this line gives them to the plugin `PlatformerPlugin`:
 
 ```ts
 // gwen.config.ts
@@ -100,7 +100,7 @@ plugins: [
 ],
 ```
 
-In dev, a wrong name or a wrong value stops the game. A setting is read from the kit, then this plugin, then the [world](./many-levels.md), the [level](./make-a-level.md#the-settings-of-a-level) and the hero: the last one wins.
+A wrong name or a wrong value stops the build with the line, and the game in dev with the plugin. A setting is read from the kit, then the game, then the [world](./many-levels.md), the [level](./make-a-level.md#the-settings-of-a-level) and the hero: the last one wins.
 
 ### How high does it jump?
 

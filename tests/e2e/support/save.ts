@@ -37,6 +37,8 @@ export async function save(page: Page, file: string, text: string, scene = "Leve
   });
   await Promise.all([applied, write(file, json ? text : `${text}console.info("${said}");\n`)]);
 }
+/** The message of the kit on the page: `src/page.ts`. GWEN has its own ones, with the same role. */
+export const messageOfKit = (page: Page) => page.getByTitle("Click to close");
 /** What the console says from now on. */
 export function said(page: Page): string[] {
   const lines: string[] = [];
