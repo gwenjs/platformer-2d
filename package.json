@@ -103,6 +103,40 @@
   "gwen": {
     "type": "kit",
     "hookNamespace": "platformer",
-    "errorPrefix": "PLATFORMER"
+    "errorPrefix": "PLATFORMER",
+    "eject": {
+      "Block": {
+        "file": "./dist/eject/Block.ts",
+        "from": "@gwenjs/platformer-2d/actors"
+      },
+      "Coin": {
+        "file": "./dist/eject/Coin.ts",
+        "from": "@gwenjs/platformer-2d/actors"
+      },
+      "Door": {
+        "file": "./dist/eject/Door.ts",
+        "from": "@gwenjs/platformer-2d/actors"
+      },
+      "Enemy": {
+        "file": "./dist/eject/Enemy.ts",
+        "from": "@gwenjs/platformer-2d/actors"
+      },
+      "Hero": {
+        "file": "./dist/eject/Hero.ts",
+        "from": "@gwenjs/platformer-2d/player"
+      },
+      "Platform": {
+        "file": "./dist/eject/Platform.ts",
+        "from": "@gwenjs/platformer-2d/actors"
+      },
+      "RespawnPoint": {
+        "file": "./dist/eject/RespawnPoint.ts",
+        "from": "@gwenjs/platformer-2d/actors"
+      },
+      "ScoreText": {
+        "file": "./dist/eject/ScoreText.ts",
+        "from": "@gwenjs/platformer-2d/hud"
+      }
+    }
   }
 }
