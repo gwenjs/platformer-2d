@@ -57,6 +57,16 @@ export const CoinCounter = defineSystem("coin-counter", () => {
 });
 ```
 
+## Sounds
+
+`usePlatformerSounds` plays a sound at each event, for the life of the scene. `PlatformerSounds` names them. It takes anything with a `play()`, a `Playable`: a sound of `@gwenjs/audio`, a `Howl`, or the `Audio` of the browser.
+
+```ts
+usePlatformerSounds({ jump: new Audio("/jump.wav"), coin: new Audio("/coin.wav") });
+```
+
+See [Use your own](docs/guide/use-your-own.md#sounds).
+
 ## Controls
 
 `@gwenjs/platformer-2d/controls` holds the keys of the hero, and needs `@gwenjs/input`. `createPlatformerContext` makes the input context `platformer:controls` from `PlatformerControls`: the keys `left`, `right`, `up`, `down` and `jump`. It feeds three actions: `Move`, `Jump`, and `Climb` for a ladder.

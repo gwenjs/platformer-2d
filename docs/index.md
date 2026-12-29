@@ -11,4 +11,5 @@
 - [Draw levels with LDtk](./guide/draw-levels-with-ldtk.md)
 - [Ready actors](./guide/ready-actors.md)
 - [Give it your art](./guide/give-it-your-art.md)
+- [Use your own](./guide/use-your-own.md): sounds
 - [Errors](./api/errors.md)

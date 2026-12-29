@@ -1,3 +1,5 @@
+import { useHook } from "#gwen/core";
+
 /** Anything that plays: a sound of `@gwenjs/audio`, a `Howl`, an `Audio` element, or your own object. */
 export interface Playable {
   play(): unknown;
@@ -23,4 +25,22 @@ export interface PlatformerSounds {
   respawn?: Playable;
 }
 
-export function usePlatformerSounds(_sounds: PlatformerSounds): void {}
+/**
+ * Plays a sound at each event of the kit, until the scene ends. It knows no package of sounds: give
+ * it anything with a `play()`.
+ *
+ * @example
+ * ```ts
+ * usePlatformerSounds({ jump: new Audio("/jump.wav"), coin: new Audio("/coin.wav") });
+ * ```
+ */
+export function usePlatformerSounds(sounds: PlatformerSounds): void {
+  useHook("platformer:jump", () => void sounds.jump?.play());
+  useHook("platformer:land", () => void sounds.land?.play());
+  useHook("platformer:stomp", () => void sounds.stomp?.play());
+  useHook("platformer:hurt", () => void sounds.hurt?.play());
+  useHook("platformer:coin", () => void sounds.coin?.play());
+  useHook("platformer:fall", () => void sounds.fall?.play());
+  useHook("platformer:respawn-point", () => void sounds.respawnPoint?.play());
+  useHook("platformer:respawn", () => void sounds.respawn?.play());
+}
