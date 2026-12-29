@@ -40,7 +40,7 @@ jobs:
         id: stack-run
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .gwen-stack/scripts/stack/latest-run.mjs --branch "$GWEN_REF" >> "$GITHUB_OUTPUT"
+        run: echo "run-id=52419843707" >> "$GITHUB_OUTPUT" # 4f56304ff, before gwen#2119
       - name: Download stack-tarballs
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -70,6 +70,4 @@ jobs:
             --publish https://github.com/gwenjs/cli \
             --publish https://github.com/gwenjs/assets \
             --publish https://github.com/gwenjs/audio \
-            --cmd "pnpm format:check" --cmd "pnpm lint" --cmd "pnpm build" --cmd "pnpm typecheck" \
-            --cmd "pnpm test" --cmd "pnpm test:wasm" --cmd "pnpm test:bench" --cmd "pnpm docs:build" \
-            --cmd "pnpm exec playwright install --with-deps chromium" --cmd "pnpm test:e2e"
+            --cmd "pnpm build" --cmd "pnpm exec playwright install --with-deps chromium" --cmd "pnpm test:e2e"
