@@ -1,7 +1,15 @@
 /** Two levels and a door, with the ready actors and the keyboard: real install, real build, real Chromium. */
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { scripts, WORLD } from "./support/scripts.js";
+import { warm } from "./support/save.js";
+import { READY, scripts, WORLD } from "./support/scripts.js";
 import { open, toForest, until } from "./support/two-levels.js";
+
+// The first page of a dev server loads again once Vite knows its packages.
+test.beforeAll(async ({ browser }, { project }) => {
+  if (project.name.endsWith(".dev")) await warm(browser);
+});
 
 test("the hero goes through the door, and arrives at its place in the second level", async ({
   page,
@@ -28,4 +36,26 @@ test("the hero goes through the door, and arrives at its place in the second lev
 // The other side is in cave.pw.ts: a game with one level carries nothing of it.
 test("the game carries the code of its world", () => {
   expect(scripts()).toMatch(WORLD);
+});
+
+test("the game carries the ready actors, or only its own copies of them", () => {
+  const ejected = test.info().project.name.includes(".eject");
+  expect(READY.test(scripts())).toBe(!ejected);
+});
+
+test("a game that ejects the ready actors plays its own ones only", async ({ page }, {
+  project,
+}) => {
+  test.skip(!project.name.includes(".eject"));
+  const src = path.join(process.env["E2E_GAMES"] ?? "", project.name, "src");
+  expect(readdirSync(path.join(src, "actors"))).toHaveLength(8);
+  const scene = readFileSync(path.join(src, "scenes/Level.ts"), "utf8");
+  for (const actor of ["Block", "Coin", "Door", "Hero"])
+    expect(scene).toContain(`import { ${actor} } from "../actors/${actor}";`);
+  expect(scene).not.toMatch(/platformer-2d\/(actors|hud|player)"/);
+
+  const files: string[] = [];
+  page.on("request", (request) => void files.push(new URL(request.url()).pathname));
+  await open(page);
+  if (project.name.endsWith(".dev")) expect(files).toContain("/src/actors/Hero.ts");
 });

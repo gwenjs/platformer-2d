@@ -1,8 +1,7 @@
-import { defineConfig, mergeConfig } from "vitest/config";
-import wasm from "./vitest.wasm.config.js";
+import { defineConfig } from "vitest/config";
+import { project } from "./vitest.wasm.config.js";
 
 /** Times, on the real WASM. Alone, with no other test beside it. */
-export default mergeConfig(
-  { ...wasm, test: { ...wasm.test, include: [] } },
-  defineConfig({ test: { include: ["bench/**/*.bench.ts"], reporters: ["default"] } }),
-);
+export default defineConfig({
+  test: { projects: [project("bench", ["bench/**/*.bench.ts"])], reporters: ["default"] },
+});

@@ -10,7 +10,8 @@ export default defineConfig({
     // The plugins import `#gwen/*`: only Vite resolves it, with the alias above.
     server: { deps: { inline: [/@gwenjs\//] } },
     include: ["tests/**/*.test.ts"],
-    exclude: ["tests/**/*.wasm.test.ts"],
+    // The real WASM: vitest.wasm.config.ts runs them.
+    exclude: ["tests/**/*.wasm.test.ts", "tests/ejected/**"],
     typecheck: {
       enabled: true,
       include: ["tests/types/**/*.test-d.ts"],
