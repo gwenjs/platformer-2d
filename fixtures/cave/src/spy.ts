@@ -9,6 +9,7 @@ import { useCameraManager } from "@gwenjs/renderer-core";
 declare global {
   interface Window {
     cave?: {
+      id: string;
       hero: { x: number; y: number };
       camera: { x: number; y: number };
       heard: string[];
@@ -19,7 +20,7 @@ declare global {
     caveTools?: {
       /** `true` where a block or a platform is, or a hero. */
       there(group: "ground" | "hero", x: number, y: number): boolean;
-      go(scene: "Level" | "Attic"): void;
+      go(scene: "Level" | "Attic" | "Boxes"): void;
       removeHero(): void;
     };
   }
@@ -51,6 +52,7 @@ export const Spy = defineSystem("spy", (hero: PlacedLevel["hero"]) => {
     const camera = cameras.get("main")?.worldTransform.position;
     if (at !== null && camera !== undefined)
       window.cave = {
+        id: String(hero.entityId),
         hero: { x: at.x, y: at.y },
         camera: { x: camera.x, y: camera.y },
         heard,

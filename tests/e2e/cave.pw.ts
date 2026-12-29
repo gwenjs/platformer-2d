@@ -2,37 +2,143 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
-import { now, open, until } from "./support/cave.js";
+import { colors, go, heroLook, load, now, open, started, until } from "./support/cave.js";
 import type { Cave } from "./support/cave.js";
 
 const standing = ({ hero }: Cave) => Math.abs(hero.y - 280) < 1;
 
-/** The colour of the screen at some places of the world, as `#rrggbb`. */
-async function colors(page: Page, places: readonly (readonly [x: number, y: number])[]) {
-  const { camera } = await now(page);
-  const picture = (await page.screenshot()).toString("base64");
-  return page.evaluate(
-    async ({ picture, places, camera }) => {
-      const blob = await (await fetch(`data:image/png;base64,${picture}`)).blob();
-      const bitmap = await createImageBitmap(blob);
-      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d");
-      if (context === null) throw new Error("no 2d context");
-      context.drawImage(bitmap, 0, 0);
-      return places.map(([x, y]) => {
-        const left = Math.round(x - camera.x + bitmap.width / 2);
-        const top = Math.round(y - camera.y + bitmap.height / 2);
-        const [red = 0, green = 0, blue = 0] = context.getImageData(left, top, 1, 1).data;
-        return `#${[red, green, blue].map((part) => part.toString(16).padStart(2, "0")).join("")}`;
-      });
-    },
-    { picture, places, camera },
-  );
-}
+/** It shows all of the first level, from any place of the hero. */
+const WIDE = { width: 2900, height: 600 };
+const BRICK = "#9c6644";
+const MORTAR = "#462819";
+const WHITE = "#ffffff";
+
+test("the first frame of a level shows the pictures of its actors", async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const problems = await open(page);
+  const { hero } = await now(page);
+  const seen = async (...places: (readonly [number, number])[]) => colors(page, places);
+
+  // 40 by 40 on a body of 20 by 40: the hat goes out of the body, and the feet are on the floor.
+  const { x, y } = hero;
+  expect(await seen([x - 11, y - 18], [x - 7, y + 18], [x - 18, y - 10])).toEqual([
+    "#d62839",
+    "#1d3557",
+    WHITE,
+  ]);
+  expect(await heroLook(page)).toMatchObject({ state: "idle", facing: 1 });
+  // The enemy goes to the right: its eye is there. It has holes between its feet.
+  expect(await seen([320 + 11, 275], [320 - 11, 275], [320 - 5, 298])).toEqual([
+    WHITE,
+    "#8338ec",
+    WHITE,
+  ]);
+  // The first picture of the coin is a disc.
+  expect(await seen([40, 270], [50, 270], [27, 257])).toEqual(["#ffbe0b", "#ffbe0b", WHITE]);
+  // A brick is 20 by 20, in a wall of 700 as in one of 400.
+  for (const left of [-100, 1000]) {
+    const wall = await seen(
+      [left + 5, 305],
+      [left + 19, 305],
+      [left + 25, 305],
+      [left + 399, 305],
+      [left + 5, 309],
+      [left + 5, 329],
+      [left + 9, 315],
+      [left + 19, 315],
+    );
+    const bricks = [BRICK, MORTAR, BRICK, MORTAR, MORTAR, MORTAR, MORTAR, BRICK];
+    expect([left, ...wall]).toEqual([left, ...bricks]);
+  }
+  // This one has no look: it is still a box.
+  expect(await seen([750, 310])).toEqual(["#e76f51"]);
+  expect(problems).toEqual([]);
+});
+
+test("the hero turns, runs and jumps, and its picture says so", async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const problems = await open(page);
+  await page.keyboard.down("ArrowLeft");
+  await until(page, ({ hero }) => hero.x < -30);
+  expect(await heroLook(page)).toMatchObject({ state: "run", facing: -1 });
+  await page.keyboard.up("ArrowLeft");
+
+  await page.keyboard.down("ArrowRight");
+  await until(page, ({ hero }) => hero.x > 0);
+  const run = new Set<string>();
+  for (let i = 0; i < 6; i += 1) {
+    const look = await heroLook(page);
+    expect(look).toMatchObject({ state: "run", facing: 1 });
+    run.add(look.shirt);
+    await page.clock.runFor(64);
+  }
+  // The four pictures of the clip `run`, 12 each second.
+  expect(run.size).toBe(4);
+
+  await page.keyboard.down("Space");
+  await until(page, ({ hero }) => hero.y < 240);
+  expect(await heroLook(page)).toMatchObject({ state: "jump", facing: 1 });
+  const way = await until(page, ({ hero }) => hero.y < 165);
+  await until(page, ({ hero }) => hero.y > 175);
+  expect(way.length).toBeGreaterThan(5);
+  expect(await heroLook(page)).toMatchObject({ state: "fall", facing: 1 });
+  expect(problems).toEqual([]);
+});
+
+test("a coin turns", async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await open(page);
+  // 8 pictures a second: the third one is 6 wide, and not 30.
+  await page.clock.runFor(300);
+  expect(
+    await colors(page, [
+      [40, 270],
+      [50, 270],
+    ]),
+  ).toEqual(["#ffbe0b", WHITE]);
+});
+
+test("a level starts when its pictures are there, not before", async ({ page }) => {
+  let send = () => {};
+  const sent = new Promise<void>((done) => (send = done));
+  let asked = false;
+  await page.route(/\/hero[-\w]*\.png$/, async (route) => {
+    asked = true;
+    await sent;
+    await route.continue();
+  });
+  const problems = await load(page);
+  const frame = async () => {
+    await page.clock.runFor(16);
+    return asked;
+  };
+  await expect.poll(frame, { intervals: [20] }).toBe(true);
+  for (let i = 0; i < 60; i += 1) await frame();
+  expect(await page.evaluate(() => window.cave)).toBeUndefined();
+  send();
+  await started(page);
+  expect(await heroLook(page)).toMatchObject({ state: "idle" });
+  expect(problems).toEqual([]);
+});
+
+test("a level does not load the pictures of another one", async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const files: string[] = [];
+  page.on("request", (request) => {
+    const file = /\/(\w+)[-\w]*\.png/.exec(request.url())?.[1];
+    if (file !== undefined) files.push(file);
+  });
+  await open(page);
+  expect([...new Set(files)].sort()).toEqual(["brick", "coin", "hero", "slime"]);
+  await go(page, "Attic");
+  expect(files).toContain("stone");
+  expect(await colors(page, [[-495, 105]])).toEqual(["#6c757d"]);
+});
 
 test("with no picture, each ready actor is a box of its size", async ({ page }) => {
-  await page.setViewportSize({ width: 1900, height: 600 });
+  await page.setViewportSize(WIDE);
   const problems = await open(page);
+  await go(page, "Boxes");
   const { hero } = await now(page);
   // The left of the first coin is free. The second one touches it.
   const boxes = {
