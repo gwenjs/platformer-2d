@@ -1,0 +1,35 @@
+{
+  "name": "my-platformer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "gwen dev",
+    "build": "gwen build",
+    "preview": "gwen preview",
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "postinstall": "gwen prepare"
+  },
+  "dependencies": {
+    "@gwenjs/app": "^1.0.0-alpha.0",
+    "@gwenjs/camera2d": "^0.2.0",
+    "@gwenjs/core": "^1.0.0-alpha.0",
+    "@gwenjs/input": "^0.2.0",
+    "@gwenjs/physics2d": "^1.0.0-alpha.0",
+    "@gwenjs/platformer-2d": "^0.1.0",
+    "@gwenjs/renderer-html": "^0.4.0",
+    "@gwenjs/sprite": "^0.1.0"
+  },
+  "devDependencies": {
+    "@gwenjs/cli": "^0.2.0",
+    "@gwenjs/vite": "^1.0.0-alpha.0",
+    "@playwright/test": "^1.63.0",
+    "oxfmt": "^0.36.0",
+    "oxlint": "^1.51.0",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.3"
+  }
+}

@@ -67,6 +67,7 @@ jobs:
             --publish https://github.com/gwenjs/renderer-html \
             --publish https://github.com/gwenjs/renderer-three \
             --publish https://github.com/gwenjs/sprite \
+            --publish https://github.com/gwenjs/cli \
             --publish https://github.com/gwenjs/assets \
             --publish https://github.com/gwenjs/audio \
             --cmd "pnpm format:check" --cmd "pnpm lint" --cmd "pnpm build" --cmd "pnpm typecheck" \

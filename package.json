@@ -11,6 +11,7 @@
   "sideEffects": false,
   "files": [
     "dist",
+    "template",
     "LICENSE"
   ],
   "main": "./dist/index.js",
@@ -58,10 +59,10 @@
     "test:bench": "vitest run --config vitest.bench.config.ts",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.test.json && tsc -p tsconfig.game.json",
-    "lint": "oxlint --config oxlint.json src tests fixtures scripts",
-    "lint:fix": "oxlint --config oxlint.json --fix src tests fixtures scripts",
-    "format": "oxfmt src tests fixtures scripts",
-    "format:check": "oxfmt --check src tests fixtures scripts",
+    "lint": "oxlint --config oxlint.json src tests fixtures scripts template",
+    "lint:fix": "oxlint --config oxlint.json --fix src tests fixtures scripts template",
+    "format": "oxfmt src tests fixtures scripts template",
+    "format:check": "oxfmt --check src tests fixtures scripts template",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"

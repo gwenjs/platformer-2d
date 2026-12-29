@@ -4,6 +4,7 @@
  * With `three`, the game has its `gwen.three.config.ts`: the same game on another renderer.
  * With `plugins`, the files of its folder `plugins/` take the place of its own ones. With `2`, the
  * ones of the first two folders of `steps/` do, one after the other.
+ * The game `template` is the one of `template/`, made from the packed kit as `gwen init` makes it.
  * Run `pnpm build` first.
  * pnpm reads the `.npmrc` of this repository: the stack harness writes the address of its registry there.
  */
@@ -12,6 +13,7 @@ import {
   copyFileSync,
   cpSync,
   existsSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   renameSync,
@@ -32,7 +34,9 @@ const stepsOf = (from) =>
         .map((step) => path.join("steps", step))
     : [];
 
-cpSync(path.join(root, "fixtures", game), folder, { recursive: true });
+const template = game === "template";
+if (template) mkdirSync(folder);
+else cpSync(path.join(root, "fixtures", game), folder, { recursive: true });
 if (existsSync(path.join(root, ".npmrc")))
   copyFileSync(path.join(root, ".npmrc"), path.join(folder, ".npmrc"));
 const config = path.join(folder, `gwen.${modes[0]}.config.ts`);
@@ -45,6 +49,11 @@ for (const files of ["plugins", "steps"])
 if (existsSync(path.join(folder, "draw.mjs"))) run("node", ["draw.mjs", root], folder);
 run("pnpm", ["pack", "--pack-destination", folder], root);
 const tarball = readdirSync(folder).find((file) => file.endsWith(".tgz"));
+if (template) {
+  // The files that npm gives: one that is not in the package is missing here too.
+  run("tar", ["-xzf", tarball, "--strip-components=2", "package/template"], folder);
+  renameSync(path.join(folder, "_gitignore"), path.join(folder, ".gitignore"));
+}
 
 // What the author of the game installs, at the versions of this repository.
 const { devDependencies } = read(path.join(root, "package.json"));
@@ -53,7 +62,22 @@ const names = ["app", "core", "kit", "physics2d", "schema", "vite"].map(
 );
 // A game that left the kit says so.
 const { kit = true, ...own } = read(path.join(folder, "package.json"));
-const manifest = {
+// A game of the template keeps its own list. The registry of the stack holds one version of each
+// package of GWEN, under the tag `integration`: the next versions, that the template names, are not out.
+const ofStack = (packages) =>
+  Object.fromEntries(
+    Object.entries(packages).map(([name, range]) => {
+      if (name === "@gwenjs/platformer-2d") return [name, `file:./${tarball}`];
+      return [name, name.startsWith("@gwenjs/") ? "integration" : range];
+    }),
+  );
+const ofTemplate = () => ({
+  ...own,
+  name: "my-game",
+  dependencies: ofStack(own.dependencies),
+  devDependencies: ofStack(own.devDependencies),
+});
+const ofFixture = () => ({
   ...own,
   dependencies: {
     ...Object.fromEntries(
@@ -67,9 +91,11 @@ const manifest = {
       [...names, "typescript", "vite"].map((name) => [name, devDependencies[name]]),
     ),
   },
-};
-writeFileSync(path.join(folder, "package.json"), JSON.stringify(manifest, null, 2));
+});
+const manifest = template ? ofTemplate() : ofFixture();
+writeFileSync(path.join(folder, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 run("pnpm", ["install", "--ignore-workspace", "--no-frozen-lockfile"], folder);
+if (template) for (const check of ["format:check", "lint"]) run("pnpm", [check], folder);
 run("pnpm", ["build"], folder);
 run("pnpm", ["typecheck"], folder);
 // The dev server runs until the tests stop it.

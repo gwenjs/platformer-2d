@@ -1,0 +1,5 @@
+{
+  "extends": "./.gwen/tsconfig.json",
+  "compilerOptions": { "types": ["vite/client"] },
+  "include": ["*.ts", "src", "tests", ".gwen/types/**/*.d.ts"]
+}
