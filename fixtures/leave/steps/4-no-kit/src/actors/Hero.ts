@@ -8,7 +8,7 @@ import { Jump, Move } from "../controls";
 export const Hero = defineActor("hero", () => {
   const size = { w: 20, h: 40 };
   const player = usePlayer();
-  const body = useCharacterController();
+  const body = useCharacterController({ stepHeight: 0 });
   const velocity = { x: 0, y: 0 };
   useBoxCollider(size);
   useBox({ ...size, color: "#8338ec" });
