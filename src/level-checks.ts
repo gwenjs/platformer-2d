@@ -4,7 +4,6 @@ import { PlatformerError } from "./errors.js";
 import type { PlatformerLevel } from "./level-data.js";
 import type { PlatformerActors } from "./level.js";
 import type { PlatformerMotionSettings } from "./motion.js";
-import { sayOnPage } from "./page.js";
 
 /** Reads one value, and says each mistake with its path. A JSON file is not typed: it reads all. */
 export type Rule = (value: unknown, path: string, say: (mistake: string) => void) => void;
@@ -158,21 +157,19 @@ export function linesOf(mistakes: readonly string[]): string {
 }
 
 /**
- * Throws one error with the mistakes of a level, each with its path and its fix. The page shows it.
- * `start` is the path of the place where the hero starts.
+ * Throws one error with the mistakes of a level, each with its path and its fix: GWEN shows it on
+ * the page. `start` is the path of the place where the hero starts.
  */
 export function checkLevel(
   level: PlatformerLevel,
   actors?: Partial<PlatformerActors>,
   start?: string,
 ): void {
-  sayOnPage();
   const mistakes: string[] = [];
   readLevel(level, "level", (mistake) => mistakes.push(mistake));
   if (mistakes.length === 0) mistakes.push(...between(level, actors, start));
   if (mistakes.length === 0) return;
   const message = `The level cannot start:\n${linesOf(mistakes)}`;
-  sayOnPage(message);
   throw new PlatformerError("PLATFORMER:LEVEL_INVALID", message, {
     composable: "usePlatformerLevel",
   });

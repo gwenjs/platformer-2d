@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { now, open, until } from "./support/cave.js";
 import type { Cave } from "./support/cave.js";
-import { mark, messageOfKit, said, samePage, save, warm, write } from "./support/save.js";
+import { mark, messages, said, samePage, save, warm, write } from "./support/save.js";
 
 const levels = path.join(process.env["E2E_GAMES"] ?? "", "cave.dev/src/levels");
 const CAVE = path.join(levels, "cave.ts");
@@ -311,17 +311,18 @@ test("a wrong value shows its message on the page, and the game goes on after th
   page,
 }) => {
   const { hero } = await runTo600(page);
-  const message = messageOfKit(page);
+  const message = messages(page);
   await expect(message).toHaveCount(0);
   await save(page, CAVE, script(level([400, 0, 40, 0])));
-  await expect(message).toHaveText(
-    "The level cannot start:\n- level.blocks.1.h is 0. Give a finite number above 0.",
-  );
+  // The scene, the mistake and its fix, the page of this error, then the line that asks for the level.
+  const wrong = (side: string) =>
+    new RegExp(
+      `^scene Level\\n\\[usePlatformerLevel\\(\\)\\] The level cannot start:\\n- level\\.blocks\\.1\\.${side} is 0\\. Give a finite number above 0\\.\\nSee \\S+#platformer-level-invalid .*\\n\\S*src/scenes/Level\\.ts:\\d+`,
+    );
+  await expect(message).toHaveText(wrong("h"), { useInnerText: true });
   // One message, the one of the last save.
   await save(page, CAVE, script(level([400, 0, 0, 40])));
-  await expect(message).toHaveText(
-    "The level cannot start:\n- level.blocks.1.w is 0. Give a finite number above 0.",
-  );
+  await expect(message).toHaveText(wrong("w"), { useInnerText: true });
   await save(page, CAVE, script(level(MOVED)));
   await expect(message).toHaveCount(0);
   expect(await step(page)).toMatchObject({ hero, heard: ["reload"], points: 0 });

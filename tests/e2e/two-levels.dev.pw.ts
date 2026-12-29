@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { mark, messageOfKit, samePage, save, serve, warm, write } from "./support/save.js";
+import { mark, messages, samePage, save, serve, warm, write } from "./support/save.js";
 import { middleOfView } from "./support/screen.js";
 import { open, toForest, until } from "./support/two-levels.js";
 
@@ -100,22 +100,25 @@ test("a wrong world shows its message on the page, and the game goes on after th
   page,
 }) => {
   const wrong = WORLD.text.replace('to: "forest"', 'to: "forst"');
-  const message = messageOfKit(page);
-  const said =
-    'The world cannot start:\n- world.doors.0.to is "forst". Did you mean forest?\n\nIf this message stays after the fix, load the page again.';
-  // The first page of a game: there is no engine to say it, and Vite does not load it again.
+  const message = messages(page);
+  // Who threw, the mistake and its fix, the page of this error, then the file.
+  const said = (who: string) =>
+    new RegExp(
+      `^${who}\\n\\[defineWorld\\(\\)\\] The world cannot start:\\n- world\\.doors\\.0\\.to is "forst"\\. Did you mean forest\\?\\nSee \\S+#platformer-world-invalid .*\\n\\S*src/world\\.ts:\\d+`,
+    );
+  // The first page of a game: no game runs, and GWEN loads the page again at the next save.
   await serve(page, WORLD.at, "/src/world.ts", wrong);
   await page.goto("/");
-  await expect(message).toHaveText(said);
-
-  await serve(page, WORLD.at, "/src/world.ts", WORLD.text);
-  await open(page);
+  await expect(message).toHaveText(said("game first load"), { useInnerText: true });
+  await Promise.all([page.waitForEvent("load"), write(WORLD.at, WORLD.text)]);
   await expect(message).toHaveCount(0);
+
+  await open(page);
   await mark(page);
   // When the first save of a page has a mistake, Vite loads the page again at the next good one.
   await save(page, WORLD.at, WORLD.text);
   await write(WORLD.at, wrong);
-  await expect(message).toHaveText(said);
+  await expect(message).toHaveText(said("file load"), { useInnerText: true });
   await save(page, WORLD.at, WORLD.text);
   await expect(message).toHaveCount(0);
   expect((await toForest(page)).x).toBe(300);

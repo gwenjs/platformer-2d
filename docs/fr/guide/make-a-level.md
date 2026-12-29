@@ -175,7 +175,7 @@ En dev, une faute dans le niveau arrête la scène, dans un fichier JSON aussi. 
 
 En dev, enregistrez un niveau, en TypeScript ou en JSON, et voyez-le aussitôt : le héros garde sa place, et sa vitesse avec `usePlatformerMovement`. Le score du kit revient à 0 avec toutes les pièces, ou dans un [monde](./many-levels.md#ce-qui-reste) au score et aux pièces de l'entrée du héros, donc rien n'est compté deux fois : remettez en place ce que compte votre jeu dans `useHook("platformer:reload", …)`. Un héros qui est maintenant dans un bloc va à la place libre la plus proche, ou à son départ. Un héros tombé sous le niveau revient à son départ. La console le dit. Le héros oublie le point de retour qu'il a touché : blessé, il revient au départ du niveau.
 
-Un fichier avec une faute attend votre prochain enregistrement correct, et la page montre la faute jusqu'au départ du niveau, ou jusqu'à votre clic. Quand le premier enregistrement d'une page a une erreur de syntaxe, le prochain enregistrement correct recharge la page. Quand le jeu est cassé à l'ouverture de la page, rechargez-la vous-même après la correction.
+Un fichier avec une faute attend votre prochain enregistrement correct, et GWEN montre la faute sur la page jusque-là, ou jusqu'à ce que vous la fermiez. Quand le premier enregistrement d'une page a une erreur de syntaxe, ou quand le jeu est cassé à l'ouverture de la page, le prochain enregistrement correct recharge la page.
 
 ## Ce que reçoivent vos acteurs
 
