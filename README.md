@@ -101,7 +101,7 @@ A game that reads its own keys does not import this entry, and does not install 
 
 ## Move a hero
 
-`usePlatformerMovement` makes an actor run and jump, on the character controller of `@gwenjs/physics2d`. `PlatformerMovementOptions` are its options, `PlatformerMovement` is what it gives. The one option it wants is `intent`: what moves the hero. `usePlayerIntent` of `@gwenjs/platformer-2d/controls` reads the keys of the kit; an AI or your own keys are a function too.
+`usePlatformerMovement` makes an actor run and jump, on the character controller of `@gwenjs/physics2d`. `PlatformerMovementOptions` are its options, `PlatformerMovement` is what it gives. The one option it wants is `intent`: what moves the hero. `usePlayerIntent` of `@gwenjs/platformer-2d/controls` reads the keys of the kit; an AI or your own keys are a function too. `PlatformerPlugin` gives the settings of all the heroes of a game.
 
 ```ts
 import { defineActor } from "@gwenjs/core/actor";
@@ -224,7 +224,7 @@ const subject = useHeroSubject(movement, { w: 20, h: 40, moves: { climb } });
 
 ## The motion alone
 
-`createPlatformerMotion` is the feel of a platformer hero: run, late jump (`coyoteTime`), early jump (`jumpBuffer`) and short jump (`shortJump`). It takes a `PlatformerIntent` at each step and gives a `PlatformerMotion`, whose `velocity` moves the hero. `PlatformerMotionSettings` are its settings. It imports nothing: a game with its own collisions uses it with no physics.
+`createPlatformerMotion` is the feel of a platformer hero: run, late jump (`coyoteTime`), early jump (`jumpBuffer`) and short jump (`shortJump`). It takes a `PlatformerIntent` at each step and gives a `PlatformerMotion`, whose `velocity` moves the hero. `PlatformerMotionSettings` are its settings. It needs no physics: a game with its own collisions uses it alone.
 
 ```ts
 import { createPlatformerMotion } from "@gwenjs/platformer-2d";

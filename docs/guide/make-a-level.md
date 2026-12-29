@@ -134,7 +134,7 @@ The camera keeps its **centre** in `bounds`, not its whole view: at the end of a
 
 ## The settings of a level
 
-A setting is read from the kit, then the level, then `hero`: the last one wins. So `gravity: 400` at the root of a level makes its hero jump higher there, and not in the others. A setting that you do not write keeps the [value of the kit](./move-a-hero.md#the-settings).
+A setting is read from the kit, then the [game](./move-a-hero.md#the-settings), then the level, then `hero`: the last one wins. So `gravity: 400` at the root of a level makes its hero jump higher there, and not in the others. A setting that you do not write keeps the [value of the kit](./move-a-hero.md#the-settings).
 
 ### Its gravity
 

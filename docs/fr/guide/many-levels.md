@@ -55,7 +55,7 @@ Une seule scène, `"Level"`, est pour tous les niveaux. `scene: "Play"` donne un
 
 Un nom faux est une erreur de type, quand TypeScript connaît les noms. Il ne les connaît pas dans un fichier JSON : prenez aussi `start` dans ce fichier, sinon TypeScript refuse les portes du fichier. Là, un nom faux est une erreur au démarrage du jeu, en dev : [`PLATFORMER:WORLD_INVALID`](../api/errors.md#platformer-world-invalid). Il ne les connaît pas non plus dans un niveau écrit `const forest: WorldLevel` : écrivez `satisfies`, comme plus haut.
 
-Un [réglage du mouvement](./move-a-hero.md#les-reglages) à la racine de `defineWorld` est pour les héros de tous les niveaux : `defineWorld({ gravity: 1200, … })`. Un réglage est lu dans le kit, puis le monde, puis le niveau, puis son `hero` : le dernier l'emporte. Une gravité est aussi pour les caisses : donnez [`gravity: useGravity`](./make-a-level.md#sa-gravite) à `useWorldLevel`.
+Un [réglage du mouvement](./move-a-hero.md#les-reglages) à la racine de `defineWorld` est pour les héros de tous les niveaux : `defineWorld({ gravity: 1200, … })`. Un réglage est lu dans le kit, puis le [jeu](./move-a-hero.md#les-reglages), puis le monde, puis le niveau, puis son `hero` : le dernier l'emporte. Une gravité est aussi pour les caisses : donnez [`gravity: useGravity`](./make-a-level.md#sa-gravite) à `useWorldLevel`.
 
 `self` est ce que GWEN donne à la fabrique d'une scène : il dit à quel niveau mène une porte. Ne l'oubliez pas dans `(self) => {`.
 

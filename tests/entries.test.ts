@@ -135,13 +135,13 @@ describe("the bundle of a game", () => {
     ["Groups", "", ["groups.js"], [], ["@gwenjs/physics2d"]],
     ["PlatformerHooks", "", ["events.js"], EVENTS, ["@gwenjs/core"]],
     // The motion alone: a game with its own collisions ships no physics.
-    ["createPlatformerMotion", "", ["motion.js"], [], []],
+    ["createPlatformerMotion", "", ["motion.js", "settings.js"], [], []],
     // The actors are values that the game gives: one that it does not give is not here. The checks
     // of the level are for dev: they are not here.
     [
       "usePlatformerLevel",
       "",
-      ["errors.js", "level-bounds.js", "level.js", "respawn.js"],
+      ["errors.js", "level-bounds.js", "level.js", "respawn.js", "settings.js"],
       [],
       ["@gwenjs/core", "@gwenjs/core/actor", "@gwenjs/core/scene", "@gwenjs/kit", "@gwenjs/schema"],
     ],
@@ -153,6 +153,7 @@ describe("the bundle of a game", () => {
       [],
       ["@gwenjs/core/actor", "@gwenjs/core/system", "@gwenjs/physics2d"],
     ],
+    ["PlatformerPlugin", "", ["plugin.js"], [], ["@gwenjs/kit/plugin"]],
     ["Move", "/controls", ["keys.js"], ["platformer:move"], ["@gwenjs/input"]],
     // A game with no physics: the score does not ask for it.
     [
@@ -206,6 +207,7 @@ describe("the bundle of a game", () => {
         "player/hero.js",
         "respawn.js",
         "scene-looks.js",
+        "settings.js",
         "stomp.js",
       ],
       ["climb", "hero", "hurt", "jump", "land", "move", "respawn", "stomp"].map(
@@ -296,6 +298,7 @@ describe("the bundle of a game", () => {
         "level.js",
         "respawn.js",
         "score.js",
+        "settings.js",
         "world/level.js",
         "world/progress.js",
         "world/stop.js",
@@ -343,7 +346,7 @@ describe("the bundle of a game", () => {
     // The entry has every move. The file of the movement knows none.
     const kit = await hero("@gwenjs/platformer-2d");
     const alone = await hero(path.join(dist, "movement.js"));
-    expect(kit.files).toEqual(["motion.js", "movement.js", "respawn.js"]);
+    expect(kit.files).toEqual(["motion.js", "movement.js", "respawn.js", "settings.js"]);
     expect(kit.code).toBe(alone.code);
     expect(alone.code).toContain("useCharacterController");
   });

@@ -87,6 +87,8 @@ const movement = usePlatformerMovement({ intent, run: 300 });
 movement.settings.jump = 700; // the next jump
 ```
 
+For all the heroes of a game, give them to the plugin `PlatformerPlugin`: `PlatformerPlugin({ gravity: 900 })`. A setting is read from the kit, then this plugin, then the [world](./many-levels.md), the [level](./make-a-level.md#the-settings-of-a-level) and the hero: the last one wins.
+
 ### How high does it jump?
 
 For a jump of `h` units, write the speed from the gravity:

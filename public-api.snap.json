@@ -3,6 +3,7 @@
     "values": [
       "Groups",
       "PlatformerHooks",
+      "PlatformerPlugin",
       "Score",
       "createPlatformerMotion",
       "useCoin",

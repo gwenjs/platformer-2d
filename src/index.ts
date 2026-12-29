@@ -18,6 +18,7 @@ export type {
   PlatformerRule,
   PlatformerStep,
 } from "./motion.js";
+export { PlatformerPlugin } from "./plugin.js";
 export { usePlatformerMovement } from "./movement.js";
 export type { PlatformerMovement, PlatformerMovementOptions } from "./movement.js";
 export { useHeroSubject } from "./hero-subject.js";

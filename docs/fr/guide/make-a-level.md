@@ -134,7 +134,7 @@ La caméra garde son **centre** dans `bounds`, pas toute sa vue : au bout d'un n
 
 ## Les réglages d'un niveau
 
-Un réglage est lu dans le kit, puis le niveau, puis `hero` : le dernier l'emporte. Ainsi, `gravity: 400` à la racine d'un niveau fait sauter son héros plus haut là, et pas dans les autres. Un réglage que vous n'écrivez pas garde la [valeur du kit](./move-a-hero.md#les-reglages).
+Un réglage est lu dans le kit, puis le [jeu](./move-a-hero.md#les-reglages), puis le niveau, puis `hero` : le dernier l'emporte. Ainsi, `gravity: 400` à la racine d'un niveau fait sauter son héros plus haut là, et pas dans les autres. Un réglage que vous n'écrivez pas garde la [valeur du kit](./move-a-hero.md#les-reglages).
 
 ### Sa gravité
 

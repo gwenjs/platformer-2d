@@ -21,10 +21,10 @@ describe("the names that a game shares with the kit", () => {
   });
 
   it("every define call of the sources writes a name that begins with platformer:", () => {
-    // `defineCollisions`, `defineHooks`, `defineWorld` and `Object.defineProperty` take no name, `defineGwenModule` has the one of its entry; `gwen-conformance` reads the hooks.
+    // `defineCollisions`, `defineHooks`, `defineWorld` and `Object.defineProperty` take no name, `defineGwenModule` has the one of its entry, `definePlugin` gives its name in what it returns; `gwen-conformance` reads the hooks.
     const calls = [
       ...text.matchAll(
-        /\bdefine(?!Collisions|Hooks|World|Property|GwenModule)[A-Z]\w*(?:<[^()]*>)?\(\s*([^\s,)]+)/g,
+        /\bdefine(?!Collisions|Hooks|World|Property|GwenModule|Plugin)[A-Z]\w*(?:<[^()]*>)?\(\s*([^\s,)]+)/g,
       ),
     ];
     const names = calls.map(([, first]) => first);
