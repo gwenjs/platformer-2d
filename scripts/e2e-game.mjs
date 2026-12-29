@@ -133,7 +133,7 @@ if (eject) {
       const source = readFileSync(path.join(folder, file), "utf8");
       const changed = source.replace(marked("-"), marked("+"));
       if (changed === source) throw new Error(`${file} does not have the line that gwen shows`);
-      writeFileSync(path.join(folder, file), changed);
+      writeFileSync(path.join(folder, file), source);
     }
   }
 }
