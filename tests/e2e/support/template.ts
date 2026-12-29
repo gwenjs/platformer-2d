@@ -25,7 +25,10 @@ export type Seen = Record<keyof typeof FILES | "bat", Drawn[]>;
 export function look(page: Page): Promise<Seen> {
   return page.evaluate(
     ([files, bat]) => {
-      const pictures = [...document.querySelectorAll<HTMLElement>("[data-gwen-slot] > *")];
+      // What a new level draws waits in the page, hidden, up to the picture that shows the level.
+      const pictures = [...document.querySelectorAll<HTMLElement>("[data-gwen-slot] > *")].filter(
+        (picture) => picture.checkVisibility({ visibilityProperty: true }),
+      );
       const placeOf = (picture: HTMLElement) => {
         const { e: x, f: y } = new DOMMatrix(picture.parentElement?.style.transform);
         return { x, y, left: picture.getBoundingClientRect().left };

@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { expect } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
 
-/** At its first page, Vite finds the packages of the game, and loads the page again. */
+/** Opens a first page, so that Vite finds and makes the packages of the game before the tests. */
 export async function warm(browser: Browser): Promise<void> {
   const page = await browser.newPage();
   await page.goto("/", { waitUntil: "networkidle" });

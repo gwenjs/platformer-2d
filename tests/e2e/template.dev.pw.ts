@@ -114,7 +114,7 @@ test("a game that was just installed has a hero that the camera follows at its f
   const cache = path.join(fresh, "node_modules/.vite/deps/_metadata.json");
   expect(existsSync(cache)).toBe(false);
 
-  // Vite finds the packages, and may load the page again by itself: the player does nothing for that.
+  // At this first start, Vite finds the packages of the game and makes its cache.
   const first = await start(fresh);
   try {
     await page.goto(first.url, { waitUntil: "networkidle" });
@@ -150,5 +150,24 @@ test("a game that was just installed has a hero that the camera follows at its f
     expect(readFileSync(cache, "utf8")).toBe(packages);
   } finally {
     await second.stop();
+  }
+});
+
+test("a game that was just installed loads its page once, with no error", async ({ page }) => {
+  test.setTimeout(60_000);
+  let loads = 0;
+  const problems: string[] = [];
+  page.on("framenavigated", () => void (loads += 1));
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (line) => {
+    if (line.type() === "error") problems.push(line.text());
+  });
+  const server = await start(justInstalled());
+  try {
+    await page.goto(server.url, { waitUntil: "networkidle" });
+    await expect.poll(async () => (await look(page)).hero.length).toBe(1);
+    expect({ loads, problems }).toEqual({ loads: 1, problems: [] });
+  } finally {
+    await server.stop();
   }
 });
