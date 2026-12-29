@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { gwen } from "@gwenjs/vite";
 import type { Plugin } from "vite";
@@ -6,6 +6,8 @@ import { defineConfig } from "vitest/config";
 
 const root = import.meta.dirname;
 const copies = path.join(root, "dist/eject");
+/** Where the kit exports its ready actors. */
+const READY = /\/src\/(actors|hud|player)\.js\b/;
 
 /**
  * Gives the files of `gwen eject` to the tests of the ready actors, in place of `src/actors.ts`,
@@ -21,7 +23,7 @@ const ejected: Plugin = {
         ? path.join(root, `src/${entry ?? "index"}.ts`)
         : undefined;
     }
-    return /\/src\/(actors|hud|player)\.js$/.test(id) ? "\0ejected" : undefined;
+    return READY.test(id) ? "\0ejected" : undefined;
   },
   load: (id) =>
     id === "\0ejected"
@@ -45,7 +47,12 @@ export const project = (name: string, include: string[], plugins: Plugin[] = [])
   },
 });
 
-const READY = "actors,boxes,door,level-placed,looks,respawn,score-text";
+/** The tests that import a ready actor. */
+const ofReady = readdirSync(path.join(root, "tests")).filter(
+  (file) =>
+    file.endsWith(".wasm.test.ts") &&
+    READY.test(readFileSync(path.join(root, "tests", file), "utf8")),
+);
 
 /**
  * The real WASM of physics2d, through a real engine. The tests of the ready actors run again with the
@@ -55,7 +62,7 @@ export default defineConfig({
   test: {
     projects: [
       project("wasm", ["**/*.wasm.test.ts"]),
-      project("ejected", [`{${READY}}.wasm.test.ts`, "ejected/*.test.ts"], [ejected]),
+      project("ejected", [...ofReady, "ejected/*.test.ts"], [ejected]),
     ],
   },
 });
