@@ -13,5 +13,5 @@ export const Level = defineScene("Level", () => {
   usePlatformerSounds(useSounds());
   useCamera(hero, bounds);
   const crate = useActor(Crate);
-  onEnter(() => void crate.spawn({ at: [-100, 279] }));
+  onEnter(() => void crate.spawn({ at: [900, -1] }));
 });
