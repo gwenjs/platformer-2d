@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-// The message of a wrong level, or of a wrong world, on the page of the game. After a save:
+// The message of a wrong level, or of a wrong world, on the page of the game. The save of a real file:
 // `e2e/cave.dev.pw.ts` and `e2e/two-levels.dev.pw.ts`.
 import { defineScene } from "#gwen/scene";
-import { startScenes } from "@gwenjs/core/testing";
+import { hotReplaceScene, startScenes } from "@gwenjs/core/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { usePlatformerLevel } from "../src/index.js";
 import { defineWorld } from "../src/world.js";
@@ -53,6 +53,42 @@ it("goes away when the game stops", async () => {
   await closeWorlds();
   expect(messages()).toEqual([]);
   expect(document.body.childElementCount).toBe(0);
+});
+
+describe("a level that is saved while the game runs", () => {
+  /** A game on a level with one block, and what a save of its size does. */
+  async function play() {
+    const world = await openWorld();
+    const { hero, block } = levelActors();
+    const scene = (w: number, h: number) =>
+      defineScene("Level", () => {
+        const level = { hero: { at: [0, 0] }, blocks: [{ at: [0, 100], w, h }] };
+        usePlatformerLevel(level, { hero: hero.actor, block: block.actor });
+      });
+    let shown = scene(10, 10);
+    await startScenes(world.engine, (registry) => registry.register(shown), "Level");
+    return {
+      blocks: block.made,
+      async save(w: number, h: number) {
+        const edited = scene(w, h);
+        await hotReplaceScene(shown, edited);
+        shown = edited;
+      },
+    };
+  }
+
+  it("shows the mistakes of the last save, until the fix", async () => {
+    const game = await play();
+    expect(messages()).toEqual([]);
+    await game.save(10, 0);
+    await game.save(0, 10);
+    expect(messages()).toEqual([
+      "The level cannot start:\n- level.blocks.0.w is 0. Give a finite number above 0.",
+    ]);
+    await game.save(10, 20);
+    expect(messages()).toEqual([]);
+    expect(game.blocks.at(-1)?.props.boxes).toMatchObject([{ w: 10, h: 20 }]);
+  });
 });
 
 describe("a wrong world, with no game yet", () => {
