@@ -1,19 +1,24 @@
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const root = path.resolve(import.meta.dirname, "../..");
 // Each `<game>.pw.ts` directly in this folder plays the game of the same name in fixtures/, built.
-// `<game>.dev.pw.ts` plays it on the dev server.
+// `<game>.dev.pw.ts` plays it on the dev server. When the game has a `gwen.three.config.ts`,
+// `<game>.pw.ts` plays it a second time with this config: the renderer is not a thing the tests know.
 const GAMES = readdirSync(import.meta.dirname)
   .filter((file) => file.endsWith(".pw.ts"))
   .sort()
-  .map((file, i) => {
+  .flatMap((file) => {
     const name = file.slice(0, -".pw.ts".length);
-    const [game, mode = ""] = name.split(".");
-    return { name, game, mode, port: 4195 + i };
-  });
+    const [game = "", mode = ""] = name.split(".");
+    const plain = { file, name, game, mode };
+    const three = path.join(root, "fixtures", game, "gwen.three.config.ts");
+    if (mode !== "" || !existsSync(three)) return [plain];
+    return [plain, { ...plain, name: `${name}.three`, mode: "three" }];
+  })
+  .map((play, i) => ({ ...play, port: 4195 + i }));
 // Outside the repository: there, a missing package is really missing. The workers read the variable.
 // 90 MB a game with its packages: the process that made them removes them, even when one does not build.
 const inWorker = process.env["TEST_WORKER_INDEX"] !== undefined;
@@ -31,9 +36,9 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
     trace: "retain-on-failure",
   },
-  projects: GAMES.map(({ name, port }) => ({
+  projects: GAMES.map(({ name, file, port }) => ({
     name,
-    testMatch: `${name}.pw.ts`,
+    testMatch: file,
     use: { baseURL: `http://127.0.0.1:${port}` },
   })),
   webServer: GAMES.map(({ name, game, mode, port }) => ({

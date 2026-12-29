@@ -55,6 +55,15 @@ test("the first frame of a level shows the pictures of its actors", async ({ pag
   expect(problems).toEqual([]);
 });
 
+test("the pictures are on the renderer of the config, and the score is on HTML", async ({ page }, {
+  project,
+}) => {
+  await open(page);
+  // Only three.js draws in a canvas.
+  await expect(page.locator("canvas")).toHaveCount(project.name === "cave.three" ? 1 : 0);
+  await expect(page.locator('[data-gwen-hud="score"]')).toHaveText("SCORE 0");
+});
+
 test("the hero turns, runs and jumps, and its picture says so", async ({ page }) => {
   await page.setViewportSize(WIDE);
   const problems = await open(page);
