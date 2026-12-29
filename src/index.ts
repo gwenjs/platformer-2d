@@ -29,6 +29,8 @@ export { useCoin } from "./coin.js";
 export type { CoinOptions } from "./coin.js";
 export { Score, useScore } from "./score.js";
 export type { ScoreOptions } from "./score.js";
+export { usePlatformerSounds } from "./sounds.js";
+export type { Playable, PlatformerSounds } from "./sounds.js";
 export { useStompable, useStomper } from "./stomp.js";
 export type { StomperOptions } from "./stomp.js";
 export type {
