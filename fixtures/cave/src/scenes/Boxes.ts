@@ -9,8 +9,8 @@ import { Spy } from "../spy";
 /** The first level with no picture. */
 export const Boxes = defineScene("Boxes", () => {
   const actors = { hero: Hero, block: Block, platform: Platform, enemy: Enemy, coin: Coin };
-  const { hero, bounds } = usePlatformerLevel(cave, actors);
-  const camera = use2DCamera({ bounds });
+  const { hero, cameraBounds } = usePlatformerLevel(cave, actors);
+  const camera = use2DCamera({ bounds: cameraBounds });
   useSystem(Spy(hero));
   onEnter(() => camera.follow(hero.entityId, { lerp: 1 }));
 });

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { mark, messageOfKit, samePage, save, serve, warm, write } from "./support/save.js";
+import { middleOfView } from "./support/screen.js";
 import { open, toForest, until } from "./support/two-levels.js";
 
 const src = path.join(process.env["E2E_GAMES"] ?? "", "two-levels.dev/src");
@@ -32,8 +33,8 @@ test("a save of a level keeps the hero in the level where the door led it", asyn
   await page.keyboard.up("ArrowRight");
   await page.clock.runFor(500);
   const { x, camera } = await until(page, ({ bodies }) => bodies === 2);
-  // The view follows the hero, as in the built game.
-  expect(camera).toBeCloseTo(x, 0);
+  // The forest is 700 wide, less than the screen: it is in the middle, and the view does not move.
+  expect(camera).toBe(middleOfView(x, [-100, 600], 1280));
   // The level on the screen, then the other one, then the world.
   for (const { at, text } of [FOREST, CAVE, WORLD]) {
     // The game writes it again once the new scene runs.

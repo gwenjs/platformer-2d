@@ -11,13 +11,13 @@ export const Level = defineScene("Level", (self) => {
   const progress = useStore(Progress);
   let entered = 0;
   onEnter(() => void (entered = progress.points));
-  const { hero, bounds, level } = useWorldLevel(world, self, {
+  const { hero, cameraBounds, level } = useWorldLevel(world, self, {
     hero: Hero,
     block: Block,
     coin: Coin,
     door: Door,
   });
-  const camera = use2DCamera({ bounds });
+  const camera = use2DCamera({ bounds: cameraBounds });
   useSystem(Spy({ hero, level, entered: () => entered }));
   onEnter(() => camera.follow(hero.entityId, { lerp: 1 }));
 });

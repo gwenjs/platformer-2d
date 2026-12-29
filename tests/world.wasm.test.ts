@@ -270,13 +270,20 @@ describe("the level of a scene", () => {
     };
     const through = async (place?: "gate") => {
       const door = { from: "cave", at, to: "tall", ...(place && { place }) } as const;
+      // A door in a pit is not in the box of its level.
+      const pit = { from: "tall", at: [0, 900], to: "cave" } as const;
       const all = { ...levels, tall };
-      const game = await play(defineWorld({ start: "cave", levels: all, doors: [door] }));
+      const game = await play(defineWorld({ start: "cave", levels: all, doors: [door, pit] }));
       await game.walk();
-      return game.shown.at(-1)?.bounds;
+      return game.shown.at(-1);
     };
+    const [start, gate] = [await through(), await through("gate")];
     const bounds = { x: -900, y: -700, width: 2400, height: 1240 };
-    expect([await through(), await through("gate")]).toEqual([bounds, bounds]);
+    expect([start?.bounds, gate?.bounds]).toEqual([bounds, bounds]);
+    const { y = 0, height = 0, ...sides } = start?.cameraBounds ?? {};
+    expect(sides).toEqual({ x: -900, width: 2400 });
+    expect([y + height, y < -100_000]).toEqual([540, true]);
+    expect(gate?.cameraBounds).toEqual(start?.cameraBounds);
   });
 });
 

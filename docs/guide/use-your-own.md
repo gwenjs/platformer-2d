@@ -58,7 +58,7 @@ It takes anything with a `play()`: `Playable` is its type. So `new Audio("/jump.
 
 ## Camera
 
-The kit has no camera. The level gives `hero` and `bounds`, and a camera needs no more:
+The kit has no camera. The level gives `hero`, `cameraBounds` and [`bounds`](./make-a-level.md#follow-the-hero-with-a-camera), and a camera needs no more:
 
 ::: code-group
 

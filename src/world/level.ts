@@ -6,7 +6,7 @@ import { useLogger } from "@gwenjs/kit";
 import type { EntityId } from "@gwenjs/schema";
 import { useFall } from "../fall.js";
 import { checkLevel } from "../level-checks.js";
-import { levelBounds } from "../level-bounds.js";
+import { levelBounds, openTop } from "../level-bounds.js";
 import type { PlacedLevel, PlatformerLevel } from "../level-data.js";
 import { usePlatformerLevel } from "../level.js";
 import type { PlatformerActors } from "../level.js";
@@ -45,7 +45,7 @@ export interface PlayedLevel<LevelName extends string = string> {
  *
  * @example
  * ```ts
- * const { hero, bounds } = useWorldLevel(world, self, { hero: Hero, block: Block, door: Door });
+ * const { hero, cameraBounds } = useWorldLevel(world, self, { hero: Hero, block: Block, door: Door });
  * ```
  */
 export function useWorldLevel<All extends Levels, Gravity extends number = never>(
@@ -124,6 +124,7 @@ export function useWorldLevel(
   return {
     ...placed,
     bounds,
+    cameraBounds: openTop(bounds),
     level: here.level,
     restart: () => go(here),
   };

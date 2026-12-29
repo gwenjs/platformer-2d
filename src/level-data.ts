@@ -99,11 +99,20 @@ export interface PlacedLevel {
    * is `false`.
    */
   readonly coins: readonly EntityId[];
-  /** The box around the level, in world units: `x` and `y` are its top left. For a camera. */
+  /**
+   * The box around the level, in world units: `x` and `y` are its top left. On a camera, its top is a
+   * ceiling: in a level higher than the screen, the view does not go over it, and a hero that jumps
+   * there leaves the screen. For a camera, see {@link cameraBounds}.
+   */
   readonly bounds: {
     readonly x: number;
     readonly y: number;
     readonly width: number;
     readonly height: number;
   };
+  /**
+   * For a camera: the same sides and the same bottom as `bounds`, and no top. The view goes as high as
+   * the hero.
+   */
+  readonly cameraBounds: PlacedLevel["bounds"];
 }

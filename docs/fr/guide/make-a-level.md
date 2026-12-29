@@ -109,7 +109,7 @@ export const Lives = defineSystem("lives", () => {
 
 ## Suivre le héros avec une caméra
 
-L'appel renvoie un `PlacedLevel` : le `hero` et les `bounds` du niveau. C'est ce qu'il faut à une caméra, celle de `@gwenjs/camera2d` par exemple :
+L'appel renvoie un `PlacedLevel` : le `hero` et les `cameraBounds` du niveau. C'est ce qu'il faut à une caméra, celle de `@gwenjs/camera2d` par exemple :
 
 ```ts
 import { defineScene, onEnter } from "@gwenjs/core/scene";
@@ -120,8 +120,8 @@ import { Hero } from "../actors/Hero";
 import { hills } from "../levels/hills";
 
 export const Hills = defineScene("Hills", () => {
-  const { hero, bounds } = usePlatformerLevel(hills, { hero: Hero, block: Block });
-  const camera = use2DCamera({ bounds });
+  const { hero, cameraBounds } = usePlatformerLevel(hills, { hero: Hero, block: Block });
+  const camera = use2DCamera({ bounds: cameraBounds });
   onEnter(() => camera.follow(hero.entityId));
 });
 ```
@@ -130,7 +130,9 @@ Lisez `hero.entityId` dans un `onEnter` écrit après l'appel : le héros est cr
 
 `bounds` est `{ x, y, width, height }`, et `x`, `y` est son coin en haut à gauche. Il contient le départ du héros, les blocs, les pièces, et les plateformes et les ennemis avec leurs trajets. Un niveau ne connaît pas la taille d'un héros, d'une pièce ou d'un ennemi : `bounds` lit leur centre.
 
-La caméra garde son **centre** dans `bounds`, pas toute sa vue : au bout d'un niveau, la moitié de l'écran peut être dehors. Pour l'arrêter plus tôt, donnez-lui une boîte plus petite : `{ ...bounds, x: bounds.x + 400, width: bounds.width - 800 }` pour une vue de 800.
+`cameraBounds` est la même boîte, sans haut. Donnez-la à la caméra telle quelle, quelle que soit la taille de l'écran : la vue s'arrête aux deux côtés et au bas du niveau, et monte aussi haut que le héros saute. Un niveau plus étroit que l'écran est au milieu, et un niveau moins haut repose sur le bas de l'écran.
+
+Pour un plafond, dans un niveau plus haut que l'écran, écrivez `use2DCamera({ bounds })` : la vue s'arrête aussi au sommet de la chose la plus haute, et un héros qui saute au-dessus sort de l'écran.
 
 ## Les réglages d'un niveau
 

@@ -33,6 +33,14 @@ export async function box(page: Page, color: string) {
     { picture, color },
   );
 }
+/**
+ * Where the middle of the view is, on one axis: on the hero, but `size` units of the world, what the
+ * screen shows, stay between the two ends of the level. A level that is smaller is in the middle.
+ */
+export function middleOfView(hero: number, [from, to]: readonly [number, number], size: number) {
+  if (to - from <= size) return (from + to) / 2;
+  return Math.max(from + size / 2, Math.min(to - size / 2, hero));
+}
 /** The same place, but for the pixel that a border covers in part. */
 export const near = (place: number, other: number) =>
   expect(Math.abs(place - other)).toBeLessThan(3);

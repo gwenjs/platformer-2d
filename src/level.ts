@@ -5,7 +5,7 @@ import { GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
 import type { EntityId, SpawnPlace } from "@gwenjs/schema";
 import { PlatformerError } from "./errors.js";
 import { useHotLevel } from "./hot.js";
-import { levelBounds } from "./level-bounds.js";
+import { levelBounds, openTop } from "./level-bounds.js";
 import { checkLevel } from "./level-checks.js";
 import type {
   BlockProps,
@@ -119,8 +119,8 @@ function whenEntered(enter: () => void): void {
  *
  * @example
  * ```ts
- * const { hero, bounds } = usePlatformerLevel(cave, { hero: Hero, block: Block, enemy: Slime });
- * const camera = use2DCamera({ bounds });
+ * const { hero, cameraBounds } = usePlatformerLevel(cave, { hero: Hero, block: Block, enemy: Slime });
+ * const camera = use2DCamera({ bounds: cameraBounds });
  * onEnter(() => camera.follow(hero.entityId));
  * ```
  */
@@ -156,6 +156,7 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
   const respawn = actors.respawn && useActor(actors.respawn);
   const score = actors.score && useActor(actors.score);
   if (level.gravity !== undefined) actors.gravity?.({ y: level.gravity });
+  const bounds = levelBounds(level);
   return {
     hero: {
       get entityId() {
@@ -171,6 +172,7 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
       },
     },
     coins,
-    bounds: levelBounds(level),
+    bounds,
+    cameraBounds: openTop(bounds),
   };
 }

@@ -13,12 +13,12 @@ export const Level = defineScene("Level", () => {
   const ladders = useActor(Ladder);
   // Its top is one hero higher than the last block.
   onEnter(() => void ladders.spawn({ w: 30, h: 240 }, { at: [1170, -200] }));
-  const { hero, bounds } = usePlatformerLevel(tower, {
+  const { hero, cameraBounds } = usePlatformerLevel(tower, {
     hero: Hero,
     block: Block,
     coin: Coin,
     score: ScoreText,
   });
-  const camera = use2DCamera({ bounds });
+  const camera = use2DCamera({ bounds: cameraBounds });
   onEnter(() => camera.follow(hero.entityId, { lerp: 1 }));
 });

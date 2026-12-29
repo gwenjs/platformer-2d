@@ -4,11 +4,8 @@ import { defineSystem, onAfterUpdate, useService } from "@gwenjs/core/system";
 import { usePhysics2D } from "@gwenjs/physics2d";
 import type { PlacedLevel } from "@gwenjs/platformer-2d";
 
-type Hero = PlacedLevel["hero"];
-type Bounds = PlacedLevel["bounds"];
-
 /** A camera of the game itself: it writes where it is, and every renderer of GWEN reads it. */
-const Follow = defineSystem("follow", (hero: Hero, bounds: Bounds) => {
+const Follow = defineSystem("follow", ({ hero, bounds }: PlacedLevel) => {
   const cameras = useService("cameraManager");
   const physics = usePhysics2D();
   const y = bounds.y + bounds.height / 2;
@@ -28,4 +25,4 @@ const Follow = defineSystem("follow", (hero: Hero, bounds: Bounds) => {
 });
 
 /** Call it in the scene, after the level. */
-export const useCamera = (hero: Hero, bounds: Bounds) => useSystem(Follow(hero, bounds));
+export const useCamera = (level: PlacedLevel) => useSystem(Follow(level));
