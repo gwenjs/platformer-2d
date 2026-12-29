@@ -22,7 +22,7 @@ export interface PlatformerControls {
   readonly up?: KeyCode;
   /** Down a ladder. Default: the down arrow. */
   readonly down?: KeyCode;
-  /** Default: the space bar and the up arrow. */
+  /** Default: the space bar and the up arrow. With `[]`, no key jumps. */
   readonly jump?: readonly KeyCode[];
 }
 

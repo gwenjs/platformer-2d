@@ -6,6 +6,10 @@ The main entry holds rules only: no renderer, no input and no sound. The [ready 
 
 ## In one line
 
+```sh
+pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/camera2d @gwenjs/input @gwenjs/renderer-html
+```
+
 ```ts
 // gwen.config.ts
 import { defineConfig } from "@gwenjs/app";

@@ -6,19 +6,22 @@ import { KIT_SETTINGS } from "./settings.js";
 
 type Rule = readonly [expected: string, is: (value: unknown) => boolean];
 
-const isText = (value: unknown): boolean => typeof value === "string";
-const isTexts = (value: unknown): boolean => Array.isArray(value) && value.every(isText);
+/** The keys of `@gwenjs/input`, that a game may not have. */
+const CODES =
+  /^(?:Key[A-Z]|Digit\d|F(?:[1-9]|1[0-2])|Arrow(?:Up|Down|Left|Right)|Numpad(?:\d|Add|Subtract|Multiply|Divide|Enter|Decimal)|(?:Shift|Control|Alt|Meta|Bracket)(?:Left|Right)|Page(?:Up|Down)|(?:Caps|Num|Scroll)Lock|Space|Enter|Escape|Backspace|Tab|Delete|Insert|Home|End|Semicolon|Quote|Backquote|Backslash|Comma|Period|Slash|Minus|Equal)$/;
+const isKey = (value: unknown): boolean => typeof value === "string" && CODES.test(value);
+const isKeys = (value: unknown): boolean => Array.isArray(value) && value.every(isKey);
 const isRecord = (value: unknown): value is object =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const NUMBER: Rule = ["a finite number", Number.isFinite];
-const KEY: Rule = ['a key, such as "KeyA"', isText];
+const KEY: Rule = ['the code of a key, such as "KeyA"', isKey];
 const CONTROLS: Readonly<Record<keyof PlatformerControls, Rule>> = {
   left: KEY,
   right: KEY,
   up: KEY,
   down: KEY,
-  jump: ['a list of keys, such as ["KeyW"]', isTexts],
+  jump: ['a list of codes, such as ["KeyW"]', isKeys],
 };
 const SETTINGS = new Map(Object.keys(KIT_SETTINGS).map((name) => [name, NUMBER]));
 

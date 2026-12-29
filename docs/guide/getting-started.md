@@ -24,6 +24,10 @@ export default defineConfig({
 
 `@gwenjs/platformer-2d/module` lists the modules of a platformer for you.
 
+```sh
+pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/camera2d @gwenjs/input @gwenjs/renderer-html
+```
+
 ```ts
 // gwen.config.ts
 import { defineConfig } from "@gwenjs/app";
@@ -48,10 +52,12 @@ Change what the line brings with `modules`. Each name takes the options of its m
 |---|---|---|
 | `physics2d` | `@gwenjs/physics2d` | |
 | `camera` | `@gwenjs/camera2d` | `false`, or another module |
-| `input` | `@gwenjs/input` | `false`, when your game has its [own keys](./use-your-own.md) |
+| `input` | `@gwenjs/input` | `false`, when your game has its [own keys](./use-your-own.md): nothing reads `controls` then |
 | `renderer` | `@gwenjs/renderer-html` | `false`, or another renderer |
 
-With `false` or another module, you do not install the package. `modules: { physics2d: { gravity: { y: 490 } } }` changes the crates only.
+With `false` or another module, you do not install the package. TypeScript then needs `skipLibCheck: true`, as in the games that `gwen init` makes.
+
+`modules: { physics2d: { gravity: { y: 490 } } }` changes the crates only.
 
 The [score](./enemies-and-coins.md#on-the-screen) needs `@gwenjs/renderer-html`. With another renderer, list it too, and say which one draws:
 
@@ -147,7 +153,7 @@ An object of your own game sends the same events with `emit`: a coin that you wr
 
 ## Controls
 
-The entry `@gwenjs/platformer-2d/controls` holds the keys of the hero. Only this entry and the ready hero need `@gwenjs/input`: a game that reads its own keys does not install it.
+The entry `@gwenjs/platformer-2d/controls` holds the keys of the hero. Only this entry, the ready hero and `input` of [the line](#in-one-line) need `@gwenjs/input`: a game that reads its own keys does not install it.
 
 ```sh
 pnpm add @gwenjs/input

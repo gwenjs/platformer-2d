@@ -11,12 +11,16 @@ import { KIT_SETTINGS } from "./settings.js";
  * What a game gives to `platformer()`: the settings of all its heroes, and their keys. `gravity`
  * pulls the crates and the other dynamic bodies too.
  */
-export interface PlatformerOptions extends PlatformerMotionSettings {
-  /** The keys of the hero. */
-  controls: PlatformerControls;
+export interface PlatformerOptions extends Partial<PlatformerMotionSettings> {
+  /** The keys of the hero. They are for `@gwenjs/input`: with `modules: { input: false }`, nothing reads them. */
+  controls?: PlatformerControls;
 }
 
-const defaults: PlatformerOptions = { ...KIT_SETTINGS, controls: {} };
+/** The same ones, with the defaults. */
+interface AllOptions extends PlatformerMotionSettings {
+  controls: PlatformerControls;
+}
+const defaults: AllOptions = { ...KIT_SETTINGS, controls: {} };
 
 /**
  * The kit in one line of `gwen.config.ts`.
@@ -29,8 +33,8 @@ const defaults: PlatformerOptions = { ...KIT_SETTINGS, controls: {} };
 export default defineGwenModule({
   meta: { name: "@gwenjs/platformer-2d" },
   defaults,
-  validate: (options: PlatformerOptions) => checkOptions(options),
-  modules: (options: PlatformerOptions) => {
+  validate: (options: AllOptions) => checkOptions(options),
+  modules: (options: AllOptions) => {
     // It is read before the check: a wrong option is said once, by the check.
     const { gravity, controls } = checkOptions(options).length > 0 ? defaults : options;
     return {

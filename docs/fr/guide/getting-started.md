@@ -24,6 +24,10 @@ export default defineConfig({
 
 `@gwenjs/platformer-2d/module` liste pour vous les modules d'un jeu de plateforme.
 
+```sh
+pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/camera2d @gwenjs/input @gwenjs/renderer-html
+```
+
 ```ts
 // gwen.config.ts
 import { defineConfig } from "@gwenjs/app";
@@ -48,10 +52,12 @@ Changez ce que la ligne apporte avec `modules`. Chaque nom prend les options de 
 |---|---|---|
 | `physics2d` | `@gwenjs/physics2d` | |
 | `camera` | `@gwenjs/camera2d` | `false`, ou un autre module |
-| `input` | `@gwenjs/input` | `false`, quand votre jeu a ses [propres touches](./use-your-own.md) |
+| `input` | `@gwenjs/input` | `false`, quand votre jeu a ses [propres touches](./use-your-own.md) : rien ne lit alors `controls` |
 | `renderer` | `@gwenjs/renderer-html` | `false`, ou un autre renderer |
 
-Avec `false` ou un autre module, vous n'installez pas le paquet. `modules: { physics2d: { gravity: { y: 490 } } }` ne change que les caisses.
+Avec `false` ou un autre module, vous n'installez pas le paquet. TypeScript demande alors `skipLibCheck: true`, comme dans les jeux que fait `gwen init`.
+
+`modules: { physics2d: { gravity: { y: 490 } } }` ne change que les caisses.
 
 Le [score](./enemies-and-coins.md#a-l-ecran) demande `@gwenjs/renderer-html`. Avec un autre renderer, listez-le aussi, et dites lequel dessine :
 
@@ -147,7 +153,7 @@ Un objet de votre jeu envoie les mêmes événements avec `emit` : une pièce é
 
 ## Commandes
 
-L'entrée `@gwenjs/platformer-2d/controls` contient les touches du héros. Seuls cette entrée et le héros prêt demandent `@gwenjs/input` : un jeu qui lit ses propres touches ne l'installe pas.
+L'entrée `@gwenjs/platformer-2d/controls` contient les touches du héros. Seuls cette entrée, le héros prêt et `input` de [la ligne](#en-une-ligne) demandent `@gwenjs/input` : un jeu qui lit ses propres touches ne l'installe pas.
 
 ```sh
 pnpm add @gwenjs/input
