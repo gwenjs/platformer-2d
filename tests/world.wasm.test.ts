@@ -177,6 +177,22 @@ describe("the level of a scene", () => {
     },
   );
 
+  it("comes back under its old names after a save, when a door fails and after a `back()`", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const mine: Shipped = { ...levels };
+    const next = [{ from: "forest", at: [500, 470], to: "attic" }];
+    const game = await play({ start: "cave", levels: mine, doors: next });
+    await game.scenes.replace("Level", { level: "forest", place: "gate" });
+    Object.assign(mine, { forest: { ...levels.forest, places: { way: [400, 480] } } });
+    await game.save();
+    await game.walk();
+    expect(game.now()).toEqual(["forest", 0, 480]);
+    await game.scenes.push("Shop");
+    await game.scenes.back();
+    expect(game.now()).toEqual(["forest", 0, 480]);
+    expect(names(game)).toEqual(["cave", "forest", "forest", "forest", "forest"]);
+  });
+
   it("is still there after a save that changes the name of its place, from its start", async () => {
     const mine: Shipped = { ...levels };
     const game = await play({ start: "cave", levels: mine, doors: [] });
@@ -258,8 +274,12 @@ describe("a move that the world does not know", () => {
       { level: "castle" },
       'The level "castle" is for the scene "Boss", and the scene "Level" was asked for it.',
     ],
-  ])("by hand, to %s, is refused: the hero stays", async (_what, params, message) => {
+  ])("by hand, to %s, is refused: the level starts again", async (_what, params, message) => {
     const game = await play(world);
+    game.hold.x = 1;
+    await game.world.advance(10);
+    game.hold.x = 0;
+    expect(game.now()[1]).toBeGreaterThan(10);
     await expect(game.scenes.replace("Level", params)).rejects.toMatchObject({
       code: "PLATFORMER:WORLD_MOVE",
       message: expect.stringContaining(message),
