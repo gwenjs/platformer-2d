@@ -18,29 +18,44 @@ const FILES = {
   plank: { size: "20px 10px", frame: [20, 10], columns: 1 },
   door: { size: "20px 30px", frame: [20, 30], columns: 1 },
 } as const;
-export type Seen = Record<keyof typeof FILES, Drawn[]>;
+/** The colours of the bat of the tutorial: with its two lives, then with one. */
+const BAT = ["rgb(61, 52, 139)", "rgb(230, 57, 70)"];
+export type Seen = Record<keyof typeof FILES | "bat", Drawn[]>;
 
 export function look(page: Page): Promise<Seen> {
-  return page.evaluate((files) => {
-    const pictures = [...document.querySelectorAll<HTMLElement>("[data-gwen-slot] > *")];
-    const of = ({ size, frame, columns }: (typeof files)[keyof typeof files]): Drawn[] =>
-      pictures
-        .filter(({ style }) => style.backgroundSize === size)
-        .map((picture) => {
-          const [right = 0, down = 0] = picture.style.backgroundPosition.split(" ").map(parseFloat);
-          const { e: x, f: y } = new DOMMatrix(picture.parentElement?.style.transform);
-          const { left } = picture.getBoundingClientRect();
-          return { x, y, left, frame: -right / frame[0] + (-down / frame[1]) * columns };
-        });
-    return {
-      hero: of(files.hero),
-      slime: of(files.slime),
-      coin: of(files.coin),
-      ground: of(files.ground),
-      plank: of(files.plank),
-      door: of(files.door),
-    };
-  }, FILES);
+  return page.evaluate(
+    ([files, bat]) => {
+      const pictures = [...document.querySelectorAll<HTMLElement>("[data-gwen-slot] > *")];
+      const placeOf = (picture: HTMLElement) => {
+        const { e: x, f: y } = new DOMMatrix(picture.parentElement?.style.transform);
+        return { x, y, left: picture.getBoundingClientRect().left };
+      };
+      const of = ({ size, frame, columns }: (typeof files)[keyof typeof files]): Drawn[] =>
+        pictures
+          .filter(({ style }) => style.backgroundSize === size)
+          .map((picture) => {
+            const [right = 0, down = 0] = picture.style.backgroundPosition
+              .split(" ")
+              .map(parseFloat);
+            return { ...placeOf(picture), frame: -right / frame[0] + (-down / frame[1]) * columns };
+          });
+      return {
+        hero: of(files.hero),
+        slime: of(files.slime),
+        coin: of(files.coin),
+        ground: of(files.ground),
+        plank: of(files.plank),
+        door: of(files.door),
+        bat: pictures
+          .map((picture) => ({
+            ...placeOf(picture),
+            frame: bat.indexOf(picture.style.backgroundColor),
+          }))
+          .filter(({ frame }) => frame >= 0),
+      };
+    },
+    [FILES, BAT] as const,
+  );
 }
 export async function heroOf(page: Page): Promise<Drawn> {
   const [hero] = (await look(page)).hero;
@@ -77,8 +92,8 @@ export async function open(page: Page, url = "/"): Promise<string[]> {
 }
 /**
  * Plays the level on the screen with the keys, from left to right, up to its door. The hero jumps before
- * a hole or a wall, and beats the slime. When it is hurt or falls, it tries again. `floors` are the places where a part of the ground ends. `see` gets each picture on the way.
- * With `spares`, the hero runs into the slime, up to the moment when it is hurt and back at its start.
+ * a hole or a wall, and beats the enemy. When it is hurt or falls, it tries again. `floors` are the places where a part of the ground ends. `see` gets each picture on the way.
+ * With `spares`, the hero runs into the enemy, up to the moment when it is hurt and back at its start.
  */
 export async function finish(
   page: Page,
@@ -114,12 +129,13 @@ export async function finish(
       return before;
     }
     const flies = Math.abs(hero.y - last.y) > 1;
-    // It beats the slime before it goes on: when it is past it, it comes back.
-    const [slime] = spares ? [] : now.slime;
-    const ahead = slime === undefined ? Infinity : slime.x - hero.x;
+    // It beats the enemy before it goes on: when it is past it, it comes back.
+    const enemies = [...now.slime, ...now.bat];
+    const [enemy] = spares ? [] : enemies;
+    const ahead = enemy === undefined ? Infinity : enemy.x - hero.x;
     const back = ahead < -15;
     // In the air, it stops over what it comes down on.
-    const over = [...now.slime, ...now.plank].some(({ x }) => hero.x >= x && hero.x < x + 40);
+    const over = [...enemies, ...now.plank].some(({ x }) => hero.x >= x && hero.x < x + 40);
     const ends = [...floors, ...now.plank.map(({ x }) => x + 60)];
     const jump = Math.abs(ahead) < 150 || ends.some((x) => hero.x > x - 30 && hero.x < x);
     await hold("ArrowLeft", back);

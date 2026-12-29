@@ -144,6 +144,10 @@ describe("the docs", () => {
     expect(english.map((block) => /^```ts\n\/\/ (\S+)\n/.exec(block)?.[1])).toEqual([
       "src/levels/meadow.ts",
       "src/levels/meadow.ts",
+      "src/levels/tower.ts",
+      "src/world.ts",
+      "src/actors/Bat.ts",
+      "src/scenes/Level.ts",
     ]);
   });
 
