@@ -11,5 +11,5 @@ Kit de jeu de plateforme 2D pour GWEN : les règles du genre, sur `@gwenjs/physi
 - [Dessiner des niveaux avec LDtk](./guide/draw-levels-with-ldtk.md)
 - [Acteurs prêts](./guide/ready-actors.md)
 - [Mettez vos images](./guide/give-it-your-art.md)
-- [Utilisez les vôtres](./guide/use-your-own.md) : les sons
+- [Utilisez les vôtres](./guide/use-your-own.md) : touches, sons, caméra, héros, format des niveaux, et comment quitter le kit
 - [Erreurs](./api/errors.md)

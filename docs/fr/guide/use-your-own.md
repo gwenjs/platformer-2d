@@ -1,29 +1,40 @@
 # Utilisez les vôtres
 
-Les règles du kit ne jouent aucun son. Elles envoient des [événements](./getting-started.md#evenements), et votre jeu choisit le paquet qui répond.
+Le kit porte les règles du genre. Les touches, les sons, la caméra, le héros et le format des niveaux sont à vous. Voici la scène d'un jeu qui les apporte tous :
 
-## Sons
+<<< ../../../fixtures/own-parts/src/scenes/Level.ts
 
-`usePlatformerSounds` joue un son pour chaque chose qui arrive. Appelez-la dans votre scène :
+Chaque partie est un des fichiers ci-dessous. Les tests du kit jouent ce jeu, une fois avec ses propres parties et une fois avec les plugins de GWEN : le reste du jeu est le même.
 
-```ts
-import { defineScene } from "@gwenjs/core/scene";
-import { usePlatformerLevel, usePlatformerSounds } from "@gwenjs/platformer-2d";
-import { Block, Coin } from "@gwenjs/platformer-2d/actors";
-import { Hero } from "@gwenjs/platformer-2d/player";
-import { cave } from "../levels/cave";
+## Les touches
 
-// Les fichiers sont dans `public/`.
-const jump = new Audio("/jump.wav");
-const coin = new Audio("/coin.wav");
+`intent` est une fonction qui dit ce qui fait bouger le héros, lue une fois par pas. Le kit ne demande aucun paquet :
 
-export const Level = defineScene("Level", () => {
-  usePlatformerSounds({ jump, coin });
-  usePlatformerLevel(cave, { hero: Hero, block: Block, coin: Coin });
-});
-```
+::: code-group
 
-Elle prend tout ce qui a un `play()` : `Playable` est son type. L'`Audio` du navigateur en est un, et n'a besoin d'aucun paquet. C'est aussi le cas d'un son de `@gwenjs/audio`, d'un `Howl` de Howler, et d'un objet à vous.
+<<< ../../../fixtures/own-parts/src/parts/keys.ts [Les vôtres]
+
+<<< ../../../fixtures/own-parts/plugins/src/parts/keys.ts [@gwenjs/input]
+
+<<< ../../../fixtures/own-parts/plugins/gwen.config.ts [gwen.config.ts]
+
+:::
+
+Un jeu qui n'importe ni `@gwenjs/platformer-2d/controls` ni le héros prêt n'installe pas `@gwenjs/input`. Les champs sont dans [Faire bouger un héros](./move-a-hero.md#vos-propres-touches-ou-aucun-joueur). Une IA ou un enregistrement est la même fonction : avec un enregistrement, le jeu se joue seul.
+
+## Les sons
+
+Les règles ne jouent aucun son. Elles envoient des [événements](./getting-started.md#evenements), et `usePlatformerSounds` joue un son pour chacun. Appelez-la dans votre scène :
+
+::: code-group
+
+<<< ../../../fixtures/own-parts/src/parts/sounds.ts [Howler]
+
+<<< ../../../fixtures/own-parts/plugins/src/parts/sounds.ts [@gwenjs/audio]
+
+:::
+
+Elle prend tout ce qui a un `play()` : `Playable` est son type. `new Audio("/jump.wav")` du navigateur en est donc un aussi, sans aucun paquet, comme un objet à vous. `@gwenjs/audio` a besoin de `assets()` et de `audio()` dans les `modules` de `gwen.config.ts`.
 
 `PlatformerSounds` est le type de ses options. Laissez de côté ce qui ne fait pas de bruit :
 
@@ -44,3 +55,79 @@ Elle prend tout ce qui a un `play()` : `Playable` est son type. L'`Audio` du nav
 - Un navigateur ne joue rien avant que le joueur appuie sur une touche ou clique. L'`Audio` du navigateur le dit dans la console, et le jeu continue.
 - Un `Audio` joue un son à la fois : on n'entend pas une pièce prise pendant que le son de la précédente joue encore. Un paquet de sons n'a pas cette limite.
 - Pour un son qui dépend de ce qui s'est passé, comme un double saut, écoutez l'événement : `useHook("platformer:jump", (_hero, kind) => { if (kind === "air") flap.play(); })`.
+
+## La caméra
+
+Le kit n'a pas de caméra. Le niveau donne `hero` et `bounds`, et une caméra n'a besoin de rien d'autre :
+
+::: code-group
+
+<<< ../../../fixtures/own-parts/src/parts/camera.ts [Les vôtres]
+
+<<< ../../../fixtures/own-parts/plugins/src/parts/camera.ts [@gwenjs/camera2d]
+
+:::
+
+La vôtre écrit où elle est dans `cameraManager` : tous les renderers de GWEN le lisent là. Votre renderer ajoute ce service, sans paquet pour la caméra.
+
+## Le héros
+
+Le héros prêt est un acteur de quelques lignes. Le vôtre prend sa place dans `usePlatformerLevel` :
+
+<<< ../../../fixtures/own-parts/src/actors/Hero.ts
+
+Un collider dans `Groups.hero` est tout ce que demandent les pièces, les ennemis et les portes. Voyez [Faire bouger un héros](./move-a-hero.md) pour le mouvement et [Votre propre héros](./give-it-your-art.md#votre-propre-heros) pour son dessin.
+
+## Le format des niveaux
+
+Un niveau est fait de [simples données](./make-a-level.md). Une fonction qui renvoie un `PlatformerLevel` lit n'importe quel format : un texte, le fichier d'un éditeur, ou un niveau tiré au hasard.
+
+<<< ../../../fixtures/own-parts/src/level.ts
+
+Pour les fichiers de LDtk, le kit en a [une](./draw-levels-with-ldtk.md).
+
+## Quitter le kit
+
+Un jeu devenu trop grand pour le kit le quitte en quatre pas. Après chacun, il marche encore, et vous pouvez vous arrêter là. Le jeu part du héros prêt, de `Block` et de `usePlatformerLevel`.
+
+### 1. Un réglage
+
+Changez d'abord les nombres : souvent, cela suffit.
+
+<<< ../../../fixtures/leave/steps/1-setting/src/scenes/Level.ts
+
+### 2. Votre héros
+
+Écrivez votre héros avec le mouvement du kit, et importez-le dans la scène à la place du héros prêt :
+
+<<< ../../../fixtures/leave/steps/2-hero/src/actors/Hero.ts
+
+### 3. Votre scène
+
+Créez les acteurs vous-même, sans `usePlatformerLevel`. Le kit donne le mouvement et ses touches, et rien d'autre :
+
+::: code-group
+
+<<< ../../../fixtures/leave/steps/3-scene/src/scenes/Level.ts [Level.ts]
+
+<<< ../../../fixtures/leave/steps/3-scene/src/actors/Block.ts [Block.ts]
+
+<<< ../../../fixtures/leave/steps/3-scene/src/actors/Hero.ts [Hero.ts]
+
+:::
+
+### 4. Sans le kit
+
+Écrivez le mouvement sur le contrôleur de personnage de `@gwenjs/physics2d`, et nommez vos propres actions. Retirez ensuite `@gwenjs/platformer-2d` de `package.json` :
+
+::: code-group
+
+<<< ../../../fixtures/leave/steps/4-no-kit/src/actors/Hero.ts [Hero.ts]
+
+<<< ../../../fixtures/leave/steps/4-no-kit/src/controls.ts [controls.ts]
+
+<<< ../../../fixtures/leave/steps/4-no-kit/gwen.config.ts [gwen.config.ts]
+
+:::
+
+C'est ici que vous réécrivez ce que faisait le kit : le saut un peu après un bord ou un peu avant le sol, le saut court, les plafonds.
