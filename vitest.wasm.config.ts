@@ -5,6 +5,7 @@ import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 const root = import.meta.dirname;
+const tests = path.join(root, "tests");
 const copies = path.join(root, "dist/eject");
 /** Where the kit exports its ready actors. */
 const READY = /\/src\/(actors|hud|player)\.js\b/;
@@ -35,8 +36,8 @@ const ejected: Plugin = {
 
 /** Files of `tests/` in the project of `tests/gwen.config.ts`. */
 export const project = (name: string, include: string[], plugins: Plugin[] = []) => ({
-  root: path.join(root, "tests"),
-  plugins: [...plugins, gwen()],
+  root: tests,
+  plugins: [...plugins, gwen({ root: tests })],
   define: { __GWEN_DEV__: "true" },
   test: {
     name,
@@ -48,10 +49,9 @@ export const project = (name: string, include: string[], plugins: Plugin[] = [])
 });
 
 /** The tests that import a ready actor. */
-const ofReady = readdirSync(path.join(root, "tests")).filter(
+const ofReady = readdirSync(tests).filter(
   (file) =>
-    file.endsWith(".wasm.test.ts") &&
-    READY.test(readFileSync(path.join(root, "tests", file), "utf8")),
+    file.endsWith(".wasm.test.ts") && READY.test(readFileSync(path.join(tests, file), "utf8")),
 );
 
 /**
