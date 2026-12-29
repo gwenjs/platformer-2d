@@ -65,7 +65,7 @@ interface Placed {
 
 /**
  * A level: plain data, with no function and no actor in it. A JSON file is one. The settings of
- * the movement at its root are for its hero.
+ * the movement at its root are for its hero, and `gravity` for every dynamic body too.
  */
 export interface PlatformerLevel extends Readonly<Partial<PlatformerMotionSettings>> {
   /** Its settings win over the ones of the level. */

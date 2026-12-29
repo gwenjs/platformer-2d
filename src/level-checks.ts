@@ -1,5 +1,4 @@
 // What is wrong in a level, said to the author of the game. Dev only: a shipped game has none of it.
-import { useEngine } from "#gwen/core";
 import { useLogger } from "@gwenjs/kit";
 import { PlatformerError } from "./errors.js";
 import type { PlatformerLevel } from "./level-data.js";
@@ -146,6 +145,8 @@ function* between(
   for (const [name, things, player] of players)
     if (things.length > 0 && !actors[player])
       yield `level.${name} has no actor to play it. Give \`${player}\` in the second argument.`;
+  if (level.gravity !== undefined && !actors.gravity)
+    yield `The gravity is ${level.gravity}, in the level or in its world, and nothing gives it to the crates. Add \`gravity: useGravity\` to the second argument, with \`import { useGravity } from "@gwenjs/physics2d"\`. For the hero only, write it in the \`hero\` of the level.`;
 }
 
 const MOST = 10;
@@ -175,19 +176,6 @@ export function checkLevel(
   throw new PlatformerError("PLATFORMER:LEVEL_INVALID", message, {
     composable: "usePlatformerLevel",
   });
-}
-
-/** The games that were told: once is enough, whatever the number of levels and visits. */
-const told = new WeakSet<object>();
-
-/** Until physics2d changes its gravity while the game runs: gwenjs/gwen#2057. */
-export function sayGravity(level: PlatformerLevel): void {
-  const engine = useEngine();
-  if (level.gravity === undefined || told.has(engine)) return;
-  told.add(engine);
-  useLogger().warn(
-    "A gravity in a level or a world is for the hero only. A crate, and any other dynamic body, keeps the one of physics2d: give the body a `gravityScale` to change it.",
-  );
 }
 
 /** Says what loses a hero that falls: the margin, then the place where it comes back. */

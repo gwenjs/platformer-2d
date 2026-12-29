@@ -2,6 +2,7 @@
 import { defineSystem, onUpdate } from "#gwen/system";
 import { defineScene, onEnter } from "#gwen/scene";
 import { startScenes } from "@gwenjs/core/testing";
+import { useGravity } from "@gwenjs/physics2d";
 import { GwenError } from "@gwenjs/schema";
 import { afterEach, describe, expect, it } from "vitest";
 import type {
@@ -48,6 +49,7 @@ describe("usePlatformerLevel", () => {
       coin: coin.actor,
       respawn: respawn.actor,
       score: score.actor,
+      gravity: useGravity,
     });
     const places = (list: readonly Made<unknown>[]) => list.map(({ at }) => at);
 

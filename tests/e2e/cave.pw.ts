@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { colors, go, heroLook, load, now, open, started, until } from "./support/cave.js";
 import type { Cave } from "./support/cave.js";
-import { READY, scripts, WORLD } from "./support/scripts.js";
+import { GRAVITY, READY, scripts, WORLD } from "./support/scripts.js";
 
 const standing = ({ hero }: Cave) => Math.abs(hero.y - 280) < 1;
 
@@ -232,6 +232,10 @@ test("a game with one level carries nothing of the world", () => {
   const code = scripts();
   expect(code).toContain("platformer:coin");
   expect(code).not.toMatch(WORLD);
+});
+
+test("a game with no gravity in its levels carries no code for it", () => {
+  expect(scripts()).not.toMatch(GRAVITY);
 });
 
 test("the game carries the ready actors, or only its own copies of them", () => {

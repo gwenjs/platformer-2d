@@ -5,6 +5,7 @@ import { defineActor } from "#gwen/actor";
 import { defineScene, useScenes, useSystem } from "#gwen/scene";
 import { defineSystem, onUpdate } from "#gwen/system";
 import { startScenes } from "@gwenjs/core/testing";
+import { useGravity } from "@gwenjs/physics2d";
 import { defineSheet, image, sprite } from "@gwenjs/sprite";
 import { afterEach, describe, expect, it } from "vitest";
 import { Block, Coin, Enemy, Platform, RespawnPoint } from "../src/actors.js";
@@ -74,6 +75,7 @@ async function play(
     enemy: Enemy,
     coin,
     respawn: RespawnPoint,
+    gravity: useGravity,
   };
   await startScenes(
     world.engine,

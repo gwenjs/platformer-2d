@@ -8,10 +8,7 @@ import { useSpy } from "../spy";
 export const Demo = defineScene("Demo", () => {
   useSpy("Demo");
   const level = {
-    run: 120,
-    jump: 500,
-    gravity: 1200,
-    hero: { at: [0, 280] },
+    hero: { at: [0, 280], run: 120, jump: 500, gravity: 1200 },
     blocks: [{ at: [0, 320], w: 4000, h: 40 }],
   };
   usePlatformerLevel(level, { hero: Hero, block: Block });

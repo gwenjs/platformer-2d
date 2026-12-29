@@ -1,7 +1,7 @@
 // What a world gives to each of its levels, and the way from one to the other, on the real WASM.
 import { useEngine } from "#gwen/core";
 import { onTransitionEnter, onTransitionExit } from "#gwen/scene";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { createPlatformerMotion } from "../src/index.js";
 import { defineWorld } from "../src/world.js";
 import { at, levels, names, play, settle } from "./support/levels.js";
@@ -70,16 +70,6 @@ describe("the settings of a world", () => {
     for (const [i, gravity] of [2000, 1000, 2000].entries())
       expect(Math.abs((heights[i] ?? 0) / (speed ** 2 / (2 * gravity)) - 1)).toBeLessThan(0.1);
   });
-});
-
-it("a gravity of a world says once in dev that a crate keeps its own", async () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-  const game = await play(defineWorld({ start: "cave", gravity: 2000, levels, doors }));
-  await game.walk();
-  const said = warn.mock.calls.flat().filter((text) => String(text).includes("crate"));
-  expect(said).toEqual([
-    expect.stringContaining("A gravity in a level or a world is for the hero only"),
-  ]);
 });
 
 describe("the way from one level to the other", () => {

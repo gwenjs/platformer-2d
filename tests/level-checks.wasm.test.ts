@@ -1,4 +1,5 @@
 // The mistakes of a level, in dev: each one says where it is and how to fix it.
+import { useGravity } from "@gwenjs/physics2d";
 import { GwenError } from "@gwenjs/schema";
 import { afterEach, describe, expect, it } from "vitest";
 import type {
@@ -46,6 +47,7 @@ async function mistakes(
     enemy: recorder<EnemyProps>("enemy").actor,
     coin: plain("coin").actor,
     respawn: recorder<RespawnPointProps>("respawn").actor,
+    gravity: useGravity,
   };
   let error: unknown;
   await enterLevel(world, { hero: good.hero, blocks: [] }, cast, {
@@ -182,6 +184,18 @@ describe("a level with a mistake, in dev", () => {
       line("blocks", "block"),
       line("enemies", "enemy"),
     ]);
+  });
+
+  it("says how to give its gravity to the crates, and nothing for the one of its hero", async () => {
+    const own = ({ hero, block }: PlatformerActors) => ({ hero, block });
+    const { error, lines } = await mistakes({ ...good, gravity: 0 }, own);
+    expect(error).toMatchObject({ code: "PLATFORMER:LEVEL_INVALID" });
+    expect(lines).toEqual([
+      'The gravity is 0, in the level or in its world, and nothing gives it to the crates. Add `gravity: useGravity` to the second argument, with `import { useGravity } from "@gwenjs/physics2d"`. For the hero only, write it in the `hero` of the level.',
+    ]);
+    expect((await mistakes({ ...good, gravity: 0 })).error).toBeUndefined();
+    const hero = { ...good.hero, gravity: 0 };
+    expect((await mistakes({ ...good, hero }, own)).error).toBeUndefined();
   });
 
   it("stops the scene", async () => {

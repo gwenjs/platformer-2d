@@ -6,7 +6,7 @@ import type { EntityId, SpawnPlace } from "@gwenjs/schema";
 import { PlatformerError } from "./errors.js";
 import { useHotLevel } from "./hot.js";
 import { levelBounds } from "./level-bounds.js";
-import { checkLevel, sayGravity } from "./level-checks.js";
+import { checkLevel } from "./level-checks.js";
 import type {
   BlockProps,
   EnemyProps,
@@ -38,24 +38,33 @@ export interface PlatformerActors {
   readonly respawn?: Takes<RespawnPointProps>;
   /** Made once with the level: a text on the screen, for example. */
   readonly score?: Takes<void>;
+  /**
+   * What gives the gravity of the level to every dynamic body: `useGravity` of `@gwenjs/physics2d`.
+   * A game that does not give it does not ship it.
+   */
+  readonly gravity?: (options: { readonly y: number }) => unknown;
 }
 
-/** The actor that plays each list. */
+/** What plays each list, and the gravity. */
 interface Players {
   readonly platforms: "platform";
   readonly enemies: "enemy";
   readonly coins: "coin";
   readonly respawns: "respawn";
+  readonly gravity: "gravity";
 }
-/** What a list holds, in each level that `Level` may be: `keyof` alone keeps the common ones. */
+/**
+ * What a list holds, or the gravity, in each level that `Level` may be: `keyof` alone keeps the
+ * common ones.
+ */
 type ListOf<Level, List> = Level extends unknown
   ? List extends keyof Level
     ? NonNullable<Level[List]>
     : never
   : never;
 /**
- * The actors that the lists of a level need. An empty list needs none, and a list that may be there
- * needs its actor: the ones of a level typed `PlatformerLevel` are all needed.
+ * The actors that a level needs, and what applies its gravity. An empty list needs none, and a list
+ * that may be there needs its actor: the ones of a level typed `PlatformerLevel` are all needed.
  */
 type Needed<Level> = {
   readonly [List in keyof Players as ListOf<Level, List> extends readonly never[]
@@ -166,7 +175,7 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
   const coin = actors.coin && useActor(actors.coin);
   const respawn = actors.respawn && useActor(actors.respawn);
   const score = actors.score && useActor(actors.score);
-  if (__GWEN_DEV__) sayGravity(level);
+  if (level.gravity !== undefined) actors.gravity?.({ y: level.gravity });
   return {
     hero: {
       get entityId() {

@@ -9,6 +9,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { box, frames, near } from "./support/screen.js";
 import { warm } from "./support/save.js";
+import { GRAVITY, scripts } from "./support/scripts.js";
 
 declare global {
   interface Window {
@@ -65,6 +66,11 @@ test("the game has on its disk the packages that it chose", () => {
   const plugins = project.name.includes(".plugins");
   expect(PLUGINS.filter((name) => packages.includes(name))).toEqual(plugins ? PLUGINS : []);
   expect(readdirSync(path.join(store, "..")).includes("howler")).toBe(!plugins);
+});
+
+// The other side is in cave.pw.ts.
+test("the game carries the gravity of its level, for its crate", () => {
+  expect(scripts()).toMatch(GRAVITY);
 });
 
 test("the hero runs, jumps on the crate and stands on it", async ({ page }) => {
