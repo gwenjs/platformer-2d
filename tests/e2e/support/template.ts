@@ -45,7 +45,16 @@ export async function heroOf(page: Page): Promise<Drawn> {
 /** Opens the game with its time stopped, at the first picture of its hero. Gives the errors of the page. */
 export async function open(page: Page): Promise<string[]> {
   const problems: string[] = [];
-  page.on("pageerror", (error) => problems.push(error.message));
+  // What the page said and asked for: a game that does not start has nothing else to show.
+  const heard: string[] = [];
+  page.on("console", (message) => heard.push(`${message.type()}: ${message.text()}`));
+  page.on("request", (request) => heard.push(`asks ${request.url().slice(0, 200)}`));
+  page.on("response", (answer) => heard.push(`${answer.status()} ${answer.url().slice(0, 200)}`));
+  page.on("requestfailed", (request) => heard.push(`lost ${request.url().slice(0, 200)}`));
+  page.on("pageerror", (error) => {
+    problems.push(error.message);
+    heard.push(`throws ${error.stack ?? error.message}`);
+  });
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
   await page.goto("/");
@@ -53,7 +62,12 @@ export async function open(page: Page): Promise<string[]> {
     await page.clock.runFor(16);
     return (await look(page)).hero.length;
   };
-  await expect.poll(started, { intervals: [20] }).toBe(1);
+  await expect
+    .poll(started, { intervals: [20] })
+    .toBe(1)
+    .catch((cause: unknown) => {
+      throw new Error(`the game did not start:\n${heard.join("\n")}`, { cause });
+    });
   return problems;
 }
 /**
