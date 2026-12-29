@@ -1,0 +1,14 @@
+{
+  "name": "leave",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gwenjs/input": "*",
+    "@gwenjs/renderer-html": "*"
+  },
+  "kit": false
+}
