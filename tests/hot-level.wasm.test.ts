@@ -7,10 +7,11 @@ import { GwenError } from "@gwenjs/schema";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Coin } from "../src/actors.js";
 import type { PlatformerLevel } from "../src/index.js";
-import { usePlatformerLevel, useScore } from "../src/index.js";
+import { Groups, usePlatformerLevel, useScore } from "../src/index.js";
 import { HERO } from "./support/hero.js";
 import { levelActors } from "./support/level.js";
 import { closeWorlds, openWorld } from "./support/world.js";
+import type { World } from "./support/world.js";
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -157,6 +158,9 @@ describe("a level that is saved while the game runs", () => {
     expect(game.points()).toBe(10);
     // It is a first visit then, and not the end of a save.
     await game.go("Hidden");
+    expect(game.block.made.flatMap(({ props }) => props.boxes)).toContainEqual(
+      expect.objectContaining({ offsetX: before.x, w: 100, h: 100 }),
+    );
     expect(game.at()).toEqual({ x: 0, y: REST });
     expect(game.reloads).toEqual([]);
   });
@@ -220,20 +224,20 @@ describe("a scene with two levels", () => {
 });
 
 describe("a hero that a save puts inside a block", () => {
-  /** Runs the hero to x = 240, saves, and gives where it is and what was said. */
+  /** Saves while the hero runs, at x = 240, and gives where it is, how fast, and what was said. */
   async function buried(next: (x: number) => Data) {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const game = await play();
     game.hold.x = 1;
-    await game.world.advance(60);
+    await game.world.advance(61);
     game.hold.x = 0;
-    await game.world.advance(2);
     const { x } = game.at();
     await game.save(next(x));
     const at = game.at();
+    const speed = { ...game.movement().velocity };
     await game.world.advance(30);
     const said = warn.mock.calls.flat().map(String).join("\n");
-    return { x, at, later: game.at(), said, velocity: game.movement().velocity };
+    return { x, at, speed, later: game.at(), said };
   }
 
   it.each([
@@ -241,14 +245,15 @@ describe("a hero that a save puts inside a block", () => {
     ["to its left", (x: number) => [x + 90, 200, 200, 400], (x: number) => [x - 20, REST]],
     ["to its right", (x: number) => [x - 95, 200, 200, 400], (x: number) => [x + 15, REST]],
   ])("goes to the nearest free place, %s", async (_where, block, free) => {
-    const { x, at, later, said } = await buried((from) => {
+    const { x, at, speed, later, said } = await buried((from) => {
       const [bx = 0, by = 0, w = 0, h = 0] = block(from);
       return withBlock(bx, by, w, h);
     });
     const [wantedX = 0, wantedY = 0] = free(x);
     expect(at.x).toBeCloseTo(wantedX, 1);
     expect(at.y).toBeCloseTo(wantedY, 0);
-    // It is free: it stands there.
+    // Its speed would take it away. It is free there, and it stands.
+    expect(speed).toEqual({ x: 0, y: 0 });
     expect(later.x).toBeCloseTo(wantedX, 0);
     expect(later.y).toBeCloseTo(wantedY, 0);
     expect(said).toContain("The save put the hero inside level.blocks.2.");
@@ -269,21 +274,42 @@ describe("a hero that a save puts inside a block", () => {
   });
 
   it("says nothing of a hero that only touches one", async () => {
-    const { x, at, said } = await buried((from) => withBlock(from + 30, REST, 40, 40));
+    const { x, at, speed, said } = await buried((from) => withBlock(from + 30, REST, 40, 40));
     expect(at).toEqual({ x, y: expect.closeTo(REST, 0) });
+    expect(speed.x).toBe(240);
     expect(said).not.toContain("hero inside");
   });
 });
 
-it("a hero that fell under its level goes back to its start at the next save, and says so", async () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-  const game = await play({ ...level, blocks: [{ ...ground, w: 100 }] });
-  game.hold.x = 1;
-  await game.world.advance(120);
-  game.hold.x = 0;
-  expect(game.at().y).toBeGreaterThan(FLOOR + 100);
-  await game.save(level);
-  expect(game.at()).toEqual({ x: 0, y: REST });
-  expect(game.movement().velocity).toEqual({ x: 0, y: 0 });
-  expect(warn.mock.calls.flat().map(String).join("\n")).toContain("The hero fell under the level");
+describe("a hero under its level", () => {
+  /** Runs the hero out of a short level, and saves. `under` adds what the game has below. */
+  async function out(under: (world: World) => Promise<unknown> = async () => undefined) {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const game = await play({ ...level, blocks: [{ ...ground, w: 100 }] });
+    await under(game.world);
+    game.hold.x = 1;
+    await game.world.advance(120);
+    game.hold.x = 0;
+    await game.world.advance(2);
+    const before = game.at();
+    expect(before.y).toBeGreaterThan(FLOOR + 100);
+    await game.save({ ...level, blocks: [{ ...ground, w: 120 }] });
+    return { game, before, said: warn.mock.calls.flat().map(String).join("\n") };
+  }
+
+  it("that falls goes back to its start with no speed, and the console says so", async () => {
+    const { game, said } = await out();
+    expect(game.at()).toEqual({ x: 0, y: REST });
+    expect(game.movement().velocity).toEqual({ x: 0, y: 0 });
+    expect(said).toContain("The hero fell under the level");
+  });
+
+  it("that stands on a floor of the game keeps its place", async () => {
+    const { game, before, said } = await out((world) =>
+      world.block({ x: 0, y: 700, w: 4000, h: 40, group: Groups.ground }),
+    );
+    expect(before.y).toBeCloseTo(680 - HERO.h / 2, 0);
+    expect(game.at()).toEqual(before);
+    expect(said).not.toContain("The hero fell");
+  });
 });
