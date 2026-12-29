@@ -78,11 +78,15 @@ export async function open(page: Page, url = "/"): Promise<string[]> {
 /**
  * Plays the level on the screen with the keys, from left to right, up to its door. The hero jumps before
  * a hole or a wall, and beats the slime. When it is hurt or falls, it tries again. `floors` are the places where a part of the ground ends. `see` gets each picture on the way.
+ * With `spares`, the hero runs into the slime, up to the moment when it is hurt and back at its start.
  */
 export async function finish(
   page: Page,
   floors: readonly number[],
-  { see = () => {} }: { readonly see?: (now: Seen) => void } = {},
+  {
+    see = () => {},
+    spares = false,
+  }: { readonly see?: (now: Seen) => void; readonly spares?: boolean } = {},
 ): Promise<Seen> {
   const down = new Set<string>();
   const hold = async (key: string, held: boolean) => {
@@ -99,14 +103,19 @@ export async function finish(
     const [hero] = now.hero;
     const [last] = before.hero;
     see(now);
-    // The door led to the other level.
-    if (hero === undefined || last === undefined || now.door[0]?.x !== before.door[0]?.x) {
+    // The door led to the other level, or the hero is back at its start.
+    if (
+      hero === undefined ||
+      last === undefined ||
+      now.door[0]?.x !== before.door[0]?.x ||
+      (spares && hero.x < last.x - 200)
+    ) {
       for (const key of ["ArrowLeft", "ArrowRight", "Space"]) await hold(key, false);
       return before;
     }
     const flies = Math.abs(hero.y - last.y) > 1;
     // It beats the slime before it goes on: when it is past it, it comes back.
-    const [slime] = now.slime;
+    const [slime] = spares ? [] : now.slime;
     const ahead = slime === undefined ? Infinity : slime.x - hero.x;
     const back = ahead < -15;
     // In the air, it stops over what it comes down on.

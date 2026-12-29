@@ -37,10 +37,11 @@ describe("the template", () => {
       expect([name, asked[name]]).toEqual([name, kit.peerDependencies[name]]);
   });
 
-  it("says the keys, and the licence of the pictures", () => {
+  it("says the keys, and the licence of the pictures and the sounds", () => {
     const readme = textOf("README.md");
     expect(readme).toMatch(/arrows run/);
     expect(readme).toMatch(/space bar.*jumps/);
+    expect(readme).toMatch(/pictures and the sounds .*public domain/);
     expect(readme).toContain("https://creativecommons.org/publicdomain/zero/1.0/");
   });
 });

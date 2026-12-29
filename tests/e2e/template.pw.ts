@@ -5,6 +5,11 @@ import { expect, test } from "@playwright/test";
 import { finish, heroOf, look, open } from "./support/template.js";
 import type { Seen } from "./support/template.js";
 
+declare global {
+  interface Window {
+    heard?: number[];
+  }
+}
 const hud = (name: string) => `[data-gwen-hud="${name}"]`;
 
 test("fills the window with its sky and no scroll bar, and says its keys", async ({ page }) => {
@@ -105,4 +110,38 @@ test("passes its own browser test", () => {
   );
   for (const command of ["exec playwright install chromium", "test"])
     execFileSync("pnpm", command.split(" "), { cwd: folder, env, stdio: "inherit" });
+});
+
+test("plays its own sound for a fall, a hurt, a jump, a stomp, a coin and a door", async ({
+  page,
+}) => {
+  // How long each sound that the browser played is, in hundredths of a second: no two are the same.
+  await page.addInitScript(() => {
+    const heard: number[] = (window.heard = []);
+    const { play } = HTMLMediaElement.prototype;
+    HTMLMediaElement.prototype.play = async function () {
+      await play.call(this);
+      heard.push(Math.round(this.duration * 100));
+    };
+  });
+  const problems = await open(page);
+  /** The sounds since the last call, in the order of their length. */
+  const heard = () => page.evaluate(() => [...new Set(window.heard)].sort((a, b) => a - b));
+  const forget = () => page.evaluate(() => void window.heard?.splice(0));
+  // The hero takes the first coin and runs into the hole.
+  await page.keyboard.down("ArrowRight");
+  await page.clock.runFor(5000);
+  await page.keyboard.up("ArrowRight");
+  await expect.poll(heard).toEqual([25, 45]);
+  await page.clock.runFor(1000);
+  await forget();
+  // It jumps over the hole and runs into the slime.
+  const { slime } = await finish(page, [680], { spares: true });
+  expect(slime).toHaveLength(1);
+  await expect.poll(heard).toEqual(expect.arrayContaining([15, 35]));
+  expect(await heard()).not.toContain(45);
+  await forget();
+  await finish(page, [680]);
+  await expect.poll(heard).toEqual(expect.arrayContaining([15, 20, 50]));
+  expect(problems).toEqual([]);
 });
