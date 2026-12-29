@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { mark, samePage, save, serve, warm, write } from "./support/save.js";
+import { mark, messageOfKit, samePage, save, serve, warm, write } from "./support/save.js";
 import { open, toForest, until } from "./support/two-levels.js";
 
 const src = path.join(process.env["E2E_GAMES"] ?? "", "two-levels.dev/src");
@@ -99,7 +99,7 @@ test("a wrong world shows its message on the page, and the game goes on after th
   page,
 }) => {
   const wrong = WORLD.text.replace('to: "forest"', 'to: "forst"');
-  const message = page.getByRole("alert");
+  const message = messageOfKit(page);
   const said =
     'The world cannot start:\n- world.doors.0.to is "forst". Did you mean forest?\n\nIf this message stays after the fix, load the page again.';
   // The first page of a game: there is no engine to say it, and Vite does not load it again.
