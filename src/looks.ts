@@ -4,6 +4,7 @@ import { preloadImage } from "#gwen/visual";
 import { getCurrentScope, GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
 import { LOOKS } from "./scene-looks.js";
 import type { PlatformerLooks } from "./scene-looks.js";
+export { useActorLook } from "./scene-looks.js";
 export type { PlatformerLooks } from "./scene-looks.js";
 
 /**

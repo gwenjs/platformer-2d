@@ -36,3 +36,10 @@ export function draw<State extends string>(
   if (look) look(subject);
   else useBox({ w: subject.w, h: subject.h, ...box });
 }
+
+/** Draws nothing yet. */
+export function useActorLook(
+  _name: keyof PlatformerLooks,
+  _subject: LookSubject,
+  _box: Pick<BoxLook, "color" | "round">,
+): void {}
