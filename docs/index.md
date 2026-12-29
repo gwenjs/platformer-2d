@@ -1,6 +1,16 @@
 # @gwenjs/platformer-2d
 
-2D platformer kit for GWEN: the rules of the genre, on `@gwenjs/physics2d`.
+2D platformer kit for GWEN: the rules of the genre, on `@gwenjs/physics2d`. One line of your game brings all of it:
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import platformer from "@gwenjs/platformer-2d/module";
+
+export default defineConfig({
+  modules: [platformer()],
+});
+```
 
 - [Your first platformer](./guide/your-first-platformer.md): start here
 - [Getting started](./guide/getting-started.md)

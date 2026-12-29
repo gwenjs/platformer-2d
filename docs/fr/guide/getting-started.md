@@ -1,28 +1,10 @@
 # Démarrage
 
-## Installer
-
-Le kit n'est pas encore publié : cette commande marche à partir de la première version.
-
-```sh
-pnpm add @gwenjs/platformer-2d @gwenjs/physics2d
-```
-
-Le kit est une bibliothèque : il n'a pas besoin d'une ligne à lui dans `gwen.config.ts`. Listez la physique.
-
-```ts
-// gwen.config.ts
-import { defineConfig } from "@gwenjs/app";
-import physics2d from "@gwenjs/physics2d/module";
-
-export default defineConfig({
-  modules: [physics2d()],
-});
-```
-
 ## En une ligne
 
-`@gwenjs/platformer-2d/module` liste pour vous les modules d'un jeu de plateforme.
+`@gwenjs/platformer-2d/module` liste pour vous les modules d'un jeu de plateforme : la physique, la caméra, les touches et le renderer.
+
+Le kit n'est pas encore publié : cette commande marche à partir de la première version.
 
 ```sh
 pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/camera2d @gwenjs/input @gwenjs/renderer-html
@@ -71,6 +53,24 @@ import three from "@gwenjs/renderer-three/module";
 export default defineConfig({
   modules: [platformer({ modules: { renderer: three() } }), rendererHtml()],
   contracts: { visual: "@gwenjs/renderer-three" },
+});
+```
+
+## Sans la ligne
+
+Le kit est aussi une bibliothèque : un jeu peut prendre ses parties, et lister ses modules lui-même. La physique est celui dont le kit a besoin.
+
+```sh
+pnpm add @gwenjs/platformer-2d @gwenjs/physics2d
+```
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import physics2d from "@gwenjs/physics2d/module";
+
+export default defineConfig({
+  modules: [physics2d()],
 });
 ```
 

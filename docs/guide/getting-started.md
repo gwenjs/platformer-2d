@@ -1,28 +1,10 @@
 # Getting started
 
-## Install
-
-The kit is not published yet: this command works from the first release.
-
-```sh
-pnpm add @gwenjs/platformer-2d @gwenjs/physics2d
-```
-
-The kit is a library: it needs no line of its own in `gwen.config.ts`. List the physics.
-
-```ts
-// gwen.config.ts
-import { defineConfig } from "@gwenjs/app";
-import physics2d from "@gwenjs/physics2d/module";
-
-export default defineConfig({
-  modules: [physics2d()],
-});
-```
-
 ## In one line
 
-`@gwenjs/platformer-2d/module` lists the modules of a platformer for you.
+`@gwenjs/platformer-2d/module` lists the modules of a platformer for you: the physics, the camera, the keys and the renderer.
+
+The kit is not published yet: this command works from the first release.
 
 ```sh
 pnpm add @gwenjs/platformer-2d @gwenjs/physics2d @gwenjs/camera2d @gwenjs/input @gwenjs/renderer-html
@@ -71,6 +53,24 @@ import three from "@gwenjs/renderer-three/module";
 export default defineConfig({
   modules: [platformer({ modules: { renderer: three() } }), rendererHtml()],
   contracts: { visual: "@gwenjs/renderer-three" },
+});
+```
+
+## Without the line
+
+The kit is a library too: a game can use its parts, and list its modules itself. The physics is the one that the kit needs.
+
+```sh
+pnpm add @gwenjs/platformer-2d @gwenjs/physics2d
+```
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import physics2d from "@gwenjs/physics2d/module";
+
+export default defineConfig({
+  modules: [physics2d()],
 });
 ```
 

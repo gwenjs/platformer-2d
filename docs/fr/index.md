@@ -1,6 +1,16 @@
 # @gwenjs/platformer-2d
 
-Kit de jeu de plateforme 2D pour GWEN : les règles du genre, sur `@gwenjs/physics2d`.
+Kit de jeu de plateforme 2D pour GWEN : les règles du genre, sur `@gwenjs/physics2d`. Une ligne de votre jeu apporte le tout :
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import platformer from "@gwenjs/platformer-2d/module";
+
+export default defineConfig({
+  modules: [platformer()],
+});
+```
 
 - [Votre premier jeu de plateforme](./guide/your-first-platformer.md) : commencez ici
 - [Démarrage](./guide/getting-started.md)

@@ -17,6 +17,8 @@ Ouvrez `http://localhost:3000`. Les flèches gauche et droite font courir, et la
 
 Laissez le jeu ouvert, et ouvrez le dossier `my-game` dans votre éditeur. Chaque fois que vous enregistrez un fichier, le jeu le montre aussitôt.
 
+Le kit est une ligne de `gwen.config.ts` : `platformer()` apporte la physique, la caméra, les touches et le renderer. Ses [options](./getting-started.md#en-une-ligne) les changent : avec `platformer({ gravity: 900 })`, chaque saut est plus haut.
+
 ## Votre premier niveau
 
 Un niveau est une liste d'endroits. Mettez ceci dans `src/levels/meadow.ts`, à la place de tout ce qu'il contient :
