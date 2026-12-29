@@ -50,12 +50,12 @@ export default defineConfig({
   projects: GAMES.map(({ name, file, port }) => ({
     name,
     testMatch: file,
-    use: { baseURL: `http://127.0.0.1:${port}` },
+    use: { baseURL: `http://localhost:${port}` },
   })),
   webServer: GAMES.map(({ name, game, mode, port }) => ({
     command: `node scripts/e2e-game.mjs ${game} ${path.join(games, name)} ${port} ${mode}`,
     cwd: root,
-    url: `http://127.0.0.1:${port}/`,
+    url: `http://localhost:${port}/`,
     timeout: 120_000,
     reuseExistingServer: false,
     stdout: "pipe",
