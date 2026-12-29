@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { defineGwenModule } from "@gwenjs/kit/module";
+import type { GwenModuleFactory } from "@gwenjs/kit/module";
 import { checkNames, checkOptions, invalid, openProject, readLevels } from "./level.js";
 import type { LdtkOptions } from "./level.js";
 import type { Project } from "./project.js";
@@ -67,7 +68,9 @@ function writeTypes(root: string, options: LdtkOptions): void {
  * modules: [ldtk({ solid: ["dirt"], entities: { Player: "hero", Coin: "coins", Tree: false } })],
  * ```
  */
-export const ldtk = defineGwenModule<LdtkOptions>({
+// The type is written: the one that TypeScript infers holds the names of today, and not `LdtkNames`,
+// that a game fills later.
+export const ldtk: GwenModuleFactory<LdtkOptions> = defineGwenModule<LdtkOptions>({
   meta: { name: "@gwenjs/platformer-2d/ldtk" },
   validate: checkOptions,
   setup(options, kit) {
