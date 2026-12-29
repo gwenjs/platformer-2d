@@ -1,0 +1,14 @@
+{
+  "name": "own-parts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gwenjs/renderer-html": "*",
+    "@types/howler": "2.2.12",
+    "howler": "2.2.4"
+  }
+}
