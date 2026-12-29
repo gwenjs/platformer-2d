@@ -80,7 +80,7 @@ describe("the docs", () => {
       "own-parts/src/level.ts",
       ...steps.map((file) => `leave/steps/${file}`),
     ];
-    expect(recipes.toSorted()).toEqual(wanted.toSorted());
+    expect(recipes.sort()).toEqual(wanted.sort());
   });
 
   it.each(["README.md", "docs"])("%s imports the entries that are there only", (from) => {
