@@ -41,6 +41,10 @@
       "types": "./dist/looks.d.ts",
       "import": "./dist/looks.js"
     },
+    "./module": {
+      "types": "./dist/module.d.ts",
+      "import": "./dist/module.js"
+    },
     "./player": {
       "types": "./dist/player.d.ts",
       "import": "./dist/player.js"
@@ -68,24 +72,34 @@
     "docs:preview": "vitepress preview docs"
   },
   "peerDependencies": {
+    "@gwenjs/camera2d": "^0.2.0",
     "@gwenjs/core": "^1.0.0-alpha.0",
     "@gwenjs/input": "^0.2.0",
     "@gwenjs/kit": "^1.0.0-alpha.0",
     "@gwenjs/physics2d": "^1.0.0-alpha.0",
+    "@gwenjs/renderer-html": "^0.4.0",
     "@gwenjs/schema": "^1.0.0-alpha.0"
   },
   "peerDependenciesMeta": {
+    "@gwenjs/camera2d": {
+      "optional": true
+    },
     "@gwenjs/input": {
+      "optional": true
+    },
+    "@gwenjs/renderer-html": {
       "optional": true
     }
   },
   "devDependencies": {
     "@gwenjs/app": "1.0.0-integration.20261228132642.ge28331a",
+    "@gwenjs/camera2d": "0.1.1",
     "@gwenjs/core": "1.0.0-integration.20261228132642.ge28331a",
     "@gwenjs/input": "0.1.2",
     "@gwenjs/kit": "1.0.0-integration.20261228132642.ge28331a",
     "@gwenjs/physics2d": "1.0.0-integration.20261228132642.ge28331a",
     "@gwenjs/plugin-conformance": "1.0.0-integration.20261228132642.ge28331a",
+    "@gwenjs/renderer-html": "0.3.0",
     "@gwenjs/schema": "1.0.0-integration.20261228132642.ge28331a",
     "@gwenjs/sprite": "0.0.0",
     "@gwenjs/vite": "1.0.0-integration.20261228132642.ge28331a",

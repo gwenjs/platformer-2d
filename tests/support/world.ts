@@ -4,7 +4,7 @@ import { defineActor, useActor, useEntityId } from "#gwen/actor";
 import { createRealEngine } from "@gwenjs/core/testing";
 import type { RealEngineHandle } from "@gwenjs/core/testing";
 import { Physics2DPlugin, useBoxCollider, useStaticBody } from "@gwenjs/physics2d";
-import type { PhysicsGroup } from "@gwenjs/physics2d";
+import type { Physics2DConfig, PhysicsGroup } from "@gwenjs/physics2d";
 import type { EntityId } from "@gwenjs/schema";
 
 const handles: RealEngineHandle[] = [];
@@ -29,11 +29,16 @@ export interface World {
   at(id: EntityId): { readonly x: number; readonly y: number };
 }
 
-export async function openWorld(physicsHz = 60, maxEntities = 64): Promise<World> {
+/** `options`: the ones of physics2d. */
+export async function openWorld(
+  physicsHz = 60,
+  maxEntities = 64,
+  options: Physics2DConfig = {},
+): Promise<World> {
   const handle = await createRealEngine({ variant: "physics2d", maxEntities, physicsHz });
   handles.push(handle);
   const { engine } = handle;
-  await engine.use(Physics2DPlugin({ maxEntities }));
+  await engine.use(Physics2DPlugin({ ...options, maxEntities }));
   const physics = engine.inject("physics2d");
   const spawn = async (x: number, y: number, setup: () => void): Promise<EntityId> => {
     count += 1;
