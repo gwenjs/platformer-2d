@@ -128,6 +128,20 @@ describe("the docs", () => {
     for (const [, code = "", anchor = ""] of codes) expect(anchor).toBe(errorDocsAnchor(code));
   });
 
+  it("have the same code in the tutorial in both languages, and each block says its file", () => {
+    const [english = [], french = []] = ["guide", "fr/guide"].map((dir) => {
+      const page = path.join(docs, dir, "your-first-platformer.md");
+      const text = existsSync(page) ? readFileSync(page, "utf8") : "";
+      return text.match(/^```ts\n.*?^```$/gms) ?? [];
+    });
+    expect(french).toEqual(english);
+    // `scripts/e2e-game.mjs` writes each one in a new game, then `e2e/template.tutorial.pw.ts` plays it.
+    expect(english.map((block) => /^```ts\n\/\/ (\S+)\n/.exec(block)?.[1])).toEqual([
+      "src/levels/meadow.ts",
+      "src/levels/meadow.ts",
+    ]);
+  });
+
   it.each(["guide", "fr/guide"])(
     "%s/move-a-hero.md gives the settings and their defaults",
     (dir) => {
