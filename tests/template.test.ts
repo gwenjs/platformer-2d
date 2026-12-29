@@ -51,8 +51,11 @@ describe("the template", () => {
       "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
     );
     const others = files.filter((file) => file !== CC0 && !/\.(png|wav)$/.test(file));
-    const other = /\b(MPL|MIT|SPDX|copyright)\b|"license"/i;
+    const other =
+      /\b([AL]?GPL|MPL|MIT|BSD|ISC|Apache|CC[- ]BY|SPDX|copyright|rights reserved)\b|"license"/i;
     expect(others.filter((file) => other.test(textOf(file)))).toEqual([]);
+    // A `LICENSE` at the root of the new game would be the one of the game of the player.
+    expect(files.filter((file) => /licen[cs]e|copying|notice/i.test(file))).toEqual([CC0]);
   });
 
   it("is given for anything, by its own README and by the one of the kit", () => {
