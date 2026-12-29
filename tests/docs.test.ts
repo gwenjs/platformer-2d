@@ -105,6 +105,23 @@ describe("the docs", () => {
     expect(text).toContain("  modules: [physics2d()],\n");
   });
 
+  const novice = ["index.md", "guide/getting-started.md", "guide/ready-actors.md"];
+  it.each(["README.md", ...novice.flatMap((page) => [`docs/${page}`, `docs/fr/${page}`])])(
+    "%s shows the kit in one line before any other code",
+    (page) => {
+      const text = readFileSync(path.join(root, page), "utf8");
+      const [, first] = /^```ts\n(.*?)^```$/ms.exec(text) ?? [];
+      expect(first).toBe(`// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import platformer from "@gwenjs/platformer-2d/module";
+
+export default defineConfig({
+  modules: [platformer()],
+});
+`);
+    },
+  );
+
   it.each(["README.md", "docs/guide/getting-started.md", "docs/fr/guide/getting-started.md"])(
     "%s gives the context of the kit under its name",
     (page) => {
