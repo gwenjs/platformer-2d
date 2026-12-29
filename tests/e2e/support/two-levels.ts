@@ -6,6 +6,7 @@ export interface Seen {
   readonly level: string;
   readonly x: number;
   readonly y: number;
+  readonly camera: number;
   readonly bodies: number;
   readonly points: number;
   /** The points that the first `onEnter` of the scene read. */

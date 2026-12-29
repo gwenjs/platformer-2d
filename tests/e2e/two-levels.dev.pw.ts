@@ -31,7 +31,9 @@ test("a save of a level keeps the hero in the level where the door led it", asyn
   await until(page, ({ x }) => x > 400);
   await page.keyboard.up("ArrowRight");
   await page.clock.runFor(500);
-  const { x } = await until(page, ({ bodies }) => bodies === 2);
+  const { x, camera } = await until(page, ({ bodies }) => bodies === 2);
+  // The view follows the hero, as in the built game.
+  expect(camera).toBeCloseTo(x, 0);
   // The level on the screen, then the other one, then the world.
   for (const { at, text } of [FOREST, CAVE, WORLD]) {
     // The game writes it again once the new scene runs.
