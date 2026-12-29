@@ -456,6 +456,17 @@ describe("the entry ./module", () => {
   });
 });
 
+describe("a game that does not take the line of the kit", () => {
+  const { exports } = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+  const entries = Object.keys(exports)
+    .filter((entry) => !["./module", "./package.json"].includes(entry))
+    .map((entry) => `${entry === "." ? "index" : entry.slice(2)}.js`);
+
+  it.each(entries)("does not get the camera nor the renderer of the kit from %s", (file) => {
+    expect(reached(file).filter((name) => /camera|renderer/.test(name))).toEqual([]);
+  });
+});
+
 describe("the entry ./controls", () => {
   it("loads in Node alone, as `gwen.config.ts` loads it", () => {
     expect(existsSync(path.join(dist, "controls.js"))).toBe(true);

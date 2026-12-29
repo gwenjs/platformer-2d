@@ -25,14 +25,21 @@ describe("package.json", () => {
     expect(manifest.dependencies).toBeUndefined();
   });
 
-  it("@gwenjs/input is the one optional peer", () => {
-    const optional = Object.entries(manifest.peerDependenciesMeta ?? {});
-    expect(optional).toEqual([["@gwenjs/input", { optional: true }]]);
-    // Up to 0.1.2, two `defineAction` of one name are two actions: the keys of a game move nothing.
-    expect(manifest.peerDependencies["@gwenjs/input"]).toBe("^0.2.0");
+  it("the modules that a game can turn off are optional peers, and nothing else is", () => {
+    const optional = Object.entries(manifest.peerDependenciesMeta ?? {}).map(([name, meta]) => [
+      name,
+      { ...meta, range: manifest.peerDependencies[name] },
+    ]);
+    expect(Object.fromEntries(optional)).toEqual({
+      "@gwenjs/camera2d": { optional: true, range: "^0.2.0" },
+      // Up to 0.1.2, two `defineAction` of one name are two actions: the keys of a game move nothing.
+      "@gwenjs/input": { optional: true, range: "^0.2.0" },
+      "@gwenjs/renderer-html": { optional: true, range: "^0.4.0" },
+    });
   });
 
-  it("names no sound and no camera", () => {
-    expect(text).not.toMatch(/audio|howler|camera/i);
+  it("names no sound, and no camera but the one of the slot", () => {
+    expect(text).not.toMatch(/audio|howler/i);
+    expect(text.replaceAll('"@gwenjs/camera2d"', "")).not.toMatch(/camera/i);
   });
 });

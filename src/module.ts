@@ -16,11 +16,7 @@ export interface PlatformerOptions extends Partial<PlatformerMotionSettings> {
   controls?: PlatformerControls;
 }
 
-/** The same ones, with the defaults. */
-interface AllOptions extends PlatformerMotionSettings {
-  controls: PlatformerControls;
-}
-const defaults: AllOptions = { ...KIT_SETTINGS, controls: {} };
+const defaults: Required<PlatformerOptions> = { ...KIT_SETTINGS, controls: {} };
 
 /**
  * The kit in one line of `gwen.config.ts`.
@@ -33,8 +29,8 @@ const defaults: AllOptions = { ...KIT_SETTINGS, controls: {} };
 export default defineGwenModule({
   meta: { name: "@gwenjs/platformer-2d" },
   defaults,
-  validate: (options: AllOptions) => checkOptions(options),
-  modules: (options: AllOptions) => {
+  validate: (options: Required<PlatformerOptions>) => checkOptions(options),
+  modules: (options: Required<PlatformerOptions>) => {
     // It is read before the check: a wrong option is said once, by the check.
     const { gravity, controls } = checkOptions(options).length > 0 ? defaults : options;
     return {
