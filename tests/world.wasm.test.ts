@@ -178,25 +178,29 @@ describe("the level of a scene", () => {
   );
 
   it.each([
-    ["place", ["forest", 0, 480]],
-    ["name", ["cave", 0, 280]],
-    ["scene", ["cave", 0, 280]],
+    ["place", { level: "forest", place: "gate" }, ["forest", 0, 480]],
+    ["name", { level: "forest", place: "gate" }, ["cave", 0, 280]],
+    ["scene", { level: "forest", place: "gate" }, ["cave", 0, 280]],
+    ["start", { place: "gate" }, ["forest", 0, 480]],
   ])(
     "after a save that changes its %s, comes back when a move fails, and with `back()`",
-    async (what, start) => {
+    async (what, params, start) => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const forest = { ...levels.forest, places: {} };
       // The start has a place of the same name: it is not the one that the hero came to.
-      const mine: Shipped = { ...levels };
-      Object.assign(mine, { cave: { ...levels.cave, places: { gate: [200, 280] } } });
+      const cave = { ...levels.cave, places: { gate: [200, 280] } };
       const scenes: Record<string, string> = {};
-      const game = await play({ start: "cave", levels: mine, doors: [], scenes });
-      await game.scenes.replace("Level", { level: "forest", place: "gate" });
-      if (what === "place") Object.assign(mine, { forest: { ...levels.forest, places: {} } });
-      else if (what === "name") mine.forest = undefined;
-      else scenes["forest"] = "Boss";
+      const mine = { start: "cave", levels: { ...levels, cave }, doors: [], scenes };
+      const game = await play(mine);
+      await game.scenes.replace("Level", params);
+      if (what === "place" || what === "start") Object.assign(mine.levels, { forest });
+      if (what === "name") Object.assign(mine.levels, { forest: undefined });
+      if (what === "scene") scenes["forest"] = "Boss";
+      if (what === "start") mine.start = "forest";
       await game.save();
+      const names = JSON.stringify({ scene: "Level", ...params });
       expect(warn.mock.calls.flat().join("\n")).toContain(
-        `A save removed {"scene":"Level","level":"forest","place":"gate"}. The scene plays "${start[0]}".`,
+        `After a save, nothing is at ${names}. The scene plays "${start[0]}".`,
       );
       await expect(game.scenes.replace("Level", { level: "attic" })).rejects.toThrow("attic");
       expect(game.now()).toEqual(start);
@@ -212,8 +216,7 @@ describe("the level of a scene", () => {
     await game.scenes.replace("Boss", params);
     const code = "PLATFORMER:WORLD_MOVE";
     await expect(game.scenes.replace("Level", params)).rejects.toMatchObject({ code });
-    params.level = "attic";
-    await expect(game.scenes.replace("Boss", params)).rejects.toMatchObject({ code });
+    expect(game.now()).toEqual(["castle", 0, 680]);
   });
 
   it("is still there after a save that changes the name of its place, from its start", async () => {
