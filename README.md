@@ -209,7 +209,7 @@ usePlatformerLevel(cave, { hero: Hero, block: Block, platform: Platform, enemy: 
 
 ## The art
 
-`usePlatformerLooks`, of `@gwenjs/platformer-2d/looks`, gives a picture to the ready actors of a scene, and loads it before the scene starts. `PlatformerLooks` has one line for each actor. An actor with no look stays a box. A sheet that misses a clip is a type error.
+`usePlatformerLooks`, of `@gwenjs/platformer-2d/looks`, gives a picture to the ready actors of a scene, and loads it before the scene starts. `PlatformerLooks` has one line for each actor. An actor with no look stays a box. A sheet that misses a clip is a type error. An actor of your own takes one of these pictures with `useActorLook`.
 
 ```ts
 usePlatformerLooks({ hero: sprite(knight), enemy: image(slime), coin: sprite(gold) }); // from "@gwenjs/sprite"

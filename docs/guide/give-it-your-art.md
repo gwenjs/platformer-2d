@@ -54,7 +54,7 @@ export const Level = defineScene("Level", () => {
 | `door` | `"idle"` | The one that you give it |
 | `block` | `"idle"`. Each block is drawn on its own, at its size | The one of the level |
 
-- An actor with no look stays a box. An actor of your own does not read these looks.
+- An actor with no look stays a box. An actor of your own takes one with [`useActorLook`](#your-own-actor-with-these-looks).
 - **A clip that is missing is a type error.** Give the state another clip: `sprite(slimes, { walk: "run" })`.
 - **A level starts when its pictures are there**, and the ones of other levels are not loaded. A picture that does not load stops the level, with the error `CORE:SCENE_PRELOAD_FAILED`.
 - With `repeat`, a brick has the same size in a wall of any size.
@@ -95,6 +95,21 @@ export const Hero = defineActor("hero", () => {
 | `w`, `h`, `order` | What you gave. `order` is the place among the others, and you can leave it out |
 
 Read it at each step: the object stays the same, and its fields change.
+
+## Your own actor, with these looks
+
+`useActorLook` draws your actor with the look that its scene gives to `usePlatformerLooks`, under the name you ask. Replace a ready actor with yours, and its picture stays:
+
+```ts
+import { useActorLook } from "@gwenjs/platformer-2d/looks";
+
+useActorLook("hero", useHeroSubject(movement, size), { color: "#2a9d8f" });
+useActorLook("coin", { w: 30, h: 30, state: "idle", facing: 1 }, { color: "#ffd166", round: true });
+```
+
+- The names and their states are the ones of [`PlatformerLooks`](#pictures-for-the-ready-actors). Another name is a type error: for an actor that is not in this list, call its look yourself, `image(boss)({ w: 80, h: 80, state: "idle", facing: 1 })`.
+- When the scene gives no look for this name, the actor is a box of the size of its subject, in the colour you give.
+- Call it in the factory of the actor. Out of an actor, it is the error `CORE:OUTSIDE_ACTOR_CONTEXT`.
 
 ## What the states mean
 

@@ -5,7 +5,7 @@ import { useHeroSubject } from "../hero-subject.js";
 import type { HeroProps } from "../level-data.js";
 import { usePlatformerMovement } from "../movement.js";
 import { usePlayerIntent } from "../player-intent.js";
-import { draw, sceneLooks } from "../scene-looks.js";
+import { useActorLook } from "../scene-looks.js";
 import { useStomper } from "../stomp.js";
 
 /** A hero of 20 by 40, with the keys of the kit. An enemy that hurts it sends it back to its last respawn point, or to its start. */
@@ -14,5 +14,5 @@ export const Hero = /* @__PURE__ */ defineActor("platformer:hero", (props: HeroP
   const size = { w: 20, h: 40 };
   useBoxCollider({ ...size, group: Groups.hero });
   useStomper(movement, { onHurt: movement.respawn });
-  draw(sceneLooks().hero, useHeroSubject(movement, size), { color: "#2a9d8f" });
+  useActorLook("hero", useHeroSubject(movement, size), { color: "#2a9d8f" });
 });
