@@ -4,6 +4,7 @@
  * With `three`, the game has its `gwen.three.config.ts`: the same game on another renderer.
  * With `plugins`, the files of its folder `plugins/` take the place of its own ones. With `2`, the
  * ones of the first two folders of `steps/` do, one after the other.
+ * With `eject`, the game owns each ready actor: `gwen eject` copies it.
  * The game `template` is the one of `template/`, made from the packed kit as `gwen init` makes it.
  * With `dev`, its own `gwen dev` serves it. With `tutorial`, it is changed as docs/guide/your-first-platformer.md says, one section after the other.
  * Run `pnpm build` first.
@@ -94,6 +95,8 @@ const ofFixture = () => ({
   },
 });
 const manifest = template ? ofTemplate() : ofFixture();
+const eject = modes[0] === "eject";
+if (eject) manifest.devDependencies = { "@gwenjs/cli": "integration" };
 writeFileSync(path.join(folder, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 run("pnpm", ["install", "--ignore-workspace", "--no-frozen-lockfile"], folder);
 const build = () => ["build", "typecheck"].forEach((script) => run("pnpm", [script], folder));
@@ -111,6 +114,27 @@ if (modes[0] === "tutorial") {
     build();
     count += 1;
     cpSync(path.join(folder, "dist"), path.join(`${folder}-${count}`, "dist"), { recursive: true });
+  }
+}
+const KIT = "@gwenjs/platformer-2d";
+if (eject) {
+  // As in each game of the CLI: it writes the types of `#gwen/hud`.
+  run("pnpm", ["exec", "gwen", "prepare"], folder);
+  for (const actor of Object.keys(read(path.join(root, "package.json")).gwen.eject)) {
+    const args = ["exec", "gwen", "eject", KIT, actor];
+    const said = execFileSync("pnpm", args, { cwd: folder, encoding: "utf8" });
+    process.stdout.write(said);
+    // What the author of the game does then: each line that the command shows takes its new text.
+    const places = [...said.matchAll(/^(src\/\S+):\d+\n((?: {2}[-+] .*\n)+)/gm)];
+    if (said.includes("change its import") !== places.length > 0)
+      throw new Error("no line to change");
+    for (const [, file, lines] of places) {
+      const marked = (mark) => lines.match(new RegExp(`(?<=^  \\${mark} ).*`, "gm")).join("\n");
+      const source = readFileSync(path.join(folder, file), "utf8");
+      const changed = source.replace(marked("-"), marked("+"));
+      if (changed === source) throw new Error(`${file} does not have the line that gwen shows`);
+      writeFileSync(path.join(folder, file), changed);
+    }
   }
 }
 if (template) for (const check of ["format:check", "lint"]) run("pnpm", [check], folder);

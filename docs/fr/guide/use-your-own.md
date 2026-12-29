@@ -78,6 +78,8 @@ Le héros prêt est un acteur de quelques lignes. Le vôtre prend sa place dans 
 
 <<< ../../../fixtures/own-parts/src/actors/Hero.ts
 
+Pour partir de celui du kit, lancez `gwen eject @gwenjs/platformer-2d Hero`. Il copie le héros prêt dans `src/actors/Hero.ts`, et montre l'import à changer dans votre scène. Le fichier est à vous, et le reste du jeu reste sur le kit. Cela marche pour chaque [acteur prêt](./ready-actors.md), et demande `@gwenjs/cli`.
+
 `useActorLook` garde l'image que la scène donne à `usePlatformerLooks` sous le nom `hero`. Ce jeu n'en donne pas : son héros est donc une boîte de cette couleur. Un autre nom que ceux des acteurs prêts est une erreur de type : voyez [Votre propre acteur, avec ces looks](./give-it-your-art.md#votre-propre-acteur-avec-ces-looks).
 
 Un collider dans `Groups.hero` est tout ce que demandent les pièces et les portes. Pour tuer un ennemi ou être blessé par lui, votre héros appelle aussi `useStomper` : voyez [Ennemis](./enemies-and-coins.md#ennemis). Voyez [Déplacer un héros](./move-a-hero.md) pour le mouvement et [Votre propre héros](./give-it-your-art.md#votre-propre-heros) pour son dessin.

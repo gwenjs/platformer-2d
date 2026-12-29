@@ -78,6 +78,8 @@ The ready hero is an actor of a few lines. Yours takes its place in `usePlatform
 
 <<< ../../fixtures/own-parts/src/actors/Hero.ts
 
+To start from the ready one, run `gwen eject @gwenjs/platformer-2d Hero`. It copies the ready hero into `src/actors/Hero.ts`, and shows the import to change in your scene. The file is yours, and the rest of the game stays on the kit. It works for each [ready actor](./ready-actors.md), and needs `@gwenjs/cli`.
+
 `useActorLook` keeps the picture that the scene gives to `usePlatformerLooks` under the name `hero`. This game gives none, so its hero is a box of this colour. Another name than the ones of the ready actors is a type error: see [Your own actor, with these looks](./give-it-your-art.md#your-own-actor-with-these-looks).
 
 A collider in `Groups.hero` is all that the coins and the doors ask for. To kill an enemy or be hurt by it, your hero also calls `useStomper`: see [Enemies](./enemies-and-coins.md#enemies). See [Move a hero](./move-a-hero.md) for the movement and [Your own hero](./give-it-your-art.md#your-own-hero) for its look.
