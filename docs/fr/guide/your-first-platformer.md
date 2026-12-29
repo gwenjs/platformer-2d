@@ -1,6 +1,6 @@
 # Votre premier jeu de plateforme
 
-Vous partez d'un petit jeu, puis vous le changez : un niveau, un ennemi, et un saut plus haut. Il vous faut [Node](https://nodejs.org) 22 ou plus, et un éditeur qui connaît TypeScript, comme VS Code.
+Vous partez d'un petit jeu, puis vous le changez : un niveau, un ennemi, et un saut plus haut. Il vous faut [Node](https://nodejs.org) 22.12 ou plus, et un éditeur qui connaît TypeScript, comme VS Code.
 
 ## Créer le jeu
 
@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Ouvrez <http://localhost:3000>. Les flèches gauche et droite font courir, et la barre d'espace fait sauter. Prenez les pièces, sautez sur le slime, et passez la porte.
+Ouvrez `http://localhost:3000`. Les flèches gauche et droite font courir, et la barre d'espace fait sauter. Prenez les pièces, sautez sur le slime, et passez la porte.
 
 Laissez le jeu ouvert, et ouvrez le dossier `my-game` dans votre éditeur. Chaque fois que vous enregistrez un fichier, le jeu le montre aussitôt.
 
@@ -41,13 +41,13 @@ export const meadow = {
 
 - `at` est le centre d'une chose, `[x, y]`. Un `x` plus grand est plus à droite, et un `y` plus grand est **plus bas**.
 - Le premier bloc est le sol. Son centre est à 600 et il est haut de 600 : son dessus est donc à 300. Le héros est haut de 40 : à 280, ses pieds sont sur le sol.
-- Les deux autres blocs sont des marches. Un saut monte de 120 : la première marche est 100 au-dessus du sol, et la deuxième 80 au-dessus de la première.
+- Les deux autres blocs sont des marches. Un saut monte d'environ 125 : la première marche est 100 au-dessus du sol, et la deuxième 80 au-dessus de la première.
 
-Déplacez une pièce, et enregistrez. Puis écrivez `coin` à la place de `coins` : votre éditeur le souligne, et dit quel nom il connaît.
+Déplacez une pièce, et enregistrez. Puis écrivez `coin` à la place de `coins` : votre éditeur le souligne, et dit quel nom il connaît. Remettez `coins`.
 
 ## Un ennemi, et un saut plus haut
 
-Un ennemi fait des allers et retours, d'un x `from` à un autre `to`. `speed` est en unités par seconde. Le slime blesse le héros par le côté, et un saut sur sa tête le bat.
+Un ennemi fait des allers et retours, d'un x `from` à un autre `to`. `speed` est en unités par seconde. Le slime blesse le héros par le côté : le héros est alors de retour à son départ. Un saut sur la tête du slime le bat.
 
 ```ts
 // src/levels/meadow.ts
@@ -68,7 +68,7 @@ export const meadow = {
 } satisfies WorldLevel;
 ```
 
-`jump` est la vitesse d'un saut : 600 quand vous ne l'écrivez pas. Avec 700, le héros monte d'environ 160. [Déplacer un héros](./move-a-hero.md) donne les autres réglages.
+`jump` est la vitesse d'un saut : 600 quand vous ne l'écrivez pas. Avec 700, le héros monte d'environ 170. [Déplacer un héros](./move-a-hero.md#les-reglages) donne les autres réglages.
 
 ## Continuer
 
@@ -76,4 +76,4 @@ export const meadow = {
 - [Ennemis et pièces](./enemies-and-coins.md) : un boss, un cœur, les points de chaque chose.
 - [Plus de mouvements](./more-moves.md) : un double saut, une ruée, une échelle.
 - [Mettez vos images](./give-it-your-art.md) : vos propres images.
-- `npm run build` écrit le jeu dans `dist/` : mettez ce dossier sur n'importe quel serveur web. Les lignes `[gwen:features]` qu'il affiche ne sont pas des erreurs.
+- `npm run build` écrit le jeu dans `dist/` : mettez ce qu'il contient à la racine de n'importe quel serveur web. Les lignes `[gwen:features]` qu'il affiche ne sont pas des erreurs.
