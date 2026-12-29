@@ -5,6 +5,7 @@
  * With `plugins`, the files of its folder `plugins/` take the place of its own ones. With `2`, the
  * ones of the first two folders of `steps/` do, one after the other.
  * The game `template` is the one of `template/`, made from the packed kit as `gwen init` makes it.
+ * With `tutorial`, it is changed as docs/guide/your-first-platformer.md says, one section after the other.
  * Run `pnpm build` first.
  * pnpm reads the `.npmrc` of this repository: the stack harness writes the address of its registry there.
  */
@@ -95,9 +96,25 @@ const ofFixture = () => ({
 const manifest = template ? ofTemplate() : ofFixture();
 writeFileSync(path.join(folder, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 run("pnpm", ["install", "--ignore-workspace", "--no-frozen-lockfile"], folder);
+const build = () => ["build", "typecheck"].forEach((script) => run("pnpm", [script], folder));
+if (modes[0] === "tutorial") {
+  const page = path.join(root, "docs", "guide", "your-first-platformer.md");
+  let count = 0;
+  for (const section of readFileSync(page, "utf8").split("\n## ")) {
+    const blocks = [...section.matchAll(/^```ts\n\/\/ (\S+)\n(.*?)^```$/gms)];
+    for (const [, file, code] of blocks) {
+      mkdirSync(path.dirname(path.join(folder, file)), { recursive: true });
+      writeFileSync(path.join(folder, file), code);
+    }
+    if (blocks.length === 0) continue;
+    // The game is whole after each section, not at the end only: the tests play `<folder>-1` too.
+    build();
+    count += 1;
+    cpSync(path.join(folder, "dist"), path.join(`${folder}-${count}`, "dist"), { recursive: true });
+  }
+}
 if (template) for (const check of ["format:check", "lint"]) run("pnpm", [check], folder);
-run("pnpm", ["build"], folder);
-run("pnpm", ["typecheck"], folder);
+build();
 // The dev server runs until the tests stop it.
 if (modes.at(-1) === "dev") run("node", ["dev.mjs", port], folder);
 

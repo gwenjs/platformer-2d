@@ -54,7 +54,7 @@ export const Level = defineScene("Level", () => {
 | `door` | `"idle"` | Celle que vous lui donnez |
 | `block` | `"idle"`. Chaque bloc est dessiné à part, à sa taille | Celle du niveau |
 
-- Un acteur sans look reste une boîte. Un acteur à vous ne lit pas ces looks.
+- Un acteur sans look reste une boîte. Un acteur à vous en prend un avec [`useActorLook`](#votre-propre-acteur-avec-ces-looks).
 - **Un clip qui manque est une erreur de type.** Donnez un autre clip à l'état : `sprite(slimes, { walk: "run" })`.
 - **Un niveau commence quand ses images sont là**, et celles des autres niveaux ne sont pas chargées. Une image qui ne se charge pas arrête le niveau, avec l'erreur `CORE:SCENE_PRELOAD_FAILED`.
 - Avec `repeat`, une brique a la même taille dans un mur de n'importe quelle taille.
@@ -95,6 +95,22 @@ export const Hero = defineActor("hero", () => {
 | `w`, `h`, `order` | Ce que vous avez donné. `order` est la place parmi les autres ; vous pouvez l'omettre |
 
 Lisez-le à chaque pas : l'objet reste le même, et ses champs changent.
+
+## Votre propre acteur, avec ces looks
+
+`useActorLook` dessine votre acteur avec le look que sa scène donne à `usePlatformerLooks`, sous le nom que vous demandez. Remplacez un acteur prêt par le vôtre, et son image reste :
+
+```ts
+import { useActorLook } from "@gwenjs/platformer-2d/looks";
+
+useActorLook("hero", useHeroSubject(movement, size), { color: "#2a9d8f" });
+useActorLook("coin", { w: 30, h: 30, state: "idle", facing: 1 }, { color: "#ffd166", round: true });
+```
+
+- Les noms et leurs états sont ceux de [`PlatformerLooks`](#des-images-pour-les-acteurs-prets). Un autre nom est une erreur de type : pour un acteur qui n'est pas dans cette liste, appelez son look vous-même, `image(boss)({ w: 80, h: 80, state: "idle", facing: 1 })`.
+- Un héros avec [un état pour un mouvement](#un-etat-pour-un-mouvement) a plus d'états que le look de la scène n'en dessine. Appelez son look vous-même.
+- Quand la scène ne donne pas de look pour ce nom, l'acteur est une boîte de la taille de son sujet, de la couleur que vous donnez.
+- Appelez-le dans la factory de l'acteur. Hors d'un acteur, c'est l'erreur `CORE:OUTSIDE_ACTOR_CONTEXT`.
 
 ## Ce que disent les états
 

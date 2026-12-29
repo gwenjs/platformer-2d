@@ -31,7 +31,7 @@ Take the parts you want. A part you do not import is not in your game.
 | `@gwenjs/platformer-2d/actors` | Five [ready actors](./ready-actors.md): a block, a platform, an enemy, a coin and a door | `@gwenjs/physics2d` and a renderer |
 | `@gwenjs/platformer-2d/hud` | The [score on the screen](./enemies-and-coins.md#on-the-screen) | A renderer |
 | `@gwenjs/platformer-2d/ldtk` | Levels [drawn in LDtk](./draw-levels-with-ldtk.md), for `gwen.config.ts` | Nothing |
-| `@gwenjs/platformer-2d/looks` | The [pictures](./give-it-your-art.md) of the ready actors | A renderer that draws pictures |
+| `@gwenjs/platformer-2d/looks` | The [pictures](./give-it-your-art.md) of the ready actors, and of yours | A renderer that draws pictures |
 | `@gwenjs/platformer-2d/player` | The [ready hero](./ready-actors.md) | `@gwenjs/physics2d`, `@gwenjs/input` and a renderer |
 | `@gwenjs/platformer-2d/world` | The doors of a game with [many levels](./many-levels.md) | `@gwenjs/physics2d` |
 

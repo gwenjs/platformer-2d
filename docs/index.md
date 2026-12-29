@@ -2,6 +2,7 @@
 
 2D platformer kit for GWEN: the rules of the genre, on `@gwenjs/physics2d`.
 
+- [Your first platformer](./guide/your-first-platformer.md): start here
 - [Getting started](./guide/getting-started.md)
 - [Move a hero](./guide/move-a-hero.md)
 - [More moves](./guide/more-moves.md): double jump, wall slide, dash, ladder

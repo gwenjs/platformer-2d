@@ -184,6 +184,8 @@ describe("the bundle of a game", () => {
       [],
       ["#gwen/visual", "@gwenjs/core/scene", "@gwenjs/kit"],
     ],
+    // An actor of the game that takes a picture of its scene does not load them.
+    ["useActorLook", "/looks", ["scene-looks.js"], [], ["#gwen/visual", "@gwenjs/kit"]],
     [
       "Block",
       "/actors",

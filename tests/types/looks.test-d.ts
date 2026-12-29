@@ -1,6 +1,6 @@
 import type { HeroState, Look } from "@gwenjs/platformer-2d";
 import type { PlatformerLooks } from "@gwenjs/platformer-2d/looks";
-import { usePlatformerLooks } from "@gwenjs/platformer-2d/looks";
+import { useActorLook, usePlatformerLooks } from "@gwenjs/platformer-2d/looks";
 import { box, defineSheet, image, sprite } from "@gwenjs/sprite";
 import { describe, expectTypeOf, it } from "vitest";
 
@@ -36,5 +36,24 @@ describe("usePlatformerLooks", () => {
     usePlatformerLooks({ hero: ({ state }) => expectTypeOf(state).toEqualTypeOf<HeroState>() });
     // @ts-expect-error no such actor
     usePlatformerLooks({ player: sprite(knight) });
+  });
+});
+
+describe("useActorLook", () => {
+  const still = { state: "idle", facing: 1, w: 20, h: 40 } as const;
+  const paint = { color: "#2a9d8f" } as const;
+
+  it("takes the name of a look, and what it draws", () => {
+    useActorLook("hero", still, paint);
+    useActorLook("coin", still, { ...paint, round: true });
+  });
+
+  it("refuses an unknown name, and a state that this look does not draw", () => {
+    // @ts-expect-error no such look
+    useActorLook("boss", still, paint);
+    // @ts-expect-error an enemy walks
+    useActorLook("enemy", still, paint);
+    // @ts-expect-error the box needs a colour
+    useActorLook("hero", still, {});
   });
 });

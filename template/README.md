@@ -21,6 +21,7 @@ Save a file while the game runs, and see it at once. Start with `coins` in `src/
 | `src/world.ts`        | The doors between the levels                                                       |
 | `src/looks.ts`        | The picture of each actor. The pictures are in `src/art/`                          |
 | `src/sheets/`         | How a picture is cut, and its animations. Change it with a picture of another size |
+| `src/sounds.ts`       | The sound of each thing that happens. The sounds are in `src/art/`                 |
 | `src/scenes/Level.ts` | Who plays a level, the texts and the camera                                        |
 
 ## Test
@@ -29,4 +30,4 @@ Save a file while the game runs, and see it at once. Start with `coins` in `src/
 
 ## Licence
 
-The pictures of `src/art/` are in the public domain, under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): use them for anything, with no credit.
+The pictures and the sounds of `src/art/` are in the public domain, under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): use them for anything, with no credit.
