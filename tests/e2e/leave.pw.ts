@@ -57,7 +57,7 @@ test("the hero runs, jumps on the block and stands on it", async ({ page }) => {
   await page.keyboard.up("ArrowRight");
   await page.keyboard.up("Space");
   await frames(page, 60);
-  // On the block of 40.
-  near((await hero()).bottom, floor.top);
+  // On the block of 40, and not on the floor.
+  near((await hero()).bottom, start.bottom - 40);
   expect(problems).toEqual([]);
 });
