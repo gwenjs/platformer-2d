@@ -1,6 +1,6 @@
 # Your first platformer
 
-You start from a small game, then you change it: a level, an enemy, and a higher jump. You need [Node](https://nodejs.org) 22.12 or later, and an editor that knows TypeScript, such as VS Code.
+You start from a small game, then you change it: a level, an enemy, a second level with its door, and an enemy of your own. You need [Node](https://nodejs.org) 22.12 or later, and an editor that knows TypeScript, such as VS Code.
 
 ## Make the game
 
@@ -70,9 +70,126 @@ export const meadow = {
 
 `jump` is the speed of a jump: 600 when you do not write it. With 700, the hero goes about 170 up. [Move a hero](./move-a-hero.md#the-settings) has the other settings.
 
+## A second level
+
+Make a new file, `src/levels/tower.ts`. Its blocks are the steps of a tower, with a hole between two steps: a hero that falls there is back at its start. The jump is the one of the kit again, because the 700 is for the hero of the meadow only.
+
+```ts
+// src/levels/tower.ts
+import type { WorldLevel } from "@gwenjs/platformer-2d/world";
+
+export const tower = {
+  hero: { at: [0, 280] },
+  blocks: [
+    { at: [100, 600], w: 400, h: 600 },
+    { at: [460, 560], w: 160, h: 680 },
+    { at: [700, 520], w: 160, h: 760 },
+    { at: [1060, 480], w: 400, h: 840 },
+  ],
+  coins: [
+    [460, 180],
+    [700, 100],
+  ],
+} satisfies WorldLevel;
+```
+
+No door leads there yet. `src/world.ts` holds the levels and their doors. Put this in place of all that it holds:
+
+```ts
+// src/world.ts
+import { defineWorld } from "@gwenjs/platformer-2d/world";
+import { cave } from "./levels/cave";
+import { meadow } from "./levels/meadow";
+import { tower } from "./levels/tower";
+
+export const world = defineWorld({
+  start: "meadow",
+  levels: { meadow, tower, cave },
+  doors: [
+    { from: "meadow", at: [1500, 270], to: "tower" },
+    { from: "tower", at: [1200, 30], to: "cave" },
+    { from: "cave", at: [1460, 270], to: "meadow" },
+  ],
+});
+```
+
+Go through the door of the meadow: you are in your tower. A wrong name in `from` or `to` is underlined, as in a level. [Many levels](./many-levels.md) says more: a place to arrive, what stays from one level to the other, an animation on the way.
+
+## An enemy of your own
+
+The slime is an actor of the kit. An actor of yours does what you want: this bat is beaten with two jumps, and turns red after the first one. Make a new file, `src/actors/Bat.ts`:
+
+```ts
+// src/actors/Bat.ts
+import { useBox } from "#gwen/visual";
+import { defineActor, useSelf } from "@gwenjs/core/actor";
+import { useBoxCollider } from "@gwenjs/physics2d";
+import { Groups, usePatrol, useStompable } from "@gwenjs/platformer-2d";
+import type { EnemyProps } from "@gwenjs/platformer-2d";
+
+export const Bat = defineActor("bat", (props: EnemyProps) => {
+  const self = useSelf();
+  const size = { w: 40, h: 30 };
+  const picture = useBox({ ...size, color: "#3d348b" });
+  usePatrol(props);
+  useBoxCollider({ ...size, group: Groups.enemy });
+
+  let lives = 2;
+  useStompable(() => {
+    lives -= 1;
+    picture.set({ color: "#e63946" });
+    if (lives === 0) self.release();
+  });
+});
+```
+
+- `props` is what the level says of an enemy: `from`, `to` and `speed`. `usePatrol` makes the body of the bat, and moves it with them.
+- `useBoxCollider` is its shape: what the hero touches. The group `enemy` lets it hurt the hero.
+- `useStompable` runs your code each time the hero lands on it.
+- `useBox` draws a box, and `picture.set` changes its colour.
+
+Then give it to the scene, where `Enemy` was. Put this in `src/scenes/Level.ts`, in place of all that it holds:
+
+```ts
+// src/scenes/Level.ts
+import { use2DCamera } from "@gwenjs/camera2d";
+import { defineScene, onEnter } from "@gwenjs/core/scene";
+import { usePlatformerSounds } from "@gwenjs/platformer-2d";
+import { Block, Coin, Door, Platform } from "@gwenjs/platformer-2d/actors";
+import { ScoreText } from "@gwenjs/platformer-2d/hud";
+import { usePlatformerLooks } from "@gwenjs/platformer-2d/looks";
+import { Hero } from "@gwenjs/platformer-2d/player";
+import { useWorldLevel } from "@gwenjs/platformer-2d/world";
+import { useHudText } from "@gwenjs/renderer-html/hud";
+import { Bat } from "../actors/Bat";
+import { looks } from "../looks";
+import { sounds } from "../sounds";
+import { world } from "../world";
+import "../style.css";
+
+export const Level = defineScene("Level", () => {
+  usePlatformerLooks(looks);
+  usePlatformerSounds(sounds);
+  const { hero, bounds } = useWorldLevel(world, {
+    hero: Hero,
+    block: Block,
+    platform: Platform,
+    enemy: Bat,
+    coin: Coin,
+    door: Door,
+    score: ScoreText,
+  });
+  useHudText("keys", "top-right").set("Arrows: run\nSpace: jump");
+
+  const camera = use2DCamera({ bounds });
+  onEnter(() => camera.follow(hero.entityId));
+});
+```
+
+All the enemies of your levels are bats now. Jump on one, twice.
+
 ## Go on
 
-- [Many levels](./many-levels.md): a level of your own, and the door that leads there.
 - [Enemies and coins](./enemies-and-coins.md): a boss, a heart, the points of each thing.
 - [More moves](./more-moves.md): a double jump, a dash, a ladder.
 - [Give it your art](./give-it-your-art.md): your own pictures.
