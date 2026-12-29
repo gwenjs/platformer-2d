@@ -1,3 +1,4 @@
+import { onCleanup } from "@gwenjs/core";
 import { useSystem } from "@gwenjs/core/scene";
 import { defineSystem, onAfterUpdate, useService } from "@gwenjs/core/system";
 import { usePhysics2D } from "@gwenjs/physics2d";
@@ -22,6 +23,8 @@ const Follow = defineSystem("follow", (hero: Hero, bounds: Bounds) => {
       projection: { type: "orthographic", zoom: 1, near: -1, far: 1 },
     });
   });
+  // The next scene has its own view.
+  onCleanup(() => cameras.clearFrame());
 });
 
 /** Call it in the scene, after the level. */

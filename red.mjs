@@ -5,16 +5,8 @@ const g = "fixtures/own-parts/";
 const p = `${g}plugins/`;
 const runs = [
   ["control"],
-  ["the camera does not move",
-    `${g}src/parts/camera.ts`, "x: at.x", "x: 1000",
-    `${p}src/parts/camera.ts`, "use2DCamera({ bounds })", "use2DCamera({ bounds, position: { x: 1000, y: 0 } })",
-    `${p}src/parts/camera.ts`, "  onEnter(() => camera.follow(hero.entityId, { lerp: 1 }));\n", "  onEnter(() => void [camera, hero]);\n"],
-  ["the coin plays the sound of the jump",
-    `${g}src/parts/sounds.ts`, "new Howl({ src: coin })", "new Howl({ src: [jump, coin] })",
-    `${p}src/parts/sounds.ts`, "coin: useSound(coin)", "coin: useSound(jump)"],
-  ["no key for the jump",
-    `${g}src/parts/keys.ts`, `down.has("KeyW")`, `down.has("KeyQ")`,
-    `${p}gwen.config.ts`, "[Keys.W]", "[Keys.Q]"],
+  ["the camera stays after its scene", `${g}src/parts/camera.ts`, "  onCleanup(() => cameras.clearFrame());\n", "  onCleanup(() => {});\n"],
+  ["game B depends on @gwenjs/assets", `${g}package.json`, `"@gwenjs/renderer-html"`, `"@gwenjs/assets": "*",\n    "@gwenjs/renderer-html"`],
 ];
 const result = [];
 for (const [name, ...changes] of runs) {

@@ -17,7 +17,8 @@ declare global {
 }
 const HERO = "#2a9d8f";
 const CRATE = "#e76f51";
-const PLUGINS = ["gwenjs+audio", "gwenjs+camera2d", "gwenjs+input"];
+const TITLE = "#6a4c93";
+const PLUGINS = ["gwenjs+assets", "gwenjs+audio", "gwenjs+camera2d", "gwenjs+input"];
 
 const frames = async (page: Page, count: number): Promise<void> => {
   for (let i = 0; i < count; i += 1) await page.clock.runFor(16);
@@ -88,7 +89,7 @@ test.beforeAll(async ({ browser }, { project }) => {
   if (project.name.endsWith(".dev")) await warm(browser);
 });
 
-test("the game has on its disk the packages that it chose, and no other", () => {
+test("the game has on its disk the packages that it chose", () => {
   const { project } = test.info();
   const store = path.join(process.env["E2E_GAMES"] ?? "", project.name, "node_modules/.pnpm");
   const packages = readdirSync(store).map((name) => name.split("@")[1]);
@@ -142,5 +143,23 @@ test("the hero runs right, and the view follows", async ({ page }) => {
   expect(Math.abs(hero.x - hero.middle)).toBeLessThan(20);
   // Two seconds at 120 units per second.
   expect((await box(page, CRATE)).x).toBeLessThan(crate.x - 200);
+  expect(problems).toEqual([]);
+});
+
+test("the view does not stay with the hero in the next scene", async ({ page }) => {
+  const problems = await open(page);
+  await page.keyboard.press("Escape");
+  await expect
+    .poll(
+      async () => {
+        await frames(page, 1);
+        return (await box(page, HERO)).bottom;
+      },
+      { intervals: [20] },
+    )
+    .toBe(0);
+  await frames(page, 5);
+  // The title is at 100, and the hero was at 1000: far out of its screen.
+  expect((await box(page, TITLE)).bottom).toBeGreaterThan(0);
   expect(problems).toEqual([]);
 });
