@@ -1,29 +1,40 @@
 # Use your own
 
-The rules of the kit play no sound. They send [events](./getting-started.md#events), and your game chooses the package that answers.
+The kit holds the rules of the genre. The keys, the sounds, the camera, the hero and the format of the levels are yours to choose. This scene is the one of a game that brings all of them:
+
+<<< ../../fixtures/own-parts/src/scenes/Level.ts
+
+Each part is one file below. The game is played by the tests of the kit, once with its own parts and once with the plugins of GWEN: the rest of the game is the same. `Crate` and `useExit` belong to this game only: a box to jump on, and the key that leaves the level.
+
+## Keys
+
+`intent` is a function that says what moves the hero, read once for each step. The kit asks for no package:
+
+::: code-group
+
+<<< ../../fixtures/own-parts/src/parts/keys.ts [Your own]
+
+<<< ../../fixtures/own-parts/plugins/src/parts/keys.ts [@gwenjs/input]
+
+<<< ../../fixtures/own-parts/plugins/gwen.config.ts [gwen.config.ts]
+
+:::
+
+A game that does not import `@gwenjs/platformer-2d/controls` nor the ready hero does not install `@gwenjs/input`. The fields are in [Move a hero](./move-a-hero.md#your-own-keys-or-no-player-at-all). An AI or a replay is the same function: with a tape, the game plays alone.
 
 ## Sounds
 
-`usePlatformerSounds` plays a sound for each thing that happens. Call it in your scene:
+The rules play no sound. They send [events](./getting-started.md#events), and `usePlatformerSounds` plays a sound for each one. Call it in your scene:
 
-```ts
-import { defineScene } from "@gwenjs/core/scene";
-import { usePlatformerLevel, usePlatformerSounds } from "@gwenjs/platformer-2d";
-import { Block, Coin } from "@gwenjs/platformer-2d/actors";
-import { Hero } from "@gwenjs/platformer-2d/player";
-import { cave } from "../levels/cave";
+::: code-group
 
-// The files are in `public/`.
-const jump = new Audio("/jump.wav");
-const coin = new Audio("/coin.wav");
+<<< ../../fixtures/own-parts/src/parts/sounds.ts [Howler]
 
-export const Level = defineScene("Level", () => {
-  usePlatformerSounds({ jump, coin });
-  usePlatformerLevel(cave, { hero: Hero, block: Block, coin: Coin });
-});
-```
+<<< ../../fixtures/own-parts/plugins/src/parts/sounds.ts [@gwenjs/audio]
 
-It takes anything with a `play()`: `Playable` is its type. The `Audio` of the browser is one, and it needs no package. So are a sound of `@gwenjs/audio`, a `Howl` of Howler, and an object of your own.
+:::
+
+It takes anything with a `play()`: `Playable` is its type. So `new Audio("/jump.wav")` of the browser is one too, with no package, and so is an object of your own. For Howler, install `howler` and `@types/howler`. `@gwenjs/audio` needs `audio()` in the `modules` of `gwen.config.ts`, and `assets()` of `@gwenjs/assets` to load the files as here.
 
 `PlatformerSounds` is the type of its options. Leave out what makes no sound:
 
@@ -43,4 +54,84 @@ It takes anything with a `play()`: `Playable` is its type. The `Audio` of the br
 - A hero that starts above the ground lands: `land` plays at the start of the level.
 - A browser plays nothing before the player presses a key or clicks. The `Audio` of the browser says so in the console, and the game goes on.
 - One `Audio` plays one sound at a time: a coin taken while the sound of the last one still plays is not heard. A package for sounds does not have this limit.
-- For a sound that depends on what happened, such as a double jump, listen to the event: `useHook("platformer:jump", (_hero, kind) => { if (kind === "air") flap.play(); })`.
+- For a sound that depends on what happened, such as a double jump, listen to its [event](./getting-started.md#events) with `useHook`: `platformer:jump` says `"ground"` or `"air"`.
+
+## Camera
+
+The kit has no camera. The level gives `hero` and `bounds`, and a camera needs no more:
+
+::: code-group
+
+<<< ../../fixtures/own-parts/src/parts/camera.ts [Your own]
+
+<<< ../../fixtures/own-parts/plugins/src/parts/camera.ts [@gwenjs/camera2d]
+
+:::
+
+Your own writes where it is in `cameraManager`: every renderer of GWEN reads it there. GWEN adds this service to every game, with no package for the camera.
+
+`@gwenjs/camera2d` needs `camera2d()` in the `modules` of `gwen.config.ts`. On the dev server, its camera does not move until [gwen#2036](https://github.com/gwenjs/gwen/issues/2036) is fixed. In a built game, it does.
+
+## Hero
+
+The ready hero is an actor of a few lines. Yours takes its place in `usePlatformerLevel`:
+
+<<< ../../fixtures/own-parts/src/actors/Hero.ts
+
+A collider in `Groups.hero` is all that the coins and the doors ask for. To kill an enemy or be hurt by it, your hero also calls `useStomper`: see [Enemies](./enemies-and-coins.md#enemies). See [Move a hero](./move-a-hero.md) for the movement and [Your own hero](./give-it-your-art.md#your-own-hero) for its look.
+
+## Level format
+
+A level is [plain data](./make-a-level.md). So a few lines of your game make it from any format: a text, the file of an editor, or a level made by chance.
+
+<<< ../../fixtures/own-parts/src/level.ts
+
+End it with `satisfies PlatformerLevel`, and do not give it the type `PlatformerLevel`: TypeScript then asks for the actors of this level only, and not for all of them.
+
+For the files of LDtk, the kit has a [module for the build](./draw-levels-with-ldtk.md).
+
+## Leave the kit
+
+A game that outgrows the kit leaves it in four steps. After each one it still runs, and you can stop there. The game starts with the ready hero, `Block` and `usePlatformerLevel`.
+
+### 1. A setting
+
+Change the numbers first: they are often all you need.
+
+<<< ../../fixtures/leave/steps/1-setting/src/scenes/Level.ts
+
+### 2. Your hero
+
+Write your hero with the movement of the kit, and import it in the scene in place of the ready one:
+
+<<< ../../fixtures/leave/steps/2-hero/src/actors/Hero.ts
+
+### 3. Your scene
+
+Make the actors yourself, with no `usePlatformerLevel`. The kit gives the movement and its keys, and nothing else:
+
+::: code-group
+
+<<< ../../fixtures/leave/steps/3-scene/src/scenes/Level.ts [Level.ts]
+
+<<< ../../fixtures/leave/steps/3-scene/src/actors/Block.ts [Block.ts]
+
+<<< ../../fixtures/leave/steps/3-scene/src/actors/Hero.ts [Hero.ts]
+
+:::
+
+### 4. No kit
+
+Write the movement on the character controller of `@gwenjs/physics2d`, and name your own actions. Then remove `@gwenjs/platformer-2d` from `package.json`:
+
+::: code-group
+
+<<< ../../fixtures/leave/steps/4-no-kit/src/actors/Hero.ts [Hero.ts]
+
+<<< ../../fixtures/leave/steps/4-no-kit/src/controls.ts [controls.ts]
+
+<<< ../../fixtures/leave/steps/4-no-kit/gwen.config.ts [gwen.config.ts]
+
+:::
+
+This is where you write again what the kit did: the jump a little after an edge or a little before the ground, the short jump, the ceilings.

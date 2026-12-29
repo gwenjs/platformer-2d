@@ -46,6 +46,43 @@ describe("the docs", () => {
     ).toEqual([]);
   });
 
+  it.each([
+    ["English", "guide/use-your-own.md"],
+    ["French", "fr/guide/use-your-own.md"],
+  ])("take each recipe of 'use your own' from a game of the tests, in %s", (_language, page) => {
+    const file = path.join(docs, page);
+    const text = readFileSync(file, "utf8");
+    const recipes = [...text.matchAll(/^<<< (\S+)/gm)].map(([, from = ""]) =>
+      path.relative(path.join(root, "fixtures"), path.resolve(path.dirname(file), from)),
+    );
+    // No code of its own: VitePress says nothing of a file that is not there.
+    expect(text).not.toMatch(/```|~~~/);
+    expect(recipes.filter((from) => !existsSync(path.join(root, "fixtures", from)))).toEqual([]);
+    // The game with its own parts has one file for each part, and so does the one with the plugins.
+    const parts = (from: string) =>
+      readdirSync(path.join(root, "fixtures", from)).map((name) => `${from}/${name}`);
+    const steps = [
+      "1-setting/src/scenes/Level.ts",
+      "2-hero/src/actors/Hero.ts",
+      "3-scene/src/scenes/Level.ts",
+      "3-scene/src/actors/Block.ts",
+      "3-scene/src/actors/Hero.ts",
+      "4-no-kit/src/actors/Hero.ts",
+      "4-no-kit/src/controls.ts",
+      "4-no-kit/gwen.config.ts",
+    ];
+    const wanted = [
+      ...parts("own-parts/src/parts"),
+      ...parts("own-parts/plugins/src/parts"),
+      "own-parts/plugins/gwen.config.ts",
+      "own-parts/src/scenes/Level.ts",
+      "own-parts/src/actors/Hero.ts",
+      "own-parts/src/level.ts",
+      ...steps.map((file) => `leave/steps/${file}`),
+    ];
+    expect(recipes.sort()).toEqual(wanted.sort());
+  });
+
   it.each(["README.md", "docs"])("%s imports the entries that are there only", (from) => {
     const text =
       from === "docs"
