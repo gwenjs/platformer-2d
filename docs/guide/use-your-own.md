@@ -16,11 +16,19 @@ Each part is one file below. The game is played by the tests of the kit, once wi
 
 <<< ../../fixtures/own-parts/plugins/src/parts/keys.ts [@gwenjs/input]
 
-<<< ../../fixtures/own-parts/plugins/gwen.config.ts [gwen.config.ts]
+:::
+
+The line of the kit says which one the game has. With `false`, nothing asks for the package, and you do not install it:
+
+::: code-group
+
+<<< ../../fixtures/own-parts/gwen.config.ts [Your own]
+
+<<< ../../fixtures/own-parts/plugins/gwen.config.ts [The plugins of GWEN]
 
 :::
 
-A game that does not import `@gwenjs/platformer-2d/controls` nor the ready hero does not install `@gwenjs/input`. The fields are in [Move a hero](./move-a-hero.md#your-own-keys-or-no-player-at-all). An AI or a replay is the same function: with a tape, the game plays alone.
+The ready hero and `@gwenjs/platformer-2d/controls` read `@gwenjs/input`: a game with `input: false` imports neither. The fields are in [Move a hero](./move-a-hero.md#your-own-keys-or-no-player-at-all). An AI or a replay is the same function: with a tape, the game plays alone.
 
 ## Sounds
 

@@ -159,7 +159,7 @@ L'entrée `@gwenjs/platformer-2d/controls` contient les touches du héros. Seuls
 pnpm add @gwenjs/input
 ```
 
-`createPlatformerContext` crée le contexte d'entrée `platformer:controls`. `PlatformerControls` est son option : les touches `left`, `right`, `up`, `down` et `jump`. Sans option, les flèches font courir et grimper, et la barre d'espace ou la flèche du haut fait sauter.
+Avec [la ligne](#en-une-ligne), écrivez les touches dans `controls` : `platformer({ controls: { left: "KeyA" } })`. Sans elle, `createPlatformerContext` crée le contexte d'entrée `platformer:controls`. `PlatformerControls` est son option : les touches `left`, `right`, `up`, `down` et `jump`. Sans option, les flèches font courir et grimper, et la barre d'espace ou la flèche du haut fait sauter.
 
 ```ts
 // gwen.config.ts

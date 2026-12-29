@@ -159,7 +159,7 @@ The entry `@gwenjs/platformer-2d/controls` holds the keys of the hero. Only this
 pnpm add @gwenjs/input
 ```
 
-`createPlatformerContext` makes the input context `platformer:controls`. `PlatformerControls` is its option: the keys `left`, `right`, `up`, `down` and `jump`. With no option, the arrows run and climb, and the space bar or the up arrow jumps.
+With [the line](#in-one-line), write the keys in `controls`: `platformer({ controls: { left: "KeyA" } })`. Without it, `createPlatformerContext` makes the input context `platformer:controls`. `PlatformerControls` is its option: the keys `left`, `right`, `up`, `down` and `jump`. With no option, the arrows run and climb, and the space bar or the up arrow jumps.
 
 ```ts
 // gwen.config.ts

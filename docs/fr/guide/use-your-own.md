@@ -16,11 +16,19 @@ Chaque partie est un des fichiers ci-dessous. Les tests du kit jouent ce jeu, un
 
 <<< ../../../fixtures/own-parts/plugins/src/parts/keys.ts [@gwenjs/input]
 
-<<< ../../../fixtures/own-parts/plugins/gwen.config.ts [gwen.config.ts]
+:::
+
+La ligne du kit dit lesquelles le jeu a. Avec `false`, rien ne demande le paquet, et vous ne l'installez pas :
+
+::: code-group
+
+<<< ../../../fixtures/own-parts/gwen.config.ts [Les vôtres]
+
+<<< ../../../fixtures/own-parts/plugins/gwen.config.ts [Les plugins de GWEN]
 
 :::
 
-Un jeu qui n'importe ni `@gwenjs/platformer-2d/controls` ni le héros prêt n'installe pas `@gwenjs/input`. Les champs sont dans [Déplacer un héros](./move-a-hero.md#vos-propres-touches-ou-aucun-joueur). Une IA ou un enregistrement est la même fonction : avec un enregistrement, le jeu se joue seul.
+Le héros prêt et `@gwenjs/platformer-2d/controls` lisent `@gwenjs/input` : un jeu avec `input: false` n'importe ni l'un ni l'autre. Les champs sont dans [Déplacer un héros](./move-a-hero.md#vos-propres-touches-ou-aucun-joueur). Une IA ou un enregistrement est la même fonction : avec un enregistrement, le jeu se joue seul.
 
 ## Les sons
 
