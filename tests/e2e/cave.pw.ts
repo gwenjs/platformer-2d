@@ -4,6 +4,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { colors, go, heroLook, load, now, open, started, until } from "./support/cave.js";
 import type { Cave } from "./support/cave.js";
+import { scripts, WORLD } from "./support/scripts.js";
 
 const standing = ({ hero }: Cave) => Math.abs(hero.y - 280) < 1;
 
@@ -225,4 +226,10 @@ test("a level of 20 lines plays, and a camera follows its hero", async ({ page }
   expect(end?.hero.x).toBeGreaterThan(1000);
   expect(end?.heard).toEqual(["coin", "coin", "stomp"]);
   expect(problems).toEqual([]);
+});
+
+test("a game with one level carries nothing of the world", () => {
+  const code = scripts();
+  expect(code).toContain("platformer:coin");
+  expect(code).not.toMatch(WORLD);
 });

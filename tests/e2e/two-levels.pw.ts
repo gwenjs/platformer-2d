@@ -1,17 +1,7 @@
 /** Two levels and a door, with the ready actors and the keyboard: real install, real build, real Chromium. */
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { scripts, WORLD } from "./support/scripts.js";
 import { open, toForest, until } from "./support/two-levels.js";
-
-/** Every script that the build of a game writes. */
-function scripts(game: string): string {
-  const folder = path.join(process.env["E2E_GAMES"] ?? "", game, "dist");
-  return readdirSync(folder, { recursive: true, encoding: "utf8" })
-    .filter((file) => file.endsWith(".js"))
-    .map((file) => readFileSync(path.join(folder, file), "utf8"))
-    .join("\n");
-}
 
 test("the hero goes through the door, and arrives at its place in the second level", async ({
   page,
@@ -35,10 +25,7 @@ test("the hero goes through the door, and arrives at its place in the second lev
   expect(problems).toEqual([]);
 });
 
-test("a game with one level carries nothing of the world", () => {
-  const world = /PLATFORMER:WORLD_MOVE|platformer:door/;
-  expect(scripts("two-levels")).toMatch(world);
-  const cave = scripts("cave");
-  expect(cave).toContain("platformer:coin");
-  expect(cave).not.toMatch(world);
+// The other side is in cave.pw.ts: a game with one level carries nothing of it.
+test("the game carries the code of its world", () => {
+  expect(scripts()).toMatch(WORLD);
 });
