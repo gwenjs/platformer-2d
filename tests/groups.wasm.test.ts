@@ -3,6 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { touching } from "./support/groups.js";
 import { root } from "./support/repo.js";
+import { tableOf } from "./support/table.js";
 import { closeWorlds } from "./support/world.js";
 
 afterEach(closeWorlds);
@@ -19,17 +20,15 @@ describe("Groups", () => {
     });
   });
 
-  it.each(["README.md", "docs/guide/getting-started.md", "docs/fr/guide/getting-started.md"])(
-    "%s says what each group touches",
-    async (page) => {
-      const cells = (cell = ""): string[] =>
-        [...cell.matchAll(/`(\w+)`/g)].map(([, name = ""]) => name);
-      const rows = readFileSync(path.join(root, page), "utf8")
-        .split("\n")
-        .filter((line) => /^\| `\w+` \|/.test(line))
-        .map((line) => line.split("|").slice(1, -1))
-        .map((row) => [cells(row[0])[0], cells(row.at(-1))]);
-      expect(Object.fromEntries(rows)).toEqual(await touching());
-    },
-  );
+  it.each([
+    ["README.md", "Group"],
+    ["docs/guide/getting-started.md", "Group"],
+    ["docs/fr/guide/getting-started.md", "Groupe"],
+  ])("%s says what each group touches", async (page, title) => {
+    const names = (cell = ""): string[] =>
+      [...cell.matchAll(/`(\w+)`/g)].map(([, name = ""]) => name);
+    const rows = tableOf(readFileSync(path.join(root, page), "utf8"), title);
+    const touches = rows.map((row) => [names(row[0])[0], names(row.at(-1))]);
+    expect(Object.fromEntries(touches)).toEqual(await touching());
+  });
 });
