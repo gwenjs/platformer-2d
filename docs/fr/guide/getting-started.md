@@ -8,7 +8,7 @@ Le kit n'est pas encore publié : cette commande marche à partir de la premièr
 pnpm add @gwenjs/platformer-2d @gwenjs/physics2d
 ```
 
-Le kit est une bibliothèque : il n'a pas de ligne à lui dans `gwen.config.ts`. Listez la physique.
+Le kit est une bibliothèque : il n'a pas besoin d'une ligne à lui dans `gwen.config.ts`. Listez la physique.
 
 ```ts
 // gwen.config.ts
