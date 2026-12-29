@@ -64,6 +64,22 @@ describe("the files to copy into a game", () => {
     expect(text).not.toContain("__PURE__");
   });
 
+  it.each(ready)("%s: the copy says that it is under CC0 1.0", (name) => {
+    const text = read(path.join(root, announced[name]?.file ?? "dist/eject/none"));
+    expect(text.split("\n").slice(1, 4)).toEqual([
+      "// SPDX-License-Identifier: CC0-1.0",
+      "// Use it for anything, with no condition: https://creativecommons.org/publicdomain/zero/1.0/",
+      "// The kit that it imports is under MPL-2.0.",
+    ]);
+  });
+
+  it("are the ones that the README gives under CC0 1.0, with no other", () => {
+    const licence = read(path.join(root, "README.md")).split("\n## Licence\n")[1] ?? "";
+    const copies = licence.split("\n").find((line) => line.includes("`gwen eject` copies: ")) ?? "";
+    const [, list = ""] = copies.split("`gwen eject` copies: ");
+    expect([...list.matchAll(/`(\w+)`/g)].map(([, name]) => name)).toEqual(Object.keys(announced));
+  });
+
   it("pass the lint, the format and the types of a game that has the kit", () => {
     const game = folder({
       "tsconfig.json": readFileSync(path.join(root, "fixtures/own-parts/tsconfig.json"), "utf8"),
@@ -128,6 +144,9 @@ export const Hero = /* @__PURE__ */ defineActor("kit:hero", () => walk(1));\n`,
 import { walk } from "./walk.js";\nimport type { Speed } from "./walk.js";`;
     expect(await built(both))
       .toBe(`// Copied from @me/kit 1.2.3. This file is yours: change what you want.
+// SPDX-License-Identifier: CC0-1.0
+// Use it for anything, with no condition: https://creativecommons.org/publicdomain/zero/1.0/
+// The kit that it imports is under MPL-2.0.
 import { emit, useHook } from "@gwenjs/core";
 import { defineActor } from "@gwenjs/core/actor";
 import { walk } from "@me/kit";

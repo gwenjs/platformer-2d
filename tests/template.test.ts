@@ -59,12 +59,24 @@ describe("the template", () => {
   });
 
   it("is given for anything, by its own README and by the one of the kit", () => {
-    const all =
-      /its code, its pictures, its sounds and its levels.*CC0 1\.0.*for anything, with no condition/;
-    expect(textOf("README.md")).toMatch(all);
+    const all = "its code, its pictures, its sounds and its levels";
+    expect(textOf("README.md")).toMatch(
+      new RegExp(`${all}.*CC0 1\\.0.*for anything, with no condition`),
+    );
     expect(textOf("README.md")).toContain("https://creativecommons.org/publicdomain/zero/1.0/");
     const kit = readFileSync(path.join(root, "README.md"), "utf8");
-    expect(kit).toMatch(all);
-    expect(kit).toMatch(/kit is under \[MPL-2\.0\]\(LICENSE\)/);
+    const licence = kit.split("\n## Licence\n")[1] ?? "";
+    expect(licence).toMatch(/^The kit is under \[MPL-2\.0\]\(LICENSE\)/m);
+    expect(licence).toMatch(
+      /under \[CC0 1\.0\]\(template\/LICENSES\/CC0-1\.0\.txt\).*for anything, with no condition/,
+    );
+    // For npm: the two licences of what the package holds.
+    const { license } = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+    expect(license).toBe("MPL-2.0 AND CC0-1.0");
+    // What the CC0 does not reach.
+    expect(licence).toMatch(
+      /^All the rest of the package is under MPL-2\.0: what these files import from the kit, and the sources of the ready actors/m,
+    );
+    expect(licence).toMatch(new RegExp(`^- .*\`template/\`.*: ${all}`, "m"));
   });
 });

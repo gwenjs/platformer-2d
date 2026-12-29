@@ -100,6 +100,10 @@ async function copyOf(
   const head = [...imports].map(([line, items]) => line.replace("%s", items.sort().join(", ")));
   const code = [
     `// Copied from ${name} ${version}. This file is yours: change what you want.`,
+    // The copy only: its source, in the kit, keeps the licence of the kit.
+    "// SPDX-License-Identifier: CC0-1.0",
+    "// Use it for anything, with no condition: https://creativecommons.org/publicdomain/zero/1.0/",
+    "// The kit that it imports is under MPL-2.0.",
     ...head.sort((a, b) =>
       a.slice(a.indexOf(" from ")).localeCompare(b.slice(b.indexOf(" from "))),
     ),

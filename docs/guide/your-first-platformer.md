@@ -194,3 +194,7 @@ All the enemies of your levels are bats now. Jump on one, twice.
 - [More moves](./more-moves.md): a double jump, a dash, a ladder.
 - [Give it your art](./give-it-your-art.md): your own pictures.
 - `npm run build` writes the game in `dist/`: put what it holds at the root of any web server. The lines `[gwen:features]` that it prints are not errors.
+
+## Licence
+
+The code of this page is under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), like the game that you start from: use it for anything, with no condition. The kit that it imports is under MPL-2.0. Your game is yours: give it the licence that you want.
