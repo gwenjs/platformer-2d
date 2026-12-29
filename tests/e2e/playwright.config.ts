@@ -6,7 +6,7 @@ import { defineConfig, devices } from "@playwright/test";
 const root = path.resolve(import.meta.dirname, "../..");
 // Each `<game>.pw.ts` directly in this folder plays the game of the same name in fixtures/, built.
 // `<game>.dev.pw.ts` plays it on the dev server. When the game has a `gwen.three.config.ts`,
-// `<game>.pw.ts` plays it a second time with this config: the renderer is not a thing the tests know.
+// `<game>.pw.ts` plays it a second time with this config. One test of `cave.pw.ts` knows which one.
 const GAMES = readdirSync(import.meta.dirname)
   .filter((file) => file.endsWith(".pw.ts"))
   .sort()
