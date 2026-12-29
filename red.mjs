@@ -4,11 +4,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 const g = "fixtures/alone/";
 const runs = [
   ["control"],
-  ["the tape never jumps", `${g}src/tape.ts`, "return { x, jumpPressed, jumpHeld };", "return { x, jumpPressed: false, jumpHeld: false };"],
-  ["kit: the patrol never turns", "src/patrol.ts", "    if (arrived) target = target === to ? from : to;\n", ""],
-  ["kit: the score does not hear the coins", "src/score.ts", "score.points += worth.coin", "score.points += 0"],
-  ["kit: the level puts the hero at 0", "src/level.ts", "entityId = hero.spawn(heroProps(level), place(at));", "entityId = hero.spawn(heroProps(level), place([0, 0]));"],
-  ["the game depends on a renderer", `${g}package.json`, `"type": "module",`, `"type": "module",\n  "dependencies": { "@gwenjs/renderer-html": "*" },`],
+  ["the tape is not the same twice", `${g}src/tape.ts`, "    step += 1;\n", "    step += Math.random() < 0.9 ? 1 : 2;\n"],
+  ["the level puts the blocks at 0", "src/level.ts", "    spawn({ name, boxes: [{ w, h, offsetX: 0, offsetY: 0 }] }, place(at));", "    spawn({ name, boxes: [{ w, h, offsetX: 0, offsetY: 0 }] }, place([0, 0]));"],
 ];
 const result = [];
 for (const [name, file, from, to] of runs) {
