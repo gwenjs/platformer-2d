@@ -4,7 +4,7 @@ Le kit porte les règles du genre. Les touches, les sons, la caméra, le héros 
 
 <<< ../../../fixtures/own-parts/src/scenes/Level.ts
 
-Chaque partie est un des fichiers ci-dessous. Les tests du kit jouent ce jeu, une fois avec ses propres parties et une fois avec les plugins de GWEN : le reste du jeu est le même.
+Chaque partie est un des fichiers ci-dessous. Les tests du kit jouent ce jeu, une fois avec ses propres parties et une fois avec les plugins de GWEN : le reste du jeu est le même. `Crate` et `useExit` sont propres à ce jeu : une caisse où sauter, et la touche qui quitte le niveau.
 
 ## Les touches
 
@@ -20,7 +20,7 @@ Chaque partie est un des fichiers ci-dessous. Les tests du kit jouent ce jeu, un
 
 :::
 
-Un jeu qui n'importe ni `@gwenjs/platformer-2d/controls` ni le héros prêt n'installe pas `@gwenjs/input`. Les champs sont dans [Faire bouger un héros](./move-a-hero.md#vos-propres-touches-ou-aucun-joueur). Une IA ou un enregistrement est la même fonction : avec un enregistrement, le jeu se joue seul.
+Un jeu qui n'importe ni `@gwenjs/platformer-2d/controls` ni le héros prêt n'installe pas `@gwenjs/input`. Les champs sont dans [Déplacer un héros](./move-a-hero.md#vos-propres-touches-ou-aucun-joueur). Une IA ou un enregistrement est la même fonction : avec un enregistrement, le jeu se joue seul.
 
 ## Les sons
 
@@ -34,7 +34,7 @@ Les règles ne jouent aucun son. Elles envoient des [événements](./getting-sta
 
 :::
 
-Elle prend tout ce qui a un `play()` : `Playable` est son type. `new Audio("/jump.wav")` du navigateur en est donc un aussi, sans aucun paquet, comme un objet à vous. `@gwenjs/audio` a besoin de `assets()` et de `audio()` dans les `modules` de `gwen.config.ts`.
+Elle prend tout ce qui a un `play()` : `Playable` est son type. `new Audio("/jump.wav")` du navigateur en est donc un aussi, sans aucun paquet, comme un objet à vous. Pour Howler, installez `howler` et `@types/howler`. `@gwenjs/audio` a besoin de `audio()` dans les `modules` de `gwen.config.ts`, et de `assets()` de `@gwenjs/assets` pour charger les fichiers comme ici.
 
 `PlatformerSounds` est le type de ses options. Laissez de côté ce qui ne fait pas de bruit :
 
@@ -54,7 +54,7 @@ Elle prend tout ce qui a un `play()` : `Playable` est son type. `new Audio("/jum
 - Un héros qui commence au-dessus du sol se pose : `land` joue au début du niveau.
 - Un navigateur ne joue rien avant que le joueur appuie sur une touche ou clique. L'`Audio` du navigateur le dit dans la console, et le jeu continue.
 - Un `Audio` joue un son à la fois : on n'entend pas une pièce prise pendant que le son de la précédente joue encore. Un paquet de sons n'a pas cette limite.
-- Pour un son qui dépend de ce qui s'est passé, comme un double saut, écoutez l'événement : `useHook("platformer:jump", (_hero, kind) => { if (kind === "air") flap.play(); })`.
+- Pour un son qui dépend de ce qui s'est passé, comme un double saut, écoutez son [événement](./getting-started.md#evenements) avec `useHook` : `platformer:jump` dit `"ground"` ou `"air"`.
 
 ## La caméra
 
@@ -68,7 +68,9 @@ Le kit n'a pas de caméra. Le niveau donne `hero` et `bounds`, et une caméra n'
 
 :::
 
-La vôtre écrit où elle est dans `cameraManager` : tous les renderers de GWEN le lisent là. Votre renderer ajoute ce service, sans paquet pour la caméra.
+La vôtre écrit où elle est dans `cameraManager` : tous les renderers de GWEN le lisent là. GWEN ajoute ce service à tous les jeux, sans paquet pour la caméra.
+
+`@gwenjs/camera2d` a besoin de `camera2d()` dans les `modules` de `gwen.config.ts`. Sur le serveur de développement, sa caméra ne bouge pas tant que [gwen#2036](https://github.com/gwenjs/gwen/issues/2036) n'est pas corrigé. Dans un jeu construit, elle bouge.
 
 ## Le héros
 
@@ -76,15 +78,17 @@ Le héros prêt est un acteur de quelques lignes. Le vôtre prend sa place dans 
 
 <<< ../../../fixtures/own-parts/src/actors/Hero.ts
 
-Un collider dans `Groups.hero` est tout ce que demandent les pièces, les ennemis et les portes. Voyez [Faire bouger un héros](./move-a-hero.md) pour le mouvement et [Votre propre héros](./give-it-your-art.md#votre-propre-heros) pour son dessin.
+Un collider dans `Groups.hero` est tout ce que demandent les pièces, les portes et les points de retour. Pour tuer un ennemi ou être blessé par lui, votre héros appelle aussi `useStomper` : voyez [Ennemis](./enemies-and-coins.md#ennemis). Voyez [Déplacer un héros](./move-a-hero.md) pour le mouvement et [Votre propre héros](./give-it-your-art.md#votre-propre-heros) pour son dessin.
 
 ## Le format des niveaux
 
-Un niveau est fait de [simples données](./make-a-level.md). Une fonction qui renvoie un `PlatformerLevel` lit n'importe quel format : un texte, le fichier d'un éditeur, ou un niveau tiré au hasard.
+Un niveau est fait de [simples données](./make-a-level.md). Quelques lignes de votre jeu le font donc à partir de n'importe quel format : un texte, le fichier d'un éditeur, ou un niveau tiré au hasard.
 
 <<< ../../../fixtures/own-parts/src/level.ts
 
-Pour les fichiers de LDtk, le kit en a [une](./draw-levels-with-ldtk.md).
+Terminez par `satisfies PlatformerLevel`, et ne lui donnez pas le type `PlatformerLevel` : TypeScript demande alors les acteurs de ce niveau seulement, et pas tous.
+
+Pour les fichiers de LDtk, le kit a un [module pour le build](./draw-levels-with-ldtk.md).
 
 ## Quitter le kit
 

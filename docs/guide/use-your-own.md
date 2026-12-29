@@ -4,7 +4,7 @@ The kit holds the rules of the genre. The keys, the sounds, the camera, the hero
 
 <<< ../../fixtures/own-parts/src/scenes/Level.ts
 
-Each part is one file below. The game is played by the tests of the kit, once with its own parts and once with the plugins of GWEN: the rest of the game is the same.
+Each part is one file below. The game is played by the tests of the kit, once with its own parts and once with the plugins of GWEN: the rest of the game is the same. `Crate` and `useExit` belong to this game only: a box to jump on, and the key that leaves the level.
 
 ## Keys
 
@@ -34,7 +34,7 @@ The rules play no sound. They send [events](./getting-started.md#events), and `u
 
 :::
 
-It takes anything with a `play()`: `Playable` is its type. So `new Audio("/jump.wav")` of the browser is one too, with no package, and so is an object of your own. `@gwenjs/audio` needs `assets()` and `audio()` in the `modules` of `gwen.config.ts`.
+It takes anything with a `play()`: `Playable` is its type. So `new Audio("/jump.wav")` of the browser is one too, with no package, and so is an object of your own. For Howler, install `howler` and `@types/howler`. `@gwenjs/audio` needs `audio()` in the `modules` of `gwen.config.ts`, and `assets()` of `@gwenjs/assets` to load the files as here.
 
 `PlatformerSounds` is the type of its options. Leave out what makes no sound:
 
@@ -54,7 +54,7 @@ It takes anything with a `play()`: `Playable` is its type. So `new Audio("/jump.
 - A hero that starts above the ground lands: `land` plays at the start of the level.
 - A browser plays nothing before the player presses a key or clicks. The `Audio` of the browser says so in the console, and the game goes on.
 - One `Audio` plays one sound at a time: a coin taken while the sound of the last one still plays is not heard. A package for sounds does not have this limit.
-- For a sound that depends on what happened, such as a double jump, listen to the event: `useHook("platformer:jump", (_hero, kind) => { if (kind === "air") flap.play(); })`.
+- For a sound that depends on what happened, such as a double jump, listen to its [event](./getting-started.md#events) with `useHook`: `platformer:jump` says `"ground"` or `"air"`.
 
 ## Camera
 
@@ -68,7 +68,9 @@ The kit has no camera. The level gives `hero` and `bounds`, and a camera needs n
 
 :::
 
-Your own writes where it is in `cameraManager`: every renderer of GWEN reads it there. Your renderer adds this service, with no package for the camera.
+Your own writes where it is in `cameraManager`: every renderer of GWEN reads it there. GWEN adds this service to every game, with no package for the camera.
+
+`@gwenjs/camera2d` needs `camera2d()` in the `modules` of `gwen.config.ts`. On the dev server, its camera does not move until [gwen#2036](https://github.com/gwenjs/gwen/issues/2036) is fixed. In a built game, it does.
 
 ## Hero
 
@@ -76,15 +78,17 @@ The ready hero is an actor of a few lines. Yours takes its place in `usePlatform
 
 <<< ../../fixtures/own-parts/src/actors/Hero.ts
 
-A collider in `Groups.hero` is all that the coins, the enemies and the doors ask for. See [Move a hero](./move-a-hero.md) for the movement and [Your own hero](./give-it-your-art.md#your-own-hero) for its look.
+A collider in `Groups.hero` is all that the coins, the doors and the respawn points ask for. To kill an enemy or be hurt by it, your hero also calls `useStomper`: see [Enemies](./enemies-and-coins.md#enemies). See [Move a hero](./move-a-hero.md) for the movement and [Your own hero](./give-it-your-art.md#your-own-hero) for its look.
 
 ## Level format
 
-A level is [plain data](./make-a-level.md). A function that returns a `PlatformerLevel` reads any format: a text, the file of an editor, or a level made by chance.
+A level is [plain data](./make-a-level.md). So a few lines of your game make it from any format: a text, the file of an editor, or a level made by chance.
 
 <<< ../../fixtures/own-parts/src/level.ts
 
-For the files of LDtk, the kit has [one](./draw-levels-with-ldtk.md).
+End it with `satisfies PlatformerLevel`, and do not give it the type `PlatformerLevel`: TypeScript then asks for the actors of this level only, and not for all of them.
+
+For the files of LDtk, the kit has a [module for the build](./draw-levels-with-ldtk.md).
 
 ## Leave the kit
 
