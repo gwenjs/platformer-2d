@@ -21,7 +21,7 @@ interface Manifest {
 
 describe("the template", () => {
   it("has files of less than 40 lines, for a beginner", () => {
-    const texts = files.filter((file) => !file.endsWith(".png"));
+    const texts = files.filter((file) => !/\.(png|wav)$/.test(file));
     expect(texts).toContain(path.join("src", "scenes", "Level.ts"));
     const long = texts.map((file) => [file, textOf(file).trimEnd().split("\n").length] as const);
     expect(long.filter(([, lines]) => lines >= 40)).toEqual([]);

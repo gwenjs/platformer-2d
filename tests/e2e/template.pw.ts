@@ -116,32 +116,46 @@ test("plays its own sound for a fall, a hurt, a jump, a stomp, a coin and a door
   page,
 }) => {
   // How long each sound that the browser played is, in hundredths of a second: no two are the same.
+  // They are in the order of the calls: a sound takes its place before the browser starts it.
   await page.addInitScript(() => {
     const heard: number[] = (window.heard = []);
     const { play } = HTMLMediaElement.prototype;
     HTMLMediaElement.prototype.play = async function () {
+      const place = heard.push(0) - 1;
       await play.call(this);
-      heard.push(Math.round(this.duration * 100));
+      heard[place] = Math.round(this.duration * 100);
     };
   });
+  const [jump, stomp, coin, hurt, fall, door] = [15, 20, 25, 35, 45, 50] as const;
   const problems = await open(page);
-  /** The sounds since the last call, in the order of their length. */
-  const heard = () => page.evaluate(() => [...new Set(window.heard)].sort((a, b) => a - b));
-  const forget = () => page.evaluate(() => void window.heard?.splice(0));
-  // The hero takes the first coin and runs into the hole.
+  let from = 0;
+  /** The sounds of this part of the game, when each one started. */
+  const heard = async () => {
+    await expect.poll(() => page.evaluate(() => window.heard?.includes(0))).toBe(false);
+    return page.evaluate((from) => window.heard?.slice(from) ?? [], from);
+  };
+  const next = async () => {
+    from += (await heard()).length;
+  };
+  // The hero runs over the first coin, then into the hole.
   await page.keyboard.down("ArrowRight");
-  await page.clock.runFor(5000);
+  await page.clock.runFor(1500);
+  expect(await heard()).toEqual([coin]);
+  await page.clock.runFor(3500);
   await page.keyboard.up("ArrowRight");
-  await expect.poll(heard).toEqual([25, 45]);
+  expect(await heard()).toEqual([coin, fall]);
   await page.clock.runFor(1000);
-  await forget();
+  await next();
   // It jumps over the hole and runs into the slime.
   const { slime } = await finish(page, [680], { spares: true });
   expect(slime).toHaveLength(1);
-  await expect.poll(heard).toEqual(expect.arrayContaining([15, 35]));
-  expect(await heard()).not.toContain(45);
-  await forget();
+  const run = await heard();
+  expect([run[0], run.indexOf(hurt)]).toEqual([jump, run.length - 1]);
+  await next();
+  // It beats the slime and goes through the door.
   await finish(page, [680]);
-  await expect.poll(heard).toEqual(expect.arrayContaining([15, 20, 50]));
+  const end = await heard();
+  expect(end).toContain(stomp);
+  expect(end.indexOf(door)).toBe(end.length - 1);
   expect(problems).toEqual([]);
 });
