@@ -7,7 +7,7 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": []
+    "types": ["@gwenjs/vite/virtual", "vite/client"]
   },
   "include": ["gwen.config.ts", "src", ".gwen/types"]
 }
