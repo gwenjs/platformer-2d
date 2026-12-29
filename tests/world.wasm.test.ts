@@ -177,20 +177,43 @@ describe("the level of a scene", () => {
     },
   );
 
-  it("comes back under its old names after a save, when a door fails and after a `back()`", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const mine: Shipped = { ...levels };
-    const next = [{ from: "forest", at: [500, 470], to: "attic" }];
-    const game = await play({ start: "cave", levels: mine, doors: next });
-    await game.scenes.replace("Level", { level: "forest", place: "gate" });
-    Object.assign(mine, { forest: { ...levels.forest, places: { way: [400, 480] } } });
-    await game.save();
-    await game.walk();
-    expect(game.now()).toEqual(["forest", 0, 480]);
-    await game.scenes.push("Shop");
-    await game.scenes.back();
-    expect(game.now()).toEqual(["forest", 0, 480]);
-    expect(names(game)).toEqual(["cave", "forest", "forest", "forest", "forest"]);
+  it.each([
+    ["place", ["forest", 0, 480]],
+    ["name", ["cave", 0, 280]],
+    ["scene", ["cave", 0, 280]],
+  ])(
+    "after a save that changes its %s, comes back when a move fails, and with `back()`",
+    async (what, start) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      // The start has a place of the same name: it is not the one that the hero came to.
+      const mine: Shipped = { ...levels };
+      Object.assign(mine, { cave: { ...levels.cave, places: { gate: [200, 280] } } });
+      const scenes: Record<string, string> = {};
+      const game = await play({ start: "cave", levels: mine, doors: [], scenes });
+      await game.scenes.replace("Level", { level: "forest", place: "gate" });
+      if (what === "place") Object.assign(mine, { forest: { ...levels.forest, places: {} } });
+      else if (what === "name") mine.forest = undefined;
+      else scenes["forest"] = "Boss";
+      await game.save();
+      expect(warn.mock.calls.flat().join("\n")).toContain(
+        `A save removed {"scene":"Level","level":"forest","place":"gate"}. The scene plays "${start[0]}".`,
+      );
+      await expect(game.scenes.replace("Level", { level: "attic" })).rejects.toThrow("attic");
+      expect(game.now()).toEqual(start);
+      await game.scenes.push("Shop");
+      await game.scenes.back();
+      expect(game.now()).toEqual(start);
+    },
+  );
+
+  it("is checked at each move, for a game that gives the same params twice", async () => {
+    const game = await play(world);
+    const params = { level: "castle" };
+    await game.scenes.replace("Boss", params);
+    const code = "PLATFORMER:WORLD_MOVE";
+    await expect(game.scenes.replace("Level", params)).rejects.toMatchObject({ code });
+    params.level = "attic";
+    await expect(game.scenes.replace("Boss", params)).rejects.toMatchObject({ code });
   });
 
   it("is still there after a save that changes the name of its place, from its start", async () => {
