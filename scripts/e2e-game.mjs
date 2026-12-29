@@ -2,6 +2,7 @@
  * Installs the packed kit in a copy of a game of fixtures/, outside this repository, builds the game
  * and serves it: `<game> <folder> <port>`. With `dev` at the end, its dev server serves it.
  * With `three`, the game has its `gwen.three.config.ts`: the same game on another renderer.
+ * With `tuned`, its `gwen.tuned.config.ts`: the same game with the options of `platformer()`.
  * With `plugins`, the files of its folder `plugins/` take the place of its own ones. With `2`, the
  * ones of the first two folders of `steps/` do, one after the other.
  * With `eject`, the game owns each ready actor: `gwen eject` copies it.
