@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { Climb, createPlatformerContext, Jump, Move } from "../src/controls.js";
+import { PlatformerPlugin } from "../src/index.js";
 import { root } from "./support/repo.js";
 
 const src = path.join(root, "src");
@@ -18,6 +19,11 @@ describe("the names that a game shares with the kit", () => {
       "platformer:climb",
       "platformer:controls",
     ]);
+  });
+
+  it("the plugin and its service", () => {
+    const { name, provides } = PlatformerPlugin();
+    expect({ name, provides }).toEqual({ name: "platformer", provides: ["platformer:settings"] });
   });
 
   it("every define call of the sources writes a name that begins with platformer:", () => {

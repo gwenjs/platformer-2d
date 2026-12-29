@@ -79,6 +79,16 @@ describe("the settings of a game", () => {
     expect((await spawnHero(world, 100, 279)).movement.settings.run).toBe(300);
   });
 
+  it("a wrong one stops the game, and the error names it", async () => {
+    const { engine } = await openWorld();
+    // As `plugins` of `gwen.config.ts` gives them: nothing checks their types.
+    const wrong = Object.assign<Settings, object>({ jump: 700 }, { gravty: 900, run: "fast" });
+    const error = await engine.use(PlatformerPlugin(wrong)).catch((reason: unknown) => reason);
+    expect(String(error)).toMatch(/gravty.*run, jump, gravity, coyoteTime, jumpBuffer, shortJump/s);
+    expect(String(error)).toMatch(/run.*a finite number.*"fast"/s);
+    expect(String(error)).not.toContain("700");
+  });
+
   it("each game has its own", async () => {
     const [one, two] = [await stage({ run: 300 }), await stage({ run: 100 })];
     const next = await spawnHero(one.world, 100, 279);
