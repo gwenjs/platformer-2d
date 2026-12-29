@@ -39,6 +39,15 @@ describe("the template", () => {
       expect([name, asked[name]]).toEqual([name, kit.peerDependencies[name]]);
   });
 
+  it("lists its modules in one line, the one of the kit", () => {
+    const config = textOf("gwen.config.ts");
+    expect(config).toContain("  modules: [platformer()],\n");
+    expect([...config.matchAll(/from "(.+)"/g)].map(([, from]) => from)).toEqual([
+      "@gwenjs/app",
+      "@gwenjs/platformer-2d/module",
+    ]);
+  });
+
   it("says the keys", () => {
     const readme = textOf("README.md");
     expect(readme).toMatch(/arrows run/);
