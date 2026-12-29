@@ -1,12 +1,13 @@
 import { defineSheet } from "@gwenjs/sprite";
 import hero from "../art/hero.png";
 
-/** One picture that holds the 8 ones of the hero, on 2 lines of 4. The first one is 0. */
+/** `hero.png` holds 8 small pictures, on 2 lines of 4. The first one has the number 0. */
 export const heroSheet = defineSheet({
   image: hero,
-  // The size of one in the file, then its size in the game.
+  // The size of one small picture in the file, and how many a line has.
   frame: [20, 20],
   columns: 4,
+  // Its size in the game.
   w: 40,
   h: 40,
   pixelated: true,

@@ -15,12 +15,13 @@ Then open <http://localhost:3000>. The left and right arrows run. The space bar,
 
 Save a file while the game runs, and see it at once. Start with `coins` in `src/levels/meadow.ts`.
 
-| File                  | What it holds                                             |
-| --------------------- | --------------------------------------------------------- |
-| `src/levels/`         | The levels: where each thing is                           |
-| `src/world.ts`        | The doors between the levels                              |
-| `src/looks.ts`        | The picture of each actor. The pictures are in `src/art/` |
-| `src/scenes/Level.ts` | Who plays a level, the texts and the camera               |
+| File                  | What it holds                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| `src/levels/`         | The levels: where each thing is                                                    |
+| `src/world.ts`        | The doors between the levels                                                       |
+| `src/looks.ts`        | The picture of each actor. The pictures are in `src/art/`                          |
+| `src/sheets/`         | How a picture is cut, and its animations. Change it with a picture of another size |
+| `src/scenes/Level.ts` | Who plays a level, the texts and the camera                                        |
 
 ## Test
 
