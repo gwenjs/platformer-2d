@@ -1,4 +1,5 @@
 /** `template/`: the game that `gwen init --preset platformer-2d` writes. `e2e/template.pw.ts` plays it. */
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,6 +13,7 @@ const files = existsSync(template)
   : [];
 const textOf = (file: string) =>
   files.includes(file) ? readFileSync(path.join(template, file), "utf8") : "";
+const CC0 = path.join("LICENSES", "CC0-1.0.txt");
 interface Manifest {
   readonly files: string[];
   readonly peerDependencies: Record<string, string>;
@@ -21,7 +23,7 @@ interface Manifest {
 
 describe("the template", () => {
   it("has files of less than 40 lines, for a beginner", () => {
-    const texts = files.filter((file) => !/\.(png|wav)$/.test(file));
+    const texts = files.filter((file) => file !== CC0 && !/\.(png|wav)$/.test(file));
     expect(texts).toContain(path.join("src", "scenes", "Level.ts"));
     const long = texts.map((file) => [file, textOf(file).trimEnd().split("\n").length] as const);
     expect(long.filter(([, lines]) => lines >= 40)).toEqual([]);
@@ -37,11 +39,29 @@ describe("the template", () => {
       expect([name, asked[name]]).toEqual([name, kit.peerDependencies[name]]);
   });
 
-  it("says the keys, and the licence of the pictures and the sounds", () => {
+  it("says the keys", () => {
     const readme = textOf("README.md");
     expect(readme).toMatch(/arrows run/);
     expect(readme).toMatch(/space bar.*jumps/);
-    expect(readme).toMatch(/pictures and the sounds .*public domain/);
-    expect(readme).toContain("https://creativecommons.org/publicdomain/zero/1.0/");
+  });
+
+  it("carries the official text of CC0 1.0, and nothing that says another licence", () => {
+    // https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt
+    expect(createHash("sha256").update(textOf(CC0)).digest("hex")).toBe(
+      "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    );
+    const others = files.filter((file) => file !== CC0 && !/\.(png|wav)$/.test(file));
+    const other = /\b(MPL|MIT|SPDX|copyright)\b|"license"/i;
+    expect(others.filter((file) => other.test(textOf(file)))).toEqual([]);
+  });
+
+  it("is given for anything, by its own README and by the one of the kit", () => {
+    const all =
+      /its code, its pictures, its sounds and its levels.*CC0 1\.0.*for anything, with no condition/;
+    expect(textOf("README.md")).toMatch(all);
+    expect(textOf("README.md")).toContain("https://creativecommons.org/publicdomain/zero/1.0/");
+    const kit = readFileSync(path.join(root, "README.md"), "utf8");
+    expect(kit).toMatch(all);
+    expect(kit).toMatch(/kit is under \[MPL-2\.0\]\(LICENSE\)/);
   });
 });

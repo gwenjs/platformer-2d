@@ -1,7 +1,9 @@
 /** The game of `template/`, made from the packed kit as `gwen init` makes it, then built. */
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { root } from "../support/repo.js";
 import { finish, heroOf, look, open } from "./support/template.js";
 import type { Seen } from "./support/template.js";
 
@@ -99,6 +101,12 @@ test("is played from the first level to the second one and back, with the keys",
   const back = await look(page);
   expect([back.ground.length, back.coin.length, back.slime.length]).toEqual([3, left, 1]);
   expect(problems).toEqual([]);
+});
+
+test("has the text of its licence, in the package that npm gives", () => {
+  const text = "LICENSES/CC0-1.0.txt";
+  const given = readFileSync(path.join(process.env["E2E_GAMES"] ?? "", "template", text), "utf8");
+  expect(given).toBe(readFileSync(path.join(root, "template", text), "utf8"));
 });
 
 test("passes its own browser test", () => {
