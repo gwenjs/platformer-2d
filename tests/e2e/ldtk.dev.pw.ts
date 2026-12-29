@@ -53,6 +53,8 @@ test("an enemy that is moved and saved moves in the running game, and the hero s
   await open(page);
   const at = await run(page);
   expect(at).toBeGreaterThan(380);
+  // The view follows the hero, as in the built game.
+  expect((await frame(page))?.camera).toBeCloseTo(at, 0);
   // Twice what LDtk shows: the enemies walk between 528 and 1456.
   expect(await leftmost(page)).toBeGreaterThan(520);
   await save(moved());

@@ -7,6 +7,7 @@ import type { Page } from "@playwright/test";
 interface Seen {
   readonly level: string;
   readonly hero: readonly [number, number];
+  readonly camera: number;
   readonly enemies: readonly number[];
   readonly coins: number;
 }
