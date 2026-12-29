@@ -32,7 +32,8 @@ export async function save(page: Page, file: string, text: string, scene = "Leve
   let read = false;
   const applied = page.waitForEvent("console", (line) => {
     read ||= line.text() === said;
-    return read && line.text().includes(`[GWEN HMR] applied scene ${scene}`);
+    // GWEN says `not applied` of a scene whose new code threw: it is read too.
+    return read && /\[GWEN HMR\] (?:not )?applied scene (\S+)/.exec(line.text())?.[1] === scene;
   });
   await Promise.all([applied, write(file, json ? text : `${text}console.info("${said}");\n`)]);
 }

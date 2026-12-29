@@ -16,8 +16,8 @@ import type {
   PlatformProps,
   RespawnPointProps,
 } from "./level-data.js";
-import type { PlatformerMotionSettings } from "./motion.js";
 import { useRespawns } from "./respawn.js";
+import { settingsOf } from "./settings.js";
 
 /**
  * An actor that takes these props, whatever it returns. The second part refuses an actor that wants
@@ -74,27 +74,7 @@ type Needed<Level> = {
 
 const place = ([x = 0, y = 0]: readonly number[]): { at: [number, number] } => ({ at: [x, y] });
 
-type Settings = PlatformerMotionSettings;
-/** The compiler refuses a setting that is missing here. */
-const SETTINGS: { readonly [Name in keyof Settings]: Name } = {
-  run: "run",
-  jump: "jump",
-  gravity: "gravity",
-  coyoteTime: "coyoteTime",
-  jumpBuffer: "jumpBuffer",
-  shortJump: "shortJump",
-};
-
-/** The settings of the first one, then the ones of the second one that it does not have. */
-export function settingsOf(first: Partial<Settings>, second: Partial<Settings>): Partial<Settings> {
-  const settings: Partial<Settings> = {};
-  for (const name of Object.values(SETTINGS)) {
-    const value = first[name] ?? second[name];
-    if (value !== undefined) settings[name] = value;
-  }
-  return settings;
-}
-/** The settings of the hero, over the ones of its level. The kit fills the ones that are left. */
+/** The settings of the hero, over the ones of its level. The game, then the kit, give the ones that are left. */
 function heroProps(level: PlatformerLevel): HeroProps {
   return { ...settingsOf(level.hero, level), at: place(level.hero.at).at };
 }

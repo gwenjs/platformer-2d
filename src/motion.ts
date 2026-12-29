@@ -1,5 +1,6 @@
-// The feel of a platformer hero: numbers in, a wanted velocity out. No import: no engine, no
-// physics, no input. +y is down.
+// The feel of a platformer hero: numbers in, a wanted velocity out. No engine, no physics, no input.
+// +y is down.
+import { KIT_SETTINGS, settingsOf } from "./settings.js";
 
 /** What moves the hero at this step: a player, an AI, a replay, a cutscene. */
 export interface PlatformerIntent {
@@ -96,15 +97,7 @@ const ranked = (rules: readonly Ranked[], rule: PlatformerRule, priority?: numbe
 export function createPlatformerMotion(
   given: Partial<PlatformerMotionSettings> = {},
 ): PlatformerMotion {
-  const {
-    run = 240,
-    jump = 600,
-    gravity = 1500,
-    coyoteTime = 0.1,
-    jumpBuffer = 0.1,
-    shortJump = 0.5,
-  } = given;
-  const settings = { run, jump, gravity, coyoteTime, jumpBuffer, shortJump };
+  const settings = { ...KIT_SETTINGS, ...settingsOf(given, {}) };
   const velocity = { x: 0, y: 0 };
   const jumpListeners: ((kind: "ground" | "air") => void)[] = [];
   const landListeners: (() => void)[] = [];
