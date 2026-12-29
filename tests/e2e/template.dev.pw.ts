@@ -1,13 +1,13 @@
 /** The game of `template/` under its own `gwen dev`, as a beginner plays it and changes it. */
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { root } from "../support/repo.js";
-import { mark, samePage, save } from "./support/save.js";
+import { mark, samePage, save, warm } from "./support/save.js";
 import { finish, look, open } from "./support/template.js";
 import type { Drawn, Seen } from "./support/template.js";
 
@@ -16,6 +16,8 @@ const MEADOW = path.join(folder, "src/levels/meadow.ts");
 const tutorial = readFileSync(path.join(root, "docs/guide/your-first-platformer.md"), "utf8");
 /** The first level that the tutorial tells to write. */
 const [, FIRST = ""] = /^```ts\n\/\/ src\/levels\/meadow\.ts\n(.*?)^```$/ms.exec(tutorial) ?? [];
+
+test.beforeAll(({ browser }) => warm(browser));
 
 /** How far the hero goes on the screen from its first place there. When the view stays, that is as far as in the level. */
 const away = ([first = 0, ...lefts]: readonly number[]) =>
@@ -30,9 +32,24 @@ async function play(page: Page, floors: readonly number[]): Promise<Seen> {
   };
   const end = await finish(page, floors, { see });
   expect(end.hero[0]?.x).toBeGreaterThan(1400);
-  expect(lefts.length).toBeGreaterThan(0);
+  expect(lefts.length).toBeGreaterThan(1);
   expect(away(lefts)).toBeLessThan(100);
   return end;
+}
+
+/**
+ * A copy of the game, with no cache. Playwright asks each server of its config for a page before the
+ * tests, and Vite finds the packages then: the server of this copy is one that nothing asked.
+ */
+function justInstalled(): string {
+  const copy = mkdtempSync(`${folder}.`);
+  const cache = path.join(folder, "node_modules/.vite");
+  cpSync(folder, copy, {
+    recursive: true,
+    verbatimSymlinks: true,
+    filter: (from) => from !== cache,
+  });
+  return copy;
 }
 
 /** Starts the dev server of the game in `cwd`, as its player does. It asks the server for nothing. */
@@ -41,20 +58,23 @@ async function start(cwd: string) {
     cwd,
     stdio: ["ignore", "pipe", "inherit"],
   });
-  const ended = once(server, "exit");
+  let ended = false;
+  const end = once(server, "exit").then(() => void (ended = true));
   const stop = async () => {
     server.kill();
-    await ended;
+    await end;
   };
   let said = "";
   server.stdout.on("data", (text) => void (said += stripVTControlCharacters(`${text}`)));
   // The address that it says: when another program has the port, it takes the next one.
   const address = () => /http:\/\/localhost:\d+\//.exec(said)?.[0] ?? "";
-  try {
-    await expect.poll(address, { timeout: 30_000 }).not.toBe("");
-  } catch (error) {
+  await expect
+    .poll(() => ended || address(), { timeout: 30_000 })
+    .not.toBe("")
+    .catch(() => undefined);
+  if (ended || address() === "") {
     await stop();
-    throw error;
+    throw new Error(`gwen dev did not start. It said:\n${said}`);
   }
   return { url: address(), stop };
 }
@@ -84,20 +104,12 @@ test("the first level of the tutorial, saved while the game runs, is there at on
   }
 });
 
-// Playwright asks each server of its config for a page before the tests: the one of this game is not
-// at its first page any more. So the game that was just installed is a copy, with no cache.
 test("a game that was just installed has a hero that the camera follows at its first page, and plays the same at its second start", async ({
   page,
   context,
 }) => {
   test.setTimeout(90_000);
-  const fresh = `${folder}.fresh`;
-  const caches = path.join(folder, "node_modules/.vite");
-  cpSync(folder, fresh, {
-    recursive: true,
-    verbatimSymlinks: true,
-    filter: (from) => from !== caches,
-  });
+  const fresh = justInstalled();
   const cache = path.join(fresh, "node_modules/.vite/deps/_metadata.json");
   expect(existsSync(cache)).toBe(false);
 
@@ -106,23 +118,26 @@ test("a game that was just installed has a hero that the camera follows at its f
   try {
     await page.goto(first.url, { waitUntil: "networkidle" });
     let hero: Drawn | undefined;
-    const x = async () => {
+    const see = async () => {
       hero = await look(page).then(
         (seen) => seen.hero[0],
         () => undefined,
       );
-      return hero?.x;
+      return hero;
     };
-    await expect.poll(x, { timeout: 30_000 }).toBe(0);
+    // At its start, on the ground: a picture that has no place yet is at 0, 0.
+    await expect.poll(async () => (await see())?.y ?? 0, { timeout: 30_000 }).toBeCloseTo(280, 0);
     const left = hero?.left ?? NaN;
     await page.keyboard.down("ArrowRight");
-    await expect.poll(x).toBeGreaterThan(300);
+    await expect.poll(async () => (await see())?.x ?? 0).toBeGreaterThan(300);
     await page.keyboard.up("ArrowRight");
     expect(away([left, hero?.left ?? NaN])).toBeLessThan(100);
   } finally {
     await first.stop();
   }
 
+  // The page asks for its server until it is back.
+  await page.close();
   const packages = readFileSync(cache, "utf8");
   const second = await start(fresh);
   try {
