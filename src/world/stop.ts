@@ -1,0 +1,72 @@
+// What a scene plays: the level and the place that the params of its move name.
+import { useOwnerScene } from "#gwen/scene";
+import { useStore } from "#gwen/store";
+import { GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
+import type { GwenSceneName } from "@gwenjs/schema";
+import { PlatformerError } from "../errors.js";
+import { Left } from "../hot.js";
+import type { World, WorldLevel } from "./data.js";
+
+/** Where a hero goes, or where it is. */
+export interface Stop {
+  readonly level: string;
+  readonly place?: string | undefined;
+}
+/** The `self` of a scene: the params of its move say what it plays. */
+export interface MovedScene {
+  /** From a door: the level and the place it leads to. None: the start of the world. */
+  readonly params: { readonly level?: unknown; readonly place?: unknown } | undefined;
+}
+
+/** The scene that plays this level. */
+export const sceneOf = (world: World, level: string): GwenSceneName =>
+  world.scenes?.[level] ?? world.scene ?? "Level";
+
+/** The level that this scene plays. Call it in the factory of the scene. */
+export function useStop(world: World, self: MovedScene): Stop & { readonly data: WorldLevel } {
+  const scene = useOwnerScene();
+  if (scene === null)
+    throw new GwenContextError(GwenContextErrorCodes.OUTSIDE_SCENE_CONTEXT, "useWorldLevel");
+  const { start, levels } = world;
+  const wrong = (message: string, hint: string): PlatformerError =>
+    new PlatformerError("PLATFORMER:WORLD_MOVE", message, { composable: "useWorldLevel", hint });
+  // With no `(self)` in the factory, `self` is the window: each door would lead to the start.
+  if (__GWEN_DEV__ && !Object.hasOwn(self ?? {}, "params"))
+    throw wrong(
+      `The scene "${scene}" does not give its \`self\` to \`useWorldLevel\`.`,
+      "Write its factory `(self) => { … }`, and `useWorldLevel(world, self, …)` in it.",
+    );
+  const { params } = self;
+  // With no name: the start of the world, or the first level of a scene that has its own.
+  const first = [start, ...Object.keys(levels)].find((name) => sceneOf(world, name) === scene);
+  if (first === undefined)
+    throw wrong(
+      `No level of the world is for the scene "${scene}".`,
+      `Write \`scene: "${scene}"\` in \`defineWorld\`, or \`scenes\` for one level only.`,
+    );
+  let level = String(params?.level ?? first);
+  let place = params?.place === undefined ? undefined : String(params.place);
+  // A save may change the names that the hero came in with: the game goes on, from the start.
+  if (__GWEN_DEV__ && useStore(Left).saved) {
+    if (!levels[level] || sceneOf(world, level) !== scene) level = first;
+    if (place !== undefined && !levels[level]?.places?.[place]) place = undefined;
+  }
+  const data = levels[level];
+  if (data === undefined)
+    throw wrong(
+      `The world has no level ${JSON.stringify(level)}.`,
+      "Give it in `levels`, or write another name in `start` and in the `to` of the doors.",
+    );
+  const its = sceneOf(world, level);
+  if (its !== scene)
+    throw wrong(
+      `The level "${level}" is for the scene "${its}", and the scene "${scene}" was asked for it.`,
+      `Go through a door of the world, or write \`scenes.replace("${its}", { level: "${level}" })\`.`,
+    );
+  if (place !== undefined && !data.places?.[place])
+    throw wrong(
+      `The level "${level}" has no place ${JSON.stringify(place)}.`,
+      "Give it in the `places` of the level, or leave `place` out: the hero is then at its start.",
+    );
+  return { level, place, data };
+}

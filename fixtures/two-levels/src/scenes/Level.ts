@@ -7,11 +7,11 @@ import { Progress, useWorldLevel } from "@gwenjs/platformer-2d/world";
 import { Spy } from "../spy";
 import { world } from "../world";
 
-export const Level = defineScene("Level", () => {
+export const Level = defineScene("Level", (self) => {
   const progress = useStore(Progress);
   let entered = 0;
   onEnter(() => void (entered = progress.points));
-  const { hero, bounds, level } = useWorldLevel(world, {
+  const { hero, bounds, level } = useWorldLevel(world, self, {
     hero: Hero,
     block: Block,
     coin: Coin,

@@ -60,7 +60,9 @@ Une scène qui appelle `useWorldLevel` ne peut pas jouer ce qui lui est demandé
 
 | Message | Correction |
 |---|---|
-| La scène a été demandée pour un niveau, et elle en a créé un autre | Changez de niveau par une porte du monde |
+| La scène ne donne pas son `self` | Écrivez `defineScene("Level", (self) => {`, puis `useWorldLevel(world, self, …)` |
+| Le niveau est pour une autre scène | Passez par une porte du monde, ou allez à la scène que l'erreur nomme |
+| Le niveau n'a pas de place de ce nom | Donnez-la dans ses `places`, ou enlevez `place` : le héros est alors à son départ |
 | Le monde n'a pas de niveau de ce nom | Donnez-le dans `levels`, ou changez le nom dans `start` ou dans le `to` d'une porte |
 | Aucun niveau du monde n'est pour cette scène | Dans `defineWorld`, écrivez `scene` pour tous les niveaux, ou `scenes` pour un seul |
 
