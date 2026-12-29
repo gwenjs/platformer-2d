@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { finish, heroOf, look, open } from "./support/template.js";
+import type { Seen } from "./support/template.js";
 
 const hud = (name: string) => `[data-gwen-hud="${name}"]`;
 
@@ -43,6 +44,27 @@ test("has a hero that breathes, runs, jumps and falls", async ({ page }) => {
   await page.keyboard.down("Space");
   await page.clock.runFor(100);
   expect(await frames(40)).toEqual([6, 7]);
+});
+
+test("has a door, coins that turn, and a platform and a slime that go back and forth", async ({
+  page,
+}) => {
+  await open(page);
+  const seen: Seen[] = [];
+  for (let i = 0; i < 300; i += 1) {
+    await page.clock.runFor(32);
+    seen.push(await look(page));
+  }
+  expect(new Set(seen.map(({ door }) => door.length))).toEqual(new Set([1]));
+  expect([...new Set(seen.map(({ coin }) => coin[0]?.frame))].sort()).toEqual([0, 1, 2, 3]);
+  for (const [name, from, to] of [
+    ["plank", 740, 820],
+    ["slime", 1080, 1320],
+  ] as const) {
+    const places = seen.map((now) => Math.round(now[name][0]?.x ?? 0));
+    expect(Math.min(...places), name).toBeLessThan(from + 5);
+    expect(Math.max(...places), name).toBeGreaterThan(to - 5);
+  }
 });
 
 test("is played from the first level to the second one and back, with the keys", async ({

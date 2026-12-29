@@ -23,8 +23,7 @@ export type Seen = Record<keyof typeof FILES, Drawn[]>;
 export function look(page: Page): Promise<Seen> {
   return page.evaluate((files) => {
     const pictures = [...document.querySelectorAll<HTMLElement>("[data-gwen-slot] > *")];
-    const drawn = Object.entries(files).map(([name, { size, frame, columns }]) => [
-      name,
+    const of = ({ size, frame, columns }: (typeof files)[keyof typeof files]): Drawn[] =>
       pictures
         .filter(({ style }) => style.backgroundSize === size)
         .map((picture) => {
@@ -32,9 +31,15 @@ export function look(page: Page): Promise<Seen> {
           const { e: x, f: y } = new DOMMatrix(picture.parentElement?.style.transform);
           const { left } = picture.getBoundingClientRect();
           return { x, y, left, frame: -right / frame[0] + (-down / frame[1]) * columns };
-        }),
-    ]);
-    return Object.fromEntries(drawn);
+        });
+    return {
+      hero: of(files.hero),
+      slime: of(files.slime),
+      coin: of(files.coin),
+      ground: of(files.ground),
+      plank: of(files.plank),
+      door: of(files.door),
+    };
   }, FILES);
 }
 export async function heroOf(page: Page): Promise<Drawn> {
