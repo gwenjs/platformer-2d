@@ -37,9 +37,10 @@ Elle prend tout ce qui a un `play()` : `Playable` est son type. L'`Audio` du nav
 | `fall` | Le héros est tombé hors de son niveau |
 | `respawnPoint` | Le héros touche un point de retour |
 | `respawn` | Le héros y est revenu, ou est revenu à son départ |
+| `door` | Le héros passe une [porte](./many-levels.md) |
 
 - Les sons s'arrêtent avec la scène : la suivante dit les siens. Un son déjà lancé continue, sauf si son paquet l'arrête.
 - Un héros qui commence au-dessus du sol se pose : `land` joue au début du niveau.
 - Un navigateur ne joue rien avant que le joueur appuie sur une touche ou clique. L'`Audio` du navigateur le dit dans la console, et le jeu continue.
-- Un `Audio` joue un son à la fois : si deux pièces sont prises en même temps, on n'entend pas la deuxième. Un paquet de sons n'a pas cette limite.
+- Un `Audio` joue un son à la fois : on n'entend pas une pièce prise pendant que le son de la précédente joue encore. Un paquet de sons n'a pas cette limite.
 - Pour un son qui dépend de ce qui s'est passé, comme un double saut, écoutez l'événement : `useHook("platformer:jump", (_hero, kind) => { if (kind === "air") flap.play(); })`.

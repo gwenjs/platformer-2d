@@ -45,4 +45,5 @@ export function usePlatformerSounds(sounds: PlatformerSounds): void {
   useHook("platformer:fall", () => void sounds.fall?.play());
   useHook("platformer:respawn-point", () => void sounds.respawnPoint?.play());
   useHook("platformer:respawn", () => void sounds.respawn?.play());
+  useHook("platformer:door", () => void sounds.door?.play());
 }

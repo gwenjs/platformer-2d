@@ -37,9 +37,10 @@ It takes anything with a `play()`: `Playable` is its type. The `Audio` of the br
 | `fall` | The hero fell out of its level |
 | `respawnPoint` | The hero touches a respawn point |
 | `respawn` | The hero is back there, or at its start |
+| `door` | The hero goes through a [door](./many-levels.md) |
 
 - The sounds end with the scene: the next one says its own. A sound that already plays goes on, unless its package stops it.
 - A hero that starts above the ground lands: `land` plays at the start of the level.
 - A browser plays nothing before the player presses a key or clicks. The `Audio` of the browser says so in the console, and the game goes on.
-- One `Audio` plays one sound at a time: the second of two coins taken at once is not heard. A package for sounds does not have this limit.
+- One `Audio` plays one sound at a time: a coin taken while the sound of the last one still plays is not heard. A package for sounds does not have this limit.
 - For a sound that depends on what happened, such as a double jump, listen to the event: `useHook("platformer:jump", (_hero, kind) => { if (kind === "air") flap.play(); })`.
