@@ -108,6 +108,7 @@ useActorLook("coin", { w: 30, h: 30, state: "idle", facing: 1 }, { color: "#ffd1
 ```
 
 - The names and their states are the ones of [`PlatformerLooks`](#pictures-for-the-ready-actors). Another name is a type error: for an actor that is not in this list, call its look yourself, `image(boss)({ w: 80, h: 80, state: "idle", facing: 1 })`.
+- A hero with [a state for a move](#a-state-for-a-move) has more states than the look of the scene draws. Call its look yourself.
 - When the scene gives no look for this name, the actor is a box of the size of its subject, in the colour you give.
 - Call it in the factory of the actor. Out of an actor, it is the error `CORE:OUTSIDE_ACTOR_CONTEXT`.
 
