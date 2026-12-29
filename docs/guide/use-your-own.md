@@ -70,7 +70,7 @@ The kit has no camera. The level gives `hero` and `bounds`, and a camera needs n
 
 Your own writes where it is in `cameraManager`: every renderer of GWEN reads it there. GWEN adds this service to every game, with no package for the camera.
 
-`@gwenjs/camera2d` needs `camera2d()` in the `modules` of `gwen.config.ts`. On the dev server, its camera does not move until [gwen#2036](https://github.com/gwenjs/gwen/issues/2036) is fixed. In a built game, it does.
+`@gwenjs/camera2d` needs `camera2d()` in the `modules` of `gwen.config.ts`.
 
 ## Hero
 
