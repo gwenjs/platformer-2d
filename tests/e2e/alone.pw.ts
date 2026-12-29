@@ -64,9 +64,9 @@ test("the game has no key, no sound, no camera and no renderer on its disk", () 
   const store = path.join(process.env["E2E_GAMES"] ?? "", "alone/node_modules/.pnpm");
   const packages = readdirSync(store).map((name) => name.split("@")[1] ?? "");
   expect(packages).toContain("gwenjs+platformer-2d");
-  expect(packages.filter((name) => /^gwenjs\+(input|audio|camera2d|renderer-)/.test(name))).toEqual(
-    [],
-  );
+  // `renderer-core` draws nothing: it is the contract of the renderers, that `@gwenjs/app` brings.
+  const parts = /^gwenjs\+(input|audio|camera2d|renderer-(?!core))/;
+  expect(packages.filter((name) => parts.test(name))).toEqual([]);
 });
 
 test("a tape plays the game, twice the same way", async ({ page, context }) => {
