@@ -84,8 +84,13 @@ test("a tape waits while the game is paused", async ({ page }) => {
   const problems = await open(page, "Demo");
   // The jump of the tape is at step 60, for 15 steps: all of it would be in this pause.
   await steps(page, "hero", 40);
+  const last = () => page.evaluate(() => window.paths?.["hero"]?.at(-1));
   await page.evaluate(() => window.pause?.(true));
-  await frames(page, 45);
+  await frames(page, 2);
+  const start = await last();
+  await frames(page, 43);
+  // It runs since step 30: without a pause, it would be far from there.
+  expect(await last()).toEqual(start);
   await page.evaluate(() => window.pause?.(false));
   ran(await steps(page, "hero", 250));
   expect(problems).toEqual([]);
