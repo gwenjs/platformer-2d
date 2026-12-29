@@ -65,7 +65,7 @@ Pour changer de niveau, prenez une porte. Vous pouvez aussi écrire le déplacem
 scenes.replace("Level", { level: "forest", place: "gate" });
 ```
 
-Sans `place`, le héros est à son départ. Sans `level`, la scène joue le `start` du monde. Un nom que le monde n'a pas est [refusé](../api/errors.md#platformer-world-move) : le héros reste où il est. `scenes.back()` redonne le niveau qui était là avant.
+Sans `place`, le héros est à son départ. Sans `level`, la scène joue le `start` du monde, ou son propre niveau quand elle en a un. Un nom que le monde n'a pas est [refusé](../api/errors.md#platformer-world-move) : le niveau à l'écran recommence, là où le héros est entré. Après un `scenes.push("Level", …)`, `scenes.back()` redonne le niveau qui était là avant.
 
 ## Animer le passage
 

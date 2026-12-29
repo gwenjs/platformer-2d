@@ -65,7 +65,7 @@ To change level, use a door. You can also write the move yourself, with `const s
 scenes.replace("Level", { level: "forest", place: "gate" });
 ```
 
-With no `place`, the hero is at its start. With no `level`, the scene plays the `start` of the world. A name that the world does not have is [refused](../api/errors.md#platformer-world-move): the hero stays where it is. `scenes.back()` gives back the level that was there before.
+With no `place`, the hero is at its start. With no `level`, the scene plays the `start` of the world, or its own level when it has one. A name that the world does not have is [refused](../api/errors.md#platformer-world-move): the level on the screen starts again, from where the hero came in. After a `scenes.push("Level", …)`, `scenes.back()` gives back the level that was there before.
 
 ## Animate the way
 

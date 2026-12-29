@@ -1,10 +1,8 @@
 // What a scene plays: the level and the place that the params of its move name.
 import { useOwnerScene } from "#gwen/scene";
-import { useStore } from "#gwen/store";
 import { GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
 import type { GwenSceneName } from "@gwenjs/schema";
 import { PlatformerError } from "../errors.js";
-import { Left } from "../hot.js";
 import type { World, WorldLevel } from "./data.js";
 
 /** Where a hero goes, or where it is. */
@@ -17,6 +15,9 @@ export interface MovedScene {
   /** From a door: the level and the place it leads to. None: the start of the world. */
   readonly params: { readonly level?: unknown; readonly place?: unknown } | undefined;
 }
+
+/** The params that a scene played. After a save, GWEN gives the same ones again. Dev only. */
+const played = /* @__PURE__ */ new WeakSet<object>();
 
 /** The scene that plays this level. */
 export const sceneOf = (world: World, level: string): GwenSceneName =>
@@ -46,8 +47,8 @@ export function useStop(world: World, self: MovedScene): Stop & { readonly data:
     );
   let level = String(params?.level ?? first);
   let place = params?.place === undefined ? undefined : String(params.place);
-  // A save may change the names that the hero came in with: the game goes on, from the start.
-  if (__GWEN_DEV__ && useStore(Left).saved) {
+  // A save may have changed these names: the game goes on, and a move that fails can come back here.
+  if (__GWEN_DEV__ && params && played.has(params)) {
     if (!levels[level] || sceneOf(world, level) !== scene) level = first;
     if (place !== undefined && !levels[level]?.places?.[place]) place = undefined;
   }
@@ -68,5 +69,6 @@ export function useStop(world: World, self: MovedScene): Stop & { readonly data:
       `The level "${level}" has no place ${JSON.stringify(place)}.`,
       "Give it in the `places` of the level, or leave `place` out: the hero is then at its start.",
     );
+  if (__GWEN_DEV__ && params) played.add(params);
   return { level, place, data };
 }
