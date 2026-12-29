@@ -1,0 +1,16 @@
+/** What the build of a game writes. */
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { test } from "@playwright/test";
+
+/** What only the levels of a world put in the scripts of a game. */
+export const WORLD = /PLATFORMER:WORLD_MOVE|platformer:door/;
+
+/** Every script of the game that this test plays. The other games may be in another job. */
+export function scripts(): string {
+  const folder = path.join(process.env["E2E_GAMES"] ?? "", test.info().project.name, "dist");
+  return readdirSync(folder, { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".js"))
+    .map((file) => readFileSync(path.join(folder, file), "utf8"))
+    .join("\n");
+}
