@@ -2,12 +2,13 @@
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-/** One picture on the page: its place in the level, which one of its sheet it is, and its left on the screen. */
+/** One picture on the page: its place in the level, which one of its sheet it is, and its left and its top on the screen. */
 export interface Drawn {
   readonly x: number;
   readonly y: number;
   readonly frame: number;
   readonly left: number;
+  readonly top: number;
 }
 /** The size of each file of `src/art`: no two are the same. */
 const FILES = {
@@ -31,7 +32,8 @@ export function look(page: Page): Promise<Seen> {
       );
       const placeOf = (picture: HTMLElement) => {
         const { e: x, f: y } = new DOMMatrix(picture.parentElement?.style.transform);
-        return { x, y, left: picture.getBoundingClientRect().left };
+        const { left, top } = picture.getBoundingClientRect();
+        return { x, y, left, top };
       };
       const of = ({ size, frame, columns }: (typeof files)[keyof typeof files]): Drawn[] =>
         pictures

@@ -4,6 +4,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { colors, go, heroLook, load, now, open, started, until } from "./support/cave.js";
 import type { Cave } from "./support/cave.js";
+import { middleOfView } from "./support/screen.js";
 import { GRAVITY, READY, scripts, WORLD } from "./support/scripts.js";
 
 const standing = ({ hero }: Cave) => Math.abs(hero.y - 280) < 1;
@@ -200,13 +201,10 @@ test("a level of 20 lines plays, and a camera follows its hero", async ({ page }
   const jump = await until(page, ({ heard }) => heard.length > 2);
   await page.keyboard.up("Space");
   expect(jump.at(-1)?.heard).toEqual(["coin", "coin", "stomp"]);
-  // The camera is on the hero from left to right. The top of the level, a coin at 270, holds it.
-  for (const { hero, camera } of jump) expect(Math.abs(camera.x - hero.x)).toBeLessThan(10);
   expect(Math.min(...jump.map(({ hero }) => hero.y))).toBeLessThan(180);
-  expect(Math.min(...jump.map(({ camera }) => camera.y))).toBe(270);
 
   // The platform: it carries a hero that holds no key.
-  await until(page, (state) => standing(state) && state.hero.x > 540);
+  const way = await until(page, (state) => standing(state) && state.hero.x > 540);
   await page.keyboard.down("Space");
   await until(page, ({ hero }) => hero.y < 200);
   await until(page, standing);
@@ -222,10 +220,27 @@ test("a level of 20 lines plays, and a camera follows its hero", async ({ page }
   await until(page, ({ hero }) => hero.x > 860);
   await page.keyboard.down("Space");
   await until(page, ({ hero }) => hero.y < 200);
-  const end = (await until(page, standing)).at(-1);
+  way.push(...(await until(page, standing)));
+  const end = way.at(-1);
   expect(end?.hero.x).toBeGreaterThan(1000);
+  // The screen shows 1280 by 720 units. From left to right the view is on the hero, between the ends
+  // of the level: -100 and 1400. Its bottom rests on the one of the level, 340: a jump is under -20.
+  for (const { hero, camera } of [...jump, ...way, ...carried]) {
+    expect(Math.abs(camera.x - middleOfView(hero.x, [-100, 1400], 1280))).toBeLessThan(10);
+    expect(camera.y).toBe(340 - 720 / 2);
+  }
+  expect(jump[0]?.camera.x).toBe(540);
+  expect(end?.camera.x).toBe(760);
   expect(end?.heard).toEqual(["coin", "coin", "stomp"]);
   expect(problems).toEqual([]);
+});
+
+test("a camera with the bounds of its level has a ceiling", async ({ page }) => {
+  await open(page);
+  await go(page, "Attic");
+  // The attic goes from 80 to 140, less than the screen: with a ceiling, it is in the middle. With no
+  // top, its bottom would be on the one of the screen.
+  expect((await now(page)).camera).toEqual({ x: 0, y: (80 + 140) / 2 });
 });
 
 test("a game with one level carries nothing of the world", () => {

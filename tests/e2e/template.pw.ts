@@ -5,7 +5,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { root } from "../support/repo.js";
 import { finish, heroOf, look, open } from "./support/template.js";
-import type { Seen } from "./support/template.js";
+import type { Drawn, Seen } from "./support/template.js";
 
 declare global {
   interface Window {
@@ -51,6 +51,50 @@ test("has a hero that breathes, runs, jumps and falls", async ({ page }) => {
   await page.keyboard.down("Space");
   await page.clock.runFor(100);
   expect(await frames(40)).toEqual([6, 7]);
+});
+
+test("shows its hero whole when it jumps, and its first picture does not slide", async ({
+  page,
+}) => {
+  await open(page);
+  // On its first picture, a level has not put each thing in its place.
+  await page.clock.runFor(16);
+  const at = async () => (await look(page)).ground.map(({ left, top }) => [left, top]);
+  const first = await at();
+  for (let i = 0; i < 30; i += 1) {
+    await page.clock.runFor(16);
+    expect(await at()).toEqual(first);
+  }
+  /** Holds the button for 40 pictures. Gives the highest place of the hero, in the level and on the screen. */
+  const jump = async () => {
+    const seen: Drawn[] = [];
+    await page.keyboard.down("Space");
+    for (let i = 0; i < 40; i += 1) {
+      await page.clock.runFor(16);
+      seen.push(await heroOf(page));
+    }
+    await page.keyboard.up("Space");
+    return { y: Math.min(...seen.map(({ y }) => y)), top: Math.min(...seen.map(({ top }) => top)) };
+  };
+  // A jump goes 120 up at least: from the ground, then from the step, the highest block of the level.
+  const ground = await jump();
+  expect(ground.y).toBeLessThan(280 - 120);
+  expect(ground.top).toBeGreaterThan(0);
+
+  const x = async () => (await heroOf(page)).x;
+  await page.clock.runFor(500);
+  await page.keyboard.down("ArrowRight");
+  for (let i = 0; i < 100 && (await x()) < 255; i += 1) await page.clock.runFor(16);
+  await page.keyboard.down("Space");
+  for (let i = 0; i < 100 && (await x()) < 390; i += 1) await page.clock.runFor(16);
+  await page.keyboard.up("ArrowRight");
+  await page.keyboard.up("Space");
+  await page.clock.runFor(500);
+  // The top of the step is at 200, and the hero is 40 high.
+  expect((await heroOf(page)).y).toBeCloseTo(180, 0);
+  const step = await jump();
+  expect(step.y).toBeLessThan(180 - 120);
+  expect(step.top).toBeGreaterThan(0);
 });
 
 test("has a door, coins that turn, and a platform and a slime that go back and forth", async ({

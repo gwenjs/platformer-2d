@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { middleOfView } from "./support/screen.js";
 import { mark, samePage, warm, write } from "./support/save.js";
 
 const WORLD = path.join(process.env["E2E_GAMES"] ?? "", "ldtk.dev/src/levels/world.ldtk");
@@ -53,8 +54,8 @@ test("an enemy that is moved and saved moves in the running game, and the hero s
   await open(page);
   const at = await run(page);
   expect(at).toBeGreaterThan(380);
-  // The view follows the hero, as in the built game.
-  expect((await frame(page))?.camera).toBeCloseTo(at, 0);
+  // The hero is near the left end of the level, where the view stops. LDtk draws it from 112 to 848.
+  expect((await frame(page))?.camera).toBe(middleOfView(at, [2 * 112, 2 * 848], 1280));
   // Twice what LDtk shows: the enemies walk between 528 and 1456.
   expect(await leftmost(page)).toBeGreaterThan(520);
   await save(moved());

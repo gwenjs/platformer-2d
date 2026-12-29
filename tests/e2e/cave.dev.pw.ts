@@ -87,6 +87,13 @@ test("a save moves a block, and the hero is still at 600", async ({ page }) => {
   expect(await samePage(page)).toBe(true);
 });
 
+test("a save that makes the level deeper moves the bottom of the view", async ({ page }) => {
+  // The screen is 720 high, and the view rests on the bottom of the level: 340, then 440.
+  expect((await runTo600(page)).camera.y).toBe(340 - 360);
+  await save(page, CAVE, script(level(CRATE, { blocks: [{ at: [0, 370], w: 4000, h: 140 }] })));
+  expect((await step(page)).camera.y).toBe(440 - 360);
+});
+
 test("a save in the middle of a jump does not cut it", async ({ page }) => {
   await runTo600(page);
   /** How high the hero goes from its floor, with what happens on the way up. */

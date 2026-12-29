@@ -149,4 +149,14 @@ describe("what usePlatformerLevel returns", () => {
   ])("bounds that hold %s", async (_what, part, bounds) => {
     expect((await start({ hero, blocks: [], ...part })).placed.bounds).toEqual(bounds);
   });
+
+  it("bounds for a camera: the sides and the bottom of the level, to the pixel, and no top", async () => {
+    const blocks = [{ at: [100.5, 50], w: 21, h: 10 }];
+    const { bounds, cameraBounds } = (await start({ hero, blocks })).placed;
+    expect(cameraBounds).toMatchObject({ x: bounds.x, width: bounds.width });
+    // GWEN keeps the limits of a camera as numbers of 32 bits.
+    expect(Math.fround(cameraBounds.y + cameraBounds.height)).toBe(55);
+    // Higher than any hero goes.
+    expect(cameraBounds.y).toBeLessThan(-100_000);
+  });
 });

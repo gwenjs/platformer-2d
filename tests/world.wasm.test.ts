@@ -273,10 +273,13 @@ describe("the level of a scene", () => {
       const all = { ...levels, tall };
       const game = await play(defineWorld({ start: "cave", levels: all, doors: [door] }));
       await game.walk();
-      return game.shown.at(-1)?.bounds;
+      return game.shown.at(-1);
     };
+    const [start, gate] = [await through(), await through("gate")];
     const bounds = { x: -900, y: -700, width: 2400, height: 1240 };
-    expect([await through(), await through("gate")]).toEqual([bounds, bounds]);
+    expect([start?.bounds, gate?.bounds]).toEqual([bounds, bounds]);
+    expect(start?.cameraBounds).toMatchObject({ x: -900, width: 2400 });
+    expect(gate?.cameraBounds).toEqual(start?.cameraBounds);
   });
 });
 

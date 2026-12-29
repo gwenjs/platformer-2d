@@ -8,6 +8,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { root } from "../support/repo.js";
 import { mark, samePage, save, warm } from "./support/save.js";
+import { middleOfView } from "./support/screen.js";
 import { finish, look, open } from "./support/template.js";
 import type { Drawn, Seen } from "./support/template.js";
 
@@ -19,21 +20,28 @@ const [, FIRST = ""] = /^```ts\n\/\/ src\/levels\/meadow\.ts\n(.*?)^```$/ms.exec
 
 test.beforeAll(({ browser }) => warm(browser));
 
-/** How far the hero goes on the screen from its first place there. When the view stays, that is as far as in the level. */
-const away = ([first = 0, ...lefts]: readonly number[]) =>
-  Math.max(...lefts.map((left) => Math.abs(left - first)));
+type Ends = readonly [from: number, to: number];
+/** The left end of the first block of `src/levels/meadow.ts`, and the right end of the last one. */
+const ENDS: Ends = [280 - 400, 1240 + 360];
+/**
+ * How far the picture of the hero is from its place on the screen: where the view is, when it follows
+ * the hero between the ends of the level. The view is late by 40 when the hero runs: 240 units per
+ * second, and it makes a tenth of its way at each step of 1/60.
+ */
+const away = ({ x, left }: Drawn, ends = ENDS) =>
+  Math.abs(left - (x - 20 - middleOfView(x, ends, 1280) + 640));
 
 /** Plays the first level up to its door, 1,500 units further. The view follows the hero all the way. */
-async function play(page: Page, floors: readonly number[]): Promise<Seen> {
-  const lefts: number[] = [];
+async function play(page: Page, floors: readonly number[], ends = ENDS): Promise<Seen> {
+  const aways: number[] = [];
   const see = ({ hero: [hero], door: [door] }: Seen) => {
     // On its first picture, the next level has not put each thing in its place.
-    if (hero !== undefined && door?.x === 1500) lefts.push(hero.left);
+    if (hero !== undefined && door?.x === 1500) aways.push(away(hero, ends));
   };
   const end = await finish(page, floors, { see });
   expect(end.hero[0]?.x).toBeGreaterThan(1400);
-  expect(lefts.length).toBeGreaterThan(1);
-  expect(away(lefts)).toBeLessThan(100);
+  expect(aways.length).toBeGreaterThan(1);
+  expect(Math.max(...aways)).toBeLessThan(60);
   return end;
 }
 
@@ -97,7 +105,7 @@ test("the first level of the tutorial, saved while the game runs, is there at on
     await page.clock.runFor(100);
     const level = await look(page);
     expect([level.ground.length, level.coin.length, level.slime.length]).toEqual([3, 2, 0]);
-    expect((await play(page, [150, 340])).coin).toEqual([]);
+    expect((await play(page, [150, 340], [700 - 850, 700 + 850])).coin).toEqual([]);
     expect(await samePage(page)).toBe(true);
     expect(problems).toEqual([]);
   } finally {
@@ -128,11 +136,11 @@ test("a game that was just installed has a hero that the camera follows at its f
     };
     // At its start, on the ground: a picture that has no place yet is at 0, 0.
     await expect.poll(async () => (await see())?.y ?? 0, { timeout: 30_000 }).toBeCloseTo(280, 0);
-    const left = hero?.left ?? NaN;
+    // Under 520, the view is at the end of the level. A view that does not follow would stay there.
     await page.keyboard.down("ArrowRight");
-    await expect.poll(async () => (await see())?.x ?? 0).toBeGreaterThan(300);
+    await expect.poll(async () => (await see())?.x ?? 0).toBeGreaterThan(600);
     await page.keyboard.up("ArrowRight");
-    expect(away([left, hero?.left ?? NaN])).toBeLessThan(100);
+    await expect.poll(async () => hero && (await see()) && away(hero)).toBeLessThan(5);
   } finally {
     await first.stop();
   }
