@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { colors, go, heroLook, now, open, until } from "./support/cave.js";
+import { colors, go, heroLook, load, now, open, started, until } from "./support/cave.js";
 import type { Cave } from "./support/cave.js";
 
 const standing = ({ hero }: Cave) => Math.abs(hero.y - 280) < 1;
@@ -96,6 +96,29 @@ test("a coin turns", async ({ page }) => {
       [50, 270],
     ]),
   ).toEqual(["#ffbe0b", WHITE]);
+});
+
+test("a level starts when its pictures are there, not before", async ({ page }) => {
+  let send = () => {};
+  const sent = new Promise<void>((done) => (send = done));
+  let asked = false;
+  await page.route(/\/hero[-\w]*\.png$/, async (route) => {
+    asked = true;
+    await sent;
+    await route.continue();
+  });
+  const problems = await load(page);
+  const frame = async () => {
+    await page.clock.runFor(16);
+    return asked;
+  };
+  await expect.poll(frame, { intervals: [20] }).toBe(true);
+  for (let i = 0; i < 60; i += 1) await frame();
+  expect(await page.evaluate(() => window.cave)).toBeUndefined();
+  send();
+  await started(page);
+  expect(await heroLook(page)).toMatchObject({ state: "idle" });
+  expect(problems).toEqual([]);
 });
 
 test("a level does not load the pictures of another one", async ({ page }) => {

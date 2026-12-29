@@ -40,7 +40,7 @@ export async function until(page: Page, there: (state: Cave) => boolean): Promis
   throw new Error(`not in 300 frames: ${JSON.stringify(seen.at(-1))}`);
 }
 /** Runs the game until the first frame of a level that is not the one of `before`. */
-async function started(page: Page, before?: string): Promise<void> {
+export async function started(page: Page, before?: string): Promise<void> {
   // Often: each turn is one frame, and the start of a game takes many of them on a dev server.
   await expect
     .poll(
@@ -59,13 +59,18 @@ export async function go(page: Page, scene: "Attic" | "Boxes"): Promise<void> {
   await page.evaluate((name) => window.caveTools?.go(name), scene);
   await started(page, id);
 }
-/** Opens the game, and stops its time at the first frame of its level. Gives the errors of the page. */
-export async function open(page: Page): Promise<string[]> {
+/** Opens the game with its time stopped. Gives the errors of the page. */
+export async function load(page: Page): Promise<string[]> {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
   await page.goto("/");
+  return problems;
+}
+/** Opens the game, and stops its time at the first frame of its level. Gives the errors of the page. */
+export async function open(page: Page): Promise<string[]> {
+  const problems = await load(page);
   await started(page);
   return problems;
 }
