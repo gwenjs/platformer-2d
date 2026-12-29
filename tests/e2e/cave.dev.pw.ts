@@ -57,6 +57,8 @@ async function runTo600(page: Page): Promise<Cave> {
   const state = await step(page);
   expect(state).toMatchObject({ heard: ["coin"], points: 1 });
   expect(state.hero.x).toBeLessThan(620);
+  // The view follows the hero, as in the built game.
+  expect(Math.abs(state.camera.x - state.hero.x)).toBeLessThan(10);
   await mark(page);
   return state;
 }
