@@ -1,0 +1,108 @@
+/** The game of `template/`, made from the packed kit as `gwen init` makes it, then built. */
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+import { finish, heroOf, look, open } from "./support/template.js";
+import type { Seen } from "./support/template.js";
+
+const hud = (name: string) => `[data-gwen-hud="${name}"]`;
+
+test("fills the window with its sky and no scroll bar, and says its keys", async ({ page }) => {
+  await open(page);
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  const sizes = await page.evaluate(() => {
+    const { clientWidth, clientHeight, scrollWidth, scrollHeight } = document.documentElement;
+    const { x, y, width, height } = document.body.getBoundingClientRect();
+    return {
+      client: [clientWidth, clientHeight, scrollWidth, scrollHeight],
+      body: [x, y, width, height],
+    };
+  });
+  expect(sizes).toEqual({ client: [width, height, width, height], body: [0, 0, width, height] });
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(169, 222, 249)");
+  await expect(page.locator(hud("keys"))).toHaveText("Arrows: run\nSpace: jump");
+  await expect(page.locator(hud("keys"))).toBeInViewport({ ratio: 1 });
+});
+
+test("has a hero that breathes, runs, jumps and falls", async ({ page }) => {
+  await open(page);
+  /** The pictures of the hero, in their order, for some frames. */
+  const frames = async (count: number) => {
+    const seen = new Set<number>();
+    for (let i = 0; i < count; i += 1) {
+      await page.clock.runFor(16);
+      seen.add((await heroOf(page)).frame);
+    }
+    return [...seen];
+  };
+  expect((await frames(70)).sort()).toEqual([0, 1]);
+  await page.keyboard.down("ArrowRight");
+  await page.clock.runFor(100);
+  expect((await frames(30)).sort()).toEqual([2, 3, 4, 5]);
+  await page.keyboard.up("ArrowRight");
+  await page.clock.runFor(200);
+  await page.keyboard.down("Space");
+  await page.clock.runFor(100);
+  expect(await frames(40)).toEqual([6, 7]);
+});
+
+test("has a door, coins that turn, and a platform and a slime that go back and forth", async ({
+  page,
+}) => {
+  await open(page);
+  const seen: Seen[] = [];
+  for (let i = 0; i < 300; i += 1) {
+    await page.clock.runFor(32);
+    seen.push(await look(page));
+  }
+  expect(new Set(seen.map(({ door }) => door.length))).toEqual(new Set([1]));
+  expect([...new Set(seen.map(({ coin }) => coin[0]?.frame))].sort()).toEqual([0, 1, 2, 3]);
+  for (const [name, from, to] of [
+    ["plank", 740, 820],
+    ["slime", 1080, 1320],
+  ] as const) {
+    const places = seen.map((now) => Math.round(now[name][0]?.x ?? 0));
+    expect(Math.min(...places), name).toBeLessThan(from + 5);
+    expect(Math.max(...places), name).toBeGreaterThan(to - 5);
+  }
+});
+
+test("is played from the first level to the second one and back, with the keys", async ({
+  page,
+}) => {
+  const problems = await open(page);
+  const meadow = await finish(page, [680]);
+  expect(meadow.slime).toEqual([]);
+  // The hero does not go up to the coin on the step.
+  const left = meadow.coin.length;
+  expect([1, 2]).toContain(left);
+  // The camera followed it to the door, 1,500 units further.
+  expect(meadow.hero[0]?.left).toBeGreaterThan(0);
+  expect(meadow.hero[0]?.left).toBeLessThan(page.viewportSize()?.width ?? 0);
+
+  await page.clock.runFor(100);
+  await expect(page.locator(hud("score"))).toHaveText(`SCORE ${3 - left}`);
+  const cave = await look(page);
+  expect([cave.ground.length, cave.coin.length, cave.slime.length]).toEqual([4, 3, 1]);
+  const end = await finish(page, [400, 640]);
+  expect(end.slime).toEqual([]);
+  expect(end.coin.length).toBeLessThan(3);
+
+  await page.clock.runFor(100);
+  await expect(page.locator(hud("score"))).toHaveText(`SCORE ${6 - left - end.coin.length}`);
+  // The meadow again: no coin came back, and its slime did.
+  const back = await look(page);
+  expect([back.ground.length, back.coin.length, back.slime.length]).toEqual([3, left, 1]);
+  expect(problems).toEqual([]);
+});
+
+test("passes its own browser test", () => {
+  test.setTimeout(120_000);
+  const folder = path.join(process.env["E2E_GAMES"] ?? "", "template");
+  // Playwright refuses to start in a worker of another one: its variables stay here.
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !/^(TEST_|PLAYWRIGHT_|PW_)/.test(name)),
+  );
+  for (const command of ["exec playwright install chromium", "test"])
+    execFileSync("pnpm", command.split(" "), { cwd: folder, env, stdio: "inherit" });
+});
