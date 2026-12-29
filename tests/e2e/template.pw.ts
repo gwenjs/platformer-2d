@@ -5,6 +5,11 @@ import { expect, test } from "@playwright/test";
 import { finish, heroOf, look, open } from "./support/template.js";
 import type { Seen } from "./support/template.js";
 
+declare global {
+  interface Window {
+    heard?: number[];
+  }
+}
 const hud = (name: string) => `[data-gwen-hud="${name}"]`;
 
 test("fills the window with its sky and no scroll bar, and says its keys", async ({ page }) => {
@@ -105,4 +110,52 @@ test("passes its own browser test", () => {
   );
   for (const command of ["exec playwright install chromium", "test"])
     execFileSync("pnpm", command.split(" "), { cwd: folder, env, stdio: "inherit" });
+});
+
+test("plays its own sound for a fall, a hurt, a jump, a stomp, a coin and a door", async ({
+  page,
+}) => {
+  // How long each sound that the browser played is, in hundredths of a second: no two are the same.
+  // They are in the order of the calls: a sound takes its place before the browser starts it.
+  await page.addInitScript(() => {
+    const heard: number[] = (window.heard = []);
+    const { play } = HTMLMediaElement.prototype;
+    HTMLMediaElement.prototype.play = async function () {
+      const place = heard.push(0) - 1;
+      await play.call(this);
+      heard[place] = Math.round(this.duration * 100);
+    };
+  });
+  const [jump, stomp, coin, hurt, fall, door] = [15, 20, 25, 35, 45, 50] as const;
+  const problems = await open(page);
+  let from = 0;
+  /** The sounds of this part of the game, when each one started. */
+  const heard = async () => {
+    await expect.poll(() => page.evaluate(() => window.heard?.includes(0))).toBe(false);
+    return page.evaluate((from) => window.heard?.slice(from) ?? [], from);
+  };
+  const next = async () => {
+    from += (await heard()).length;
+  };
+  // The hero runs over the first coin, then into the hole.
+  await page.keyboard.down("ArrowRight");
+  await page.clock.runFor(1500);
+  expect(await heard()).toEqual([coin]);
+  await page.clock.runFor(3500);
+  await page.keyboard.up("ArrowRight");
+  expect(await heard()).toEqual([coin, fall]);
+  await page.clock.runFor(1000);
+  await next();
+  // It jumps over the hole and runs into the slime.
+  const { slime } = await finish(page, [680], { spares: true });
+  expect(slime).toHaveLength(1);
+  const run = await heard();
+  expect([run[0], run.indexOf(hurt)]).toEqual([jump, run.length - 1]);
+  await next();
+  // It beats the slime and goes through the door.
+  await finish(page, [680]);
+  const end = await heard();
+  expect(end).toContain(stomp);
+  expect(end.indexOf(door)).toBe(end.length - 1);
+  expect(problems).toEqual([]);
 });
