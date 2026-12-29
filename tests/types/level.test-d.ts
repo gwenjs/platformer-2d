@@ -1,5 +1,5 @@
 import { defineActor } from "#gwen/actor";
-import { useBoxCollider } from "@gwenjs/physics2d";
+import { useBoxCollider, useGravity } from "@gwenjs/physics2d";
 import type {
   BlockProps,
   EnemyProps,
@@ -88,7 +88,13 @@ describe("usePlatformerLevel", () => {
   const Coin = defineActor("coin", () => ({}));
   const Respawn = defineActor("respawn", (_props: RespawnPointProps) => ({}));
   const hero = { at: [0, 0] };
-  const scenery = { hero: Hero, block: Block, platform: Platform, coin: Coin };
+  const scenery = {
+    hero: Hero,
+    block: Block,
+    platform: Platform,
+    coin: Coin,
+    gravity: useGravity,
+  };
   const all = { ...scenery, enemy: Enemy, respawn: Respawn };
 
   it("takes a level and the actors that play it, whatever they return", () => {
@@ -104,7 +110,7 @@ describe("usePlatformerLevel", () => {
       [Part in keyof Refused<Level>]-?: undefined extends Refused<Level>[Part] ? never : Part;
     }[keyof Refused<Level>];
     expectTypeOf<Missing<typeof cave>>().toEqualTypeOf<
-      "hero" | "block" | "platform" | "enemy" | "coin" | "respawn"
+      "hero" | "block" | "platform" | "enemy" | "coin" | "respawn" | "gravity"
     >();
     // @ts-expect-error `enemy` is missing
     usePlatformerLevel(cave, { ...scenery, respawn: Respawn });
@@ -121,6 +127,16 @@ describe("usePlatformerLevel", () => {
     expectTypeOf(pick).returns.toBeVoid();
     // @ts-expect-error `coin` is missing
     usePlatformerLevel({ hero, blocks: [], coins: [[1, 2]] }, { hero: Hero, block: Block });
+  });
+
+  it("asks for `gravity` in a level that sets one, and not for the one of its hero", () => {
+    const cast = { hero: Hero, block: Block };
+    usePlatformerLevel({ hero: { at: [0, 0], gravity: 400 }, blocks: [] }, cast);
+    usePlatformerLevel({ hero, blocks: [], gravity: 400 }, { ...cast, gravity: useGravity });
+    // @ts-expect-error `gravity` is missing
+    usePlatformerLevel({ hero, blocks: [], gravity: 400 }, cast);
+    // @ts-expect-error a number is for the level: here, what applies it
+    usePlatformerLevel({ hero, blocks: [], gravity: 400 }, { ...cast, gravity: 400 });
   });
 
   it("refuses a hero with no props, and an actor that wants more than the level gives", () => {

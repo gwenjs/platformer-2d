@@ -1,18 +1,16 @@
 // What a level gives to its scene, and the settings of its hero, on the real WASM of physics2d.
 import { onEnter } from "#gwen/scene";
+import { useGravity } from "@gwenjs/physics2d";
 import { GwenError } from "@gwenjs/schema";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { EnemyProps, PlacedLevel, PlatformerLevel, PlatformProps } from "../src/index.js";
 import { RespawnPoint } from "../src/actors.js";
-import { createPlatformerMotion, usePlatformerLevel } from "../src/index.js";
+import { createPlatformerMotion } from "../src/index.js";
 import { HERO } from "./support/hero.js";
 import { enterLevel, levelActors, plain, recorder } from "./support/level.js";
 import { closeWorlds, openWorld } from "./support/world.js";
 
-afterEach(async () => {
-  vi.restoreAllMocks();
-  await closeWorlds();
-});
+afterEach(closeWorlds);
 
 const FLOOR = 300;
 const floor = { at: [0, FLOOR + 20], w: 4000, h: 40 };
@@ -24,7 +22,7 @@ async function start(level: PlatformerLevel, after?: (placed: PlacedLevel) => vo
   const { hold, movements, hero, block } = levelActors();
   const platform = recorder<PlatformProps>("platform").actor;
   const enemy = recorder<EnemyProps>("enemy").actor;
-  const own = { hero: hero.actor, block: block.actor };
+  const own = { hero: hero.actor, block: block.actor, gravity: useGravity };
   const coin = plain("coin");
   const cast = { ...own, platform, enemy, coin: coin.actor, respawn: RespawnPoint };
   const given: PlacedLevel[] = [];
@@ -75,26 +73,6 @@ describe("the settings of a level", () => {
     expect(movement.settings).toEqual({ ...kit, gravity: 400, run: 222, coyoteTime: 0, jump: 333 });
     // In a real jump: the gravity of the hero is over the one of the level.
     expect(await jump({ gravity: 400 }, { gravity: 2000 })).toBeLessThan(await jump({}));
-  });
-
-  it("with a gravity, says once in dev that a crate keeps its own", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const said = () => warn.mock.calls.flat().filter((text) => String(text).includes("crate"));
-    await start({ hero: { ...standing, gravity: 400 }, blocks: [floor] });
-    expect(said()).toEqual([]);
-    const world = await openWorld();
-    const { hero, block } = levelActors();
-    const cast = { hero: hero.actor, block: block.actor };
-    const level = { hero: standing, blocks: [floor] };
-    const go = await enterLevel(world, level, cast, {
-      // A level written in the scene is a new one at each visit.
-      after: () => void usePlatformerLevel({ ...level, gravity: 400 }, cast),
-    });
-    await go("Other");
-    await go("Level");
-    expect(hero.made).toHaveLength(4);
-    expect(said()).toHaveLength(1);
-    expect(String(said()[0])).toContain("A gravity in a level or a world is for the hero only");
   });
 });
 

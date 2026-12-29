@@ -2,6 +2,7 @@
 import { defineScene, onEnter, useScenes } from "#gwen/scene";
 import type { SceneOptions } from "#gwen/scene";
 import { startScenes } from "@gwenjs/core/testing";
+import { useGravity } from "@gwenjs/physics2d";
 import type { GwenSceneNavigator } from "@gwenjs/schema";
 import { expect } from "vitest";
 import type { HeroProps, PlacedLevel } from "../../src/index.js";
@@ -69,6 +70,7 @@ export async function play(
       block: block.actor,
       door: door.actor,
       respawn: RespawnPoint,
+      gravity: useGravity,
     });
     shown.push(placed);
     options.onBuild?.(placed.level);

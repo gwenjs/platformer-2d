@@ -4,6 +4,7 @@ import { useActor } from "#gwen/actor";
 import { defineScene, onEnter } from "#gwen/scene";
 import { startScenes } from "@gwenjs/core/testing";
 import { InputPlugin, Keys } from "@gwenjs/input";
+import { useGravity } from "@gwenjs/physics2d";
 import { afterEach, describe, expect, it } from "vitest";
 import { Block, Coin, Enemy, Platform, RespawnPoint } from "../src/actors.js";
 import { createPlatformerContext } from "../src/controls.js";
@@ -27,6 +28,7 @@ const ACTORS = {
   enemy: Enemy,
   coin: Coin,
   respawn: RespawnPoint,
+  gravity: useGravity,
 };
 const LEVEL = {
   hero: { at: [0, 279] },

@@ -26,7 +26,7 @@ const doors = [
   { from: "cave", at: [150, 270], to: "forest" },
   { from: "forest", at: [150, 470], to: "cave" },
 ] as const;
-const round: World<typeof levels> = defineWorld({ start: "cave", levels, doors });
+const round: World<typeof levels, never> = defineWorld({ start: "cave", levels, doors });
 /** What a game counts itself. */
 const Run = defineStore("run", () => ({ lives: 3 }));
 
@@ -37,7 +37,7 @@ interface Played {
   restart(): void;
 }
 
-async function play(world: World<typeof levels>, options: SceneOptions = {}) {
+async function play(world: World<typeof levels, never>, options: SceneOptions = {}) {
   const game = await openWorld();
   const { hold, hero, block } = levelActors();
   const door = recorder<DoorProps>("door", (props) => useDoor(props)).actor;
@@ -179,7 +179,7 @@ it("the points that come while the next level loads go with the hero", async () 
 
 describe("a level that starts again after a hurt", () => {
   /** The hero takes a coin in `forest`, then is hurt. */
-  async function hurt(world: World<typeof levels>) {
+  async function hurt(world: World<typeof levels, never>) {
     const forest = { ...levels.forest, places: { gate: [10, stand(500)] } };
     const played = await play({
       ...world,

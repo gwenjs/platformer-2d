@@ -362,6 +362,17 @@ describe("the bundle of a game", () => {
     expect(files.filter((file) => /patrol|stomp/.test(file))).toEqual([]);
   });
 
+  it("that sets no gravity in its level does not hold `useGravity`", async () => {
+    const game = (level: string, cast: string) =>
+      bundle(`import { usePlatformerLevel } from "@gwenjs/platformer-2d";
+        import { useGravity } from "@gwenjs/physics2d";
+        export const scene = (hero, block) =>
+          usePlatformerLevel({ hero: { at: [0, 0] }, blocks: [], ${level} }, { hero, block, ${cast} });
+        console.log(scene);`);
+    expect((await game("", "")).code).not.toContain("useGravity");
+    expect((await game("gravity: 400", "gravity: useGravity")).code).toContain("useGravity");
+  });
+
   it("that uses nothing of the kit holds nothing of the kit", async () => {
     const code = ["", "/actors", "/controls", "/hud", "/looks", "/player", "/world"].map(
       (entry) => `import "@gwenjs/platformer-2d${entry}";\n`,
