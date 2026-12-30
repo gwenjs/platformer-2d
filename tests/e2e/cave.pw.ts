@@ -4,7 +4,8 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { colors, go, heroLook, load, now, open, started, until } from "./support/cave.js";
 import type { Cave } from "./support/cave.js";
-import { middleOfView } from "./support/screen.js";
+import { frame, holdFrames } from "./support/frames.js";
+import { box, middleOfView } from "./support/screen.js";
 import { GRAVITY, READY, scripts, WORLD } from "./support/scripts.js";
 
 const standing = ({ hero }: Cave) => Math.abs(hero.y - 280) < 1;
@@ -100,6 +101,51 @@ test("the hero turns, runs and jumps, and its picture says so", async ({ page })
   expect(await heroLook(page)).toMatchObject({ state: "fall", facing: 1 });
   expect(problems).toEqual([]);
 });
+
+for (const rate of [60, 120, 144]) {
+  test(`at ${rate} frames a second, a hero that lands stands on the floor only`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 600, height: 600 });
+    await holdFrames(page);
+    await page.goto("/");
+    const next = () => frame(page, 1000 / rate);
+    await expect
+      .poll(
+        async () => {
+          await next();
+          return page.evaluate(() => window.cave !== undefined);
+        },
+        { intervals: [20] },
+      )
+      .toBe(true);
+    /** How low the screen shows one of these shirts of `hero.png`. */
+    const low = async (...shirts: string[]) => {
+      for (const shirt of shirts) {
+        const { left, right, bottom } = await box(page, shirt);
+        if (right > left) return bottom;
+      }
+      return undefined;
+    };
+    const idle = () => low("#143cc8", "#1450c8");
+    const floor = (await idle()) ?? NaN;
+    await page.keyboard.down("Space");
+    const standing: number[] = [];
+    let falls = 0;
+    // The jump lasts one second. The pictures of its end are read, one frame after the other.
+    for (let i = 0; i < rate * 1.2; i += 1) {
+      await next();
+      if (i === 4) await page.keyboard.up("Space");
+      if (falls === 0 && (await low("#14c8c8")) === undefined) continue;
+      falls += 1;
+      const now = await idle();
+      if (now !== undefined) standing.push(floor - now);
+    }
+    expect(falls).toBeGreaterThan(5);
+    expect(standing.length).toBeGreaterThan(3);
+    expect(Math.max(...standing)).toBeLessThanOrEqual(1);
+  });
+}
 
 test("a coin turns", async ({ page }) => {
   await page.setViewportSize(WIDE);
