@@ -20,8 +20,8 @@ const ofGwen = (packages: Record<string, string>) =>
   Object.entries(packages).filter(([name]) => name.startsWith("@gwenjs/"));
 
 describe("a game of the browser tests", () => {
-  it("has its list in fixtures/: there are nine", () => {
-    expect(games).toHaveLength(9);
+  it("has its list in fixtures/: there are ten", () => {
+    expect(games).toHaveLength(10);
   });
 
   // The versions of today are out of the ranges of the kit. GWEN refuses one that the game asks by its
