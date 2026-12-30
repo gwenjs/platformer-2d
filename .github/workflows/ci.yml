@@ -82,6 +82,7 @@ jobs:
             --publish https://github.com/gwenjs/camera2d \
             --publish https://github.com/gwenjs/renderer-html \
             --publish https://github.com/gwenjs/renderer-three \
+            --publish https://github.com/gwenjs/renderer-canvas \
             --publish https://github.com/gwenjs/sprite \
             --publish https://github.com/gwenjs/cli \
             --publish https://github.com/gwenjs/assets \

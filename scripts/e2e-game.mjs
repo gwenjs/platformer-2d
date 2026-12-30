@@ -3,8 +3,8 @@
  * and serves it: `<game> <folder> <port>`. With `dev` at the end, its dev server serves it.
  * With `three`, the game has its `gwen.three.config.ts`: the same game on another renderer.
  * With `tuned`, its `gwen.tuned.config.ts`: the same game with the options of `platformer()`.
- * With `plugins`, the files of its folder `plugins/` take the place of its own ones. With `2`, the
- * ones of the first two folders of `steps/` do, one after the other.
+ * With `canvas` or `plugins`, the files of its folder of that name take the place of its own ones. With
+ * `2`, the ones of the first two folders of `steps/` do, one after the other.
  * With `eject`, the game owns each ready actor: `gwen eject` copies it.
  * The game `template` is the one of `template/`, made from the packed kit as `gwen init` makes it.
  * With `dev`, its own `gwen dev` serves it. With `tutorial`, it is changed as docs/guide/your-first-platformer.md says, one section after the other.
@@ -45,9 +45,11 @@ if (existsSync(path.join(root, ".npmrc")))
   copyFileSync(path.join(root, ".npmrc"), path.join(folder, ".npmrc"));
 const config = path.join(folder, `gwen.${modes[0]}.config.ts`);
 if (existsSync(config)) renameSync(config, path.join(folder, "gwen.config.ts"));
-const over = modes[0] === "plugins" ? ["plugins"] : stepsOf(folder).slice(0, Number(modes[0] || 0));
+const over = ["canvas", "plugins"].includes(modes[0])
+  ? [modes[0]]
+  : stepsOf(folder).slice(0, Number(modes[0] || 0));
 for (const files of over) cpSync(path.join(folder, files), folder, { recursive: true });
-for (const files of ["plugins", "steps"])
+for (const files of ["canvas", "plugins", "steps"])
   rmSync(path.join(folder, files), { recursive: true, force: true });
 // The levels of a game that are drawn, not written.
 if (existsSync(path.join(folder, "draw.mjs"))) run("node", ["draw.mjs", root], folder);
