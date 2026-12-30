@@ -9,7 +9,7 @@ const TOOLS = ["app", "core", "kit", "physics2d", "schema", "vite"]
 /**
  * The registry of the stack holds one version of each package of GWEN, under the tag `integration`. A
  * game asks for the tag: the versions that the template and the kit name are not out, and the check of
- * GWEN (gwenjs/gwen#2062) is to refuse one that is out of the range of the kit and asked by its number.
+ * GWEN (gwenjs/gwen#2062) refuses one that is out of the range of the kit and asked by its number.
  * @param {Readonly<Record<string, string>>} packages
  * @param {string} tarball
  * @returns {Record<string, string>}

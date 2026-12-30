@@ -123,16 +123,19 @@ import { Cave } from "./levels/world.ldtk";
     expect(none).toContain("Property 'enemy' is missing");
   });
 
-  it("are written by the setup alone, as `gwen prepare` does with no Vite", async () => {
-    const game = gameWith({ [WORLD]: two });
+  it("are written by the setup of the module, that `gwen prepare` runs with no Vite", async () => {
+    const game = gameWith({ [WORLD]: two, "src/game.js": "" });
+    let early = "";
+    // Vite calls `config` after the setup of the modules, and before any other hook of their plugins.
+    const reader = { name: "test:reader", config: () => void (early = game.read(TYPES)) };
     const before = process.cwd();
     try {
       process.chdir(game.folder);
-      await game.setup(OPTIONS);
+      await game.run(OPTIONS, [reader]);
     } finally {
       process.chdir(before);
     }
-    expect(game.read(TYPES)).toContain('declare module "*/world.ldtk"');
+    expect(early).toContain('declare module "*/world.ldtk"');
   });
 
   it("leave the backups of LDtk out", async () => {
@@ -401,6 +404,6 @@ describe("a mistake in the config", () => {
       `"modules.0.solids" expected one of: entities, solid, scale, levels`,
     ],
   ])("gives its path and its fix: %s", async (_name, options: any, message) => {
-    await expect(gameWith({}).setup(options)).rejects.toThrow(message);
+    await expect(gameWith({ "src/game.js": "" }).run(options)).rejects.toThrow(message);
   });
 });

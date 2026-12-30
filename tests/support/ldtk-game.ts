@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { GwenApp, resolveGwenConfig } from "@gwenjs/app/resolve";
+import { gwen } from "@gwenjs/vite";
 import { build, createServer } from "vite";
 import type { HotPayload, Plugin, ViteDevServer } from "vite";
 import type { LdtkOptions } from "../../src/ldtk.js";
@@ -35,25 +35,25 @@ export class LdtkGame {
   read(file: string): string {
     return readFileSync(path.join(this.folder, file), "utf8");
   }
-  /** What GWEN makes of a `gwen.config.mjs` with `ldtk(options)`: the plugins of Vite. */
-  async setup(options: LdtkOptions): Promise<Plugin[]> {
+  /** The plugins of Vite, for a `gwen.config.mjs` with `ldtk(options)`. */
+  private plugins(options: LdtkOptions): Plugin[] {
     this.write(
       "gwen.config.mjs",
       `import ldtk from "@gwenjs/platformer-2d/ldtk";
 export default { modules: [ldtk(${JSON.stringify(options)})] };`,
     );
-    const app = new GwenApp();
-    await app.setupModules(await resolveGwenConfig(this.folder), { root: this.folder });
-    return app.vitePlugins.map((plugin) => ({ name: "", ...plugin }));
+    return gwen({ root: this.folder });
   }
-  /** Builds `src/game.js`, runs it, and gives what it exports. */
-  async run(options: LdtkOptions): Promise<{ code: string; made: Record<string, any> }> {
-    const plugins = await this.setup(options);
+  /** Builds `src/game.js` with `gwen()`, runs it, and gives what it exports. */
+  async run(
+    options: LdtkOptions,
+    more: Plugin[] = [],
+  ): Promise<{ code: string; made: Record<string, any> }> {
     const result = await build({
       root: this.folder,
       configFile: false,
       logLevel: "silent",
-      plugins,
+      plugins: [...this.plugins(options), ...more],
       build: { write: false, lib: { entry: "src/game.js", formats: ["es"] } },
     });
     const [bundle] = [result].flat();
@@ -87,7 +87,7 @@ export default { modules: [ldtk(${JSON.stringify(options)})] };`,
       optimizeDeps: { noDiscovery: true },
       // The test says each save itself, once.
       server: { middlewareMode: true, watch: null, ws: false },
-      plugins: [...(await this.setup(options)), last],
+      plugins: [...this.plugins(options), last],
     });
     const { client } = server.environments;
     const sent: HotPayload[] = [];
