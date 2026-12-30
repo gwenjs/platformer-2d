@@ -3,14 +3,14 @@ import { useBoxCollider, useDynamicBody } from "@gwenjs/physics2d";
 import { afterEach, describe, expect, it } from "vitest";
 import { Groups, PlatformerPlugin } from "../src/index.js";
 import { spawnHero } from "./support/hero.js";
-import { gameOf, optionsOf } from "./support/one-line.js";
+import { entryOf, optionsOf } from "./support/one-line.js";
 import { closeWorlds, openWorld } from "./support/world.js";
 
 afterEach(closeWorlds);
 
 /** What a game with this line does: how high its hero jumps, and how far a crate falls in half a second. */
 async function play(line: string) {
-  const game = await gameOf(`{ modules: [${line}] }`);
+  const game = await entryOf(`{ modules: [${line}] }`);
   const world = await openWorld(60, 64, optionsOf(game, "Physics2DPlugin"));
   const settings = optionsOf(game, "PlatformerPlugin");
   if (settings) await world.engine.use(PlatformerPlugin(settings));
