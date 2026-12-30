@@ -43,6 +43,10 @@ With `false` or another module, you do not install the package. TypeScript then 
 
 The game also runs on `@gwenjs/renderer-canvas`, which draws it on one canvas and shows its [score](./enemies-and-coins.md#on-the-screen):
 
+```sh
+pnpm add @gwenjs/renderer-canvas
+```
+
 ```ts
 // gwen.config.ts
 import { defineConfig } from "@gwenjs/app";
@@ -96,7 +100,7 @@ Take the parts you want. A part you do not import is not in your game.
 | `@gwenjs/platformer-2d` | The rules: [groups](#groups), [events](#events), the [movement of a hero](./move-a-hero.md) and a [level](./make-a-level.md) made from data | `@gwenjs/physics2d` |
 | `@gwenjs/platformer-2d/controls` | The [controls](#controls) of the hero, and `usePlayerIntent` to [move it](./move-a-hero.md) with them | `@gwenjs/input` |
 | `@gwenjs/platformer-2d/actors` | Five [ready actors](./ready-actors.md): a block, a platform, an enemy, a coin and a door | `@gwenjs/physics2d` and a renderer |
-| `@gwenjs/platformer-2d/hud` | The [score on the screen](./enemies-and-coins.md#on-the-screen) | A renderer |
+| `@gwenjs/platformer-2d/hud` | The [score on the screen](./enemies-and-coins.md#on-the-screen) | A renderer that shows texts |
 | `@gwenjs/platformer-2d/ldtk` | Levels [drawn in LDtk](./draw-levels-with-ldtk.md), for `gwen.config.ts` | Nothing |
 | `@gwenjs/platformer-2d/looks` | The [pictures](./give-it-your-art.md) of the ready actors, and of yours | A renderer that draws pictures |
 | `@gwenjs/platformer-2d/module` | The kit [in one line](#in-one-line) of `gwen.config.ts` | `@gwenjs/physics2d`, and the packages of the line that you keep |

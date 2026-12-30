@@ -193,8 +193,8 @@ export const Level = defineScene("Level", () => {
 
 - It counts by itself: without the line `useScore`, a coin is worth 1 and an enemy 0.
 - It needs no physics and no level: `useActor(ScoreText).spawn()` works in any scene.
-- It writes with `#gwen/hud`, an entry that a renderer such as `@gwenjs/renderer-html` gives. With no renderer in `modules`, the build stops at this name. A game that does not import `@gwenjs/platformer-2d/hud` never asks for it.
-- For another colour or another font, write CSS. With `@gwenjs/renderer-html`, the text has the attribute `data-gwen-hud`:
+- It writes with `#gwen/hud`, an entry that `@gwenjs/renderer-html` and `@gwenjs/renderer-canvas` give. With no such renderer in `modules`, the build stops at this name. A game that does not import `@gwenjs/platformer-2d/hud` never asks for it.
+- For another colour or another font, write CSS. With either one, the text has the attribute `data-gwen-hud`:
 
 ```css
 [data-gwen-hud="score"] {
@@ -208,7 +208,7 @@ export const Level = defineScene("Level", () => {
 import { defineActor } from "@gwenjs/core/actor";
 import { onRender } from "@gwenjs/core/system";
 import { useScore } from "@gwenjs/platformer-2d";
-import { useHudText } from "@gwenjs/renderer-html/hud";
+import { useHudText } from "#gwen/hud";
 
 export const Coins = defineActor("coins", () => {
   const score = useScore();
