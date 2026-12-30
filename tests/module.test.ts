@@ -7,7 +7,7 @@ import { createPlatformerContext } from "../src/controls.js";
 import platformer from "../src/module.js";
 import { checkOptions } from "../src/options.js";
 import { KIT_SETTINGS } from "../src/settings.js";
-import { gameOf, optionsOf } from "./support/one-line.js";
+import { entryOf, gameOf, optionsOf } from "./support/one-line.js";
 import type { Built } from "./support/one-line.js";
 
 /** The plugins of a game, whatever their order in its config. */
@@ -21,8 +21,8 @@ const errorOf = (config: string) =>
 
 describe("`modules: [platformer()]`", () => {
   it("is the game of the four modules listed by hand", async () => {
-    const one = await gameOf("{ modules: [platformer()] }");
-    const long = await gameOf(`{ modules: [
+    const one = await entryOf("{ modules: [platformer()] }");
+    const long = await entryOf(`{ modules: [
       physics2d({ gravity: { y: 1500 } }),
       camera2d(),
       rendererHtml(),
@@ -34,14 +34,14 @@ describe("`modules: [platformer()]`", () => {
   });
 
   it("gives the settings to the heroes, and the gravity to physics2d too", async () => {
-    const game = await gameOf("{ modules: [platformer({ gravity: 500, run: 300, jump: 600 })] }");
+    const game = await entryOf("{ modules: [platformer({ gravity: 500, run: 300, jump: 600 })] }");
     // 600 is the jump of the kit: the game does not hold it twice.
     expect(optionsOf(game, "PlatformerPlugin")).toEqual({ gravity: 500, run: 300 });
     expect(optionsOf(game, "Physics2DPlugin")?.["gravity"]).toEqual({ y: 500 });
   });
 
   it("gives the keys to the hero", async () => {
-    const game = await gameOf('{ modules: [platformer({ controls: { jump: ["KeyW"] } })] }');
+    const game = await entryOf('{ modules: [platformer({ controls: { jump: ["KeyW"] } })] }');
     const context = createPlatformerContext({ jump: ["KeyW"] });
     expect(optionsOf(game, "InputPlugin")?.["contexts"]).toEqual({
       "platformer:controls": context,
@@ -51,7 +51,7 @@ describe("`modules: [platformer()]`", () => {
 
 describe("the slots of `platformer()`", () => {
   it("`physics2d` takes options: the crates have their own gravity", async () => {
-    const game = await gameOf(
+    const game = await entryOf(
       "{ modules: [platformer({ gravity: 900, modules: { physics2d: { gravity: { y: 490 } } } })] }",
     );
     expect(optionsOf(game, "Physics2DPlugin")?.["gravity"]).toEqual({ y: 490 });
@@ -79,7 +79,7 @@ describe("the slots of `platformer()`", () => {
   });
 
   it("`renderer` takes another renderer, with renderer-html listed for the score", async () => {
-    const game = await gameOf(`{
+    const game = await entryOf(`{
       modules: [platformer({ modules: { renderer: three() } }), rendererHtml()],
       contracts: { visual: "three" },
     }`);
@@ -105,7 +105,7 @@ describe("the slots that a game can turn off", () => {
 
 describe("a game that lists `input()` too", () => {
   it("keeps the keys of the kit, beside its own", async () => {
-    const game = await gameOf("{ modules: [platformer(), input({ contexts: { fire } })] }");
+    const game = await entryOf("{ modules: [platformer(), input({ contexts: { fire } })] }");
     expect(optionsOf(game, "InputPlugin")?.["contexts"]).toMatchObject({
       "platformer:controls": createPlatformerContext(),
       fire: { name: "fire", priority: 1 },

@@ -56,7 +56,17 @@ function ifNone(error: unknown): undefined {
  * Builds a game with `gwen()`: `config` is what its `gwen.config.mjs` exports. The game has the built
  * kit and, of the packages that it may not have, the ones of `installed` only. Run `pnpm build` first.
  */
-export async function gameOf(config: string, installed: readonly string[] = ALL): Promise<Built> {
+export const gameOf = (config: string, installed: readonly string[] = ALL): Promise<Built> =>
+  make(config, installed, true);
+
+/**
+ * The same game, with all the packages, built up to its entry: for a test that reads what the config
+ * gives. GWEN then does not parse the modules that the entry loads, where most of the time of a build
+ * goes. `gameOf` builds the whole game: `packages.test.ts` does it, and `module.test.ts` with a setting.
+ */
+export const entryOf = (config: string): Promise<Built> => make(config, ALL, false);
+
+async function make(config: string, installed: readonly string[], whole: boolean): Promise<Built> {
   const folder = realpathSync(mkdtempSync(path.join(tmpdir(), "platformer-2d-config-")));
   let entry = "";
   const links: (string | undefined)[] = [];
@@ -72,7 +82,9 @@ export async function gameOf(config: string, installed: readonly string[] = ALL)
       }
     },
     transform(code, id) {
-      if (id.endsWith("/@gwenjs/gwen-entry")) entry = code;
+      if (!id.endsWith("/@gwenjs/gwen-entry")) return undefined;
+      entry = code;
+      return whole ? undefined : { code: "", map: null };
     },
   };
   try {
