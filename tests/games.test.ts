@@ -8,6 +8,7 @@ const games = path.join(root, "fixtures");
 /** The modules of GWEN that each game lists beside the line. */
 const BESIDE: Readonly<Record<string, readonly string[]>> = {
   "cave/gwen.config.ts": [],
+  "cave/canvas/gwen.config.ts": ["renderer-canvas"],
   // The score is on HTML, and the pictures are on three.js.
   "cave/gwen.three.config.ts": ["renderer-html", "renderer-three"],
   // The keys of its own moves: the ones of the kit stay.

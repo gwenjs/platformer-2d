@@ -1,5 +1,5 @@
 /** A level of 20 lines with the ready actors, the keys of the kit and a camera, in real Chromium. */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { colors, go, heroLook, load, now, open, started, until } from "./support/cave.js";
@@ -58,18 +58,35 @@ test("the first frame of a level shows the pictures of its actors", async ({ pag
   expect(problems).toEqual([]);
 });
 
-test("the pictures are on the renderer of the config, and the score is on HTML", async ({ page }, {
-  project,
-}) => {
+test("the pictures are on the renderer of the config, and the score is a text of the page", async ({
+  page,
+}, { project }) => {
   await page.setViewportSize(WIDE);
   await open(page);
   expect(await heroLook(page)).toMatchObject({ state: "idle" });
-  // Only three.js draws in a canvas: with no canvas, its pictures are gone.
+  // Three.js and the canvas renderer draw in a canvas: with no canvas, their pictures are gone.
   await page.addStyleTag({ content: "canvas { visibility: hidden; }" });
   const { state } = await heroLook(page);
-  expect(state).toBe(project.name === "cave.three" ? undefined : "idle");
+  expect(state).toBe(["cave.three", "cave.canvas"].includes(project.name) ? undefined : "idle");
   await expect(page.locator('[data-gwen-hud="score"]')).toBeVisible();
   await expect(page.locator('[data-gwen-hud="score"]')).toHaveText("SCORE 0");
+});
+
+test("the game on one canvas has no renderer-html, on its disk or in its page", async ({ page }, {
+  project: { name },
+}) => {
+  const onCanvas = name === "cave.canvas";
+  const store = path.join(process.env["E2E_GAMES"] ?? "", name, "node_modules/.pnpm");
+  const renderers = readdirSync(store)
+    .map((folder) => folder.split("@")[1])
+    .filter((folder) => /^gwenjs\+renderer-(?!core)/.test(folder ?? ""));
+  expect(renderers.includes("gwenjs+renderer-html")).toBe(!onCanvas);
+  await open(page);
+  const layers = await page
+    .locator("[data-gwen-layer]")
+    .evaluateAll((all) => all.map((layer) => layer.getAttribute("data-gwen-layer")));
+  expect(layers.some((layer) => layer?.startsWith("renderer:html:"))).toBe(!onCanvas);
+  if (onCanvas) expect(renderers).toEqual(["gwenjs+renderer-canvas"]);
 });
 
 test("the hero turns, runs and jumps, and its picture says so", async ({ page }) => {
