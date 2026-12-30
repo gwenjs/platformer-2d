@@ -21,8 +21,9 @@ async function bundle(code: string): Promise<string> {
     "package.json": `{ "name": "looks", "private": true, "type": "module" }`,
     "index.html": `<script type="module" src="/@gwenjs/gwen-entry"></script>`,
     "gwen.config.ts": `import { defineGwenModule } from "@gwenjs/kit/module";
+import physics2d from "@gwenjs/physics2d/module";
 const renderer = defineGwenModule({ meta: { name: "renderer" }, implements: { visual: "/src/visual.ts" }, setup() {} });
-export default { modules: [renderer], engine: { variant: "light", maxEntities: 64 }, mainScene: "Level" };`,
+export default { modules: [physics2d(), renderer], engine: { maxEntities: 64 }, mainScene: "Level" };`,
     "src/visual.ts": `const view = (look) => ({ set: (change) => console.log(look, change) });
 export { view as useBox, view as useImage };
 export const preloadImage = async ({ url }) => console.log("loaded-by-the-renderer", url);`,
@@ -41,7 +42,7 @@ export const Level = defineScene("Level", () => { ${code} });`,
     root: dir,
     configFile: false,
     logLevel: "silent",
-    plugins: [gwen()],
+    plugins: [gwen({ root: dir })],
     build: { write: false },
   });
   const outputs = Array.isArray(result) ? result : "output" in result ? [result] : [];
