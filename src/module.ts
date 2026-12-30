@@ -35,16 +35,22 @@ export default defineGwenModule({
     const { gravity, controls } = checkOptions(options).length > 0 ? defaults : options;
     return {
       physics2d: physics2d({ gravity: { y: gravity } }),
-      camera: optionalModule(async () => (await import("@gwenjs/camera2d/module")).default()),
-      input: optionalModule(async () => {
-        const [{ default: input }, { createPlatformerContext }] = await Promise.all([
-          import("@gwenjs/input/module"),
-          import("./keys.js"),
-        ]);
-        return input({ contexts: { "platformer:controls": createPlatformerContext(controls) } });
+      camera: optionalModule(async () => (await import("@gwenjs/camera2d/module")).default(), {
+        package: "@gwenjs/camera2d",
       }),
-      renderer: optionalModule(async () =>
-        (await import("@gwenjs/renderer-html/module")).default(),
+      input: optionalModule(
+        async () => {
+          const [{ default: input }, { createPlatformerContext }] = await Promise.all([
+            import("@gwenjs/input/module"),
+            import("./keys.js"),
+          ]);
+          return input({ contexts: { "platformer:controls": createPlatformerContext(controls) } });
+        },
+        { package: "@gwenjs/input" },
+      ),
+      renderer: optionalModule(
+        async () => (await import("@gwenjs/renderer-html/module")).default(),
+        { package: "@gwenjs/renderer-html" },
       ),
     };
   },
