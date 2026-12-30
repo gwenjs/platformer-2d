@@ -8,9 +8,9 @@ const root = path.resolve(import.meta.dirname, "../..");
 // `template.pw.ts` plays the one of template/, and `template.tutorial.pw.ts` as the tutorial changes it.
 // `<game>.dev.pw.ts` plays it on the dev server, and `<game>.tuned.pw.ts` with its `gwen.tuned.config.ts`.
 // `<game>.pw.ts` plays it again with its `gwen.three.config.ts`, with its folder `canvas/`, with its folder
-// `plugins/`, built and on the dev server, and once for each folder of `steps/`, when it has them. The games of EJECTED are played again
-// with the ready actors that `gwen eject` copies. The name of the project says which one it is: few tests
-// need it.
+// `plugins/`, built and on the dev server, and once for each folder of `steps/`, when it has them. The games
+// of EJECTED are played again with the ready actors that `gwen eject` copies. The name of the project says
+// which one it is: few tests need it.
 const EJECTED: Readonly<Record<string, readonly string[]>> = {
   cave: ["eject"],
   "two-levels": ["eject", "eject dev"],
