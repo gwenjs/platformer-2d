@@ -41,7 +41,20 @@ With `false` or another module, you do not install the package. TypeScript then 
 
 `modules: { physics2d: { gravity: { y: 490 } } }` changes the crates only.
 
-The [score](./enemies-and-coins.md#on-the-screen) needs `@gwenjs/renderer-html`. With another renderer, list it too, and say which one draws:
+The game also runs on `@gwenjs/renderer-canvas`, which draws it on one canvas and shows its [score](./enemies-and-coins.md#on-the-screen):
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import platformer from "@gwenjs/platformer-2d/module";
+import rendererCanvas from "@gwenjs/renderer-canvas/module";
+
+export default defineConfig({
+  modules: [platformer({ modules: { renderer: rendererCanvas() } })],
+});
+```
+
+`@gwenjs/renderer-three` shows no text. For a score, list `@gwenjs/renderer-html` too, and say which one draws:
 
 ```ts
 // gwen.config.ts

@@ -41,7 +41,20 @@ Avec `false` ou un autre module, vous n'installez pas le paquet. TypeScript dema
 
 `modules: { physics2d: { gravity: { y: 490 } } }` ne change que les caisses.
 
-Le [score](./enemies-and-coins.md#a-l-ecran) demande `@gwenjs/renderer-html`. Avec un autre renderer, listez-le aussi, et dites lequel dessine :
+Le jeu tourne aussi sur `@gwenjs/renderer-canvas`, qui le dessine sur un seul canvas et affiche son [score](./enemies-and-coins.md#a-l-ecran) :
+
+```ts
+// gwen.config.ts
+import { defineConfig } from "@gwenjs/app";
+import platformer from "@gwenjs/platformer-2d/module";
+import rendererCanvas from "@gwenjs/renderer-canvas/module";
+
+export default defineConfig({
+  modules: [platformer({ modules: { renderer: rendererCanvas() } })],
+});
+```
+
+`@gwenjs/renderer-three` n'affiche aucun texte. Pour un score, listez aussi `@gwenjs/renderer-html`, et dites lequel dessine :
 
 ```ts
 // gwen.config.ts
