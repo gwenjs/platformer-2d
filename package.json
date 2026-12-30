@@ -116,6 +116,7 @@
   },
   "gwen": {
     "type": "kit",
+    "moduleOptional": true,
     "hookNamespace": "platformer",
     "errorPrefix": "PLATFORMER",
     "eject": {
