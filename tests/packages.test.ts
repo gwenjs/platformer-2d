@@ -1,11 +1,9 @@
-// The packages of the games of the tests, as the check of GWEN reads them. Run `pnpm build` first.
-import { globSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+// The packages of the games of the tests: GWEN refuses to build a game that misses one. Run `pnpm build` first.
+import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { readPackageIssues } from "@gwenjs/app/resolve";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { KIT, ofFixture, ofStack } from "../scripts/game-manifest.mjs";
-import { installKit } from "./support/installed.js";
+import { gameOf } from "./support/one-line.js";
 import { root } from "./support/repo.js";
 
 const json = (file: string) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
@@ -24,8 +22,8 @@ describe("a game of the browser tests", () => {
     expect(games).toHaveLength(9);
   });
 
-  // The versions of today are out of the ranges of the kit. The check of GWEN (gwenjs/gwen#2062) is to
-  // refuse one that the game asks by its number, and not one that it chose, by a file, a link or a tag.
+  // The versions of today are out of the ranges of the kit. GWEN refuses one that the game asks by its
+  // number, and not one that it chose, by a file, a link or a tag.
   it.each(games)("%s takes each package of GWEN from the stack, by its tag", (file) => {
     const game = json(file);
     const packages = ofFixture(game, "kit.tgz", versions);
@@ -56,35 +54,28 @@ describe("a game of the browser tests", () => {
 });
 
 describe("a game of the unit tests", () => {
-  const folders: string[] = [];
-  afterEach(() => {
-    for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
-  });
-  const gameWith = (more?: string[]) => {
-    const folder = realpathSync(mkdtempSync(path.join(tmpdir(), "platformer-2d-packages-")));
-    folders.push(folder);
-    installKit(folder, more);
-    const packages: Record<string, string> = JSON.parse(
-      readFileSync(path.join(folder, "package.json"), "utf8"),
-    ).dependencies;
-    const missing = readPackageIssues(folder, [KIT])
-      .filter(({ problem }) => problem.kind !== "range")
-      .map((issue) => [issue.package, issue.problem.kind, issue.optional]);
-    return {
-      missing,
-      byNumber: Object.entries(packages).filter(([, spec]) => !spec.startsWith("link:")),
-    };
-  };
+  const OPTIONAL = { camera: "camera2d", input: "input", renderer: "renderer-html" };
 
-  it("lists each package that it has, by a link", () => {
-    expect(gameWith(["camera2d", "input", "renderer-html"])).toEqual({ missing: [], byNumber: [] });
+  // The build refuses a package that the game does not list, and one out of range that it asks by a number.
+  it("has all its packages, each by a link: it is built", async () => {
+    const { plugins } = await gameOf("{ modules: [platformer()] }");
+    expect(plugins.map(({ from }) => from)).toEqual(
+      expect.arrayContaining(Object.values(OPTIONAL).map((name) => `@gwenjs/${name}`)),
+    );
   });
 
-  it("misses only the packages that a game may not have", () => {
-    expect(gameWith().missing).toEqual([
-      ["@gwenjs/camera2d", "missing", true],
-      ["@gwenjs/input", "missing", true],
-      ["@gwenjs/renderer-html", "missing", true],
-    ]);
-  });
+  it.each(Object.entries(OPTIONAL))(
+    "may not have the package of `%s`: it is built with this slot off, and only so",
+    async (slot, missing) => {
+      const others = Object.values(OPTIONAL).filter((name) => name !== missing);
+      const off = await gameOf(
+        `{ modules: [platformer({ modules: { ${slot}: false } })] }`,
+        others,
+      );
+      expect(off.plugins.map(({ from }) => from)).not.toContain(`@gwenjs/${missing}`);
+      await expect(gameOf("{ modules: [platformer()] }", others)).rejects.toThrow(
+        `@gwenjs/${missing}`,
+      );
+    },
+  );
 });
