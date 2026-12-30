@@ -35,11 +35,15 @@ export interface Built {
 /** The plugins of an entry: `import { A as _gwenPlugin1 } from "a"`, then `use(_gwenPlugin1({…}))`. */
 function startedBy(entry: string): Started[] {
   const uses = /^ {2}await engine\.use\((_gwenPlugin\d+)\((.*)\)\);$/gm;
-  return [...entry.matchAll(uses)].map(([, local = "", options = ""]) => {
-    const [, name = "", from = ""] =
+  const started = [...entry.matchAll(uses)].map(([, local = "", options = ""]) => {
+    const [, name, from] =
       new RegExp(`import \\{ (\\w+) as ${local} \\} from "(.+)";`).exec(entry) ?? [];
+    if (!name || !from) throw new Error(`${local} has no import in the entry:\n${entry}`);
     return { name, from, options: options === "" ? undefined : JSON.parse(options) };
   });
+  // Every game has physics2d: with no plugin at all, the entry is not written as it is read here.
+  if (started.length === 0) throw new Error(`No plugin is read in the entry:\n${entry}`);
+  return started;
 }
 
 /** A game with no renderer has no such file: it is refused only when it imports it. */
@@ -63,6 +67,7 @@ export async function gameOf(config: string, installed: readonly string[] = ALL)
       const level = path.join(folder, "src/scenes/Level.ts");
       for (const name of ["#gwen/visual", "#gwen/hud"]) {
         const found = await this.resolve(name, level).catch(ifNone);
+        if (found === null) throw new Error(`${name} is given by a file that is not there.`);
         links.push(found?.id.replace(/^.*\/node_modules\//, "").replace(folder, ""));
       }
     },

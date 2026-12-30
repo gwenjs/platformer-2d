@@ -126,7 +126,7 @@ import { Cave } from "./levels/world.ldtk";
   it("are written by the setup of the module, that `gwen prepare` runs with no Vite", async () => {
     const game = gameWith({ [WORLD]: two, "src/game.js": "" });
     let early = "";
-    // Vite calls `config` when the modules have done their setup, and before it starts any of them.
+    // Vite calls `config` after the setup of the modules, and before any other hook of their plugins.
     const reader = { name: "test:reader", config: () => void (early = game.read(TYPES)) };
     const before = process.cwd();
     try {

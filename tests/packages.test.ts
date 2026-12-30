@@ -1,8 +1,10 @@
 // The packages of the games of the tests: GWEN refuses to build a game that misses one. Run `pnpm build` first.
-import { globSync, readFileSync } from "node:fs";
+import { globSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { KIT, ofFixture, ofStack } from "../scripts/game-manifest.mjs";
+import { installKit } from "./support/installed.js";
 import { gameOf } from "./support/one-line.js";
 import { root } from "./support/repo.js";
 
@@ -56,8 +58,25 @@ describe("a game of the browser tests", () => {
 describe("a game of the unit tests", () => {
   const OPTIONAL = { camera: "camera2d", input: "input", renderer: "renderer-html" };
 
-  // The build refuses a package that the game does not list, and one out of range that it asks by a number.
-  it("has all its packages, each by a link: it is built", async () => {
+  // The build does not say this: it takes a number too, when it is in the range of the kit.
+  it("lists each package that it has, by a link", () => {
+    const folder = mkdtempSync(path.join(tmpdir(), "platformer-2d-packages-"));
+    try {
+      installKit(folder, Object.values(OPTIONAL));
+      const { dependencies } = JSON.parse(readFileSync(path.join(folder, "package.json"), "utf8"));
+      const names = readdirSync(path.join(folder, "node_modules/@gwenjs"));
+      expect(names).toEqual(expect.arrayContaining(["physics2d", ...Object.values(OPTIONAL)]));
+      expect(dependencies).toEqual(
+        Object.fromEntries(
+          names.map((name) => [`@gwenjs/${name}`, `link:./node_modules/@gwenjs/${name}`]),
+        ),
+      );
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it("is built when it has all its packages", async () => {
     const { plugins } = await gameOf("{ modules: [platformer()] }");
     expect(plugins.map(({ from }) => from)).toEqual(
       expect.arrayContaining(Object.values(OPTIONAL).map((name) => `@gwenjs/${name}`)),
@@ -74,7 +93,7 @@ describe("a game of the unit tests", () => {
       );
       expect(off.plugins.map(({ from }) => from)).not.toContain(`@gwenjs/${missing}`);
       await expect(gameOf("{ modules: [platformer()] }", others)).rejects.toThrow(
-        `@gwenjs/${missing}`,
+        `"${KIT}" needs "@gwenjs/${missing}", which your package.json does not list`,
       );
     },
   );
