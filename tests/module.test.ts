@@ -1,9 +1,13 @@
 // The entry `./module`: the kit in one line of `gwen.config.ts`. Run `pnpm build` first.
 import type { GwenApp } from "@gwenjs/app/resolve";
 import { Keys } from "@gwenjs/input";
+import { moduleValueName } from "@gwenjs/kit/module";
 import { describe, expect, it } from "vitest";
+import manifest from "../package.json" with { type: "json" };
 import { createPlatformerContext } from "../src/controls.js";
+import platformer from "../src/module.js";
 import { checkOptions } from "../src/options.js";
+import { KIT_SETTINGS } from "../src/settings.js";
 import { appOf, optionsOf } from "./support/one-line.js";
 
 /** The plugins of a game, whatever their order in its config. */
@@ -82,6 +86,21 @@ describe("the slots of `platformer()`", () => {
     }`);
     expect(app.contractLinks.get("visual")).toBe("/three.ts");
     expect(app.contractLinks.get("hud")).toBe("@gwenjs/renderer-html/hud");
+  });
+});
+
+describe("the slots that a game can turn off", () => {
+  it("say the package that they load, and a game may not have it", async () => {
+    const slots = await platformer.modules?.({ ...KIT_SETTINGS, controls: {} });
+    const optional = Object.entries(slots ?? {}).flatMap(([name, slot]) =>
+      slot && "kind" in slot && slot.kind === "gwen:optional-slot" ? [{ name, slot }] : [],
+    );
+    expect(optional.map(({ name }) => name)).toEqual(["camera", "input", "renderer"]);
+    const peers = new Map(Object.entries(manifest.peerDependenciesMeta));
+    for (const { name, slot } of optional) {
+      expect(slot.package, name).toBe(moduleValueName(await slot.load()));
+      expect(peers.get(slot.package), name).toEqual({ optional: true });
+    }
   });
 });
 
