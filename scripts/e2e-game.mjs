@@ -25,6 +25,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { preview } from "vite";
+import { KIT, ofFixture, ofStack } from "./game-manifest.mjs";
 
 const [game, folder, port, ...modes] = process.argv.slice(2);
 const root = path.resolve(import.meta.dirname, "..");
@@ -58,44 +59,17 @@ if (template) {
   renameSync(path.join(folder, "_gitignore"), path.join(folder, ".gitignore"));
 }
 
-// What the author of the game installs, at the versions of this repository.
+// What the author of the game installs.
 const { devDependencies } = read(path.join(root, "package.json"));
-const names = ["app", "core", "kit", "physics2d", "schema", "vite"].map(
-  (name) => `@gwenjs/${name}`,
-);
-// A game that left the kit says so.
-const { kit = true, ...own } = read(path.join(folder, "package.json"));
-// A game of the template keeps its own list. The registry of the stack holds one version of each
-// package of GWEN, under the tag `integration`: the next versions, that the template names, are not out.
-const ofStack = (packages) =>
-  Object.fromEntries(
-    Object.entries(packages).map(([name, range]) => {
-      if (name === "@gwenjs/platformer-2d") return [name, `file:./${tarball}`];
-      return [name, name.startsWith("@gwenjs/") ? "integration" : range];
-    }),
-  );
-const ofTemplate = () => ({
-  ...own,
-  name: "my-game",
-  dependencies: ofStack(own.dependencies),
-  devDependencies: ofStack(own.devDependencies),
-});
-const ofFixture = () => ({
-  ...own,
-  dependencies: {
-    ...Object.fromEntries(
-      Object.entries(own.dependencies ?? {}).map(([name, range]) => [
-        name,
-        devDependencies[name] ?? range,
-      ]),
-    ),
-    ...(kit ? { "@gwenjs/platformer-2d": `file:./${tarball}` } : {}),
-    ...Object.fromEntries(
-      [...names, "typescript", "vite"].map((name) => [name, devDependencies[name]]),
-    ),
-  },
-});
-const manifest = template ? ofTemplate() : ofFixture();
+const { kit, ...own } = read(path.join(folder, "package.json"));
+const manifest = template
+  ? {
+      ...own,
+      name: "my-game",
+      dependencies: ofStack(own.dependencies, tarball),
+      devDependencies: ofStack(own.devDependencies, tarball),
+    }
+  : { ...own, dependencies: ofFixture({ ...own, kit }, tarball, devDependencies) };
 const eject = modes[0] === "eject";
 if (eject) manifest.devDependencies = { "@gwenjs/cli": "integration" };
 writeFileSync(path.join(folder, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -117,7 +91,6 @@ if (modes[0] === "tutorial") {
     cpSync(path.join(folder, "dist"), path.join(`${folder}-${count}`, "dist"), { recursive: true });
   }
 }
-const KIT = "@gwenjs/platformer-2d";
 if (eject) {
   // As in each game of the CLI: it writes the types of `#gwen/hud`.
   run("pnpm", ["exec", "gwen", "prepare"], folder);
