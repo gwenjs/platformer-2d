@@ -100,16 +100,16 @@ function spawnBlocks(
 
 /**
  * Runs `enter` when the scene starts, and not when a scene with `keepAlive` wakes: its actors slept
- * with it. Outside a scene, the error names the call of the kit.
+ * with it. Outside a scene, the error names `composable`.
  */
-function whenEntered(enter: () => void): void {
+export function whenEntered(composable: string, enter: () => void): void {
   try {
     onEnter((_params, { fresh }) => {
       if (fresh) enter();
     });
   } catch (cause) {
     const { OUTSIDE_SCENE_CONTEXT } = GwenContextErrorCodes;
-    throw new GwenContextError(OUTSIDE_SCENE_CONTEXT, "usePlatformerLevel", { cause });
+    throw new GwenContextError(OUTSIDE_SCENE_CONTEXT, composable, { cause });
   }
 }
 
@@ -131,7 +131,7 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
   if (__GWEN_DEV__) checkLevel(level, actors);
   let entityId: EntityId | undefined;
   const coins: EntityId[] = [];
-  whenEntered(() => {
+  whenEntered("usePlatformerLevel", () => {
     // What is made last is drawn in front: the hero is in front of its level.
     spawnBlocks(level.blocks, block.spawn);
     for (const { at, ...props } of level.platforms ?? []) platform?.spawn(props, place(at));

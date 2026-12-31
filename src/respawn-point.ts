@@ -1,4 +1,4 @@
-import { onDisable, useSelf } from "#gwen/actor";
+import { onDisable, useEntityId } from "#gwen/actor";
 import { emit } from "#gwen/core";
 import { onUpdate } from "#gwen/system";
 import { usePhysics2D } from "@gwenjs/physics2d";
@@ -18,8 +18,8 @@ import { useRespawns } from "./respawn.js";
  * ```
  */
 export function useRespawnPoint({ w, h }: RespawnPointProps): void {
-  const { id } = useSelf();
-  const touched = useHeroZone(w, h);
+  const id = useEntityId("useRespawnPoint");
+  const touched = useHeroZone(id, w, h);
   const physics = usePhysics2D();
   const respawns = useRespawns();
   let before: readonly EntityId[] = [];

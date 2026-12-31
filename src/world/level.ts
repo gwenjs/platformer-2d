@@ -1,14 +1,14 @@
 import type { ActorDefinition } from "#gwen/actor";
 import { useActor } from "#gwen/actor";
 import { useHook } from "#gwen/core";
-import { onEnter, useScenes } from "#gwen/scene";
+import { useScenes } from "#gwen/scene";
 import { useLogger } from "@gwenjs/kit";
 import type { EntityId } from "@gwenjs/schema";
 import { useFall } from "../fall.js";
 import { checkLevel } from "../level-checks.js";
 import { levelBounds, openTop } from "../level-bounds.js";
 import type { PlacedLevel, PlatformerLevel } from "../level-data.js";
-import { usePlatformerLevel } from "../level.js";
+import { usePlatformerLevel, whenEntered } from "../level.js";
 import type { PlatformerActors } from "../level.js";
 import { settingsOf } from "../settings.js";
 import type { Levels, Name, World, WorldDoor } from "./data.js";
@@ -78,8 +78,7 @@ export function useWorldLevel(
   };
   const doors = new Map<EntityId, WorldDoor>();
   const ways = world.doors.filter(({ from }) => from === here.level);
-  onEnter((_params, { fresh }) => {
-    if (!fresh) return;
+  whenEntered("useWorldLevel", () => {
     // Before the level: the hero is in front of the doors.
     for (const way of ways) {
       const { at, w = 40, h = 60, to, place } = way;

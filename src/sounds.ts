@@ -1,4 +1,4 @@
-import { useHook } from "#gwen/core";
+import { useEngine, useHook } from "#gwen/core";
 
 /** Anything that plays: a sound of `@gwenjs/audio`, a `Howl`, an `Audio` element, or your own object. */
 export interface Playable {
@@ -37,6 +37,7 @@ export interface PlatformerSounds {
  * ```
  */
 export function usePlatformerSounds(sounds: PlatformerSounds): void {
+  useEngine("usePlatformerSounds");
   useHook("platformer:jump", () => void sounds.jump?.play());
   useHook("platformer:land", () => void sounds.land?.play());
   useHook("platformer:stomp", () => void sounds.stomp?.play());

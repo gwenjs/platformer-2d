@@ -1,4 +1,4 @@
-import { onDisable, useSelf } from "#gwen/actor";
+import { onDisable, useEntityId } from "#gwen/actor";
 import { defineHooks, emit } from "#gwen/core";
 import { onUpdate } from "#gwen/system";
 import { usePhysics2D } from "@gwenjs/physics2d";
@@ -45,9 +45,9 @@ export interface DoorOptions {
  * ```
  */
 export function useDoor(options: DoorOptions): void {
+  const id = useEntityId("useDoor");
   const { w, h, when = () => true } = options;
-  const { id } = useSelf();
-  const touched = useHeroZone(w, h);
+  const touched = useHeroZone(id, w, h);
   const physics = usePhysics2D();
   const place = { x: 0, y: 0, rotation: 0 };
   /** The heroes that the door was open to at the last step. None yet: the first one. */

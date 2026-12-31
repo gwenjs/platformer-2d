@@ -1,4 +1,4 @@
-import { onDisable, useTransform } from "#gwen/actor";
+import { onDisable, useEntityId, useTransform } from "#gwen/actor";
 import { onUpdate } from "#gwen/system";
 import { useKinematicBody } from "@gwenjs/physics2d";
 import type { KinematicBodyHandle } from "@gwenjs/physics2d";
@@ -29,6 +29,7 @@ const THERE = 0.01;
  * ```
  */
 export function usePatrol(options: PatrolOptions): KinematicBodyHandle {
+  useEntityId("usePatrol");
   const { from, to, speed, vertical = false } = options;
   const { world } = useTransform();
   const body = useKinematicBody();

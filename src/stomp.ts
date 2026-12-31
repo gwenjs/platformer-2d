@@ -53,11 +53,11 @@ export function useStomper(movement: PlatformerMovement, options: StomperOptions
  * the enemy ends, or goes back to its pool.
  */
 export function useStompable(onStomp?: (hero: EntityId) => void): void {
-  const self = useSelf();
-  const answer = onStomp ?? self.release;
+  const id = useEntityId("useStompable");
+  const answer = onStomp ?? useSelf().release;
   let by: EntityId | undefined;
   useHook("platformer:stomp", (enemy, hero) => {
-    if (enemy === self.id) by ??= hero;
+    if (enemy === id) by ??= hero;
   });
   // The event comes from the middle of the move of the hero. Every listener finds the enemy alive.
   onAfterUpdate(() => {
