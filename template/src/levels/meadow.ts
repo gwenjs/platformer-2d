@@ -1,7 +1,7 @@
-import type { WorldLevel } from "@gwenjs/platformer-2d/world";
+import { platformerLevel } from "@gwenjs/platformer-2d";
 
 /** The first level. `at` is the centre of each thing, [x, y], and a larger y is lower. */
-export const meadow = {
+export const meadow = platformerLevel({
   hero: { at: [0, 280] },
   blocks: [
     { at: [280, 600], w: 800, h: 600 },
@@ -16,4 +16,4 @@ export const meadow = {
     [400, 170],
     [780, 200],
   ],
-} satisfies WorldLevel;
+});

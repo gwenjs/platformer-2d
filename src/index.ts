@@ -43,6 +43,7 @@ export type {
   PlatformProps,
   RespawnPointProps,
 } from "./level-data.js";
+export { platformerLevel } from "./level-define.js";
 export { usePlatformerLevel } from "./level.js";
 export type { PlatformerActors } from "./level.js";
 export { usePatrol } from "./patrol.js";

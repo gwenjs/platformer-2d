@@ -1,7 +1,7 @@
-import type { WorldLevel } from "@gwenjs/platformer-2d/world";
+import { platformerLevel } from "@gwenjs/platformer-2d";
 
 /** The second level: the door of the meadow leads here. */
-export const cave = {
+export const cave = platformerLevel({
   hero: { at: [0, 280] },
   blocks: [
     { at: [140, 600], w: 520, h: 600 },
@@ -15,4 +15,4 @@ export const cave = {
     [840, 100],
     [1400, 280],
   ],
-} satisfies WorldLevel;
+});

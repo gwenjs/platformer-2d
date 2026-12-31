@@ -5,7 +5,7 @@ import type { PlatformerMotionSettings } from "../motion.js";
 
 /**
  * A level of a world: a level, and the places where a door can lead. Write it with
- * `satisfies WorldLevel`: with `: WorldLevel`, TypeScript forgets the names of its places.
+ * `platformerLevel({ … })`: with `: WorldLevel`, TypeScript forgets the names of its places.
  */
 export interface WorldLevel extends PlatformerLevel {
   /** The name of each place, and where the centre of the hero arrives: `[x, y]`. */

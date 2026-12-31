@@ -92,7 +92,7 @@ A level is [plain data](./make-a-level.md). So a few lines of your game make it 
 
 <<< ../../fixtures/own-parts/src/level.ts
 
-End it with `satisfies PlatformerLevel`, and do not give it the type `PlatformerLevel`: TypeScript then asks for the actors of this level only, and not for all of them.
+End it with `satisfies PlatformerLevel`, and do not give it the type `PlatformerLevel`: TypeScript then asks for the actors of this level only, and not for all of them. The build does not read a level that code makes: dev [checks it](./make-a-level.md#when-a-level-is-wrong).
 
 For the files of LDtk, the kit has a [module for the build](./draw-levels-with-ldtk.md).
 

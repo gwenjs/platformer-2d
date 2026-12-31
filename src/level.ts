@@ -116,7 +116,8 @@ export function whenEntered(composable: string, enter: () => void): void {
 
 /**
  * Puts a level in the scene that calls it. Call it in a `defineScene` factory, beside your own code.
- * In dev, a mistake in the level stops here, with its path and its fix.
+ * In dev, a mistake in the level stops here, with its path and its fix. When the level is written in
+ * the call, the build stops too: in a file of its own, write it with {@link platformerLevel}.
  *
  * @example
  * ```ts

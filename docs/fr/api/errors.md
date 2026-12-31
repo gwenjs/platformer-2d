@@ -6,7 +6,7 @@ Le kit lance une `GwenError` avec un code. Les autres erreurs viennent des paque
 
 ### PLATFORMER:LEVEL_INVALID {#platformer-level-invalid}
 
-`usePlatformerLevel` ou `useWorldLevel` a reçu un niveau avec une erreur. En dev seulement : un jeu livré ne relit pas ses niveaux. Rien du niveau n'est créé.
+`usePlatformerLevel`, `platformerLevel` ou `useWorldLevel` a reçu un niveau avec une erreur. Le build s'arrête, avec le fichier et la ligne, quand il [peut lire le niveau](../guide/make-a-level.md#quand-un-niveau-est-faux). En dev, rien du niveau n'est créé. Un jeu livré ne relit pas ses niveaux.
 
 L'erreur donne les dix premières fautes. Chaque ligne a le chemin de la valeur, puis la correction. `level.blocks.2.h` est la hauteur du troisième bloc : les listes commencent à 0.
 
@@ -18,7 +18,7 @@ L'erreur donne les dix premières fautes. Chaque ligne a le chemin de la valeur,
 
 | Faute | Correction |
 |---|---|
-| Une clé inconnue | Prenez la clé que l'erreur donne. Dans un fichier TypeScript, `satisfies PlatformerLevel` la montre pendant la frappe. `places` et `fall` sont pour `useWorldLevel` seulement |
+| Une clé inconnue | Prenez la clé que l'erreur donne. Dans un fichier TypeScript, `platformerLevel({ … })` la montre pendant la frappe. `places` et `fall` sont pour `useWorldLevel` seulement |
 | Une place, une vitesse ou un réglage qui n'est pas un nombre fini | Donnez un nombre. `at` et chaque pièce sont `[x, y]` |
 | Une largeur ou une hauteur de 0 ou moins | Donnez un nombre fini au-dessus de 0 |
 | `from` qui n'est pas plus petit que `to` | Échangez-les. Pour partir dans l'autre sens, donnez une `speed` sous 0 |
@@ -26,7 +26,7 @@ L'erreur donne les dix premières fautes. Chaque ligne a le chemin de la valeur,
 | Un héros, ou une liste, sans acteur pour le jouer | Donnez l'acteur dans le second argument de `usePlatformerLevel` |
 | Une `gravity` que rien ne donne aux caisses | Donnez aussi `gravity: useGravity` à cet endroit, ou écrivez la gravité dans `hero` : voir [Sa gravité](../guide/make-a-level.md#sa-gravite) |
 
-Les quatre dernières sont lues quand toutes les valeurs sont justes.
+Les quatre dernières sont lues quand toutes les valeurs sont justes. Les deux dernières le sont en dev seulement : le build ne connaît pas vos acteurs.
 
 ### PLATFORMER:HERO_NOT_READY {#platformer-hero-not-ready}
 
