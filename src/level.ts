@@ -3,6 +3,7 @@ import { useActor } from "#gwen/actor";
 import { onEnter } from "#gwen/scene";
 import { GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
 import type { EntityId, SpawnPlace } from "@gwenjs/schema";
+import { checkActors } from "./actor-checks.js";
 import { PlatformerError } from "./errors.js";
 import { useHotLevel } from "./hot.js";
 import { levelBounds, openTop } from "./level-bounds.js";
@@ -128,7 +129,10 @@ export function usePlatformerLevel<Level extends PlatformerLevel>(
   level: Level,
   actors: PlatformerActors & Needed<Level>,
 ): PlacedLevel {
-  if (__GWEN_DEV__) checkLevel(level, actors);
+  if (__GWEN_DEV__) {
+    checkLevel(level, "usePlatformerLevel");
+    checkActors(level, actors);
+  }
   let entityId: EntityId | undefined;
   const coins: EntityId[] = [];
   whenEntered("usePlatformerLevel", () => {

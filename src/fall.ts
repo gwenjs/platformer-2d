@@ -2,7 +2,7 @@ import { emit } from "#gwen/core";
 import { onUpdate } from "#gwen/system";
 import { GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
 import { usePhysics2D } from "@gwenjs/physics2d";
-import { useFallChecks } from "./level-checks.js";
+import { useFallChecks } from "./fall-checks.js";
 import type { PlacedLevel } from "./level-data.js";
 import { useRespawns } from "./respawn.js";
 

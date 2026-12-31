@@ -6,7 +6,7 @@ Le kit lance une `GwenError` avec un code. Les autres erreurs viennent des paque
 
 ### PLATFORMER:LEVEL_INVALID {#platformer-level-invalid}
 
-`usePlatformerLevel` a reçu un niveau avec une erreur. En dev seulement : un jeu livré ne relit pas ses niveaux. Rien du niveau n'est créé.
+`usePlatformerLevel` ou `useWorldLevel` a reçu un niveau avec une erreur. En dev seulement : un jeu livré ne relit pas ses niveaux. Rien du niveau n'est créé.
 
 L'erreur donne les dix premières fautes. Chaque ligne a le chemin de la valeur, puis la correction. `level.blocks.2.h` est la hauteur du troisième bloc : les listes commencent à 0.
 
@@ -18,11 +18,11 @@ L'erreur donne les dix premières fautes. Chaque ligne a le chemin de la valeur,
 
 | Faute | Correction |
 |---|---|
-| Une clé inconnue | Prenez la clé que l'erreur donne. Dans un fichier TypeScript, `satisfies PlatformerLevel` la montre pendant la frappe |
+| Une clé inconnue | Prenez la clé que l'erreur donne. Dans un fichier TypeScript, `satisfies PlatformerLevel` la montre pendant la frappe. `places` et `fall` sont pour `useWorldLevel` seulement |
 | Une place, une vitesse ou un réglage qui n'est pas un nombre fini | Donnez un nombre. `at` et chaque pièce sont `[x, y]` |
 | Une largeur ou une hauteur de 0 ou moins | Donnez un nombre fini au-dessus de 0 |
 | `from` qui n'est pas plus petit que `to` | Échangez-les. Pour partir dans l'autre sens, donnez une `speed` sous 0 |
-| Le héros ou un point de retour dans un bloc | Sortez `hero.at`, ou la place que l'erreur nomme, du bloc : +y est vers le bas. Le kit lit le centre du héros, car sa taille est celle de votre acteur |
+| Le héros ou un point de retour dans un bloc | Déplacez `hero.at`, ou la place que l'erreur nomme, vers le haut, de ce que dit l'erreur : +y est vers le bas. Le kit lit le centre du héros, car sa taille est celle de votre acteur |
 | Un héros, ou une liste, sans acteur pour le jouer | Donnez l'acteur dans le second argument de `usePlatformerLevel` |
 | Une `gravity` que rien ne donne aux caisses | Donnez aussi `gravity: useGravity` à cet endroit, ou écrivez la gravité dans `hero` : voir [Sa gravité](../guide/make-a-level.md#sa-gravite) |
 
