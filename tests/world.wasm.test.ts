@@ -394,7 +394,7 @@ it.each(["gate", ""])(
     await game.walk();
     expect(game.now()[0]).toBe("cave");
     const message = expect.stringContaining(
-      `- level.places.${place} is inside level.blocks.0. Move the hero out of it: +y is down.`,
+      `[useWorldLevel()] The level cannot start:\n- level.places.${place} is inside level.blocks.0. Move the place up by 10 or more: +y is down.`,
     );
     expect(error.mock.calls.flat()).toContainEqual(
       expect.objectContaining({ error: expect.objectContaining({ message }) }),

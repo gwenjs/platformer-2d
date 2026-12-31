@@ -133,11 +133,57 @@ describe("a level with a mistake, in dev", () => {
   it("finds a hero inside a block, and lets one stand on its edge", async () => {
     // The third block goes from 350 to 450, and from 80 to 120.
     const at = (x: number, y: number) => linesOf({ ...good, hero: { at: [x, y] } });
-    const line = "level.hero.at is inside level.blocks.2. Move the hero out of it: +y is down.";
-    expect(await at(449, 81)).toEqual([line]);
-    expect(await at(351, 119)).toEqual([line]);
+    const line = (far: number) =>
+      `level.hero.at is inside level.blocks.2. Move the hero up by ${far} or more: +y is down.`;
+    expect(await at(400, 81)).toEqual([line(1)]);
+    expect(await at(351, 119)).toEqual([line(39)]);
     expect(await at(450, 100)).toEqual([]);
     expect(await at(400, 80)).toEqual([]);
+  });
+
+  const floor = { at: [0, 320], w: 1000, h: 40 };
+  it.each([
+    ["one block", [0, 301], [floor], 1],
+    // On a side of the floor or under it, the hero would fall for ever.
+    ["near its side", [-499, 320], [floor], 20],
+    ["near its bottom", [0, 339], [floor], 39],
+    ["a block on another one", [0, 310], [{ ...floor, at: [0, 270], h: 70 }, floor], 75],
+    ["rows that touch", [0, 330], [240, 280, 320].map((y) => ({ ...floor, at: [0, y] })), 110],
+    [
+      "rows of 0.1",
+      [0, 0.35],
+      [0.05, 0.15, 0.25, 0.35].map((y) => ({ ...floor, at: [0, y], h: 0.1 })),
+      0.35,
+    ],
+    ["one tile of a floor", [5, 310], [floor, { ...floor, at: [500, 320] }], 10],
+    ["no long number", [0, 300.3], [floor], 0.3],
+    ["a height with decimals", [0, 309.8], [{ ...floor, h: 40.4 }], 10],
+  ])("says one way out of the ground, up, and takes it: %s", async (_what, at, blocks, far) => {
+    const [x = 0, y = 0] = at;
+    const [line = "", ...more] = await linesOf({ hero: { at }, blocks });
+    expect(line).toContain(`. Move the hero up by ${far} or more: +y is down.`);
+    expect(more).toEqual([]);
+    expect(await linesOf({ hero: { at: [x, y - far] }, blocks })).toEqual([]);
+  });
+
+  it("says who reads the `places` and the `fall` of a level", async () => {
+    expect(await linesOf(parsed({ ...good, places: { gate: [0, 0] }, fall: false }))).toEqual([
+      "level.places is not known. Only `useWorldLevel` reads it.",
+      "level.fall is not known. Only `useWorldLevel` reads it.",
+    ]);
+  });
+
+  it("reads the actors once the data is right", async () => {
+    const none = () => undefined;
+    const wrong = await mistakes({ hero: { at: [0] }, blocks: [] }, none);
+    expect(wrong.lines).toEqual(["level.hero.at is [0]. Give [x, y]: two finite numbers."]);
+    const inBlock = await mistakes(
+      { hero: { at: [0, 100] }, blocks: [good.blocks[0] ?? floor] },
+      none,
+    );
+    expect(inBlock.lines).toEqual([
+      "level.hero.at is inside level.blocks.0. Move the hero up by 20 or more: +y is down.",
+    ]);
   });
 
   it("reads the respawn points: their place, their size, and no block on them", async () => {
@@ -149,7 +195,7 @@ describe("a level with a mistake, in dev", () => {
       "level.respawns.1.w is 0. Give a finite number above 0.",
     ]);
     expect(await linesOf({ ...good, respawns: [{ at: [0, 0] }, { at: [449, 81] }] })).toEqual([
-      "level.respawns.1.at is inside level.blocks.2. Move the point out of it: +y is down.",
+      "level.respawns.1.at is inside level.blocks.2. Move the point up by 1 or more: +y is down.",
     ]);
     const without = await mistakes({ ...good, respawns: [{ at: [0, 0] }] }, ({ hero, block }) => ({
       hero,
