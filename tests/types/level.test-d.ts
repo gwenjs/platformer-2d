@@ -9,7 +9,12 @@ import type {
   PlatformProps,
   RespawnPointProps,
 } from "@gwenjs/platformer-2d";
-import { Groups, usePlatformerLevel, usePlatformerMovement } from "@gwenjs/platformer-2d";
+import {
+  Groups,
+  platformerLevel,
+  usePlatformerLevel,
+  usePlatformerMovement,
+} from "@gwenjs/platformer-2d";
 import { describe, expectTypeOf, it } from "vitest";
 import cave from "../fixtures/cave.json";
 
@@ -41,6 +46,29 @@ describe("a level", () => {
     // @ts-expect-error a setting of the hero too
     const heroText: PlatformerLevel = { hero: { at: [0, 0], jump: "400" }, blocks: [] };
     expectTypeOf([coins, typo, coin, text, heroText]).toExtend<PlatformerLevel[]>();
+  });
+});
+
+describe("platformerLevel", () => {
+  const hero = { at: [0, 0] };
+
+  it("refuses a key that does not exist, at each depth, and a value of another type", () => {
+    // @ts-expect-error `enemies`
+    platformerLevel({ hero, blocks: [], enemis: [] });
+    // @ts-expect-error a block has no colour
+    platformerLevel({ hero, blocks: [{ at: [0, 9], w: 1, h: 1, color: "red" }] });
+    // @ts-expect-error a coin is a place
+    platformerLevel({ hero, blocks: [], coins: [{ x: 1, y: 2 }] });
+    // @ts-expect-error a level has blocks
+    platformerLevel({ hero });
+  });
+
+  it("knows the lists of the level and the names of its places", () => {
+    const level = platformerLevel({ hero, blocks: [], enemies: [], places: { gate: [1, 2] } });
+    expectTypeOf<keyof typeof level>().toEqualTypeOf<"hero" | "blocks" | "enemies" | "places">();
+    expectTypeOf<keyof typeof level.places>().toEqualTypeOf<"gate">();
+    expectTypeOf(level.enemies).toEqualTypeOf<never[]>();
+    expectTypeOf(platformerLevel(cave)).toEqualTypeOf<typeof cave>();
   });
 });
 

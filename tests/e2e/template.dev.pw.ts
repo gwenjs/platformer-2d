@@ -7,7 +7,7 @@ import { stripVTControlCharacters } from "node:util";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { root } from "../support/repo.js";
-import { mark, samePage, save, warm } from "./support/save.js";
+import { mark, messages, samePage, save, warm, write } from "./support/save.js";
 import { middleOfView } from "./support/screen.js";
 import { finish, look, open } from "./support/template.js";
 import type { Drawn, Seen } from "./support/template.js";
@@ -19,6 +19,10 @@ const tutorial = readFileSync(path.join(root, "docs/guide/your-first-platformer.
 const [, FIRST = ""] = /^```ts\n\/\/ src\/levels\/meadow\.ts\n(.*?)^```$/ms.exec(tutorial) ?? [];
 
 test.beforeAll(({ browser }) => warm(browser));
+
+/** What is said of a height of 0 in the second block of this file. */
+const MISTAKE =
+  "[platformerLevel()] The level cannot start:\n- level.blocks.1.h is 0. Give a finite number above 0.";
 
 type Ends = readonly [from: number, to: number];
 /** The left end of the first block of `src/levels/meadow.ts`, and the right end of the last one. */
@@ -108,6 +112,42 @@ test("the first level of the tutorial, saved while the game runs, is there at on
     expect((await play(page, [150, 340], [700 - 850, 700 + 850])).coin).toEqual([]);
     expect(await samePage(page)).toBe(true);
     expect(problems).toEqual([]);
+  } finally {
+    writeFileSync(MEADOW, before);
+  }
+});
+
+test("a height of 0 in the file of a level shows its message on the page, read by the build or not, and it goes away with the fix", async ({
+  page,
+}) => {
+  const before = readFileSync(MEADOW, "utf8");
+  const wrong = before.replace("w: 120, h: 40", "w: 120, h: 0");
+  const line = wrong.split("\n").findIndex((text) => text.includes("h: 0 ")) + 1;
+  expect(line).toBeGreaterThan(0);
+  const overlay = page.locator("vite-error-overlay");
+  await open(page);
+  await mark(page);
+  try {
+    // When the first save of a page has a mistake, Vite loads the page again at the next good one.
+    await save(page, MEADOW, FIRST);
+    await write(MEADOW, wrong);
+    await expect(overlay).toContainText(MISTAKE);
+    await expect(overlay).toContainText(`src/levels/meadow.ts:${line}:`);
+    await save(page, MEADOW, before);
+    await expect(overlay).toHaveCount(0);
+    await page.clock.runFor(100);
+    const level = await look(page);
+    expect([level.hero.length, level.ground.length, level.slime.length]).toEqual([1, 3, 1]);
+    // The build does not read a `const` that holds an object: the running game says the same.
+    const step = "{ at: [400, 220], w: 120, h: 0 }";
+    const unread = wrong.replace(step, "step").replace("/** The", `const step = ${step};\n/** The`);
+    expect(unread).toContain("const step");
+    await write(MEADOW, unread);
+    await expect(messages(page)).toContainText(MISTAKE, { useInnerText: true });
+    await expect(overlay).toHaveCount(0);
+    await save(page, MEADOW, before);
+    await expect(messages(page)).toHaveCount(0);
+    expect(await samePage(page)).toBe(true);
   } finally {
     writeFileSync(MEADOW, before);
   }
