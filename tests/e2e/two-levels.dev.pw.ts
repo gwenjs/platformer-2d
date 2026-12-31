@@ -118,7 +118,7 @@ test("a wrong world shows its message on the page, and the game goes on after th
   // When the first save of a page has a mistake, Vite loads the page again at the next good one.
   await save(page, WORLD.at, WORLD.text);
   await write(WORLD.at, wrong);
-  await expect(message).toHaveText(said("file load"), { useInnerText: true });
+  await expect(message).toHaveText(said("file src/scenes/Level.ts"), { useInnerText: true });
   await save(page, WORLD.at, WORLD.text);
   await expect(message).toHaveCount(0);
   expect((await toForest(page)).x).toBe(300);

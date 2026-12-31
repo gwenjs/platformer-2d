@@ -20,8 +20,19 @@ test.beforeAll(async ({ browser }) => {
   await warm(browser);
 });
 
+/** GWEN applies a save after a timer of the page. The test holds the clock: it lets that timer end. */
+async function saveLevel(page: Page, level: string): Promise<void> {
+  let applied = false;
+  const read = page.waitForEvent("console", (line) => line.text().startsWith("save "));
+  const saved = save(page, LEVEL, level).then(() => void (applied = true));
+  await read;
+  // One or two tries of 1 ms: less than a frame of the game.
+  await expect.poll(async () => (await page.clock.runFor(1), applied)).toBe(true);
+  await saved;
+}
+
 // Waits for the file that is put back: a late save would be one of the next test.
-test.afterEach(({ page }) => save(page, LEVEL, text));
+test.afterEach(({ page }) => saveLevel(page, text));
 
 /** How far the crate falls, in units, in the 20 steps after the ones that start the level. */
 async function fall(page: Page): Promise<number> {
@@ -32,7 +43,7 @@ async function fall(page: Page): Promise<number> {
 }
 
 test("a save of the level gives its new gravity to the crate", async ({ page }) => {
-  const saved = (gravity: string) => save(page, LEVEL, text.replace("  gravity: 1200,\n", gravity));
+  const saved = (gravity: string) => saveLevel(page, text.replace("  gravity: 1200,\n", gravity));
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
   await page.goto("/");
