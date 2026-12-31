@@ -1,4 +1,4 @@
-import { onDisable, useSelf } from "#gwen/actor";
+import { onDisable, useEntityId, useSelf } from "#gwen/actor";
 import { emit } from "#gwen/core";
 import { onUpdate } from "#gwen/system";
 import type { EntityId } from "@gwenjs/schema";
@@ -27,10 +27,10 @@ export interface CoinOptions {
  * ```
  */
 export function useCoin(options: CoinOptions): void {
+  const id = useEntityId("useCoin");
   const { w, h, onTake } = options;
-  const self = useSelf();
-  const answer = onTake ?? self.release;
-  const touched = useHeroZone(w, h);
+  const answer = onTake ?? useSelf().release;
+  const touched = useHeroZone(id, w, h);
   let taken = false;
   onDisable(() => {
     taken = false;
@@ -39,7 +39,7 @@ export function useCoin(options: CoinOptions): void {
     const [hero] = taken ? [] : touched();
     if (hero === undefined) return;
     taken = true;
-    emit("platformer:coin", self.id, hero);
+    emit("platformer:coin", id, hero);
     answer(hero);
   });
 }

@@ -1,6 +1,6 @@
 import { defineStore, useStore } from "#gwen/store";
 import type { StoreDefinition } from "#gwen/store";
-import { getCurrentScope } from "@gwenjs/kit";
+import { getCurrentScope, GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
 import type { IGwenScope } from "@gwenjs/schema";
 
 /** Options of {@link useScore}: what each thing is worth. */
@@ -36,12 +36,13 @@ const counting = /* @__PURE__ */ new WeakMap<
  */
 export function useScore(options: ScoreOptions = {}): { points: number } {
   const { coin = 1, stomp = 0 } = options;
-  const score = useStore(Score);
   // The scene listens, and not the caller: a caller that is paused, or asleep in a pool, hears
   // nothing, and the other callers would lose the points. A scene that sleeps does not count.
   const caller = getCurrentScope();
   const scene = caller?.meta.type === "scene" ? caller : caller?.owner;
-  if (!caller || !scene) return score;
+  if (!caller || !scene)
+    throw new GwenContextError(GwenContextErrorCodes.OUTSIDE_SCENE_CONTEXT, "useScore");
+  const score = useStore(Score);
   const known = counting.get(scene);
   if (known === undefined) {
     const worth = { caller, coin, stomp };

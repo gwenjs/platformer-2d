@@ -264,7 +264,7 @@ describe("the bundle of a game", () => {
       "",
       ["fall.js", "respawn.js"],
       ["platformer:fall"],
-      [...CORE, "@gwenjs/physics2d"],
+      [...CORE, "@gwenjs/kit", "@gwenjs/physics2d"],
     ],
     [
       "useRespawnPoint",
@@ -477,8 +477,8 @@ describe("the entry ./controls", () => {
       encoding: "utf8",
     });
     expect(node.stderr).toBe("");
-    // The kit itself imports nothing else here: Node does not know `#gwen/visual`.
-    expect([...new Set(reached("controls.js"))]).toEqual(["@gwenjs/input"]);
+    // The kit itself imports nothing else here: Node knows these two, and not `#gwen/visual`.
+    expect([...new Set(reached("controls.js"))]).toEqual(["@gwenjs/input", "@gwenjs/kit"]);
     expect(JSON.parse(node.stdout)).toMatchObject({ name: "platformer:controls", priority: 0 });
   });
 });

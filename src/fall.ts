@@ -1,5 +1,6 @@
 import { emit } from "#gwen/core";
 import { onUpdate } from "#gwen/system";
+import { GwenContextError, GwenContextErrorCodes } from "@gwenjs/kit";
 import { usePhysics2D } from "@gwenjs/physics2d";
 import { useFallChecks } from "./level-checks.js";
 import type { PlacedLevel } from "./level-data.js";
@@ -16,7 +17,13 @@ import { useRespawns } from "./respawn.js";
  * ```
  */
 export function useFallLimit(level: Pick<PlacedLevel, "hero" | "bounds">, margin?: number): void {
-  useFall(level, margin);
+  try {
+    useFall(level, margin);
+  } catch (cause) {
+    if (!(cause instanceof GwenContextError)) throw cause;
+    const { OUTSIDE_SCENE_CONTEXT } = GwenContextErrorCodes;
+    throw new GwenContextError(OUTSIDE_SCENE_CONTEXT, "useFallLimit", { cause });
+  }
 }
 
 /** The same, for a level that the hero may be leaving: it does not fall out of it then. */

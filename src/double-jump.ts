@@ -1,4 +1,4 @@
-import { onDisable } from "#gwen/actor";
+import { onDisable, useEntityId } from "#gwen/actor";
 import type { PlatformerMotion } from "./motion.js";
 import { DOUBLE_JUMP } from "./moves.js";
 
@@ -21,6 +21,7 @@ export function useDoubleJump(
   movement: Pick<PlatformerMotion, "airJump" | "onLand">,
   options: Partial<DoubleJumpSettings> = {},
 ): { readonly settings: DoubleJumpSettings } {
+  useEntityId("useDoubleJump");
   const { extra = 1 } = options;
   const settings = { extra };
   let used = 0;

@@ -1,4 +1,4 @@
-import { onDisable } from "#gwen/actor";
+import { onDisable, useEntityId } from "#gwen/actor";
 import { onUpdate } from "#gwen/system";
 import type { PlatformerMotion } from "./motion.js";
 import { DASH } from "./moves.js";
@@ -43,6 +43,7 @@ export function useDash(
   movement: Pick<PlatformerMotion, "takeOver" | "facing">,
   options: DashOptions,
 ): PlatformerMove<DashSettings> {
+  useEntityId("useDash");
   const { pressed, side: way, speed = 720, time = 0.15, cooldown = 0.4 } = options;
   const settings = { speed, time, cooldown };
   let ready = true;
