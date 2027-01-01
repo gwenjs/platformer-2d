@@ -1,7 +1,6 @@
 import { resolve } from "node:path";
-import { engineEntryAliases } from "@gwenjs/vite";
+import { engineEntryAliases, gwenLibrary } from "@gwenjs/vite";
 import { defineConfig } from "vite";
-import type { Plugin } from "vite";
 import dts from "vite-plugin-dts";
 import { ejectActors } from "./scripts/eject.js";
 
@@ -18,24 +17,9 @@ function coreSpecifiers(content: string): string {
   });
 }
 
-/**
- * `dist` runs in builds that do not define `__GWEN_DEV__` too, such as the tests of a game. As the
- * packages of GWEN do (`scripts/lib-dev-guard.ts`), it then asks `NODE_ENV`.
- */
-const devGuard: Plugin = {
-  name: "platformer-2d:dev-guard",
-  apply: "build",
-  enforce: "pre",
-  transform: (code) =>
-    code.replace(
-      /\b__GWEN_DEV__\b/g,
-      '(typeof __GWEN_DEV__ !== "undefined" ? __GWEN_DEV__ : globalThis.process?.env?.NODE_ENV !== "production")',
-    ),
-};
-
 export default defineConfig({
   plugins: [
-    devGuard,
+    gwenLibrary(),
     ejectActors(import.meta.dirname),
     dts({
       include: ["src"],
