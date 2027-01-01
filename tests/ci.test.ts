@@ -37,4 +37,16 @@ describe("the jobs of the CI", () => {
       await expect(gamesOf(part)).rejects.toThrow(`E2E_PART is "${part}", and it has no game.`);
     },
   );
+
+  it("compare the contract of the kit with its registry entry, once, after the tests", () => {
+    const steps = workflow.split(/^ {6}- /m);
+    const found = steps.filter((step) => step.includes("registry-entry.mjs"));
+    expect(found).toHaveLength(1);
+    expect(steps.indexOf(found[0] ?? "")).toBeGreaterThan(
+      steps.findIndex((step) => step.includes("registry.mjs")),
+    );
+    // Also when a test failed: the author gets both results.
+    expect(found[0]).toContain("if: ${{ !cancelled() && matrix.part == 'checks' }}\n");
+    expect(found[0]).toContain("run: node .gwen-stack/scripts/stack/registry-entry.mjs\n");
+  });
 });

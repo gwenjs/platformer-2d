@@ -88,6 +88,10 @@ jobs:
             --publish https://github.com/gwenjs/assets \
             --publish https://github.com/gwenjs/audio \
             "${commands[@]}"
+      # The last step of gwenjs/gwen plugin-conformance.yml. It reads the committed package.json.
+      - name: Check the registry entry
+        if: ${{ !cancelled() && matrix.part == 'checks' }}
+        run: node .gwen-stack/scripts/stack/registry-entry.mjs
 
   # The one result to read. A job that failed, was stopped or did not run is not a success.
   status:
