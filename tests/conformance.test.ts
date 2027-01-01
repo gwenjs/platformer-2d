@@ -31,10 +31,11 @@ const run = async (profile: "package" | "plugin") => {
   return { checks, findings: findings.map(({ code, message }) => `${code} ${message}`) };
 };
 
+// A check that gwen adds may run too: what it refuses is in the findings, and their list is exact.
 describe("gwen-conformance", () => {
   it("profile package: nothing to say on what the package ships", async () => {
     expect(await run("package")).toEqual({
-      checks: [
+      checks: expect.arrayContaining([
         "exports",
         "snapshot-values",
         "snapshot-types",
@@ -43,31 +44,33 @@ describe("gwen-conformance", () => {
         "readme",
         "manifest",
         "lockfile",
-      ],
+      ]),
       findings: [],
     });
   });
 
   it("profile plugin: refuses only what makes this package a kit", async () => {
     const { checks, findings } = await run("plugin");
-    expect(checks).toEqual([
-      "exports",
-      "snapshot-values",
-      "snapshot-types",
-      "publint",
-      "attw",
-      "readme",
-      "imports",
-      "augment",
-      "hooks",
-      "error-prefix",
-      "test-mocks",
-      "peers",
-      "side-effects",
-      "module-types",
-      "manifest",
-      "lockfile",
-    ]);
+    expect(checks).toEqual(
+      expect.arrayContaining([
+        "exports",
+        "snapshot-values",
+        "snapshot-types",
+        "publint",
+        "attw",
+        "readme",
+        "imports",
+        "augment",
+        "hooks",
+        "error-prefix",
+        "test-mocks",
+        "peers",
+        "side-effects",
+        "module-types",
+        "manifest",
+        "lockfile",
+      ]),
+    );
     expect([...new Set(findings)].sort()).toEqual([...REFUSED_FOR_A_KIT].sort());
   });
 });
