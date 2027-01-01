@@ -8,10 +8,11 @@
  * With `eject`, the game owns each ready actor: `gwen eject` copies it.
  * The game `template` is the one of `template/`, made from the packed kit as `gwen init` makes it.
  * With `dev`, its own `gwen dev` serves it. With `tutorial`, it is changed as docs/guide/your-first-platformer.md says, one section after the other.
+ * What the last build of the game said is in `<folder>.build.log`.
  * Run `pnpm build` first.
  * pnpm reads the `.npmrc` of this repository: the stack harness writes the address of its registry there.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   copyFileSync,
   cpSync,
@@ -76,7 +77,16 @@ const eject = modes[0] === "eject";
 if (eject) manifest.devDependencies = { "@gwenjs/cli": "integration" };
 writeFileSync(path.join(folder, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 run("pnpm", ["install", "--ignore-workspace", "--no-frozen-lockfile"], folder);
-const build = () => ["build", "typecheck"].forEach((script) => run("pnpm", [script], folder));
+const build = () => {
+  const { status, stdout, stderr } = spawnSync("pnpm", ["build"], {
+    cwd: folder,
+    encoding: "utf8",
+  });
+  process.stdout.write(`${stdout}${stderr}`);
+  if (status !== 0) throw new Error("the game is not built");
+  writeFileSync(`${folder}.build.log`, `${stdout}${stderr}`);
+  run("pnpm", ["typecheck"], folder);
+};
 if (modes[0] === "tutorial") {
   const page = path.join(root, "docs", "guide", "your-first-platformer.md");
   let count = 0;

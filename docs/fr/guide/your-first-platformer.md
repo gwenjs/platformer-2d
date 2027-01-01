@@ -194,7 +194,7 @@ Tous les ennemis de vos niveaux sont maintenant des chauves-souris. Sautez sur l
 - [Plus de mouvements](./more-moves.md) : un double saut, une ruée, une échelle.
 - [Mettez vos images](./give-it-your-art.md) : vos propres images.
 - [Démarrage](./getting-started.md#en-une-ligne) : `platformer()`, la seule ligne de `gwen.config.ts`, et ses options. Avec `platformer({ gravity: 900 })`, chaque saut est plus haut.
-- `npm run build` écrit le jeu dans `dist/` : mettez ce qu'il contient à la racine de n'importe quel serveur web. Les lignes `[gwen:features]` qu'il affiche ne sont pas des erreurs.
+- `npm run build` écrit le jeu dans `dist/` : mettez ce qu'il contient à la racine de n'importe quel serveur web.
 
 ## Licence
 
