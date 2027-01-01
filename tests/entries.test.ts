@@ -13,6 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { engineEntryAliases } from "@gwenjs/vite";
+import ts from "typescript";
 import { build, createServer } from "vite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { root } from "./support/repo.js";
@@ -23,8 +24,9 @@ function reached(file: string, seen = new Set<string>()): string[] {
   if (seen.has(file)) return [];
   seen.add(file);
   const text = readFileSync(path.join(dist, file), "utf8");
-  const specs = [...text.matchAll(/(?<!")\b(?:from|import)\s*\(?\s*["']([^"']+)["']/g)];
-  return specs.flatMap(([, spec = ""]) => {
+  // The examples of the comments stay in `dist`: they are not imports.
+  const specs = ts.preProcessFile(text).importedFiles.map(({ fileName }) => fileName);
+  return specs.flatMap((spec) => {
     if (!spec.startsWith(".")) return [spec];
     const target = path.join(path.dirname(file), spec);
     return reached(file.endsWith(".d.ts") ? target.replace(/\.js$/, ".d.ts") : target, seen);
