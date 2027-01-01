@@ -8,13 +8,13 @@ A `WorldLevel` is a [level](./make-a-level.md) with `places`: a name, and where 
 
 ```ts
 // src/levels/forest.ts
-import type { WorldLevel } from "@gwenjs/platformer-2d/world";
+import { platformerLevel } from "@gwenjs/platformer-2d";
 
-export const forest = {
+export const forest = platformerLevel({
   hero: { at: [0, 480] },
   places: { gate: [300, 480] },
   blocks: [{ at: [250, 520], w: 700, h: 40 }],
-} satisfies WorldLevel;
+});
 ```
 
 ```ts
@@ -53,7 +53,7 @@ export const Level = defineScene("Level", (self) => {
 
 One scene, `"Level"`, is for all the levels. `scene: "Play"` gives another name. `scenes: { cave: "Boss" }` gives a level its own scene: call `useWorldLevel` there too.
 
-A wrong name is a type error, when TypeScript knows the names. It does not know them in a JSON file: take `start` from the file too, or TypeScript refuses the doors of the file. There, a wrong name is an error when the game starts, in dev: [`PLATFORMER:WORLD_INVALID`](../api/errors.md#platformer-world-invalid). Nor does it know them in a level written `const forest: WorldLevel`: write `satisfies`, as above.
+A wrong name is a type error, when TypeScript knows the names. It does not know them in a JSON file: take `start` from the file too, or TypeScript refuses the doors of the file. There, a wrong name is an error when the game starts, in dev: [`PLATFORMER:WORLD_INVALID`](../api/errors.md#platformer-world-invalid). Nor does it know them in a level written `const forest: WorldLevel`: write `platformerLevel({ … })`, as above.
 
 A [setting of the movement](./move-a-hero.md#the-settings) at the root of `defineWorld` is for the heroes of all the levels: `defineWorld({ gravity: 1200, … })`. A setting is read from the kit, then the [game](./move-a-hero.md#the-settings), then the world, then the level, then its `hero`: the last one wins. A gravity is for the crates too: give [`gravity: useGravity`](./make-a-level.md#its-gravity) to `useWorldLevel`.
 

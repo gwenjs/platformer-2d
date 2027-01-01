@@ -172,7 +172,7 @@ export const Slime = defineActor("slime", () => {
 
 ## A level
 
-`PlatformerLevel` is the type of a level: plain data, a JSON file too. `usePlatformerLevel` puts it in your scene, with the actors that you give it (`PlatformerActors`). They get props: `HeroProps`, `BlockProps`, `PlatformProps`, `EnemyProps` or `RespawnPointProps`. It returns the hero, the `bounds` of the level, and its `cameraBounds` for a camera (`PlacedLevel`).
+`PlatformerLevel` is the type of a level: plain data, a JSON file too. Write it in `platformerLevel({ … })`: a mistake then [stops the build](docs/guide/make-a-level.md#when-a-level-is-wrong). `usePlatformerLevel` puts it in your scene, with the actors that you give it (`PlatformerActors`). They get props: `HeroProps`, `BlockProps`, `PlatformProps`, `EnemyProps` or `RespawnPointProps`. It returns the hero, the `bounds` of the level, and its `cameraBounds` for a camera (`PlacedLevel`).
 
 ```ts
 import { defineScene } from "@gwenjs/core/scene";
@@ -190,7 +190,7 @@ After a hurt, `movement.respawn()` puts the hero back at the last of the `respaw
 
 ## Many levels
 
-`defineWorld`, of `@gwenjs/platformer-2d/world`, makes a `World`: your levels, and the doors between them. A `WorldLevel` is a level with `places`, and a `WorldDoor` leads to one. Write your levels with `satisfies WorldLevel`: a wrong name is then a type error. `useWorldLevel` plays the levels in one scene, with the `WorldActors`. It returns a `PlayedLevel` too: the name of the level, and `restart`. `Progress` holds what stays from one level to the other: the points and the coins taken.
+`defineWorld`, of `@gwenjs/platformer-2d/world`, makes a `World`: your levels, and the doors between them. A `WorldLevel` is a level with `places`, and a `WorldDoor` leads to one. Write each one in `platformerLevel({ … })`: a wrong name is then a type error. `useWorldLevel` plays the levels in one scene, with the `WorldActors`. It returns a `PlayedLevel` too: the name of the level, and `restart`. `Progress` holds what stays from one level to the other: the points and the coins taken.
 
 ```ts
 export const world = defineWorld({

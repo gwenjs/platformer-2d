@@ -23,7 +23,7 @@ function reached(file: string, seen = new Set<string>()): string[] {
   if (seen.has(file)) return [];
   seen.add(file);
   const text = readFileSync(path.join(dist, file), "utf8");
-  const specs = [...text.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']/g)];
+  const specs = [...text.matchAll(/(?<!")\b(?:from|import)\s*\(?\s*["']([^"']+)["']/g)];
   return specs.flatMap(([, spec = ""]) => {
     if (!spec.startsWith(".")) return [spec];
     const target = path.join(path.dirname(file), spec);
@@ -64,12 +64,13 @@ interface Bundle extends Shipped {
 }
 
 /** What the bundle of a game that holds this code has of the kit. */
-async function bundle(code: string): Promise<Bundle> {
+async function bundle(code: string, levels = ""): Promise<Bundle> {
   const game = mkdtempSync(path.join(tmpdir(), "platformer-2d-"));
   folders.push(game);
   mkdirSync(path.join(game, "node_modules/@gwenjs"), { recursive: true });
   symlinkSync(root, path.join(game, "node_modules/@gwenjs/platformer-2d"), "dir");
   writeFileSync(path.join(game, "game.js"), code);
+  writeFileSync(path.join(game, "levels.js"), levels);
   const files: string[] = [];
   const names = new Set<string>();
   const packages: string[] = [];
@@ -374,6 +375,34 @@ describe("the bundle of a game", () => {
         console.log(scene);`);
     expect((await game("", "")).code).not.toContain("useGravity");
     expect((await game("gravity: 400", "gravity: useGravity")).code).toContain("useGravity");
+  });
+
+  it("that writes its level with `platformerLevel` holds no check", async () => {
+    const game = (level: string) =>
+      bundle(`import { platformerLevel } from "@gwenjs/platformer-2d";
+        console.log(${level});\n`);
+    const data = "{ hero: { at: [0, 0] }, blocks: [{ at: [0, 9], w: 1, h: 1 }] }";
+    const [checked, plain] = [await game(`platformerLevel(${data})`), await game(data)];
+    expect(checked.files.filter((file) => file !== "level-define.js")).toEqual([]);
+    expect(checked.packages).toEqual([]);
+    expect(checked.code).toBe(plain.code);
+  });
+
+  it("that plays one level of a file does not hold the other one", async () => {
+    const one = (x: number) => `platformerLevel({ hero: { at: [${x}, 0] }, blocks: [] })`;
+    const { code } = await bundle(
+      `import { cave } from "./levels.js";\nconsole.log(cave);\n`,
+      `import { platformerLevel } from "@gwenjs/platformer-2d";
+        export const cave = ${one(12_345)};
+        export const attic = ${one(67_890)};\n`,
+    );
+    expect(code).toContain("12345");
+    expect(code).not.toContain("67890");
+  });
+
+  it("the built `platformerLevel` says to every bundler that a call may leave the game", () => {
+    const built = readFileSync(path.join(dist, "level-define.js"), "utf8");
+    expect(built).toMatch(/\/\* @__NO_SIDE_EFFECTS__ \*\/\nfunction /);
   });
 
   it("that uses nothing of the kit holds nothing of the kit", async () => {

@@ -8,13 +8,13 @@ Un `WorldLevel` est un [niveau](./make-a-level.md) avec des `places` : un nom, e
 
 ```ts
 // src/levels/forest.ts
-import type { WorldLevel } from "@gwenjs/platformer-2d/world";
+import { platformerLevel } from "@gwenjs/platformer-2d";
 
-export const forest = {
+export const forest = platformerLevel({
   hero: { at: [0, 480] },
   places: { gate: [300, 480] },
   blocks: [{ at: [250, 520], w: 700, h: 40 }],
-} satisfies WorldLevel;
+});
 ```
 
 ```ts
@@ -53,7 +53,7 @@ export const Level = defineScene("Level", (self) => {
 
 Une seule scène, `"Level"`, est pour tous les niveaux. `scene: "Play"` donne un autre nom. `scenes: { cave: "Boss" }` donne à un niveau sa propre scène : appelez-y aussi `useWorldLevel`.
 
-Un nom faux est une erreur de type, quand TypeScript connaît les noms. Il ne les connaît pas dans un fichier JSON : prenez aussi `start` dans ce fichier, sinon TypeScript refuse les portes du fichier. Là, un nom faux est une erreur au démarrage du jeu, en dev : [`PLATFORMER:WORLD_INVALID`](../api/errors.md#platformer-world-invalid). Il ne les connaît pas non plus dans un niveau écrit `const forest: WorldLevel` : écrivez `satisfies`, comme plus haut.
+Un nom faux est une erreur de type, quand TypeScript connaît les noms. Il ne les connaît pas dans un fichier JSON : prenez aussi `start` dans ce fichier, sinon TypeScript refuse les portes du fichier. Là, un nom faux est une erreur au démarrage du jeu, en dev : [`PLATFORMER:WORLD_INVALID`](../api/errors.md#platformer-world-invalid). Il ne les connaît pas non plus dans un niveau écrit `const forest: WorldLevel` : écrivez `platformerLevel({ … })`, comme plus haut.
 
 Un [réglage du mouvement](./move-a-hero.md#les-reglages) à la racine de `defineWorld` est pour les héros de tous les niveaux : `defineWorld({ gravity: 1200, … })`. Un réglage est lu dans le kit, puis le [jeu](./move-a-hero.md#les-reglages), puis le monde, puis le niveau, puis son `hero` : le dernier l'emporte. Une gravité est aussi pour les caisses : donnez [`gravity: useGravity`](./make-a-level.md#sa-gravite) à `useWorldLevel`.
 

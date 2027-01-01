@@ -1,11 +1,11 @@
 # Faire un niveau
 
-Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. `PlatformerLevel` est son type. Avec `satisfies PlatformerLevel`, comme ci-dessous, TypeScript vous arrête sur une clé fausse. Il n'en voit pas dans un fichier JSON : le [contrôle en dev](#quand-un-niveau-est-faux) les voit.
+Un niveau, ce sont de simples données : un héros, des blocs, des plateformes, des ennemis et des pièces. Il ne contient ni fonction ni acteur : un fichier JSON est donc aussi un niveau. Écrivez-le dans `platformerLevel({ … })`, comme ci-dessous : la fonction rend les mêmes données. TypeScript vous arrête sur une clé fausse, et le build sur une [valeur fausse](#quand-un-niveau-est-faux). Dans un fichier JSON, seul le contrôle en dev voit une clé inconnue ou une taille de 0. `PlatformerLevel` est le type d'un niveau.
 
 ```ts
-import type { PlatformerLevel } from "@gwenjs/platformer-2d";
+import { platformerLevel } from "@gwenjs/platformer-2d";
 
-export const cave = {
+export const cave = platformerLevel({
   hero: { at: [0, 280], jump: 700, gravity: 1200 },
   blocks: [
     { at: [0, 320], w: 1000, h: 40 },
@@ -17,7 +17,7 @@ export const cave = {
     [100, 250],
     [150, 250],
   ],
-} satisfies PlatformerLevel;
+});
 ```
 
 Les places et les tailles sont en unités du monde, et +y va vers le bas. `at` est le centre d'une chose.
@@ -53,7 +53,7 @@ export const Level = defineScene("Level", () => {
 });
 ```
 
-`PlatformerActors` est le type du second argument. `hero` et `block` sont toujours là. Les autres sont nécessaires quand le niveau a leur liste : avec `enemies` et sans `enemy`, TypeScript dit que `enemy` manque. `gravity` est nécessaire quand le niveau [en règle une](#sa-gravite). Pour un niveau typé `const cave: PlatformerLevel`, il les faut tous : ce type ne dit pas quelles listes sont là, `satisfies` le dit. Un acteur que vous ne donnez pas n'est pas dans votre jeu. `score` est créé une fois avec le niveau : le [score à l'écran](./enemies-and-coins.md#a-l-ecran), par exemple.
+`PlatformerActors` est le type du second argument. `hero` et `block` sont toujours là. Les autres sont nécessaires quand le niveau a leur liste : avec `enemies` et sans `enemy`, TypeScript dit que `enemy` manque. `gravity` est nécessaire quand le niveau [en règle une](#sa-gravite). Pour un niveau typé `const cave: PlatformerLevel`, il les faut tous : ce type ne dit pas quelles listes sont là, `platformerLevel` le dit. Un acteur que vous ne donnez pas n'est pas dans votre jeu. `score` est créé une fois avec le niveau : le [score à l'écran](./enemies-and-coins.md#a-l-ecran), par exemple.
 
 Le niveau est créé quand la scène commence, et il part avec elle. Un `onEnter` écrit après l'appel le trouve prêt. Dans une scène avec `keepAlive`, le niveau dort et se réveille tel qu'il était, et votre `onEnter` s'exécute de nouveau.
 
@@ -145,16 +145,15 @@ Un réglage est lu dans le kit, puis le [jeu](./move-a-hero.md#les-reglages), pu
 ```ts
 import { defineScene } from "@gwenjs/core/scene";
 import { useGravity } from "@gwenjs/physics2d";
-import { usePlatformerLevel } from "@gwenjs/platformer-2d";
-import type { PlatformerLevel } from "@gwenjs/platformer-2d";
+import { platformerLevel, usePlatformerLevel } from "@gwenjs/platformer-2d";
 import { Block } from "@gwenjs/platformer-2d/actors";
 import { Hero } from "@gwenjs/platformer-2d/player";
 
-const moon = {
+const moon = platformerLevel({
   gravity: 400,
   hero: { at: [0, 280] },
   blocks: [{ at: [0, 320], w: 1000, h: 40 }],
-} satisfies PlatformerLevel;
+});
 
 export const Moon = defineScene("Moon", () => {
   usePlatformerLevel(moon, { hero: Hero, block: Block, gravity: useGravity });
@@ -163,13 +162,24 @@ export const Moon = defineScene("Moon", () => {
 
 - Le niveau suivant a sa propre gravité. Dans un niveau qui n'en règle pas, les caisses et le héros ont celle de [`platformer()`](./getting-started.md#en-une-ligne). Dans un jeu sans cette ligne, les caisses ont celle de `physics2d()`, et le héros celle du kit.
 - Pour le héros seulement, écrivez-la dans `hero` : `hero: { at: [0, 280], gravity: 400 }`. Il ne faut alors pas de `useGravity`.
-- Écrivez `satisfies PlatformerLevel`, comme ci-dessus : un niveau sans gravité ne demande alors rien. Un niveau typé `const moon: PlatformerLevel` demande `gravity`, même s'il n'en règle pas.
+- Écrivez `platformerLevel({ … })`, comme ci-dessus : un niveau sans gravité ne demande alors rien. Un niveau typé `const moon: PlatformerLevel` demande `gravity`, même s'il n'en règle pas.
 - Avec deux niveaux dans une scène, les caisses ont la gravité du dernier qui en règle une.
 - Le `gravityScale` d'une caisse la multiplie toujours.
 
 ## Quand un niveau est faux
 
-En dev, une faute dans le niveau arrête la scène, dans un fichier JSON aussi. L'erreur donne le chemin de chaque faute et sa correction : `level.blocks.2.h is 0. Give a finite number above 0.` Elle trouve une taille de 0, un nombre qui n'est pas fini, un `from` qui n'est pas plus petit que son `to`, un héros ou un point de retour dans un bloc, une clé inconnue, une liste sans acteur et une gravité sans `useGravity`. Les [erreurs](../api/errors.md#platformer-level-invalid) en disent plus. Un jeu livré ne contient pas ces contrôles.
+Une faute dans le niveau arrête le build, et la scène en dev. L'erreur donne le chemin de chaque faute et sa correction : `level.blocks.2.h is 0. Give a finite number above 0.` Elle trouve une taille de 0, un nombre qui n'est pas fini, un `from` qui n'est pas plus petit que son `to`, un héros ou un point de retour dans un bloc, une clé inconnue, une liste sans acteur et une gravité sans `useGravity`. Les [erreurs](../api/errors.md#platformer-level-invalid) en disent plus. Un jeu livré ne contient pas ces contrôles.
+
+Avec [`platformer()`](./getting-started.md#en-une-ligne) dans `gwen.config.ts`, le build lit le niveau dans votre code, sans lancer le jeu. La forme du niveau décide donc de qui le contrôle :
+
+| Le niveau | Au build | En dev |
+|---|---|---|
+| Écrit dans `platformerLevel({ … })`, ou dans l'appel `usePlatformerLevel({ … }, …)` | oui, avec le fichier et la ligne | oui |
+| Le même, avec une `const` du même fichier pour un nombre, un texte ou un booléen : `h: HIGH` | oui | oui |
+| Avec une `const` qui contient un objet ou une liste, une valeur importée ou un appel | non | oui |
+| Un fichier JSON | non | oui |
+
+Sans la ligne `platformer()`, seul dev contrôle les niveaux. Le build ne connaît pas vos acteurs : une liste sans acteur et une gravité sans `useGravity` sont lues en dev seulement. Avec `debug: true` dans `engine`, dans `gwen.config.ts`, le build dit chaque appel de ces deux fonctions dont il n'a pas lu le niveau. Un niveau importé dans l'appel de `usePlatformerLevel` en est un, même quand son fichier est lu.
 
 ## Enregistrer pendant que le jeu tourne
 

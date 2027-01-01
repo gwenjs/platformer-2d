@@ -23,9 +23,9 @@ A level is a list of places. Put this in `src/levels/meadow.ts`, in place of all
 
 ```ts
 // src/levels/meadow.ts
-import type { WorldLevel } from "@gwenjs/platformer-2d/world";
+import { platformerLevel } from "@gwenjs/platformer-2d";
 
-export const meadow = {
+export const meadow = platformerLevel({
   hero: { at: [0, 280] },
   blocks: [
     { at: [700, 600], w: 1700, h: 600 },
@@ -36,7 +36,7 @@ export const meadow = {
     [300, 170],
     [500, 90],
   ],
-} satisfies WorldLevel;
+});
 ```
 
 - `at` is the centre of a thing, `[x, y]`. A larger `x` is more to the right, and a larger `y` is **lower**.
@@ -51,9 +51,9 @@ An enemy goes back and forth, `from` one x `to` another one. `speed` is in units
 
 ```ts
 // src/levels/meadow.ts
-import type { WorldLevel } from "@gwenjs/platformer-2d/world";
+import { platformerLevel } from "@gwenjs/platformer-2d";
 
-export const meadow = {
+export const meadow = platformerLevel({
   hero: { at: [0, 280], jump: 700 },
   blocks: [
     { at: [700, 600], w: 1700, h: 600 },
@@ -65,7 +65,7 @@ export const meadow = {
     [300, 170],
     [500, 90],
   ],
-} satisfies WorldLevel;
+});
 ```
 
 `jump` is the speed of a jump: 600 when you do not write it. With 700, the hero goes about 170 up. [Move a hero](./move-a-hero.md#the-settings) has the other settings.
@@ -76,9 +76,9 @@ Make a new file, `src/levels/tower.ts`. Its blocks are the steps of a tower, wit
 
 ```ts
 // src/levels/tower.ts
-import type { WorldLevel } from "@gwenjs/platformer-2d/world";
+import { platformerLevel } from "@gwenjs/platformer-2d";
 
-export const tower = {
+export const tower = platformerLevel({
   hero: { at: [0, 280] },
   blocks: [
     { at: [100, 600], w: 400, h: 600 },
@@ -90,7 +90,7 @@ export const tower = {
     [460, 180],
     [700, 100],
   ],
-} satisfies WorldLevel;
+});
 ```
 
 No door leads there yet. `src/world.ts` holds the levels and their doors. Put this in place of all that it holds:

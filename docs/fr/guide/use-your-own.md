@@ -92,7 +92,7 @@ Un niveau est fait de [simples données](./make-a-level.md). Quelques lignes de 
 
 <<< ../../../fixtures/own-parts/src/level.ts
 
-Terminez par `satisfies PlatformerLevel`, et ne lui donnez pas le type `PlatformerLevel` : TypeScript demande alors les acteurs de ce niveau seulement, et pas tous.
+Terminez par `satisfies PlatformerLevel`, et ne lui donnez pas le type `PlatformerLevel` : TypeScript demande alors les acteurs de ce niveau seulement, et pas tous. Le build ne lit pas un niveau fait par du code : dev [le contrôle](./make-a-level.md#quand-un-niveau-est-faux).
 
 Pour les fichiers de LDtk, le kit a un [module pour le build](./draw-levels-with-ldtk.md).
 

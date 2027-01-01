@@ -6,6 +6,7 @@
       "PlatformerPlugin",
       "Score",
       "createPlatformerMotion",
+      "platformerLevel",
       "useCoin",
       "useDash",
       "useDoubleJump",

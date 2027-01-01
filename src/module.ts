@@ -2,7 +2,9 @@
 // nothing of the main entry, and a package that a game may not have comes by `import()` only.
 import { defineGwenModule, optionalModule } from "@gwenjs/kit/module";
 import physics2d from "@gwenjs/physics2d/module";
+import type { GwenConstantCall } from "@gwenjs/schema";
 import type { PlatformerControls } from "./keys.js";
+import { checkLevel } from "./level-checks.js";
 import type { PlatformerMotionSettings } from "./motion.js";
 import { checkOptions } from "./options.js";
 import { KIT_SETTINGS } from "./settings.js";
@@ -18,6 +20,18 @@ export interface PlatformerOptions extends Partial<PlatformerMotionSettings> {
 
 const defaults: Required<PlatformerOptions> = { ...KIT_SETTINGS, controls: {} };
 
+/** The build reads the level that is written in this call, and stops at its first mistake. */
+const levelOf = (
+  call: "usePlatformerLevel" | "platformerLevel",
+  name: string,
+): GwenConstantCall => ({
+  name: `platformer:${name}`,
+  call,
+  from: "@gwenjs/platformer-2d",
+  argument: 0,
+  check: (level, report) => checkLevel(level, call, report),
+});
+
 /**
  * The kit in one line of `gwen.config.ts`.
  *
@@ -30,6 +44,7 @@ export default defineGwenModule({
   meta: { name: "@gwenjs/platformer-2d" },
   defaults,
   validate: (options: Required<PlatformerOptions>) => checkOptions(options),
+  constantCalls: [levelOf("usePlatformerLevel", "played"), levelOf("platformerLevel", "written")],
   modules: (options: Required<PlatformerOptions>) => {
     // It is read before the check: a wrong option is said once, by the check.
     const { gravity, controls } = checkOptions(options).length > 0 ? defaults : options;

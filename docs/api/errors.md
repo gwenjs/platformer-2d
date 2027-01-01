@@ -6,7 +6,7 @@ The kit throws a `GwenError` with a code. Other errors come from the packages it
 
 ### PLATFORMER:LEVEL_INVALID {#platformer-level-invalid}
 
-`usePlatformerLevel` or `useWorldLevel` got a level with a mistake. Dev only: a shipped game does not read its levels again. Nothing of the level is made.
+`usePlatformerLevel`, `platformerLevel` or `useWorldLevel` got a level with a mistake. The build stops, with the file and the line, when it [can read the level](../guide/make-a-level.md#when-a-level-is-wrong). In dev, nothing of the level is made. A shipped game does not read its levels again.
 
 The error gives the first ten mistakes. Each line has the path of the value, then the fix. `level.blocks.2.h` is the height of the third block: lists begin at 0.
 
@@ -18,7 +18,7 @@ The error gives the first ten mistakes. Each line has the path of the value, the
 
 | Mistake | Fix |
 |---|---|
-| A key that is not known | Take the key that the error gives. In a TypeScript file, `satisfies PlatformerLevel` shows it as you type. `places` and `fall` are for `useWorldLevel` only |
+| A key that is not known | Take the key that the error gives. In a TypeScript file, `platformerLevel({ … })` shows it as you type. `places` and `fall` are for `useWorldLevel` only |
 | A place, a speed or a setting that is not a finite number | Give a number. `at` and each coin are `[x, y]` |
 | A width or a height that is 0 or less | Give a finite number above 0 |
 | `from` that is not less than `to` | Swap them. To start the other way, give a `speed` below 0 |
@@ -26,7 +26,7 @@ The error gives the first ten mistakes. Each line has the path of the value, the
 | A hero, or a list, with no actor to play it | Give the actor in the second argument of `usePlatformerLevel` |
 | A `gravity` that nothing gives to the crates | Give `gravity: useGravity` there too, or write the gravity in `hero`: see [Its gravity](../guide/make-a-level.md#its-gravity) |
 
-The last four are read once every value is right.
+The last four are read once every value is right. The last two are in dev only: the build does not know your actors.
 
 ### PLATFORMER:HERO_NOT_READY {#platformer-hero-not-ready}
 

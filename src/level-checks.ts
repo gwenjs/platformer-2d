@@ -1,4 +1,6 @@
-// What is wrong in a level, said to the author of the game. Dev only: a shipped game has none of it.
+// What is wrong in a level, said to the author of the game. The build runs it in Node, and the game in
+// dev only: a shipped game has none of it.
+import type { GwenConstantReport } from "@gwenjs/schema";
 import { PlatformerError } from "./errors.js";
 import type { PlatformerLevel } from "./level-data.js";
 import type { PlatformerMotionSettings } from "./motion.js";
@@ -136,6 +138,7 @@ const ofWorld = keys({ ...rules, places: optional(named(at)), fall });
 /** What each call takes: the error names it. `usePlatformerLevel` knows no door, so no place. */
 const readers = {
   usePlatformerLevel: keys(rules, ["places", "fall"]),
+  platformerLevel: ofWorld,
   useWorldLevel: ofWorld,
 };
 type Call = keyof typeof readers;
@@ -190,6 +193,12 @@ export const invalid = (lines: readonly string[], composable: Call) =>
   new PlatformerError("PLATFORMER:LEVEL_INVALID", `The level cannot start:\n${linesOf(lines)}`, {
     composable,
   });
+/** A running game: the error is thrown as it is. */
+const game: GwenConstantReport = {
+  raise(_path, error) {
+    throw error;
+  },
+};
 
 function readWith(rule: Rule, value: unknown, say: Say): value is WorldLevel {
   let right = true;
@@ -200,12 +209,19 @@ function readWith(rule: Rule, value: unknown, say: Say): value is WorldLevel {
   return right;
 }
 
-/** Throws one error with the mistakes in the data of a level, each with its path and its fix. */
-export function checkLevel(level: unknown, call: Call): void {
+/**
+ * Throws one error with the mistakes in the data of a level, each with its path and its fix. The build
+ * calls it with its own `report`, and shows the place of the first one. The game calls it in dev, and
+ * says the same.
+ */
+export function checkLevel(level: unknown, call: Call, report = game): void {
+  const paths: Path[] = [];
   const lines: string[] = [];
   const say: Say = (path, what) => {
+    paths.push(path);
     lines.push(`${["level", ...path].join(".")} ${what}`);
   };
   if (readWith(readers[call], level, say)) between(level, say);
-  if (lines.length > 0) throw invalid(lines, call);
+  const [first] = paths;
+  if (first) report.raise(first, invalid(lines, call));
 }
