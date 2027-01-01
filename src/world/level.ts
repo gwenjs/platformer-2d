@@ -95,7 +95,7 @@ export function useWorldLevel(
   });
   const { places = {}, fall = world.fall ?? true, ...level } = here.data;
   // The line under it reads the hero: a JSON file may have none.
-  if (__GWEN_DEV__) checkLevel(level, actors);
+  if (__GWEN_DEV__) checkLevel(here.data, "useWorldLevel");
   const at = (here.place !== undefined && places[here.place]) || level.hero.at;
   const all = level.coins ?? [];
   const now = {
@@ -105,8 +105,6 @@ export function useWorldLevel(
   };
   // The lists have their actors: the type of `actors` asks for them, and the check of the level too.
   const played: Pick<PlatformerLevel, "hero" | "blocks"> = { ...now, hero: { ...level.hero, at } };
-  if (__GWEN_DEV__ && here.place !== undefined)
-    checkLevel(played, actors, `level.places.${here.place}`);
   const placed = usePlatformerLevel(played, actors);
   // The same box, whatever the way in: with the start of the hero, and each place.
   const coins = [...all, ...Object.values(places)];

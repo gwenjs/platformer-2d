@@ -2,13 +2,14 @@
 import { PlatformerError } from "../errors.js";
 import {
   at,
-  finite,
+  fall,
   flag,
   keys,
   linesOf,
   list,
-  must,
+  named,
   nearest,
+  object,
   optional,
   settings,
   size,
@@ -17,30 +18,12 @@ import {
 import type { Rule, Rules } from "../level-checks.js";
 import type { World, WorldDoor } from "./data.js";
 
-const isObject = (value: unknown): value is object =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-const object = must(isObject, "Give an object.");
-/** An object whose keys are names. A level that is not in this build is `undefined`. */
-const named =
-  (rule: Rule): Rule =>
-  (value, path, say) => {
-    object(value, path, say);
-    if (!isObject(value)) return;
-    for (const [name, item] of Object.entries(value))
-      if (item !== undefined) rule(item, `${path}.${name}`, say);
-  };
-const fall = optional(
-  must(
-    (value) => typeof value === "boolean" || (finite(value) && value >= 0),
-    "Give 0 or more world units, or false.",
-  ),
-);
-/** `usePlatformerLevel` reads the rest of a level, when it is played. */
+/** `useWorldLevel` reads all of a level, when it is played. One that is not in this build is `undefined`. */
 const level: Rule = (value, path, say) => {
   object(value, path, say);
-  if (!isObject(value)) return;
-  if ("places" in value) optional(named(at))(value.places, `${path}.places`, say);
-  if ("fall" in value) fall(value.fall, `${path}.fall`, say);
+  if (typeof value !== "object" || value === null) return;
+  if ("places" in value) optional(named(at))(value.places, [...path, "places"], say);
+  if ("fall" in value) fall(value.fall, [...path, "fall"], say);
 };
 const door: Rules<WorldDoor> = {
   from: text,
@@ -53,10 +36,10 @@ const door: Rules<WorldDoor> = {
 const keep: Rules<NonNullable<World["keep"]>> = { coins: optional(flag) };
 const rules: Rules<World> = {
   start: text,
-  levels: named(level),
+  levels: named(optional(level)),
   doors: list(keys(door)),
   scene: optional(text),
-  scenes: optional(named(text)),
+  scenes: optional(named(optional(text))),
   keep: optional(keys(keep)),
   fall,
   ...settings,
@@ -64,9 +47,9 @@ const rules: Rules<World> = {
 const readWorld = keys(rules);
 function isWorld(value: unknown, say: (mistake: string) => void): value is World {
   let right = true;
-  readWorld(value, "world", (mistake) => {
+  readWorld(value, ["world"], (path, what) => {
     right = false;
-    say(mistake);
+    say(`${path.join(".")} ${what}`);
   });
   return right;
 }

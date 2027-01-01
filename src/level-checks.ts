@@ -1,12 +1,14 @@
 // What is wrong in a level, said to the author of the game. Dev only: a shipped game has none of it.
-import { useLogger } from "@gwenjs/kit";
 import { PlatformerError } from "./errors.js";
 import type { PlatformerLevel } from "./level-data.js";
-import type { PlatformerActors } from "./level.js";
 import type { PlatformerMotionSettings } from "./motion.js";
+import type { WorldLevel } from "./world/data.js";
 
+/** The keys and the places in lists, from the thing that is checked to the wrong value. */
+type Path = readonly (string | number)[];
+export type Say = (path: Path, what: string) => void;
 /** Reads one value, and says each mistake with its path. A JSON file is not typed: it reads all. */
-export type Rule = (value: unknown, path: string, say: (mistake: string) => void) => void;
+export type Rule = (value: unknown, path: Path, say: Say) => void;
 /** One rule for each key of `Thing`: the compiler refuses a list that misses one. */
 export type Rules<Thing> = { readonly [Key in keyof Required<Thing>]: Rule };
 type Item<List extends "blocks" | "platforms" | "enemies" | "respawns"> = NonNullable<
@@ -22,7 +24,7 @@ function show(value: unknown): string {
 export const must =
   (right: (value: unknown) => boolean, fix: string): Rule =>
   (value, path, say) => {
-    if (!right(value)) say(`${path} is ${show(value)}. ${fix}`);
+    if (!right(value)) say(path, `is ${show(value)}. ${fix}`);
   };
 export const optional =
   (rule: Rule): Rule =>
@@ -32,14 +34,14 @@ export const optional =
 export const list =
   (rule: Rule): Rule =>
   (value, path, say) => {
-    if (Array.isArray(value)) value.forEach((item, i) => rule(item, `${path}.${i}`, say));
-    else say(`${path} is ${show(value)}. Give a list.`);
+    if (Array.isArray(value)) value.forEach((item, i) => rule(item, [...path, i], say));
+    else say(path, `is ${show(value)}. Give a list.`);
   };
 export const keys =
-  (rules: Readonly<Record<string, Rule>>): Rule =>
+  (rules: Readonly<Record<string, Rule>>, ofWorlds: readonly string[] = []): Rule =>
   (value, path, say) => {
-    if (typeof value !== "object" || value === null || Array.isArray(value)) {
-      say(`${path} is ${show(value)}. Give an object.`);
+    if (!isObject(value)) {
+      say(path, `is ${show(value)}. Give an object.`);
       return;
     }
     const given = new Map<string, unknown>(Object.entries(value));
@@ -47,10 +49,24 @@ export const keys =
     for (const key of given.keys()) {
       if (known.includes(key)) continue;
       const near = nearest(key, known);
-      const fix = near ? `Did you mean ${near}?` : `The keys are: ${known.join(", ")}.`;
-      say(`${path}.${key} is not known. ${fix}`);
+      const fix = ofWorlds.includes(key)
+        ? "Only `useWorldLevel` reads it."
+        : near
+          ? `Did you mean ${near}?`
+          : `The keys are: ${known.join(", ")}.`;
+      say([...path, key], `is not known. ${fix}`);
     }
-    for (const [key, rule] of Object.entries(rules)) rule(given.get(key), `${path}.${key}`, say);
+    for (const [key, rule] of Object.entries(rules)) rule(given.get(key), [...path, key], say);
+  };
+const isObject = (value: unknown): value is object =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+/** An object whose keys are names. */
+export const named =
+  (rule: Rule): Rule =>
+  (value, path, say) => {
+    object(value, path, say);
+    if (!isObject(value)) return;
+    for (const [name, item] of Object.entries(value)) rule(item, [...path, name], say);
   };
 
 /** How many letters to add, remove or change to go from `a` to `b`. */
@@ -75,6 +91,7 @@ export function nearest(key: string, known: readonly string[]): string | undefin
   return near?.far === other?.far ? undefined : near?.name;
 }
 
+export const object = must(isObject, "Give an object.");
 export const finite = (value: unknown): value is number => Number.isFinite(value);
 const number = must(finite, "Give a finite number.");
 export const size = must((value) => finite(value) && value > 0, "Give a finite number above 0.");
@@ -84,6 +101,12 @@ export const at = must(
 );
 export const text = must((value) => typeof value === "string", "Give a text.");
 export const flag = must((value) => typeof value === "boolean", "Give true or false.");
+export const fall = optional(
+  must(
+    (value) => typeof value === "boolean" || (finite(value) && value >= 0),
+    "Give 0 or more world units, or false.",
+  ),
+);
 
 const setting = optional(number);
 export const settings: Rules<PlatformerMotionSettings> = {
@@ -109,43 +132,50 @@ const rules: Rules<PlatformerLevel> = {
   respawns: optional(list(keys(respawn))),
   ...settings,
 };
-const readLevel = keys(rules);
+const ofWorld = keys({ ...rules, places: optional(named(at)), fall });
+/** What each call takes: the error names it. `usePlatformerLevel` knows no door, so no place. */
+const readers = {
+  usePlatformerLevel: keys(rules, ["places", "fall"]),
+  useWorldLevel: ofWorld,
+};
+type Call = keyof typeof readers;
+
+/** A place inside a block: on its edge, to a thousandth, a place is free. */
+const inside = (x: number, y: number, { at: [blockX = 0, blockY = 0], w, h }: Item<"blocks">) =>
+  Math.abs(x - blockX) < w / 2 - 0.001 && Math.abs(y - blockY) < h / 2 - 0.001;
+/** How far to go up to be out of all the blocks. On a side or under them, the hero may fall for ever. */
+function wayUp(x: number, y: number, blocks: PlatformerLevel["blocks"]): number {
+  // From the lowest one: over a block, there may be another one, that it touches or not.
+  const over = blocks
+    .filter(({ at: [blockX = 0], w }) => Math.abs(x - blockX) < w / 2)
+    .map(({ at: [, blockY = 0], h }) => ({ top: blockY - h / 2, low: blockY + h / 2 }))
+    .sort((a, b) => b.low - a.low);
+  let free = y;
+  for (const { top, low } of over) if (free > top && free < low + 0.001) free = top;
+  // In thousandths, with no 0.30000000000000004.
+  return Math.ceil((y - free) * 1000 - 1e-6) / 1000;
+}
 
 /** What each value alone does not say. Read once all of them are right. */
-function* between(
-  level: PlatformerLevel,
-  actors: Partial<PlatformerActors> = {},
-  start = "level.hero.at",
-): Generator<string> {
-  const { blocks, platforms = [], enemies = [], coins = [], respawns = [] } = level;
-  const starts = [
-    [start, level.hero.at, "hero"],
-    ...respawns.map((point, i) => [`level.respawns.${i}.at`, point.at, "point"] as const),
-  ] as const;
-  for (const [path, [x = 0, y = 0], who] of starts)
-    for (const [i, { at: centre, w, h }] of blocks.entries()) {
-      const [blockX = 0, blockY = 0] = centre;
-      if (Math.abs(x - blockX) < w / 2 && Math.abs(y - blockY) < h / 2)
-        yield `${path} is inside level.blocks.${i}. Move the ${who} out of it: +y is down.`;
-    }
+function between(level: WorldLevel, say: Say): void {
+  const { blocks, platforms = [], enemies = [], respawns = [], places = {} } = level;
+  const starts: (readonly [Path, readonly number[], string])[] = [
+    [["hero", "at"], level.hero.at, "hero"],
+    ...respawns.map((point, i) => [["respawns", i, "at"], point.at, "point"] as const),
+    ...Object.entries(places).map(([name, place]) => [["places", name], place, "place"] as const),
+  ];
+  for (const [path, [x = 0, y = 0], who] of starts) {
+    const block = blocks.findIndex((one) => inside(x, y, one));
+    const move = `Move the ${who} up by ${wayUp(x, y, blocks)} or more: +y is down.`;
+    if (block >= 0) say(path, `is inside level.blocks.${block}. ${move}`);
+  }
   for (const [name, things] of Object.entries({ platforms, enemies }))
     for (const [i, { from, to }] of things.entries())
       if (from >= to)
-        yield `level.${name}.${i}.from is ${from} and its to is ${to}. Give a from that is less than to. To start the other way, give a speed below 0.`;
-  // TypeScript says it first, in a game that has it.
-  const players = [
-    ["hero", [level.hero], "hero"],
-    ["blocks", blocks, "block"],
-    ["platforms", platforms, "platform"],
-    ["enemies", enemies, "enemy"],
-    ["coins", coins, "coin"],
-    ["respawns", respawns, "respawn"],
-  ] as const;
-  for (const [name, things, player] of players)
-    if (things.length > 0 && !actors[player])
-      yield `level.${name} has no actor to play it. Give \`${player}\` in the last argument.`;
-  if (level.gravity !== undefined && !actors.gravity)
-    yield `The gravity is ${level.gravity}, in the level or in its world, and nothing gives it to the crates. Add \`gravity: useGravity\` to the last argument, with \`import { useGravity } from "@gwenjs/physics2d"\`. For the hero only, write it in the \`hero\` of the level.`;
+        say(
+          [name, i, "from"],
+          `is ${from} and its to is ${to}. Give a from that is less than to. To start the other way, give a speed below 0.`,
+        );
 }
 
 const MOST = 10;
@@ -156,34 +186,26 @@ export function linesOf(mistakes: readonly string[]): string {
   return lines.map((line) => `- ${line}`).join("\n");
 }
 
-/**
- * Throws one error with the mistakes of a level, each with its path and its fix: GWEN shows it on
- * the page. `start` is the path of the place where the hero starts.
- */
-export function checkLevel(
-  level: PlatformerLevel,
-  actors?: Partial<PlatformerActors>,
-  start?: string,
-): void {
-  const mistakes: string[] = [];
-  readLevel(level, "level", (mistake) => mistakes.push(mistake));
-  if (mistakes.length === 0) mistakes.push(...between(level, actors, start));
-  if (mistakes.length === 0) return;
-  const message = `The level cannot start:\n${linesOf(mistakes)}`;
-  throw new PlatformerError("PLATFORMER:LEVEL_INVALID", message, {
-    composable: "usePlatformerLevel",
+export const invalid = (lines: readonly string[], composable: Call) =>
+  new PlatformerError("PLATFORMER:LEVEL_INVALID", `The level cannot start:\n${linesOf(lines)}`, {
+    composable,
   });
+
+function readWith(rule: Rule, value: unknown, say: Say): value is WorldLevel {
+  let right = true;
+  rule(value, [], (path, what) => {
+    right = false;
+    say(path, what);
+  });
+  return right;
 }
 
-/** Says what loses a hero that falls: the margin, then the place where it comes back. */
-export function useFallChecks(margin: number): (limit: number, at?: readonly number[]) => void {
-  const logger = useLogger();
-  if (!(margin >= 0))
-    logger.warn(`The margin of \`useFallLimit\` is ${margin}. Give 0 or more world units.`);
-  return (limit, at = []) => {
-    if ((at[1] ?? limit) > limit)
-      logger.warn(
-        `The hero comes back at [${at.join(", ")}], under the limit of its level: ${limit}. It falls for ever. Put that place higher, or give a larger margin.`,
-      );
+/** Throws one error with the mistakes in the data of a level, each with its path and its fix. */
+export function checkLevel(level: unknown, call: Call): void {
+  const lines: string[] = [];
+  const say: Say = (path, what) => {
+    lines.push(`${["level", ...path].join(".")} ${what}`);
   };
+  if (readWith(readers[call], level, say)) between(level, say);
+  if (lines.length > 0) throw invalid(lines, call);
 }
